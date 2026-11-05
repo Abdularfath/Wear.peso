@@ -16,7 +16,8 @@
     "init:store": "node scripts/init_store.js",
     "setup:firebase": "node scripts/switch_firebase.js",
     "setup:cloudinary": "node scripts/switch_cloudinary.js",
-    "backup": "node scripts/daily_backup.js"
+    "backup": "node scripts/daily_backup.js",
+    "backup:local": "node scripts/daily_backup.js --local-only"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^7.0.0",
