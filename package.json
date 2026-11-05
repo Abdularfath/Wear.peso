@@ -15,7 +15,8 @@
     "db:restore-customers": "node scripts/restore_customers.js",
     "init:store": "node scripts/init_store.js",
     "setup:firebase": "node scripts/switch_firebase.js",
-    "setup:cloudinary": "node scripts/switch_cloudinary.js"
+    "setup:cloudinary": "node scripts/switch_cloudinary.js",
+    "backup": "node scripts/daily_backup.js"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^7.0.0",

@@ -1315,3 +1315,4 @@ const MasterTemplatePortal = () => {
 };
 
 export default MasterTemplatePortal;
+
