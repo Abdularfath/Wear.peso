@@ -38,9 +38,9 @@ import OrderDetail from './pages/admin/OrderDetail';
 import Orders from './pages/admin/Orders';
 import Products from './pages/admin/Products';
 import StorefrontSettings from './pages/admin/StorefrontSettings';
-import StoreSettings from './pages/admin/StoreSettings';
 import Reviews from './pages/admin/Reviews';
 import AdminLogin from './pages/admin/Login';
+import MasterTemplatePortal from './pages/master/MasterTemplatePortal';
 import { StoreConfigProvider } from './context/StoreConfigContext';
 
 function App() {
@@ -77,10 +77,15 @@ function App() {
               </Route>
             </Route>
             
+            {/* Standalone Master Template Studio Portal (Independent) */}
+            <Route path="/master-template" element={<MasterTemplatePortal />} />
+            <Route path="/master-studio" element={<Navigate to="/master-template" replace />} />
+            <Route path="/template-portal" element={<Navigate to="/master-template" replace />} />
+            
             {/* Admin Portal Without Layout */}
             <Route path="/admin/login" element={<AdminLogin />} />
             
-            {/* Admin Portal With Layout (Protected) */}
+            {/* Store Operations Admin Portal With Layout (Protected) */}
             <Route element={<ProtectedRoute requiredRole="admin" />}>
               <Route element={<AdminLayout />}>
                 <Route path="/admin" element={<Dashboard />} />
@@ -88,8 +93,8 @@ function App() {
                 <Route path="/admin/products/edit/:id?" element={<ProductEdit />} />
                 <Route path="/admin/categories" element={<Categories />} />
                 <Route path="/admin/promotions" element={<StorefrontSettings />} />
-                <Route path="/admin/store-settings" element={<StoreSettings />} />
-                <Route path="/admin/theme-studio" element={<Navigate to="/admin/store-settings" replace />} />
+                <Route path="/admin/store-settings" element={<Navigate to="/master-template" replace />} />
+                <Route path="/admin/theme-studio" element={<Navigate to="/master-template" replace />} />
                 <Route path="/admin/storefront-settings" element={<Navigate to="/admin/promotions" replace />} />
                 <Route path="/admin/reviews" element={<Reviews />} />
                 <Route path="/admin/customers" element={<Customers />} />

@@ -34,11 +34,16 @@ async function main() {
     await waitForServer('http://localhost:4173');
     console.log('Preview server ready at http://localhost:4173');
 
-    const adminShotPath = path.join(ARTIFACT_DIR, 'admin_home_page_designer.png');
+    const masterShotPath = path.join(ARTIFACT_DIR, 'master_template_portal.png');
+    const adminShotPath = path.join(ARTIFACT_DIR, 'admin_portal.png');
     const storefrontShotPath = path.join(ARTIFACT_DIR, 'storefront_home_page.png');
 
-    console.log('Capturing Admin Home Page Designer screenshot...');
-    execSync(`"${EDGE_PATH}" --headless --disable-gpu --hide-scrollbars --window-size=1440,1200 --virtual-time-budget=7000 --screenshot="${adminShotPath}" "http://localhost:4173/admin/store-settings?adminPreview=true"`);
+    console.log('Capturing Standalone Master Template Portal screenshot...');
+    execSync(`"${EDGE_PATH}" --headless --disable-gpu --hide-scrollbars --window-size=1440,1200 --virtual-time-budget=7000 --screenshot="${masterShotPath}" "http://localhost:4173/master-template"`);
+    console.log('Saved:', masterShotPath);
+
+    console.log('Capturing Store Operations Admin Portal screenshot...');
+    execSync(`"${EDGE_PATH}" --headless --disable-gpu --hide-scrollbars --window-size=1440,1050 --virtual-time-budget=7000 --screenshot="${adminShotPath}" "http://localhost:4173/admin?adminPreview=true"`);
     console.log('Saved:', adminShotPath);
 
     console.log('Capturing Storefront Home Page screenshot...');

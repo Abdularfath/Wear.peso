@@ -265,6 +265,28 @@ async function runMathematicalVerification() {
   await setDoc(docRef, { masterStoreConfig: testConfigPayload }, { merge: true });
   console.log('Restored royal luxury default.');
 
+  // TEST SUITE 6: Standalone Portal Independence Architecture Verification
+  console.log('\n--- TEST SUITE 6: Standalone Master Template & Admin Portal Independence ---');
+  const fs = await import('fs');
+  const adminLayoutCode = fs.readFileSync('src/layouts/AdminLayout.jsx', 'utf8');
+  assert(!adminLayoutCode.includes('Theme & Store'), 'AdminLayout: "Theme & Store" removed from desktop navigation');
+  assert(!adminLayoutCode.includes('/admin/store-settings'), 'AdminLayout: "/admin/store-settings" links removed from navigation');
+  assert(!adminLayoutCode.includes('Theme & Store Setup'), 'AdminLayout: "Theme & Store Setup" removed from mobile drawer');
+
+  const appCode = fs.readFileSync('src/App.jsx', 'utf8');
+  assert(appCode.includes('path="/master-template"'), 'App.jsx: Independent Standalone route "/master-template" defined');
+  assert(appCode.includes('element={<MasterTemplatePortal />}'), 'App.jsx: MasterTemplatePortal component bound to route');
+  assert(appCode.includes('path="/admin/store-settings" element={<Navigate to="/master-template" replace />}'), 'App.jsx: Legacy admin settings redirect cleanly to /master-template');
+
+  const masterPortalCode = fs.readFileSync('src/pages/master/MasterTemplatePortal.jsx', 'utf8');
+  assert(masterPortalCode.includes("id: 'theme'"), 'MasterTemplatePortal: Universal Design Studio tab defined');
+  assert(masterPortalCode.includes("id: 'identity'"), 'MasterTemplatePortal: Store Identity & Branding tab defined');
+  assert(masterPortalCode.includes("id: 'cloud'"), 'MasterTemplatePortal: Cloud & Database Integrations tab defined');
+  assert(masterPortalCode.includes("id: 'features'"), 'MasterTemplatePortal: Modules & Store Features tab defined');
+  assert(masterPortalCode.includes('to="/admin"'), 'MasterTemplatePortal: Store Operations Admin switcher link defined');
+  assert(masterPortalCode.includes('href="/"'), 'MasterTemplatePortal: View Live Storefront switcher link defined');
+  assert(masterPortalCode.includes('<HomePagePreview config={formData} />'), 'MasterTemplatePortal: Full Home Page live design preview embedded');
+
   // FINAL ACCURACY SCORE
   const accuracy = ((passed / total) * 100).toFixed(1);
   console.log('\n===============================================================');

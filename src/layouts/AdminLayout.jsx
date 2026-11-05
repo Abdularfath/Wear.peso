@@ -248,18 +248,6 @@ const AdminLayout = () => {
               <span className="material-symbols-outlined text-[17px]">reviews</span>
               <span>Reviews</span>
             </Link>
-
-            <Link 
-              to="/admin/store-settings" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
-                currentPath.includes('/admin/store-settings') 
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px]">palette</span>
-              <span>Theme & Store</span>
-            </Link>
           </nav>
           
           {/* Header Actions */}
@@ -525,10 +513,6 @@ const AdminLayout = () => {
               <Link to="/admin/reviews" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
                 <span className="material-symbols-outlined text-[#C5A059]">reviews</span>
                 <span className="font-bold">Customer Reviews</span>
-              </Link>
-              <Link to="/admin/store-settings" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">palette</span>
-                <span className="font-bold">Theme & Store Setup</span>
               </Link>
               <Link to="/admin/orders" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
                 <span className="material-symbols-outlined text-[#C5A059]">receipt_long</span>
