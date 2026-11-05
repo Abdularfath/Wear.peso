@@ -1,0 +1,118 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        // Universal Theme Dynamic Tokens
+        "theme-primary": "var(--theme-primary, #58111A)",
+        "theme-primary-hover": "var(--theme-primary-hover, #420A11)",
+        "theme-secondary": "var(--theme-secondary, #994348)",
+        "theme-accent": "var(--theme-accent, #C5A059)",
+        "theme-accent-light": "var(--theme-accent-light, #E5C158)",
+        "theme-background": "var(--theme-background, #fcf9f4)",
+        "theme-surface": "var(--theme-surface, #FAF7F2)",
+        "theme-surface-alt": "var(--theme-surface-alt, #F4EFEB)",
+        "theme-card": "var(--theme-card-bg, #ffffff)",
+        "theme-header": "var(--theme-header-bg, #4A0D1A)",
+        "theme-ticker": "var(--theme-header-ticker-bg, #420B17)",
+        "theme-footer": "var(--theme-footer-bg, #151214)",
+        "theme-text-primary": "var(--theme-text-primary, #1A1414)",
+        "theme-text-muted": "var(--theme-text-muted, #6B5E5E)",
+        "theme-border": "var(--theme-border, rgba(212, 175, 55, 0.28))",
+
+        // Legacy Aliases mapped dynamically to Theme Tokens for instant multi-brand support
+        "burgundy-royal": "var(--theme-primary, #58111A)",
+        "burgundy-deep": "var(--theme-primary-hover, #420A11)",
+        "burgundy-logo": "var(--theme-primary, #6C0E0E)",
+        "secondary": "var(--theme-secondary, #994348)",
+        "tertiary": "#92484c",
+        "surface": "var(--theme-background, #fcf9f4)",
+        "surface-bright": "var(--theme-background, #fcf9f4)",
+        "cream-alabaster": "var(--theme-surface, #FAF7F2)",
+        "cream-parchment": "var(--theme-surface-alt, #F4EFEB)",
+        "surface-container-lowest": "var(--theme-card-bg, #ffffff)",
+        "surface-container": "var(--theme-surface-alt, #f0ede9)",
+        "surface-container-low": "var(--theme-surface, #f6f3ee)",
+        "surface-container-high": "#ebe8e3",
+        "surface-container-highest": "#e5e2dd",
+        "gold-burnished": "var(--theme-accent, #C5A059)",
+        "gold-antique": "var(--theme-accent-gold, #D4AF37)",
+        "gold-radiant": "var(--theme-accent-light, #E5C158)",
+        "gold-border": "var(--theme-border, rgba(212, 175, 55, 0.28))",
+        "charcoal-noir": "var(--theme-text-primary, #1A1414)",
+        "charcoal-espresso": "var(--theme-header-bg, #2D2424)",
+        "charcoal-muted": "var(--theme-text-muted, #6B5E5E)",
+        "pure-white": "#FFFFFF",
+        "background": "var(--theme-background, #fcf9f4)",
+        "error": "#ba1a1a",
+        "error-container": "#ffdad6",
+        "on-surface": "var(--theme-text-primary, #1c1c19)",
+        "on-background": "var(--theme-text-primary, #1c1c19)"
+      },
+      borderRadius: {
+        DEFAULT: "0.125rem",
+        lg: "0.25rem",
+        xl: "0.5rem",
+        luxury: "var(--theme-radius-card, 16px)",
+        theme: "var(--theme-radius-btn, 14px)",
+        card: "var(--theme-radius-card, 16px)",
+        "theme-btn": "var(--theme-radius-btn, 14px)",
+        "theme-card": "var(--theme-radius-card, 16px)",
+        full: "9999px"
+      },
+      boxShadow: {
+        "theme-btn": "var(--theme-btn-shadow, none)",
+        "theme-card": "var(--theme-card-shadow, none)"
+      },
+      spacing: {
+        "space-2xs": "0.25rem",
+        "space-md": "1rem",
+        "gutter-desktop": "2rem",
+        "space-lg": "1.5rem",
+        "space-xl": "2rem",
+        "space-2xl": "3rem",
+        "space-xs": "0.5rem",
+        "container-max": "80rem",
+        "space-3xl": "4.5rem",
+        "space-sm": "0.75rem",
+        "gutter-mobile": "1rem"
+      },
+      fontFamily: {
+        "theme-headline": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "theme-body": ["var(--theme-font-body, 'Manrope')", "sans-serif"],
+        "headline-sm": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "headline-md": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "headline-lg": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "display-hero": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "title-editorial": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "headline-lg-mobile": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "display-hero-mobile": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
+        "body-sm": ["var(--theme-font-body, 'Manrope')", "sans-serif"],
+        "body-md": ["var(--theme-font-body, 'Manrope')", "sans-serif"],
+        "body-lg": ["var(--theme-font-body, 'Manrope')", "sans-serif"],
+        "label-caps": ["var(--theme-font-body, 'Manrope')", "sans-serif"],
+        "label-button": ["var(--theme-font-body, 'Manrope')", "sans-serif"]
+      },
+      fontSize: {
+        "label-caps": ["0.6875rem", { lineHeight: "1rem", letterSpacing: "0.12em", fontWeight: "600" }],
+        "body-sm": ["0.8125rem", { lineHeight: "1.25rem", letterSpacing: "0.015em", fontWeight: "400" }],
+        "headline-sm": ["1.25rem", { lineHeight: "1.75rem", letterSpacing: "0.02em", fontWeight: "500" }],
+        "headline-lg": ["2.5rem", { lineHeight: "3rem", letterSpacing: "0.01em", fontWeight: "400" }],
+        "display-hero": ["3.5rem", { lineHeight: "4rem", letterSpacing: "-0.01em", fontWeight: "400" }],
+        "title-editorial": ["1.125rem", { lineHeight: "1.5rem", letterSpacing: "0.04em", fontWeight: "600" }],
+        "headline-lg-mobile": ["1.875rem", { lineHeight: "2.25rem", letterSpacing: "0", fontWeight: "400" }],
+        "body-md": ["0.9375rem", { lineHeight: "1.5rem", letterSpacing: "0.01em", fontWeight: "400" }],
+        "body-lg": ["1.125rem", { lineHeight: "1.75rem", letterSpacing: "0", fontWeight: "400" }],
+        "headline-md": ["1.75rem", { lineHeight: "2.25rem", letterSpacing: "0.01em", fontWeight: "500" }],
+        "display-hero-mobile": ["2.5rem", { lineHeight: "3rem", letterSpacing: "0", fontWeight: "400" }],
+        "label-button": ["0.875rem", { lineHeight: "1.25rem", letterSpacing: "0.06em", fontWeight: "600" }]
+      }
+    },
+  },
+  plugins: [],
+}

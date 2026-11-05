@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Dynamic Master Store Theme Tokens */
+  --theme-primary: #58111A;
+  --theme-primary-hover: #420A11;
+  --theme-secondary: #994348;
+  --theme-accent: #C5A059;
+  --theme-accent-light: #E5C158;
+  --theme-accent-gold: #D4AF37;
+  --theme-background: #FCF9F4;
+  --theme-surface: #FAF7F2;
+  --theme-surface-alt: #F4EFEB;
+  --theme-card-bg: #FFFFFF;
+  --theme-header-bg: #4A0D1A;
+  --theme-header-ticker-bg: #420B17;
+  --theme-header-text: #FFFFFF;
+  --theme-header-text-muted: #E5C158;
+  --theme-footer-bg: #151214;
+  --theme-text-primary: #1A1414;
+  --theme-text-muted: #6B5E5E;
+  --theme-border: rgba(212, 175, 55, 0.28);
+  --theme-font-headline: 'EB Garamond', serif;
+  --theme-font-body: 'Manrope', sans-serif;
+  --theme-radius-btn: 14px;
+  --theme-btn-border-width: 1px;
+  --theme-btn-border-style: solid;
+  --theme-btn-border-color: rgba(212, 175, 55, 0.4);
+  --theme-btn-transform: uppercase;
+  --theme-btn-padding-x: 20px;
+  --theme-btn-padding-y: 10px;
+  --theme-btn-font-size: 12px;
+  --theme-btn-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+  --theme-radius-card: 16px;
+  --theme-card-border-width: 1px;
+  --theme-card-border-style: solid;
+  --theme-card-border-color: rgba(212, 175, 55, 0.28);
+  --theme-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+
+  --theme-hero-style: luxury_editorial;
+  --theme-navbar-style: classic_luxury;
+  --theme-card-style: luxury_framed;
+  --theme-section-rhythm: 64px;
+}
+
+/* Master Store Dynamic Component Utility Classes */
+.btn-theme-primary {
+  background-color: var(--theme-primary);
+  color: #FFFFFF;
+  border-radius: var(--theme-radius-btn);
+  border-width: var(--theme-btn-border-width);
+  border-style: var(--theme-btn-border-style);
+  border-color: var(--theme-btn-border-color);
+  text-transform: var(--theme-btn-transform);
+  padding: var(--theme-btn-padding-y) var(--theme-btn-padding-x);
+  font-size: var(--theme-btn-font-size);
+  box-shadow: var(--theme-btn-shadow);
+  transition: all 0.2s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.btn-theme-primary:hover {
+  background-color: var(--theme-primary-hover);
+  filter: brightness(1.05);
+}
+
+.btn-theme-outline {
+  background-color: transparent;
+  color: var(--theme-text-primary);
+  border-radius: var(--theme-radius-btn);
+  border-width: var(--theme-btn-border-width, 1px);
+  border-style: var(--theme-btn-border-style, solid);
+  border-color: var(--theme-btn-border-color, var(--theme-border));
+  text-transform: var(--theme-btn-transform);
+  padding: var(--theme-btn-padding-y) var(--theme-btn-padding-x);
+  font-size: var(--theme-btn-font-size);
+  transition: all 0.2s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.btn-theme-outline:hover {
+  background-color: var(--theme-surface-alt);
+  color: var(--theme-primary);
+}
+
+.card-theme {
+  background-color: var(--theme-card-bg);
+  border-radius: var(--theme-radius-card);
+  border-width: var(--theme-card-border-width);
+  border-style: var(--theme-card-border-style);
+  border-color: var(--theme-card-border-color);
+  box-shadow: var(--theme-card-shadow);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html, body {
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+    background-color: var(--theme-background, #FCF9F4);
+    color: var(--theme-text-primary, #1A1414);
+    font-family: var(--theme-font-body, 'Manrope', sans-serif);
+  }
+  body {
+    overscroll-behavior: none;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Suppress native browser password reveal and clear buttons (Microsoft Edge / Internet Explorer) */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* RTL Arabic Typography Enhancement */
+[dir="rtl"] {
+  font-family: 'Amiri', 'Manrope', serif, sans-serif;
+  text-align: right;
+}
+
+[dir="rtl"] h1, 
+[dir="rtl"] h2, 
+[dir="rtl"] h3, 
+[dir="rtl"] h4, 
+[dir="rtl"] .font-headline-sm, 
+[dir="rtl"] .font-headline-md, 
+[dir="rtl"] .font-headline-lg, 
+[dir="rtl"] .font-display-hero {
+  font-family: 'Amiri', 'Aref Ruqaa', serif;
+}
+
+/* Master Store Semantic Utility Helpers */
+.bg-theme-primary { background-color: var(--theme-primary) !important; }
+.bg-theme-header { background-color: var(--theme-header-bg) !important; }
+.bg-theme-ticker { background-color: var(--theme-header-ticker-bg) !important; }
+.bg-theme-surface { background-color: var(--theme-surface) !important; }
+.bg-theme-card { background-color: var(--theme-card-bg) !important; }
+.text-theme-primary { color: var(--theme-primary) !important; }
+.text-theme-accent { color: var(--theme-accent) !important; }
+.text-theme-accent-light { color: var(--theme-accent-light) !important; }
+.border-theme-border { border-color: var(--theme-border) !important; }
+.border-theme-primary { border-color: var(--theme-primary) !important; }
+.rounded-theme-btn { border-radius: var(--theme-radius-btn) !important; }
+.rounded-theme-card { border-radius: var(--theme-radius-card) !important; }

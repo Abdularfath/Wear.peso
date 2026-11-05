@@ -1,0 +1,539 @@
+{
+  "App.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [],
+    "collections": []
+  },
+  "firebase.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [],
+    "collections": []
+  },
+  "main.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [],
+    "collections": []
+  },
+  "components\\Navbar.jsx": {
+    "links": [
+      "/gift-box",
+      "/cart",
+      "/concierge",
+      "/wishlist",
+      "/account",
+      "/",
+      "/collections?category=Honey"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useWishlist",
+      "useEffect",
+      "useCart",
+      "useNavigate",
+      "useState",
+      "useRef"
+    ],
+    "collections": []
+  },
+  "components\\ProtectedRoute.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useAuth",
+      "useLocation"
+    ],
+    "collections": []
+  },
+  "components\\ScrollToTop.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useEffect",
+      "useLocation"
+    ],
+    "collections": []
+  },
+  "context\\AuthContext.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useContext",
+      "useAuth"
+    ],
+    "collections": [
+      "users"
+    ]
+  },
+  "context\\CartContext.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useContext",
+      "useCart"
+    ],
+    "collections": []
+  },
+  "context\\WishlistContext.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useContext",
+      "useWishlist"
+    ],
+    "collections": []
+  },
+  "hooks\\useAddresses.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useAddresses",
+      "useAuth"
+    ],
+    "collections": [
+      "users"
+    ]
+  },
+  "hooks\\useAdminAlerts.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useAdminAlerts"
+    ],
+    "collections": [
+      "orders",
+      "products"
+    ]
+  },
+  "hooks\\useCategories.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useCategories"
+    ],
+    "collections": [
+      "categories"
+    ]
+  },
+  "hooks\\useCustomers.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useCustomers"
+    ],
+    "collections": [
+      "users"
+    ]
+  },
+  "hooks\\useOrders.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useOrders"
+    ],
+    "collections": [
+      "orders"
+    ]
+  },
+  "hooks\\useProducts.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useProducts"
+    ],
+    "collections": [
+      "products"
+    ]
+  },
+  "hooks\\useProfile.js": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useProfile",
+      "useAuth"
+    ],
+    "collections": [
+      "users"
+    ]
+  },
+  "layouts\\AdminLayout.jsx": {
+    "links": [
+      "/admin/products",
+      "/admin",
+      "/admin/orders",
+      "/admin/categories",
+      "/",
+      "/admin/customers"
+    ],
+    "navigates": [
+      "/admin/login"
+    ],
+    "hooks": [
+      "useAuth",
+      "useNavigate",
+      "useState",
+      "useAdminAlerts",
+      "useLocation"
+    ],
+    "collections": []
+  },
+  "layouts\\CustomerLayout.jsx": {
+    "links": [
+      "/gift-box",
+      "/concierge",
+      "/account",
+      "/collections?category=Honey"
+    ],
+    "navigates": [],
+    "hooks": [],
+    "collections": []
+  },
+  "pages\\admin\\Categories.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useProducts",
+      "useMemo",
+      "useCategories"
+    ],
+    "collections": []
+  },
+  "pages\\admin\\Customers.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useCustomers"
+    ],
+    "collections": []
+  },
+  "pages\\admin\\Dashboard.jsx": {
+    "links": [
+      "/admin/orders",
+      "/admin/products"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useOrders",
+      "useCustomers",
+      "useMemo",
+      "useEffect",
+      "useProducts",
+      "useState"
+    ],
+    "collections": []
+  },
+  "pages\\admin\\Login.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useAuth",
+      "useNavigate",
+      "useLocation"
+    ],
+    "collections": []
+  },
+  "pages\\admin\\OrderDetail.jsx": {
+    "links": [
+      "/admin/orders"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useParams",
+      "useOrders"
+    ],
+    "collections": []
+  },
+  "pages\\admin\\Orders.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useOrders",
+      "useNavigate"
+    ],
+    "collections": []
+  },
+  "pages\\admin\\ProductEdit.jsx": {
+    "links": [],
+    "navigates": [
+      "/admin/products"
+    ],
+    "hooks": [
+      "useCategories",
+      "useEffect",
+      "useProducts",
+      "useNavigate",
+      "useState",
+      "useParams"
+    ],
+    "collections": []
+  },
+  "pages\\admin\\Products.jsx": {
+    "links": [],
+    "navigates": [
+      "/admin/products/edit"
+    ],
+    "hooks": [
+      "useEffect",
+      "useProducts",
+      "useNavigate",
+      "useState",
+      "useSearchParams"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Account.jsx": {
+    "links": [
+      "/account/orders",
+      "/account/profile"
+    ],
+    "navigates": [
+      "/concierge",
+      "/login"
+    ],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useAuth",
+      "useNavigate"
+    ],
+    "collections": [
+      "users"
+    ]
+  },
+  "pages\\customer\\Addresses.jsx": {
+    "links": [],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useProtocol",
+      "useAddresses"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Cart.jsx": {
+    "links": [
+      "/collections"
+    ],
+    "navigates": [
+      "/checkout"
+    ],
+    "hooks": [
+      "useCart",
+      "useNavigate"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Checkout.jsx": {
+    "links": [
+      "/collections",
+      "/login",
+      "/cart"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useOrders",
+      "useAuth",
+      "useCart",
+      "useNavigate",
+      "useState"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Collections.jsx": {
+    "links": [],
+    "navigates": [
+      "/checkout"
+    ],
+    "hooks": [
+      "useWishlist",
+      "useEffect",
+      "useProducts",
+      "useCart",
+      "useNavigate",
+      "useState",
+      "useSearchParams"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Concierge.jsx": {
+    "links": [],
+    "navigates": [
+      "/checkout"
+    ],
+    "hooks": [
+      "useState",
+      "useWishlist",
+      "useCart",
+      "useNavigate"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\GiftBox.jsx": {
+    "links": [],
+    "navigates": [
+      "/collections",
+      "/cart"
+    ],
+    "hooks": [
+      "useState",
+      "useCart",
+      "useNavigate"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Home.jsx": {
+    "links": [
+      "/gift-box",
+      "/collections",
+      "/products/tasting-trio-1",
+      "/collections?category=Honey"
+    ],
+    "navigates": [
+      "/gift-box",
+      "/checkout",
+      "/products/home-3",
+      "/products/home-6",
+      "/products/home-1",
+      "/concierge",
+      "/products/home-5",
+      "/collections",
+      "/products/home-4",
+      "/products/home-2",
+      "/collections?category=Honey"
+    ],
+    "hooks": [
+      "useState",
+      "useCart",
+      "useNavigate"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Login.jsx": {
+    "links": [
+      "/signup"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useEffect",
+      "useAuth",
+      "useNavigate",
+      "useState",
+      "useLocation"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\OrderHistory.jsx": {
+    "links": [
+      "/collections"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useOrders",
+      "useAuth"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\OrderSuccess.jsx": {
+    "links": [
+      "/collections"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useParams",
+      "useOrders"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\ProductDetail.jsx": {
+    "links": [
+      "/collections",
+      "/"
+    ],
+    "navigates": [
+      "/checkout"
+    ],
+    "hooks": [
+      "useWishlist",
+      "useEffect",
+      "useProducts",
+      "useCart",
+      "useNavigate",
+      "useState",
+      "useParams"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\ProfileEdit.jsx": {
+    "links": [
+      "/account"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useState",
+      "useEffect",
+      "useProfile",
+      "useAuth"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Signup.jsx": {
+    "links": [
+      "/login"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useEffect",
+      "useAuth",
+      "useNavigate",
+      "useState",
+      "useLocation"
+    ],
+    "collections": []
+  },
+  "pages\\customer\\Wishlist.jsx": {
+    "links": [
+      "/collections"
+    ],
+    "navigates": [],
+    "hooks": [
+      "useWishlist",
+      "useMemo",
+      "useCart",
+      "useNavigate",
+      "useState"
+    ],
+    "collections": []
+  }
+}

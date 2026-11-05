@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=Manrope:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "burgundy-royal": "#58111A",
+            "burgundy-deep": "#420A11",
+            "burgundy-dark": "#34050b",
+            "burgundy-subtle": "#F9F3F4",
+            "gold-radiant": "#E5C158",
+            "gold-burnished": "#C5A059",
+            "gold-antique": "#D4AF37",
+            "gold-border": "rgba(212, 175, 55, 0.28)",
+            "gold-fill-soft": "rgba(212, 175, 55, 0.08)",
+            "cream-alabaster": "#FAF7F2",
+            "cream-parchment": "#F4EFEB",
+            "charcoal-noir": "#1A1414",
+            "charcoal-espresso": "#2D2424",
+            "charcoal-muted": "#6B5E5E",
+            "surface": "#fcf9f4",
+            "surface-container": "#f0ede9",
+            "surface-container-low": "#f6f3ee",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#ebe8e3",
+            "surface-container-highest": "#e5e2dd",
+          },
+          fontFamily: {
+            "serif-regal": ["EB Garamond", "serif"],
+            "sans-luxury": ["Manrope", "sans-serif"],
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      main > :first-child {
+        margin-top: 0 !important;
+      }
+      main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-charcoal-noir font-sans-luxury antialiased min-h-screen flex flex-col pt-safe pb-safe selection:bg-gold-burnished/20 selection:text-burgundy-royal">
+<!-- Sovereign Security Dispatch Topbar Ribbon -->
+<header class="w-full bg-burgundy-deep border-b border-gold-burnished/20 px-4 py-2.5 flex items-center justify-between shadow-sm sticky top-0 z-40 backdrop-blur-md">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-gold-radiant animate-pulse"></span>
+<p class="text-[10px] tracking-[0.16em] uppercase font-sans-luxury text-gold-radiant font-semibold">
+        RESTRICTED SOVEREIGN DISPATCH PORTAL <span class="text-gold-burnished/60 mx-1">•</span> GCC CENTRAL CONVOY
+      </p>
+</div>
+<div class="flex items-center gap-1.5 text-gold-burnished/80">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="text-[9px] tracking-widest font-mono uppercase font-bold text-gold-radiant">SEC-LVL 4</span>
+</div>
+</header>
+<main class="flex-1 flex flex-col relative w-full bg-surface">
+<!-- State Simulation Switcher (Floating Atelier Dev Controls) -->
+<div class="w-full bg-cream-parchment/80 border-b border-gold-border/40 px-4 py-1.5 flex items-center justify-between text-[11px] text-charcoal-muted">
+<span class="font-sans-luxury text-[10px] tracking-wider uppercase font-semibold text-gold-burnished">Simulate View State:</span>
+<div class="flex items-center gap-1.5">
+<button class="px-2 py-0.5 rounded text-[10px] uppercase font-medium bg-surface-container-lowest border border-gold-burnished/30 text-charcoal-noir hover:text-burgundy-royal transition-all" id="btn-state-normal" onclick="setSimState('normal')">Normal</button>
+<button class="px-2 py-0.5 rounded text-[10px] uppercase font-medium bg-surface-container-lowest border border-gold-burnished/30 text-charcoal-noir hover:text-burgundy-royal transition-all" id="btn-state-alert" onclick="setSimState('alert')">Lockout Alert</button>
+<button class="px-2 py-0.5 rounded text-[10px] uppercase font-medium bg-surface-container-lowest border border-gold-burnished/30 text-charcoal-noir hover:text-burgundy-royal transition-all" id="btn-state-loading" onclick="setSimState('loading')">Verifying</button>
+</div>
+</div>
+<div class="flex flex-col w-full max-w-md mx-auto px-4 py-6 space-y-5">
+<!-- Regal Emblem Lockup Header -->
+<div class="flex flex-col items-center justify-center text-center pt-2">
+<div class="relative flex items-center justify-center">
+<div class="absolute -inset-1 rounded-2xl bg-gradient-to-b from-gold-radiant/30 to-burgundy-royal/20 blur-sm"></div>
+<div class="relative w-20 h-20 rounded-xl bg-burgundy-royal border border-gold-border/60 shadow-lg p-2 flex items-center justify-center overflow-hidden">
+<img alt="Al Sultan Royal Emblem" class="w-full h-full object-contain drop-shadow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDR1ND_6HJJ_nCSJKxKBVaOJK6vtG03jvE8yZ5fl2sPpZbGY7hVwyP8ZjXi49Rm5dLxscbZUpmx4_meCX5e3AVc7vRLSwIji7byKpQHfcwDWecxlrFvgRyX_c8K21Z_Ni-SRwg2HmoVHTdDHk73pnX9e08Iv6y1Jz5Q7aZ1_HhXkBNaJSHW3mJ5kJ8ljZ11IL2mGsOQXqKUyHszbO3fOtqXD8tyQw448y3bZSQdDlpHiUWYfcQrPS-dS49bemgX-XgdIYc"/>
+</div>
+</div>
+<div class="mt-4 flex items-center gap-2">
+<span class="w-6 h-[1px] bg-gold-burnished/40"></span>
+<span class="font-serif-regal text-gold-burnished text-sm font-normal">بوابة الإدارة الملكية</span>
+<span class="w-6 h-[1px] bg-gold-burnished/40"></span>
+</div>
+<div class="mt-1 flex flex-col items-center">
+<h1 class="font-serif-regal text-[28px] leading-tight text-burgundy-royal font-normal">
+            Sovereign Atelier Access
+          </h1>
+<p class="font-sans-luxury text-xs text-charcoal-muted mt-1 max-w-xs leading-relaxed">
+            Administrative terminal for royal apiaries, customs manifests, and bespoke GCC dispatch orders.
+          </p>
+</div>
+<!-- Clearance Eyebrow Badge -->
+<div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-parchment border border-gold-border/40 shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-gold-burnished" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-sans-luxury text-[10px] tracking-[0.16em] uppercase font-semibold text-burgundy-royal">CLEARANCE REQUIRED • ADMIN ID ONLY</span>
+</div>
+</div>
+<!-- Simulated Alert Banner (Toggleable) -->
+<div class="w-full bg-burgundy-subtle border border-burgundy-royal/20 text-burgundy-royal rounded-xl p-3.5 shadow-sm transition-all duration-300" id="security-alert">
+<div class="flex items-start gap-2.5">
+<div class="w-7 h-7 rounded-full bg-burgundy-royal/10 flex items-center justify-center text-burgundy-royal flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[17px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<p class="font-sans-luxury text-xs font-bold text-burgundy-royal uppercase tracking-wider">Authentication Protocol Warning</p>
+<button aria-label="Dismiss Alert" class="text-charcoal-muted hover:text-burgundy-royal transition-opacity p-0.5" onclick="document.getElementById('security-alert').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<p class="font-sans-luxury text-[11px] text-charcoal-muted mt-0.5 leading-relaxed">
+              Invalid credentials recorded from IP node. Two attempts remain before hardware security lockout initiates.
+            </p>
+</div>
+</div>
+</div>
+<!-- Main Luxury Form Card -->
+<div class="w-full bg-surface-container-lowest rounded-xl border border-[#e7e1d5] shadow-[0_4px_24px_rgba(45,36,36,0.06)] p-5 space-y-4">
+<form class="space-y-4" id="auth-form" onsubmit="handleAuthSubmit(event)">
+<!-- Field 1: Admin Identity / Sovereign Email -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block font-sans-luxury text-[10px] tracking-[0.15em] uppercase font-bold text-gold-burnished" for="admin-email">
+                Administrative ID / Sovereign Email
+              </label>
+<span class="font-serif-regal text-xs text-charcoal-muted">المعرف الإداري</span>
+</div>
+<div class="relative flex items-center bg-[#f9f7f4] border border-[#dfd7ca] rounded-lg focus-within:border-burgundy-royal focus-within:bg-white focus-within:ring-2 focus-within:ring-gold-antique/20 transition-all">
+<div class="pl-3 flex items-center pointer-events-none text-gold-burnished">
+<span class="material-symbols-outlined text-[19px]">badge</span>
+</div>
+<input autocomplete="username" class="w-full bg-transparent py-2.5 pl-2.5 pr-3 font-sans-luxury text-xs text-charcoal-noir focus:outline-none placeholder:text-charcoal-muted/60" id="admin-email" name="email" placeholder="chancellery@alsultan-atelier.com" required="" type="email" value="royal.dispatch@alsultan-atelier.com"/>
+<div class="pr-3 flex items-center text-gold-burnished" title="Enclave Verified">
+<span class="material-symbols-outlined text-[17px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+</div>
+<!-- Field 2: Imperial Passcode with Eye Toggle -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block font-sans-luxury text-[10px] tracking-[0.15em] uppercase font-bold text-gold-burnished" for="admin-passcode">
+                Imperial Passcode
+              </label>
+<button class="font-sans-luxury text-[11px] text-burgundy-royal hover:underline font-medium" onclick="triggerRecoveryToast()" type="button">
+                Forgot Key?
+              </button>
+</div>
+<div class="relative flex items-center bg-[#f9f7f4] border border-[#dfd7ca] rounded-lg focus-within:border-burgundy-royal focus-within:bg-white focus-within:ring-2 focus-within:ring-gold-antique/20 transition-all">
+<div class="pl-3 flex items-center pointer-events-none text-gold-burnished">
+<span class="material-symbols-outlined text-[19px]">vpn_key</span>
+</div>
+<input autocomplete="current-password" class="w-full bg-transparent py-2.5 pl-2.5 pr-3 font-sans-luxury text-xs text-charcoal-noir focus:outline-none placeholder:text-charcoal-muted/60 tracking-wider" id="admin-passcode" name="password" placeholder="Enter sovereign authorization token" required="" type="password" value="••••••••••••••••"/>
+<button aria-label="Toggle password visibility" class="pr-3 flex items-center text-charcoal-muted hover:text-burgundy-royal focus:outline-none" id="toggle-password-btn" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[19px]" id="pwd-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Session & Biometrics Checkbox -->
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded border-[#dfd7ca] text-burgundy-royal focus:ring-gold-burnished accent-burgundy-royal cursor-pointer" id="biometric-token" type="checkbox"/>
+<span class="font-sans-luxury text-xs text-charcoal-noir">24-Hour Sovereign Session Token</span>
+</label>
+<span class="material-symbols-outlined text-gold-burnished text-[18px]" style="font-variation-settings: 'FILL' 1;" title="Hardware Enclave Protected">fingerprint</span>
+</div>
+<!-- Primary Imperial CTA -->
+<button class="w-full min-h-[46px] py-3 px-5 bg-burgundy-royal hover:bg-burgundy-deep text-cream-alabaster rounded-lg font-serif-regal text-base uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] transition-all border border-gold-border/30 group" id="submit-btn" type="submit">
+<span class="font-normal" id="submit-text">Authorize &amp; Enter Atelier</span>
+<span class="material-symbols-outlined text-[19px] text-gold-radiant group-hover:translate-x-0.5 transition-transform" id="submit-icon">arrow_forward</span>
+</button>
+</form>
+<!-- Divider with Calligraphic Sultan Touch -->
+<div class="relative flex items-center justify-center py-1">
+<div class="border-t border-gold-border/40 w-full"></div>
+<span class="bg-surface-container-lowest px-3 text-[10px] uppercase font-sans-luxury tracking-widest text-charcoal-muted">or sovereign biometric pass</span>
+<div class="border-t border-gold-border/40 w-full"></div>
+</div>
+<!-- Biometric / UAE PASS Sovereign Quick Action -->
+<button class="w-full py-2.5 px-3 bg-cream-alabaster hover:bg-cream-parchment rounded-lg border border-[#dfd7ca] font-sans-luxury text-xs text-charcoal-noir font-medium flex items-center justify-center gap-2 transition-all active:scale-[0.99]" onclick="simulateBiometricPass()" type="button">
+<span class="w-5 h-5 rounded-full bg-gold-fill-soft flex items-center justify-center text-gold-burnished">
+<span class="material-symbols-outlined text-[16px]">contactless</span>
+</span>
+<span>Authenticate via UAE PASS / GCC Sovereign Key</span>
+</button>
+</div>
+<!-- Telemetry & Royal Registry Trust Badge -->
+<div class="bg-surface-container-low rounded-xl border border-gold-border/30 p-3.5 space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-burgundy-royal">
+<span class="material-symbols-outlined text-[16px]">encrypted</span>
+<span class="font-sans-luxury text-[10px] tracking-wider uppercase font-bold">Encrypted Telemetry Protocol</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cream-parchment border border-gold-burnished/30 text-[9px] font-mono text-gold-burnished font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
+            TLS 1.3 ACTIVE
+          </span>
+</div>
+<p class="font-sans-luxury text-[11px] text-charcoal-muted leading-relaxed">
+          Authorizations are cryptographically mirrored between Dubai Central Vault and Abu Dhabi Logistics Node. All actions logged in the Sovereign Ledger.
+        </p>
+<div class="flex items-center justify-between pt-1 border-t border-gold-border/20 text-[10px] font-mono text-charcoal-muted">
+<span>GATEWAY: DXB-APIC-01</span>
+<span class="text-gold-burnished font-sans-luxury tracking-widest font-semibold uppercase">نظام السجل السيادي</span>
+</div>
+</div>
+<!-- Support Concierge Help Footer -->
+<div class="text-center pt-1 pb-4 space-y-1.5">
+<p class="font-sans-luxury text-xs text-charcoal-muted">
+          Session expired or credentials misplaced?
+        </p>
+<button class="inline-flex items-center gap-1.5 font-sans-luxury text-xs text-burgundy-royal font-semibold hover:text-burgundy-deep transition-colors focus:outline-none" onclick="triggerRecoveryModal()" type="button">
+<span class="material-symbols-outlined text-[16px] text-gold-burnished">support_agent</span>
+<span>Contact Royal Technical Concierge Desk</span>
+</button>
+<!-- Official Al Sultan Signature Footer line -->
+<div class="flex items-center justify-center gap-2 pt-3">
+<span class="w-6 h-[1px] bg-gold-burnished/30"></span>
+<span class="font-serif-regal text-gold-burnished text-xs">السلطان • AL SULTAN DUBAI</span>
+<span class="w-6 h-[1px] bg-gold-burnished/30"></span>
+</div>
+<p class="text-[9px] font-sans-luxury uppercase tracking-widest text-charcoal-muted/70">
+          Internal Atelier &amp; Dispatch Ecosystem • Confidential
+        </p>
+</div>
+<!-- Toast Notification Element -->
+<div class="fixed bottom-6 left-4 right-4 mx-auto max-w-sm bg-charcoal-espresso text-cream-alabaster rounded-lg p-3.5 shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-opacity duration-300 z-50 border border-gold-burnished/30" id="feedback-toast">
+<span class="material-symbols-outlined text-gold-radiant text-[20px]" id="toast-icon">info</span>
+<p class="font-sans-luxury text-xs flex-1" id="toast-message"></p>
+</div>
+</div>
+</main>
+<script>
+    function togglePasswordVisibility() {
+      const input = document.getElementById('admin-passcode');
+      const icon = document.getElementById('pwd-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function showToast(message, iconName = 'info') {
+      const toast = document.getElementById('feedback-toast');
+      const text = document.getElementById('toast-message');
+      const icon = document.getElementById('toast-icon');
+      
+      text.textContent = message;
+      icon.textContent = iconName;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+        toast.classList.remove('opacity-100');
+      }, 3500);
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const text = document.getElementById('submit-text');
+      const icon = document.getElementById('submit-icon');
+
+      btn.disabled = true;
+      text.textContent = 'Verifying Sovereign Credentials...';
+      icon.textContent = 'hourglass_top';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        text.textContent = 'Authorize & Enter Atelier';
+        icon.textContent = 'arrow_forward';
+        showToast('Biometric clearance approved. Welcome to Al Sultan Dispatch.', 'verified');
+      }, 1400);
+    }
+
+    function simulateBiometricPass() {
+      showToast('UAE PASS handshake verified. Identity confirmed.', 'fingerprint');
+    }
+
+    function triggerRecoveryToast() {
+      showToast('Encrypted dispatch reset token sent to Head Sommelier terminal.', 'mark_email_read');
+    }
+
+    function triggerRecoveryModal() {
+      showToast('Connecting to 24/7 Dubai Royal Technical Desk...', 'support_agent');
+    }
+
+    function setSimState(state) {
+      const alertBox = document.getElementById('security-alert');
+      const btn = document.getElementById('submit-btn');
+      const text = document.getElementById('submit-text');
+      const icon = document.getElementById('submit-icon');
+
+      // reset active button styles
+      ['normal', 'alert', 'loading'].forEach(s => {
+        const b = document.getElementById(`btn-state-${s}`);
+        if (b) {
+          b.classList.remove('bg-burgundy-royal', 'text-cream-alabaster', 'border-burgundy-royal');
+          b.classList.add('bg-surface-container-lowest', 'text-charcoal-noir');
+        }
+      });
+      const activeBtn = document.getElementById(`btn-state-${state}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-surface-container-lowest', 'text-charcoal-noir');
+        activeBtn.classList.add('bg-burgundy-royal', 'text-cream-alabaster', 'border-burgundy-royal');
+      }
+
+      if (state === 'normal') {
+        alertBox.classList.add('hidden');
+        btn.disabled = false;
+        text.textContent = 'Authorize & Enter Atelier';
+        icon.textContent = 'arrow_forward';
+        showToast('State: Normal authenticating posture restored.', 'check_circle');
+      } else if (state === 'alert') {
+        alertBox.classList.remove('hidden');
+        btn.disabled = false;
+        text.textContent = 'Authorize & Enter Atelier';
+        icon.textContent = 'arrow_forward';
+        showToast('State: Authentication lockout notice displayed.', 'warning');
+      } else if (state === 'loading') {
+        alertBox.classList.add('hidden');
+        btn.disabled = true;
+        text.textContent = 'Validating UAE Pass Enclave...';
+        icon.textContent = 'progress_activity';
+        showToast('State: Validating biometric key...', 'sync');
+      }
+    }
+  </script>
+</body></html>

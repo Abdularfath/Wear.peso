@@ -1,0 +1,79 @@
+import { useState, useEffect } from 'react';
+import { db } from '../firebase';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
+
+const getTimeString = (date) => {
+    return new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: 'numeric',
+        hour12: true
+    }).format(date);
+};
+
+export const useAdminAlerts = () => {
+    const [alerts, setAlerts] = useState([]);
+    
+    useEffect(() => {
+        let currentAlerts = {
+            orders: [],
+            products: []
+        };
+        
+        const updateAlerts = () => {
+            const merged = [...currentAlerts.orders, ...currentAlerts.products];
+            merged.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            setAlerts(merged);
+        };
+
+        // Listen for pending orders
+        const ordersQuery = query(collection(db, 'orders'), where('status', '==', 'pending'));
+        const unsubscribeOrders = onSnapshot(ordersQuery, (snapshot) => {
+            const orderAlerts = snapshot.docs.map(doc => {
+                const data = doc.data();
+                const date = new Date(data.createdAt || Date.now());
+                
+                return {
+                    id: `order-${doc.id}`,
+                    type: 'order',
+                    title: 'New Pending Order',
+                    message: `Order #${doc.id.slice(-5).toUpperCase()} requires fulfillment.`,
+                    timestamp: date.toISOString(),
+                    time: getTimeString(date)
+                };
+            });
+            currentAlerts.orders = orderAlerts;
+            updateAlerts();
+        });
+
+        // Listen for all products to filter low stock locally
+        const productsQuery = collection(db, 'products');
+        const unsubscribeProducts = onSnapshot(productsQuery, (snapshot) => {
+            const productAlerts = [];
+            snapshot.docs.forEach(doc => {
+                const data = doc.data();
+                const threshold = parseInt(data.minimumStockAlert) || 5;
+                if (data.status !== 'inactive' && data.stock <= threshold) {
+                    const date = new Date(data.updatedAt || Date.now());
+                    
+                    productAlerts.push({
+                        id: `product-${doc.id}`,
+                        type: 'stock',
+                        title: data.stock === 0 ? 'Out of Stock' : 'Low Stock Alert',
+                        message: `${data.name} has ${data.stock} units remaining.`,
+                        timestamp: date.toISOString(),
+                        time: getTimeString(date)
+                    });
+                }
+            });
+            currentAlerts.products = productAlerts;
+            updateAlerts();
+        });
+
+        return () => {
+            unsubscribeOrders();
+            unsubscribeProducts();
+        };
+    }, []);
+
+    return alerts;
+};

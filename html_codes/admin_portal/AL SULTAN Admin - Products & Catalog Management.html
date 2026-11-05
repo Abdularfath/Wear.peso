@@ -1,0 +1,625 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=Manrope:wght@300;400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "burgundy-royal": "#58111A",
+            "burgundy-deep": "#420A11",
+            "burgundy-dark": "#4A0E17",
+            "gold-antique": "#D4AF37",
+            "gold-burnished": "#C5A059",
+            "gold-radiant": "#E5C158",
+            "cream-alabaster": "#FAF7F2",
+            "cream-parchment": "#F4EFEB",
+            "charcoal-noir": "#1A1414",
+            "charcoal-espresso": "#2D2424",
+            "charcoal-muted": "#6B5E5E",
+            "gold-border": "rgba(212, 175, 55, 0.28)",
+            "gold-fill-soft": "rgba(212, 175, 55, 0.08)",
+            "surface": "#FCF9F4",
+            "surface-container": "#F0EDE9",
+            "surface-container-low": "#F6F3EE",
+            "surface-container-lowest": "#FFFFFF"
+          },
+          fontFamily: {
+            serif: ["EB Garamond", "Playfair Display", "serif"],
+            display: ["Playfair Display", "EB Garamond", "serif"],
+            sans: ["Manrope", "sans-serif"],
+            mono: ["Plus Jakarta Sans", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #FCF9F4;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    }
+    ::-webkit-scrollbar { display: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#FCF9F4] text-[#1A1414] font-sans antialiased min-h-screen flex flex-col selection:bg-[#58111A] selection:text-[#FAF7F2]">
+<!-- Top Imperial Notice Ribbon -->
+<div class="w-full bg-[#420A11] px-4 py-2 flex items-center justify-center gap-2 border-b border-[#D4AF37]/25 z-50">
+<span class="w-1.5 h-1.5 rounded-full bg-[#E5C158] animate-pulse"></span>
+<p class="font-sans text-[10px] tracking-widest text-[#E5C158] uppercase font-semibold">
+      Imperial Operations Console <span class="mx-1 text-[#C5A059]/60">•</span> Live Catalog Telemetry
+    </p>
+</div>
+<!-- Header matching customer flagship aesthetic -->
+<header class="sticky top-0 z-40 bg-[#FAF7F2]/90 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-[0_2px_12px_rgba(45,36,36,0.03)]">
+<div class="h-16 px-4 flex items-center justify-between">
+<!-- Royal Brand Mark -->
+<div class="flex items-center gap-2.5">
+<div class="relative w-8 h-8 rounded border border-[#D4AF37]/40 bg-[#420A11] p-0.5 flex items-center justify-center shadow-sm">
+<img alt="Al Sultan Logo" class="h-full w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDR1ND_6HJJ_nCSJKxKBVaOJK6vtG03jvE8yZ5fl2sPpZbGY7hVwyP8ZjXi49Rm5dLxscbZUpmx4_meCX5e3AVc7vRLSwIji7byKpQHfcwDWecxlrFvgRyX_c8K21Z_Ni-SRwg2HmoVHTdDHk73pnX9e08Iv6y1Jz5Q7aZ1_HhXkBNaJSHW3mJ5kJ8ljZ11IL2mGsOQXqKUyHszbO3fOtqXD8tyQw448y3bZSQdDlpHiUWYfcQrPS-dS49bemgX-XgdIYc">
+</div>
+<div class="flex flex-col text-left">
+<span class="font-serif text-base tracking-tight text-[#58111A] leading-none font-bold">AL SULTAN</span>
+<span class="font-sans text-[9px] text-[#C5A059] tracking-widest uppercase mt-0.5 font-semibold">السلطان • DUBAI</span>
+</div>
+</div>
+<!-- Action Icons -->
+<div class="flex items-center gap-2">
+<button aria-label="Notifications" class="w-9 h-9 relative flex items-center justify-center text-[#2D2424] hover:text-[#58111A] rounded-full hover:bg-[#F4EFEB] transition-colors">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D4AF37] ring-2 ring-[#FAF7F2]"></span>
+</button>
+<div class="h-6 w-[1px] bg-[#D4AF37]/30 mx-0.5"></div>
+<div class="flex items-center gap-1.5 pl-1">
+<div class="w-8 h-8 rounded-full bg-[#58111A] border border-[#D4AF37]/50 flex items-center justify-center text-[#E5C158] shadow-sm font-serif font-bold text-xs">
+            SA
+          </div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="flex-1 flex flex-col w-full max-w-md mx-auto px-4 pt-4 pb-28 gap-4">
+<!-- Eyebrow & Hero Header Section -->
+<section class="flex flex-col gap-1 pt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 bg-[#F4EFEB] px-2.5 py-1 rounded-full border border-[#D4AF37]/30 shadow-sm">
+<span class="material-symbols-outlined text-[#C5A059] text-[14px]">workspace_premium</span>
+<span class="font-sans text-[9px] text-[#58111A] uppercase tracking-widest font-bold">IMPERIAL CATALOGUE</span>
+</div>
+<span class="font-serif text-[#C5A059] text-xs font-medium tracking-wide">إدارة المنتجات</span>
+</div>
+<div class="flex items-center justify-between gap-2 mt-2">
+<div class="flex items-center gap-2">
+<h1 class="font-serif text-2xl text-[#58111A] font-semibold leading-none tracking-tight">Products Master</h1>
+<span class="px-2 py-0.5 rounded-full bg-[#F4EFEB] text-[#58111A] border border-[#D4AF37]/40 font-sans text-[9px] uppercase tracking-widest font-bold">
+            GCC CATALOG
+          </span>
+</div>
+</div>
+<!-- Stats Summary & Primary CTA -->
+<div class="flex items-center justify-between gap-2 mt-1">
+<div class="flex items-center gap-1.5 text-xs text-[#6B5E5E]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#C5A059]"></span>
+<span class="font-medium text-[#1A1414]">48 Total Products</span>
+<span class="text-[#D4AF37]/60">•</span>
+<span class="text-[#ba1a1a] font-semibold flex items-center gap-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#ba1a1a] animate-pulse"></span>
+            3 Low Stock
+          </span>
+</div>
+<button class="bg-[#4a0e17] text-white px-4 py-2.5 rounded-lg shadow-sm hover:bg-[#3d0b13] flex items-center gap-2 font-serif tracking-wide text-xs uppercase active:scale-95 transition-all shrink-0" onclick="toggleDemoState('normal')">
+<span class="material-symbols-outlined text-[16px] text-[#E5C158]">add</span>
+<span>+ Add Product</span>
+</button>
+</div>
+</section>
+<!-- Interactive Demo Bar (View state switcher) -->
+<div class="flex items-center justify-between gap-1 p-1 bg-[#F4EFEB] border border-[#D4AF37]/20 rounded-lg text-[10px]">
+<div class="flex items-center gap-1 px-1.5 text-[#6B5E5E] font-sans font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px] text-[#C5A059]">tune</span>
+<span>VIEW:</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-[#58111A] text-[#FAF7F2] font-semibold shadow-xs transition-all" id="btn-demo-normal" onclick="toggleDemoState('normal')">Normal (4)</button>
+<button class="px-2 py-1 rounded bg-white text-[#6B5E5E] hover:text-[#58111A] border border-[#e8e2d8] transition-all" id="btn-demo-empty-search" onclick="toggleDemoState('no-results')">No Match</button>
+<button class="px-2 py-1 rounded bg-white text-[#6B5E5E] hover:text-[#58111A] border border-[#e8e2d8] transition-all" id="btn-demo-empty-catalog" onclick="toggleDemoState('empty')">Empty Vault</button>
+</div>
+</div>
+<!-- Luxury Search & Refine Row -->
+<div class="flex items-center gap-2">
+<!-- Search Input -->
+<div class="relative flex-1 bg-white border border-[#e8e2d8] focus-within:border-[#D4AF37] rounded-xl px-3 py-2 flex items-center gap-2 shadow-sm transition-all">
+<span class="material-symbols-outlined text-[#C5A059] text-[18px]">search</span>
+<input class="w-full bg-transparent border-none p-0 text-xs text-[#1A1414] placeholder:text-[#6B5E5E]/70 focus:outline-none focus:ring-0 font-sans" id="productSearchInput" placeholder="Search title or SKU (e.g. HON-001)..." type="text">
+<button class="hidden text-[#6B5E5E] hover:text-[#1A1414] p-0.5" id="clearSearchBtn" onclick="clearSearch()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Filter Drawer Trigger Button with Badge -->
+<button class="h-10 px-3 rounded-xl bg-white border border-[#e8e2d8] hover:border-[#D4AF37] text-[#58111A] flex items-center gap-1.5 shadow-sm active:scale-95 transition-all shrink-0" onclick="openFilterSheet()">
+<span class="material-symbols-outlined text-[#C5A059] text-[18px]">tune</span>
+<span class="font-sans text-xs font-semibold">Filter</span>
+<span class="w-4 h-4 rounded-full bg-[#58111A] text-[#FAF7F2] text-[9px] font-bold flex items-center justify-center">2</span>
+</button>
+</div>
+<!-- Horizontal Category Scroll Chips matching Customer Store Reference -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar pt-0.5">
+<button class="px-3.5 py-1.5 rounded-full bg-[#4a0e17] text-white font-sans text-xs font-semibold whitespace-nowrap shadow-sm">
+        All (48)
+      </button>
+<button class="px-3.5 py-1.5 rounded-full bg-white border border-[#dfd7ca] text-[#2b2520] font-sans text-xs whitespace-nowrap hover:border-[#D4AF37] transition-colors shadow-xs">
+        Honey (18)
+      </button>
+<button class="px-3.5 py-1.5 rounded-full bg-white border border-[#dfd7ca] text-[#2b2520] font-sans text-xs whitespace-nowrap hover:border-[#D4AF37] transition-colors shadow-xs">
+        Granola (9)
+      </button>
+<button class="px-3.5 py-1.5 rounded-full bg-white border border-[#dfd7ca] text-[#2b2520] font-sans text-xs whitespace-nowrap hover:border-[#D4AF37] transition-colors shadow-xs">
+        Dates &amp; Sweets (14)
+      </button>
+<button class="px-3.5 py-1.5 rounded-full bg-white border border-[#dfd7ca] text-[#2b2520] font-sans text-xs whitespace-nowrap hover:border-[#D4AF37] transition-colors shadow-xs">
+        Gift Coffrets (7)
+      </button>
+</div>
+<!-- Product List Cards (Card Layout matching Customer Catalog Card Quality) -->
+<div class="flex flex-col gap-3.5" id="productListContainer">
+<!-- Product Card 1: Organic Raw Honey -->
+<article class="bg-white border border-[#e8e2d8] hover:border-[#D4AF37]/50 rounded-xl p-4 shadow-sm space-y-3 transition-all relative group">
+<div class="flex items-start gap-3.5">
+<!-- Thumbnail with Subtle Gold Border and Weight Badge -->
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-[#D4AF37]/35 bg-[#FAF7F2] shadow-xs">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Luxurious golden jar of Organic Raw Sidr Honey with embossed gold royal crest packaging" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXDsC90SNdkM8M0_M2JUEBra54kAAvcYhpON-30412eR4XvZgQL7-nIV5M6tjdwB8Mt-wsGbn3RhIy4jzAFm_IzYf0YFVrKjq0-4-pAt4rw3h8wOs8tnDMWvd-nK4AmmdV6oRPKljWnuhBhsyoccwqyF70yj4xtzu2Ef7GY359OeD3nVSj3j_SrYK6ghkEyKAMnX0v8WaFMMlENXa5OH2PPTUPAIpcGGKD9WMz9OA_m-2l--iNMNsLQQ">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#420A11]/90 backdrop-blur-sm text-[#E5C158] font-sans text-[8px] tracking-wider uppercase font-semibold">500g</span>
+</div>
+<!-- Product Details -->
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between gap-1">
+<span class="text-[11px] font-mono tracking-wider text-[#8c7355] font-semibold uppercase">HON-001 • HONEY</span>
+<!-- Status indicator pill: Active -->
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-sans text-[9px] font-semibold tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Active
+              </span>
+</div>
+<h2 class="font-serif text-[#58111A] font-semibold text-[17px] leading-tight mt-1 truncate">Organic Raw Honey (500g)</h2>
+<p class="font-serif text-xs text-[#C5A059] leading-snug">عسل سدر طبيعي خالص معتمد</p>
+<div class="flex items-baseline gap-2 mt-1.5">
+<span class="font-serif text-lg font-bold text-[#1A1414] leading-none">₹499</span>
+<span class="font-sans text-xs text-[#6B5E5E]/60 line-through">₹599</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1.5 text-xs text-[#6B5E5E]">
+<span class="material-symbols-outlined text-[15px] text-emerald-700">warehouse</span>
+<span><strong class="text-[#1A1414] font-semibold">24 units</strong> in stock</span>
+<span class="text-[#C5A059]/70">•</span>
+<span class="text-[11px] text-[#6B5E5E] font-medium">Warehouse Dubai-1</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons Row -->
+<div class="flex items-center justify-between pt-2.5 border-t border-[#F4EFEB] bg-[#FAF7F2]/60 px-3 py-1.5 rounded-lg">
+<div class="flex items-center gap-1.5 text-[10px] font-sans text-[#6B5E5E]">
+<span class="material-symbols-outlined text-[14px] text-[#C5A059]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span>Tested Pure • 18°C Controlled</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#ba1a1a] hover:bg-[#ffdad6]/50 transition-colors" onclick="showDeleteModal('Organic Raw Honey (500g)', 'HON-001')" title="Delete Product">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#58111A] hover:bg-[#F4EFEB] transition-colors" title="Edit Product">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B5E5E] hover:bg-[#F4EFEB] transition-colors" onclick="toggleActionMenu(this)" title="Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product Card 2: Almond Honey Granola (Low Stock) -->
+<article class="bg-white border border-[#e8e2d8] hover:border-[#D4AF37]/50 rounded-xl p-4 shadow-sm space-y-3 transition-all relative group">
+<div class="flex items-start gap-3.5">
+<!-- Thumbnail with Weight Badge -->
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-[#D4AF37]/35 bg-[#FAF7F2] shadow-xs">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Artisanal glass jar filled with crunchy golden almond granola drizzled with dark wild honey" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQAtJyvEcZnNL6yIwe4YkwcO8tClHUC5n94rtVH9Ag7UJOSiva2r0JDBEuIQNng-UDBzAEHNiw4B57inXayutLT24ibpL38hnI-vZ3svOHJk9t-sEd79e69KFsjEseiLra-6oopzSmyo7U0bpmgpKfr1-K4O2V4ZEDVkkRqGjAQls5K24A2OZwmvBdl3uOLVHZlDMKh_i1YoxwGOnHpJYBCU8PMHCRbLA0AoZb8ChPG4OWQdfmlGxi6g">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#420A11]/90 backdrop-blur-sm text-[#E5C158] font-sans text-[8px] tracking-wider uppercase font-semibold">350g</span>
+</div>
+<!-- Product Details -->
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between gap-1">
+<span class="text-[11px] font-mono tracking-wider text-[#8c7355] font-semibold uppercase">GRA-014 • GRANOLA</span>
+<!-- Status indicator pill: Low Stock -->
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-sans text-[9px] font-semibold tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span> Low Stock
+              </span>
+</div>
+<h2 class="font-serif text-[#58111A] font-semibold text-[17px] leading-tight mt-1 truncate">Almond Honey Granola</h2>
+<p class="font-serif text-xs text-[#C5A059] leading-snug">جرانولا مقرمشة بالعسل واللوز المحمص</p>
+<div class="flex items-baseline gap-2 mt-1.5">
+<span class="font-serif text-lg font-bold text-[#1A1414] leading-none">₹349</span>
+<span class="font-sans text-xs text-[#6B5E5E]/60 line-through">₹399</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1.5 text-xs text-[#ba1a1a]">
+<span class="material-symbols-outlined text-[15px] text-[#ba1a1a]">priority_high</span>
+<span><strong class="font-bold">6 units left</strong> (Re-order suggested)</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons Row -->
+<div class="flex items-center justify-between pt-2.5 border-t border-[#F4EFEB] bg-amber-50/40 px-3 py-1.5 rounded-lg">
+<div class="flex items-center gap-1.5 text-[10px] font-sans text-[#77282f]">
+<span class="material-symbols-outlined text-[14px] text-[#C5A059]">local_shipping</span>
+<span>Supplier ETA: 48h (Dubai Central)</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#ba1a1a] hover:bg-[#ffdad6]/50 transition-colors" onclick="showDeleteModal('Almond Honey Granola', 'GRA-014')" title="Delete Product">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#58111A] hover:bg-[#F4EFEB] transition-colors" title="Edit Product">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B5E5E] hover:bg-[#F4EFEB] transition-colors" onclick="toggleActionMenu(this)" title="Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product Card 3: Royal Sidr Mountain Nectar (VIP Reserve) -->
+<article class="bg-white border border-[#e8e2d8] hover:border-[#D4AF37]/50 rounded-xl p-4 shadow-sm space-y-3 transition-all relative group">
+<div class="flex items-start gap-3.5">
+<!-- Thumbnail with VIP Badge -->
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-[#D4AF37]/50 bg-[#FAF7F2] shadow-xs">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Crystal decanter bottle of Royal Sidr mountain nectar honey" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArplOhDBaXG0HztDU7g3Zx7DqawTO6AxJkcDBdij1hi_1Wb_DlJihKrHNQqf0bBCULrGsGLsX351LUt_nAJMJPPeoauNAbKFguOVCDm1fl9CLq4QuiysApIKhbEjfYCqqIKuxjyGkaMguxhHp4n0pC8lhwrml8SQTiLP5VgLcJ0zrekQ9LXnL82LltoFvFtpq_fc14m4KohbKNR6tqUmHw8PLJf08w7IWbNMZbW1u4auXNibDMXJBXKQ">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#D4AF37] text-[#1A1414] font-sans text-[8px] tracking-wider uppercase font-bold shadow-xs">VIP RESERVE</span>
+</div>
+<!-- Product Details -->
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between gap-1">
+<span class="text-[11px] font-mono tracking-wider text-[#8c7355] font-semibold uppercase">SDR-088 • HONEY</span>
+<!-- Status indicator pill: Active -->
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-sans text-[9px] font-semibold tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Active
+              </span>
+</div>
+<h2 class="font-serif text-[#58111A] font-semibold text-[17px] leading-tight mt-1 truncate">Royal Sidr Mountain Nectar</h2>
+<p class="font-serif text-xs text-[#C5A059] leading-snug">رحيق السدر الملكي الجبلي الحضرمي</p>
+<div class="flex items-baseline gap-2 mt-1.5">
+<span class="font-serif text-lg font-bold text-[#1A1414] leading-none">₹1,250</span>
+<span class="font-sans text-[9px] uppercase tracking-widest text-[#C5A059] font-bold">SOVEREIGN GRADE</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1.5 text-xs text-[#6B5E5E]">
+<span class="material-symbols-outlined text-[15px] text-emerald-700">lock</span>
+<span><strong class="text-[#1A1414] font-semibold">18 units</strong> in stock</span>
+<span class="text-[#C5A059]/70">•</span>
+<span class="text-[11px] text-[#6B5E5E] font-medium">Cold Vault A</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons Row -->
+<div class="flex items-center justify-between pt-2.5 border-t border-[#F4EFEB] bg-[#FAF7F2]/60 px-3 py-1.5 rounded-lg">
+<div class="flex items-center gap-1.5 text-[10px] font-sans text-[#6B5E5E]">
+<span class="material-symbols-outlined text-[14px] text-[#C5A059]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span>Hadramaut Origin • Pure Monofloral</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#ba1a1a] hover:bg-[#ffdad6]/50 transition-colors" onclick="showDeleteModal('Royal Sidr Mountain Nectar', 'SDR-088')" title="Delete Product">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#58111A] hover:bg-[#F4EFEB] transition-colors" title="Edit Product">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B5E5E] hover:bg-[#F4EFEB] transition-colors" onclick="toggleActionMenu(this)" title="Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product Card 4: Damascus Walnut Baklava Box (Inactive / Out of Stock) -->
+<article class="bg-white/85 border border-[#e8e2d8] rounded-xl p-4 shadow-sm space-y-3 transition-all relative group opacity-90">
+<div class="flex items-start gap-3.5">
+<!-- Thumbnail with Dim Filter & Weight Badge -->
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-[#dfd7ca] bg-[#FAF7F2] grayscale-[35%] shadow-xs">
+<img class="w-full h-full object-cover" data-alt="Traditional luxury royal pastry gift box containing golden crispy layered walnut and pistachio baklava" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmjrQp0i2-6LwHQpPk3GOKWYigo_TDP4bOFWhQfqzXCvj7FUMXD6Y4ao07lHagmercEVqq9GgvoWeUCFEpieSEWlKydO1-aBEku6SYNMpL7a-bxEEwp_XujP_b6o9XZkytG_AAHIxft5GLQQKhJuveLYf8FcjdAqpw2B2lr_f3BexRhuiA8fHjYFtBoA4AbvK3UJt6hXkx7rDqsnAwVG05SYxa076LLdNM7iD_QKjtBklG-DlewYw3iA">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#2D2424]/90 backdrop-blur-sm text-white font-sans text-[8px] tracking-wider uppercase font-semibold">1000g</span>
+</div>
+<!-- Product Details -->
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between gap-1">
+<span class="text-[11px] font-mono tracking-wider text-[#8c7355] font-semibold uppercase">BKL-003 • SWEETS</span>
+<!-- Status indicator pill: Inactive / Out of Stock -->
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 font-sans text-[9px] font-semibold tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-[#ba1a1a]"></span> Inactive
+              </span>
+</div>
+<h2 class="font-serif text-[#1A1414] font-semibold text-[17px] leading-tight mt-1 truncate">Damascus Walnut Baklava Box</h2>
+<p class="font-serif text-xs text-[#C5A059] leading-snug">بقلاوة شامية فاخرة بالجوز والفستق الحلبي</p>
+<div class="flex items-baseline gap-2 mt-1.5">
+<span class="font-serif text-lg font-bold text-[#1A1414] leading-none">₹850</span>
+<span class="font-sans text-[11px] text-[#6B5E5E]">Per Imperial Carton</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1.5 text-xs text-[#ba1a1a]">
+<span class="material-symbols-outlined text-[15px] text-[#ba1a1a]">block</span>
+<span><strong class="font-bold">0 in stock</strong> (Out of Stock)</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons Row -->
+<div class="flex items-center justify-between pt-2.5 border-t border-[#F4EFEB] bg-[#FAF7F2]/60 px-3 py-1.5 rounded-lg">
+<div class="flex items-center gap-1.5 text-[10px] font-sans text-[#6B5E5E]">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>Batch baking re-launch Nov 10</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#ba1a1a] hover:bg-[#ffdad6]/50 transition-colors" onclick="showDeleteModal('Damascus Walnut Baklava Box', 'BKL-003')" title="Delete Product">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#58111A] hover:bg-[#F4EFEB] transition-colors" title="Edit Product">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B5E5E] hover:bg-[#F4EFEB] transition-colors" onclick="toggleActionMenu(this)" title="Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+<!-- Empty State: No Search Results Container -->
+<div class="hidden flex-col items-center justify-center p-8 bg-white border border-[#e8e2d8] rounded-xl shadow-sm text-center" id="noResultsState">
+<div class="w-14 h-14 rounded-full bg-[#FAF7F2] border border-[#D4AF37]/30 flex items-center justify-center text-[#58111A] mb-3">
+<span class="material-symbols-outlined text-[28px] text-[#C5A059]">manage_search</span>
+</div>
+<h3 class="font-serif text-lg text-[#58111A] font-semibold">No Confections Found</h3>
+<p class="font-sans text-xs text-[#6B5E5E] max-w-xs mt-1 leading-relaxed">
+        We could not find any products matching your query or active criteria.
+      </p>
+<button class="mt-4 px-4 py-2 bg-[#4a0e17] text-[#FAF7F2] font-serif text-xs uppercase tracking-wider rounded-lg shadow-sm hover:bg-[#3d0b13] transition-all" onclick="clearSearch()">
+        Reset All Filters
+      </button>
+</div>
+<!-- Empty State: Empty Catalog Container -->
+<div class="hidden flex-col items-center justify-center p-8 bg-white border border-[#e8e2d8] rounded-xl shadow-sm text-center" id="emptyCatalogState">
+<div class="w-14 h-14 rounded-full bg-[#FAF7F2] border border-[#D4AF37]/30 flex items-center justify-center text-[#58111A] mb-3">
+<span class="material-symbols-outlined text-[28px] text-[#C5A059]">inventory_2</span>
+</div>
+<h3 class="font-serif text-lg text-[#58111A] font-semibold">Empty Royal Inventory</h3>
+<p class="font-sans text-xs text-[#6B5E5E] max-w-xs mt-1 leading-relaxed">
+        Your back-office vault has no registered items. Add your first signature honey or confection.
+      </p>
+<button class="mt-4 px-5 py-2.5 bg-[#D4AF37] text-[#1A1414] font-serif text-xs uppercase font-bold tracking-wider rounded-lg shadow-sm active:scale-95 transition-transform" onclick="toggleDemoState('normal')">
+        + Register First Product
+      </button>
+</div>
+</main>
+<!-- Filter Bottom Sheet Drawer Modal -->
+<div class="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-xs transition-opacity duration-300 opacity-0 pointer-events-none" id="filterBottomSheet">
+<div class="flex-1 w-full" onclick="closeFilterSheet()"></div>
+<div class="w-full max-h-[85vh] overflow-y-auto bg-[#FAF7F2] rounded-t-2xl shadow-2xl border-t border-[#D4AF37]/30 p-5 flex flex-col gap-4 transition-transform duration-300 translate-y-full" id="filterSheetContent">
+<!-- Drawer Handle & Header -->
+<div class="flex flex-col gap-1">
+<div class="w-12 h-1 bg-[#D4AF37]/40 rounded-full mx-auto mb-2"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#C5A059] text-[20px]">tune</span>
+<h3 class="font-serif text-lg text-[#58111A] font-semibold">Filter Vault Inventory</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-white border border-[#e8e2d8] flex items-center justify-center text-[#6B5E5E] hover:text-[#1A1414]" onclick="closeFilterSheet()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Section: Product Category -->
+<div class="flex flex-col gap-2 pt-1">
+<label class="font-sans text-[10px] uppercase tracking-widest text-[#8c7355] font-bold">Product Category</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 px-3 rounded-lg bg-[#4a0e17] text-white font-sans text-xs text-left flex items-center justify-between font-semibold shadow-xs">
+<span>All Categories</span>
+<span class="material-symbols-outlined text-[16px] text-[#E5C158]">check</span>
+</button>
+<button class="py-2 px-3 rounded-lg bg-white border border-[#e8e2d8] text-[#1A1414] font-sans text-xs text-left hover:border-[#D4AF37]">
+            Honey Blends
+          </button>
+<button class="py-2 px-3 rounded-lg bg-white border border-[#e8e2d8] text-[#1A1414] font-sans text-xs text-left hover:border-[#D4AF37]">
+            Granola &amp; Oats
+          </button>
+<button class="py-2 px-3 rounded-lg bg-white border border-[#e8e2d8] text-[#1A1414] font-sans text-xs text-left hover:border-[#D4AF37]">
+            Confections &amp; Baklava
+          </button>
+<button class="py-2 px-3 rounded-lg bg-white border border-[#e8e2d8] text-[#1A1414] font-sans text-xs text-left hover:border-[#D4AF37] col-span-2">
+            Royal Gifting Coffrets &amp; Hampers
+          </button>
+</div>
+</div>
+<!-- Section: Stock Inventory Status -->
+<div class="flex flex-col gap-2">
+<label class="font-sans text-[10px] uppercase tracking-widest text-[#8c7355] font-bold">Stock Inventory Status</label>
+<div class="flex flex-wrap gap-1.5">
+<button class="px-3 py-1.5 rounded-full bg-white border border-[#e8e2d8] text-[#1A1414] font-sans text-xs">All Levels</button>
+<button class="px-3 py-1.5 rounded-full bg-[#4a0e17] text-white font-sans text-xs font-semibold shadow-xs">In Stock (39)</button>
+<button class="px-3 py-1.5 rounded-full bg-white border border-[#e8e2d8] text-[#ba1a1a] font-sans text-xs">Low Stock (3)</button>
+<button class="px-3 py-1.5 rounded-full bg-white border border-[#e8e2d8] text-[#6B5E5E] font-sans text-xs">Out of Stock (6)</button>
+</div>
+</div>
+<!-- Section: Publication Lifecycle Status -->
+<div class="flex flex-col gap-2">
+<label class="font-sans text-[10px] uppercase tracking-widest text-[#8c7355] font-bold">Publication Lifecycle</label>
+<div class="grid grid-cols-3 gap-2">
+<button class="py-2 rounded-lg bg-white border border-[#e8e2d8] text-[#1A1414] font-sans text-xs text-center">All</button>
+<button class="py-2 rounded-lg bg-[#4a0e17] text-white font-sans text-xs font-semibold text-center shadow-xs">Active (42)</button>
+<button class="py-2 rounded-lg bg-white border border-[#e8e2d8] text-[#6B5E5E] font-sans text-xs text-center">Inactive (6)</button>
+</div>
+</div>
+<!-- Drawer Action Buttons -->
+<div class="flex items-center gap-2 pt-2 pb-safe">
+<button class="flex-1 py-2.5 bg-white border border-[#e8e2d8] text-[#1A1414] font-serif text-xs uppercase tracking-wider rounded-lg hover:border-[#D4AF37] transition-colors" onclick="closeFilterSheet()">
+          Clear Filters
+        </button>
+<button class="flex-1 py-2.5 bg-[#4a0e17] text-white font-serif text-xs uppercase tracking-wider font-semibold rounded-lg shadow-sm hover:bg-[#3d0b13] transition-all" onclick="closeFilterSheet()">
+          Apply Filters (2)
+        </button>
+</div>
+</div>
+</div>
+<!-- Safe Delete Confirmation Dialog Modal -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs transition-opacity duration-200 opacity-0 pointer-events-none p-4" id="deleteModal">
+<div class="w-full max-w-xs bg-[#FAF7F2] rounded-2xl p-5 border border-[#D4AF37]/30 shadow-2xl flex flex-col gap-3">
+<div class="w-11 h-11 rounded-full bg-rose-100 text-[#ba1a1a] flex items-center justify-center shrink-0 mx-auto">
+<span class="material-symbols-outlined text-[22px]">delete_forever</span>
+</div>
+<div class="flex flex-col gap-1 text-center">
+<h3 class="font-serif text-lg text-[#58111A] font-semibold">Delete Product?</h3>
+<p class="font-sans text-xs text-[#6B5E5E] leading-relaxed">
+          Are you sure you want to remove <span class="font-semibold text-[#1A1414]" id="deleteModalProductName">Organic Raw Honey (500g)</span> from the sovereign registry?
+        </p>
+<div class="p-2 bg-rose-50 border border-rose-200 rounded-lg text-[#ba1a1a] font-sans text-[10px] mt-1 flex items-center gap-1.5 text-left">
+<span class="material-symbols-outlined text-[14px] shrink-0">warning</span>
+<span>This action is immediate and cannot be undone.</span>
+</div>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<button class="flex-1 py-2 bg-white border border-[#e8e2d8] rounded-lg text-[#1A1414] font-serif text-xs uppercase tracking-wider hover:border-[#D4AF37]" onclick="closeDeleteModal()">
+          Cancel
+        </button>
+<button class="flex-1 py-2 bg-[#ba1a1a] text-white font-serif text-xs uppercase tracking-wider font-semibold rounded-lg shadow-sm active:scale-95 transition-transform" onclick="confirmDelete()">
+          Delete
+        </button>
+</div>
+</div>
+</div>
+<!-- Persistent 5-tab Bottom Navigation Bar matching Customer Store Navigation Style -->
+<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#FAF7F2]/95 backdrop-blur-xl border-t border-[#D4AF37]/25 shadow-[0_-2px_12px_rgba(45,36,36,0.06)]">
+<div class="flex items-center justify-around h-16 px-1 max-w-md mx-auto">
+<!-- Tab 1: Dashboard -->
+<a class="flex flex-col items-center justify-center gap-0.5 min-w-[58px] min-h-[44px] text-[#6B5E5E] hover:text-[#58111A] transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-sans text-[9px] uppercase tracking-wider">Dashboard</span>
+</a>
+<!-- Tab 2: Products (Active in royal burgundy and gold dot) -->
+<a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-w-[58px] min-h-[44px] text-[#58111A] transition-colors relative font-semibold" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span class="font-sans text-[9px] uppercase tracking-wider font-bold">Products</span>
+<!-- Gold indicator dot -->
+<span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] mt-0.5"></span>
+</a>
+<!-- Tab 3: Categories -->
+<a class="flex flex-col items-center justify-center gap-0.5 min-w-[58px] min-h-[44px] text-[#6B5E5E] hover:text-[#58111A] transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">category</span>
+<span class="font-sans text-[9px] uppercase tracking-wider">Categories</span>
+</a>
+<!-- Tab 4: Orders -->
+<a class="flex flex-col items-center justify-center gap-0.5 min-w-[58px] min-h-[44px] text-[#6B5E5E] hover:text-[#58111A] transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span class="font-sans text-[9px] uppercase tracking-wider">Orders</span>
+</a>
+<!-- Tab 5: Customers -->
+<a class="flex flex-col items-center justify-center gap-0.5 min-w-[58px] min-h-[44px] text-[#6B5E5E] hover:text-[#58111A] transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span class="font-sans text-[9px] uppercase tracking-wider">Customers</span>
+</a>
+</div>
+</nav>
+<!-- Interactive Scripts -->
+<script>
+    function openFilterSheet() {
+      const sheet = document.getElementById('filterBottomSheet');
+      const content = document.getElementById('filterSheetContent');
+      sheet.classList.remove('opacity-0', 'pointer-events-none');
+      content.classList.remove('translate-y-full');
+    }
+
+    function closeFilterSheet() {
+      const sheet = document.getElementById('filterBottomSheet');
+      const content = document.getElementById('filterSheetContent');
+      sheet.classList.add('opacity-0', 'pointer-events-none');
+      content.classList.add('translate-y-full');
+    }
+
+    function showDeleteModal(name, sku) {
+      const modal = document.getElementById('deleteModal');
+      const label = document.getElementById('deleteModalProductName');
+      label.textContent = `${name} (${sku})`;
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeDeleteModal() {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function confirmDelete() {
+      closeDeleteModal();
+    }
+
+    function toggleDemoState(state) {
+      const list = document.getElementById('productListContainer');
+      const noResults = document.getElementById('noResultsState');
+      const emptyCatalog = document.getElementById('emptyCatalogState');
+
+      const btnNormal = document.getElementById('btn-demo-normal');
+      const btnNoResults = document.getElementById('btn-demo-empty-search');
+      const btnEmpty = document.getElementById('btn-demo-empty-catalog');
+
+      // Reset button styles
+      [btnNormal, btnNoResults, btnEmpty].forEach(b => {
+        b.className = "px-2 py-1 rounded bg-white text-[#6B5E5E] hover:text-[#58111A] border border-[#e8e2d8] transition-all";
+      });
+
+      if (state === 'normal') {
+        list.classList.remove('hidden');
+        noResults.classList.add('hidden');
+        emptyCatalog.classList.add('hidden');
+        btnNormal.className = "px-2 py-1 rounded bg-[#58111A] text-[#FAF7F2] font-semibold shadow-xs transition-all";
+      } else if (state === 'no-results') {
+        list.classList.add('hidden');
+        noResults.classList.remove('hidden');
+        emptyCatalog.classList.add('hidden');
+        btnNoResults.className = "px-2 py-1 rounded bg-[#58111A] text-[#FAF7F2] font-semibold shadow-xs transition-all";
+      } else if (state === 'empty') {
+        list.classList.add('hidden');
+        noResults.classList.add('hidden');
+        emptyCatalog.classList.remove('hidden');
+        btnEmpty.className = "px-2 py-1 rounded bg-[#58111A] text-[#FAF7F2] font-semibold shadow-xs transition-all";
+      }
+    }
+
+    const searchInput = document.getElementById('productSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        if (e.target.value.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+          if (e.target.value.toLowerCase().includes('xyz')) {
+            toggleDemoState('no-results');
+          }
+        } else {
+          clearSearchBtn.classList.add('hidden');
+          toggleDemoState('normal');
+        }
+      });
+    }
+
+    function clearSearch() {
+      if (searchInput) {
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+      }
+      toggleDemoState('normal');
+    }
+
+    function toggleActionMenu(btn) {
+      btn.classList.add('scale-125');
+      setTimeout(() => btn.classList.remove('scale-125'), 150);
+    }
+  </script>
+</body></html>
