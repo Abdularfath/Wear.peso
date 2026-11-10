@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useProducts } from '../../hooks/useProducts';
+import { useCategories } from '../../hooks/useCategories';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useCoupons } from '../../hooks/useCoupons';
@@ -10,163 +11,12 @@ import ProductCard from '../../components/ProductCard';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { SECTION_RHYTHM_MAP, BUTTON_SHADOW_MAP, formatButtonText } from '../../config/store.config';
 
-const fallbackProducts = [
-  {
-    id: 'home-1',
-    name: "Royal Do'ani Sidr Honey",
-    arabicName: "عسل السدر دوعني الملكي",
-    price: 420,
-    category: "Honey",
-    floralSource: 'Sidr',
-    origin: "Wadi Do'an • Decanter 500g",
-    description: "Rich notes of dry butterscotch, amber resin, and mountain herbs. Extracted from ancient Sidr trees in Wadi Do'an.",
-    arabicDescription: "رحيق ملكي غني بنفحات الكراميل وعنبر الجبال، مستخرج من أشجار السدر المعمرة في وادي دوعن بحضرموت.",
-    badge: "bestseller",
-    stockStatus: "In Stock",
-    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAvpEqUrl0sHaa3alVAavez7_loYkF7PE7NRWOkKYFjKocAHGrYytSVRFgF7F23teZymrIn9XO4fB7T3wLjjbJIREh6Tg5InaBIRl1mNVF-aUSmXj0deQ8VMg0n3wtF1PPMYRdlfYQYB_tovjngn0hWf_QOp-YoZK8Bz5IAjCWMvYB29mNMmPdW48M6z6cnzxTAxLYqEyjZT4fAFN-6giV9ZELxl40uh5bNJQd6PHN8IScQBczkjjeNOg",
-    galleryImages: [
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBz2GvkmM4kdKO6HRLvDbEr9bN0up91DwYY7iLlS4GQcvObLqXcAmfKBtchR3KxxyZIV2pDdU7p9LzxvQulTSlLGcFumQd-cChf4LHtguyW6W78tZHG30P9SB950NlRWDI3sG8gjGDswHv0VhgUHjSRLog2gfk6WriAdHzVwF1k_Jc-Ow3gSP7xrqiHgYgrH8XgONTdelPijb3V4Gn6BHpro7PryTpKNYJBj_lkGBkqaWhV9_5ObcHKMQ",
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCIJ-xkHU13iTXAL7EmS_a58SsLjws2xFav1QXQaS2YWu_STlAzuGmytrKOTuTZPXMLwdIGC-RyGgoOo_y8QM5Ge00owAF_JRCU89fXwem0ROyIg7pBXvATvWBogj8syPYY9x1JOW0f41kNB1fiiIHu2vgqVbpu9crhvDtNun4StFpZFaN_cmXzS_4CkSV-A7tu72GPJrYO0uNjTc21qZ4bc-fyIhCyF9f72EeJ93SDqNb1sTYe3573Ug"
-    ],
-    isVip: true
-  },
-  {
-    id: 'home-2',
-    name: "Emirati Samar Nectar",
-    arabicName: "عسل السمر الإماراتي",
-    price: 280,
-    category: "Honey",
-    floralSource: 'Samar',
-    origin: "Hajar Mountains • 450g",
-    description: "Robust, smoky floral with deep mineral profile gathered by wild bees from the rugged ridges of the Hajar Range.",
-    arabicDescription: "عسل نقي داكن ذو طابع دخاني غني بالمعادن، جمعته النحل البرية من قمم سلسلة جبال الحجر الوعرة بدولة الإمارات.",
-    badge: "hot",
-    stockStatus: "In Stock",
-    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuDjOmhbrqZ2SumTvgWGmvocc3q9zsBYQ0bpHehobIUWIdcYNW01peftk-vHDoXMr3cmhvo6StS1lJA8uNKcVeOtSs7jgkBHFWYY6Fb_wv1Tb9jVt6LMFY_00dhLhc1qs9eAoOHrVjFE4t0hma1cIu3_oeqBi5mKZGgCKRcqmL2uBmjgYmNY6Fcc1sAM6edGHAgBj6gsH9841tK7yvlUXmlOzi2vkPG8mYgZB00Z1_JpTYQ9RX954knKHA",
-    galleryImages: [
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAN_VIBkOADKtuSaog5V1qT39_SSXw06aF3p-qaYMzSacl8FM6784luhcwX3n76z5sEeQtnlRN7WpHtGL3mgLu3kqh9dfeM8IWT8E6VXs1_IdCmLt5sPT1A9GlxKA1IrL4FTxQZt4KtyoiuT45OxZc8DQA1o3xePR1lGZSxiaGsLYh7KLo_4IyO_1QggvFdN2xc3kZuiz9BxVnDocmjJzNBwaGH7VisKMO3GW_Hl5-yTb3VHfE_cI_00g"
-    ],
-    isVip: false
-  },
-  {
-    id: 'home-3',
-    name: "White Mountain Honey",
-    arabicName: "عسل الجبل الأبيض",
-    price: 310,
-    category: "Honey",
-    floralSource: 'White',
-    origin: "Alpine Velvet • 500g",
-    description: "Silky whipped texture with delicate alpine flora and faint hints of vanilla blossom. Rare high-altitude harvest.",
-    arabicDescription: "قوام كريمي مخملي ناصع البياض مستخلص من زهور جبال قيرغيزستان المرتفعة، بنفحات الفانيليا والزهور النادرة.",
-    badge: "new",
-    stockStatus: "In Stock",
-    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuCkvwOpYye1euzKHF1CQmHWOrVVbg6EAmSxj0o8dc994NRyNwE83KUsf0fuivbnSYuhLYPVFPU11bVCZyWF8aVJX68Llq9btYjQwiFrwlf4MZFlEn_gyUY8yLefcc8AS2oNQd9Dd4jiNGQ4bGRbEh9tK-oAqpH3IFaBvw9_NH1-iJKIYKVBlAMqs4bDrvgJfouY4UnerYzoGCIcsSBYudZtCqk7MhqsC5YfNE5zBXu1JKIo-NolN9qEeg",
-    galleryImages: [
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBheDpRotK77Qi68fz8_2RO6XGMZ9rl1z7GusIvDbY5cFyBdlf7SOzxmjZGKnjrEdbXCTvr1e0t906FKejzmRZndWlAR4Extra2S8eDacSrg0MbtKLLKFgJ4mFNWxmUKDNB5RzbT36f9PeN7d62WTGQHNA8UPFvycpJWVT71ooV3hgTzP5WxQ2i4c6uuksZUR0BdVyAjowhXgQnJY69V2ahzkatNl_QKJIklkX_zBYr-Wql7X_wBEqSSg"
-    ],
-    isVip: true
-  },
-  {
-    id: 'home-4',
-    name: "Imperial Honey & Stuffed Dates Hamper",
-    arabicName: "سلة العسل والتمر الفاخرة",
-    price: 650,
-    category: "Gift Coffrets",
-    floralSource: null,
-    origin: "Imperial Boxed Set",
-    description: "Curated duo featuring our Sidr honey flacon paired with hand-stuffed Saudi Medjool dates with roasted pistachios and orange peel.",
-    arabicDescription: "تشكيلة ملكية فاخرة تجمع بين دورق عسل السدر الصافي وأجود تمور المجدول المحشوة بالفستق الحلبي وقشور البرتقال المعسلة.",
-    badge: "bestseller",
-    stockStatus: "In Stock",
-    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuCi1uqtzLkhzEXLTYTaBNJFTazDqmSy9gO7K4ahIAHd1bgqqJeMLoLsvoGUJUhhgQkqQKOkFw8GUM98kS9SZ4h20lF2Xg3eTy3TJymrj8aGTp9yCQZO7eQzl5_tqPvkO6auIFwcje7gF86j8P29p0d3RnyQwRRSNwCFOxwPXjgrtZT1fTqzM_eWmx_B9ZNUF8lsM0sqqh6UR0Jftg0BPzKLpSECZYpNVSZyRdRshcgmfVmtfP1QSvOmfw",
-    galleryImages: [
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCIJ-xkHU13iTXAL7EmS_a58SsLjws2xFav1QXQaS2YWu_STlAzuGmytrKOTuTZPXMLwdIGC-RyGgoOo_y8QM5Ge00owAF_JRCU89fXwem0ROyIg7pBXvATvWBogj8syPYY9x1JOW0f41kNB1fiiIHu2vgqVbpu9crhvDtNun4StFpZFaN_cmXzS_4CkSV-A7tu72GPJrYO0uNjTc21qZ4bc-fyIhCyF9f72EeJ93SDqNb1sTYe3573Ug"
-    ],
-    isVip: true
-  },
-  {
-    id: 'home-5',
-    name: "Crystal Virgin Honeycomb Dish",
-    arabicName: "طبق قرص العسل البلوري",
-    price: 240,
-    category: "Honey",
-    floralSource: 'Comb',
-    origin: "Fresh Cut Raw Comb • 350g",
-    description: "Intact pristine beeswax comb filled with raw unprocessed nectar inside a keepsake gold-trimmed crystal server.",
-    arabicDescription: "قرص شمع عسل طبيعي خام ومقطوع طازجاً، يقدم داخل طبق كريستالي فاخر بحواف مذهبة مخصص للضيافة الرفيعة.",
-    badge: "sale",
-    stockStatus: "In Stock",
-    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuBz2GvkmM4kdKO6HRLvDbEr9bN0up91DwYY7iLlS4GQcvObLqXcAmfKBtchR3KxxyZIV2pDdU7p9LzxvQulTSlLGcFumQd-cChf4LHtguyW6W78tZHG30P9SB950NlRWDI3sG8gjGDswHv0VhgUHjSRLog2gfk6WriAdHzVwF1k_Jc-Ow3gSP7xrqiHgYgrH8XgONTdelPijb3V4Gn6BHpro7PryTpKNYJBj_lkGBkqaWhV9_5ObcHKMQ",
-    galleryImages: [
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAvpEqUrl0sHaa3alVAavez7_loYkF7PE7NRWOkKYFjKocAHGrYytSVRFgF7F23teZymrIn9XO4fB7T3wLjjbJIREh6Tg5InaBIRl1mNVF-aUSmXj0deQ8VMg0n3wtF1PPMYRdlfYQYB_tovjngn0hWf_QOp-YoZK8Bz5IAjCWMvYB29mNMmPdW48M6z6cnzxTAxLYqEyjZT4fAFN-6giV9ZELxl40uh5bNJQd6PHN8IScQBczkjjeNOg"
-    ],
-    isVip: false
-  },
-  {
-    id: 'home-6',
-    name: "Black Seed Molasses Nectar",
-    arabicName: "رحيق حبة البركة المركز",
-    price: 350,
-    category: "Honey",
-    floralSource: 'Black Seed',
-    origin: "Glass Flacon • 400g",
-    description: "Habbatus Sauda infusion with deep warming spice and wellness restorative notes, revered in Arabic folk medicine.",
-    arabicDescription: "مستخلص رحيق حبة البركة السوداء الطبيعي ذو الخواص العلاجية والوقائية العريقة، يمنح الجسم النشاط والمناعة.",
-    badge: "hot",
-    stockStatus: "In Stock",
-    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAN_VIBkOADKtuSaog5V1qT39_SSXw06aF3p-qaYMzSacl8FM6784luhcwX3n76z5sEeQtnlRN7WpHtGL3mgLu3kqh9dfeM8IWT8E6VXs1_IdCmLt5sPT1A9GlxKA1IrL4FTxQZt4KtyoiuT45OxZc8DQA1o3xePR1lGZSxiaGsLYh7KLo_4IyO_1QggvFdN2xc3kZuiz9BxVnDocmjJzNBwaGH7VisKMO3GW_Hl5-yTb3VHfE_cI_00g",
-    galleryImages: [
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuDjOmhbrqZ2SumTvgWGmvocc3q9zsBYQ0bpHehobIUWIdcYNW01peftk-vHDoXMr3cmhvo6StS1lJA8uNKcVeOtSs7jgkBHFWYY6Fb_wv1Tb9jVt6LMFY_00dhLhc1qs9eAoOHrVjFE4t0hma1cIu3_oeqBi5mKZGgCKRcqmL2uBmjgYmNY6Fcc1sAM6edGHAgBj6gsH9841tK7yvlUXmlOzi2vkPG8mYgZB00Z1_JpTYQ9RX954knKHA"
-    ],
-    isVip: true
-  }
-];
-
-const categoryTiles = [
-  {
-    titleEn: "Royal Sidr Honey",
-    titleAr: "عسل السدر الملكي",
-    subtitleEn: "Wadi Do'an & Hajar Mountains",
-    subtitleAr: "وادي دوعن وجبال الحجر",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAvpEqUrl0sHaa3alVAavez7_loYkF7PE7NRWOkKYFjKocAHGrYytSVRFgF7F23teZymrIn9XO4fB7T3wLjjbJIREh6Tg5InaBIRl1mNVF-aUSmXj0deQ8VMg0n3wtF1PPMYRdlfYQYB_tovjngn0hWf_QOp-YoZK8Bz5IAjCWMvYB29mNMmPdW48M6z6cnzxTAxLYqEyjZT4fAFN-6giV9ZELxl40uh5bNJQd6PHN8IScQBczkjjeNOg",
-    link: "/collections?category=Honey",
-    badgeEn: "100% Raw Reserve",
-    badgeAr: "محصول خام 100%"
-  },
-  {
-    titleEn: "Gourmet Dates & Baklava",
-    titleAr: "تمور محشوة وبقلاوة",
-    subtitleEn: "Stuffed Medjool & Turkish Pistachio",
-    subtitleAr: "مجدول فاخر وفستق حلبي",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDBOIypwyyq-CAJ339_MyE9NL1bEw8NFJEXmAdZiLOyiCmLTQg5hbhEw6opf7vrO54wbqoew2FFfjW-hXGyOSQGHZAJbf6gNx0kSyjbhmMiu1T1DTDqlYd0UqyhqOk9yBin6faN6Y3J3MoTUtBo3re198nyMS414FdYiZhbdjBdC-JvinIcjN6KHQKbpy5vW6pRj3Gm9Yo3W8enY0RIXlzKTB-fvp5QvoaqWn3ltWbT0c1FHeH36SbSQg",
-    link: "/collections?category=Dates%20%26%20Sweets",
-    badgeEn: "Fresh Baked Daily",
-    badgeAr: "طازج يومياً"
-  },
-  {
-    titleEn: "Bespoke Gift Coffrets",
-    titleAr: "صناديق هدايا ملكية",
-    subtitleEn: "Velvet Interiors & Gold Monograms",
-    subtitleAr: "مخمل فاخر وحروف ذهبية",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCIJ-xkHU13iTXAL7EmS_a58SsLjws2xFav1QXQaS2YWu_STlAzuGmytrKOTuTZPXMLwdIGC-RyGgoOo_y8QM5Ge00owAF_JRCU89fXwem0ROyIg7pBXvATvWBogj8syPYY9x1JOW0f41kNB1fiiIHu2vgqVbpu9crhvDtNun4StFpZFaN_cmXzS_4CkSV-A7tu72GPJrYO0uNjTc21qZ4bc-fyIhCyF9f72EeJ93SDqNb1sTYe3573Ug",
-    link: "/gift-box",
-    badgeEn: "Custom Calligraphy",
-    badgeAr: "خط عربي مذهب"
-  },
-  {
-    titleEn: "Grand Cru Chocolates",
-    titleAr: "شوكولاتة جراند كرو",
-    subtitleEn: "Artisan Dubai Pralines & Truffles",
-    subtitleAr: "برالين وترافل يدوي في دبي",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCi1uqtzLkhzEXLTYTaBNJFTazDqmSy9gO7K4ahIAHd1bgqqJeMLoLsvoGUJUhhgQkqQKOkFw8GUM98kS9SZ4h20lF2Xg3eTy3TJymrj8aGTp9yCQZO7eQzl5_tqPvkO6auIFwcje7gF86j8P29p0d3RnyQwRRSNwCFOxwPXjgrtZT1fTqzM_eWmx_B9ZNUF8lsM0sqqh6UR0Jftg0BPzKLpSECZYpNVSZyRdRshcgmfVmtfP1QSvOmfw",
-    link: "/collections?category=Dates%20%26%20Sweets&search=Chocolate",
-    badgeEn: "Pure Cacao",
-    badgeAr: "كاكاو نقي"
-  }
-];
+const fallbackProducts = [];
+const categoryTiles = [];
 
 const Home = () => {
   const { products } = useProducts();
+  const { categories } = useCategories();
   const { addToCart, applyCoupon } = useCart();
   const { validateCoupon, coupons } = useCoupons();
   const { formatPrice, t, isRTL, language } = useLocalization();
@@ -208,12 +58,28 @@ const Home = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const displayProducts = products && products.length > 0 ? products : fallbackProducts;
+  const displayProducts = products || [];
 
   // Selected Deal Product linked by Admin in Storefront Settings
   const dealProduct = (products && products.length > 0)
     ? (products.find(p => p.id === storefrontSettings?.dealProductId) || products[0])
-    : (fallbackProducts.find(p => p.id === storefrontSettings?.dealProductId) || fallbackProducts[0]);
+    : null;
+
+  const displayCategoryTiles = (storefrontSettings?.homepageCategoryTiles && storefrontSettings.homepageCategoryTiles.length > 0)
+    ? storefrontSettings.homepageCategoryTiles.filter(t => t.isActive !== false)
+    : (categories && categories.length > 0)
+      ? categories.map(cat => ({
+          id: cat.id,
+          titleEn: cat.name,
+          titleAr: cat.arabicName || cat.name,
+          subtitleEn: cat.description || '',
+          subtitleAr: cat.arabicDescription || '',
+          image: cat.image || '/logo.png',
+          link: `/collections?category=${encodeURIComponent(cat.name)}`,
+          badgeEn: 'Collection',
+          badgeAr: 'تشكيلة'
+        }))
+      : [];
 
   const getFilteredProducts = () => {
     switch (activeTab) {
@@ -696,36 +562,42 @@ const Home = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {(storefrontSettings?.homepageCategoryTiles && storefrontSettings.homepageCategoryTiles.length > 0
-            ? storefrontSettings.homepageCategoryTiles.filter(t => t.isActive !== false)
-            : categoryTiles
-          ).map((cat, idx) => (
-            <Link
-              key={cat.id || idx}
-              to={cat.link}
-              className="group relative rounded-[14px] overflow-hidden aspect-[4/5] flex flex-col justify-end p-6 border border-gold-border/30 shadow-md"
-            >
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                style={{ backgroundImage: `url('${cat.image}')` }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal-noir/95 via-charcoal-noir/50 to-transparent" />
+        {displayCategoryTiles.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {displayCategoryTiles.map((cat, idx) => (
+              <Link
+                key={cat.id || idx}
+                to={cat.link}
+                className="group relative rounded-[14px] overflow-hidden aspect-[4/5] flex flex-col justify-end p-6 border border-gold-border/30 shadow-md"
+              >
+                <div
+                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                  style={{ backgroundImage: `url('${cat.image}')` }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal-noir/95 via-charcoal-noir/50 to-transparent" />
 
-              <div className="relative z-10 flex flex-col">
-                <span className="px-2 py-0.5 bg-burgundy-royal text-gold-radiant text-[9px] font-label-caps uppercase rounded-[10px] tracking-wider font-bold self-start mb-2">
-                  {isRTL ? cat.badgeAr : cat.badgeEn}
-                </span>
-                <h3 className="font-headline-sm text-xl text-cream-alabaster font-normal group-hover:text-gold-radiant transition-colors">
-                  {isRTL ? cat.titleAr : cat.titleEn}
-                </h3>
-                <p className="text-xs text-cream-alabaster/80 font-body-sm mt-0.5">
-                  {isRTL ? cat.subtitleAr : cat.subtitleEn}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
+                <div className="relative z-10 flex flex-col">
+                  <span className="px-2 py-0.5 bg-burgundy-royal text-gold-radiant text-[9px] font-label-caps uppercase rounded-[10px] tracking-wider font-bold self-start mb-2">
+                    {isRTL ? cat.badgeAr : cat.badgeEn}
+                  </span>
+                  <h3 className="font-headline-sm text-xl text-cream-alabaster font-normal group-hover:text-gold-radiant transition-colors">
+                    {isRTL ? cat.titleAr : cat.titleEn}
+                  </h3>
+                  <p className="text-xs text-cream-alabaster/80 font-body-sm mt-0.5">
+                    {isRTL ? cat.subtitleAr : cat.subtitleEn}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 px-4 bg-surface-container-lowest/50 rounded-[14px] border border-gold-border/20 max-w-md mx-auto">
+            <span className="material-symbols-outlined text-4xl text-charcoal-muted mb-2">category</span>
+            <p className="text-charcoal-muted font-body-sm">
+              {isRTL ? 'لم يتم إضافة أي تصنيفات حتى الآن.' : 'No categories configured yet. Add collections from the Admin Console.'}
+            </p>
+          </div>
+        )}
       </section>
 
       {/* 4. WOODMART TABBED PRODUCT SHOWCASE */}
@@ -770,15 +642,24 @@ const Home = () => {
         </div>
 
         {/* Products Responsive Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {getFilteredProducts().map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {getFilteredProducts().length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {getFilteredProducts().map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 px-4 bg-surface-container-lowest/50 rounded-[14px] border border-gold-border/20 max-w-md mx-auto">
+            <span className="material-symbols-outlined text-4xl text-charcoal-muted mb-2">inventory_2</span>
+            <p className="text-charcoal-muted font-body-sm">
+              {isRTL ? 'لم يتم إضافة أي منتجات حتى الآن.' : 'No products available yet. Add products via Admin > Products.'}
+            </p>
+          </div>
+        )}
       </section>
 
       {/* 5. WOODMART DEAL OF THE DAY COUNTDOWN BANNER WITH LIVE CURRENCY */}
-      {storefrontSettings.isBannerActive !== false && (
+      {storefrontSettings.isBannerActive !== false && dealProduct && (
         <section
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full transition-all"
           style={{

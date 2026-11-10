@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
@@ -14,15 +14,17 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const isAuthorizedAdmin = userRole === 'admin' || userRole === 'store_admin' || userRole === 'master_admin';
+
   // If already authenticated as admin, automatically redirect to admin panel (replacing history)
   useEffect(() => {
-    if (!loading && currentUser && userRole === 'admin') {
+    if (!loading && currentUser && isAuthorizedAdmin) {
       const destination = (location.state?.from?.pathname && location.state.from.pathname !== '/admin/login')
         ? location.state.from.pathname
         : '/admin';
       navigate(destination, { replace: true });
     }
-  }, [currentUser, userRole, loading, navigate, location.state]);
+  }, [currentUser, isAuthorizedAdmin, loading, navigate, location.state]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -36,7 +38,7 @@ const Login = () => {
         : '/admin';
       navigate(destination, { replace: true });
     } catch (err) {
-            toast.error(err?.message || err || "An error occurred");
+      toast.error(err?.message || err || "An error occurred");
       console.error(err);
       setError('Invalid admin credentials or unauthorized terminal.');
     } finally {
@@ -44,7 +46,7 @@ const Login = () => {
     }
   };
 
-  if (!loading && currentUser && userRole === 'admin') {
+  if (!loading && currentUser && isAuthorizedAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2]">
         <div className="w-8 h-8 rounded-full bg-[#D4AF37] animate-pulse"></div>
@@ -144,13 +146,23 @@ const Login = () => {
           <button 
             type="submit" 
             disabled={loadingForm}
-            className="w-full mt-4 rounded-lg bg-[#58111A] text-white py-3.5 px-4 shadow-md active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70"
+            className="w-full mt-4 rounded-lg bg-[#58111A] text-white py-3.5 px-4 shadow-md active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[#E5C158] text-[20px]" style={{fontVariationSettings: "'FILL' 1"}}>shield</span>
             <span className="font-sans text-xs font-bold tracking-wider uppercase">
               {loadingForm ? 'Authenticating...' : 'Authenticate & Enter Portal'}
             </span>
           </button>
+
+          <div className="mt-6 pt-4 border-t border-[#D4AF37]/20 flex items-center justify-between text-xs text-slate-500">
+            <Link to="/" className="hover:text-slate-800 transition-colors">
+              ← Return to Storefront
+            </Link>
+            <Link to="/master-login" className="text-[#58111A] font-semibold hover:underline flex items-center gap-1">
+              <span>Master Studio</span>
+              <span className="material-symbols-outlined text-[14px]">lock</span>
+            </Link>
+          </div>
         </form>
       </div>
     </div>

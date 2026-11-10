@@ -150,8 +150,11 @@ const Header = () => {
   // Active user display name
   const displayName = currentUser?.displayName || userProfile?.name || currentUser?.email?.split('@')[0] || 'Patron';
 
-  // Category options for dropdown
-  const categoryOptions = ['All', 'Honey', 'Dates & Sweets', 'Gift Coffrets', 'Spices'];
+  // Dynamic category options for dropdown loaded directly from Firestore
+  const dynamicCategories = firestoreCategories && firestoreCategories.length > 0
+    ? [...new Set(firestoreCategories.map(c => (c.name || c.title || c.titleEn || '').trim()).filter(Boolean))]
+    : [];
+  const categoryOptions = ['All', ...dynamicCategories];
 
   const navbarStyle = storeConfig?.theme?.universalArchetype?.navbarStyle || 'classic_luxury';
   const themeColors = storeConfig?.theme?.colors || {};
@@ -340,7 +343,7 @@ const Header = () => {
       {/* TIER 2: MAIN BRAND NAVIGATION & SEARCH BAR                     */}
       {/* ============================================================== */}
       <div 
-        className="py-3.5 px-4 sm:px-8 border-b border-black/20 transition-colors"
+        className="py-3.5 px-4 sm:px-8 border-b border-black/20 transition-colors relative z-30"
         style={{ backgroundColor: 'var(--theme-header-bg, #4a0d1a)' }}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 lg:gap-8">
@@ -384,21 +387,29 @@ const Header = () => {
           </div>
 
           {/* Center: Search Suite (Dropdown + Input + Gold Button) */}
-          <div className="hidden lg:flex items-center flex-1 max-w-xl mx-4">
-            <form onSubmit={handleSearchSubmit} className="w-full flex items-center bg-white rounded-full overflow-hidden shadow-inner border border-gold-border/40 focus-within:border-gold-burnished transition-colors">
+          <div className="hidden lg:flex items-center flex-1 max-w-xl mx-4 relative z-30">
+            <form onSubmit={handleSearchSubmit} className="w-full relative flex items-center bg-white rounded-full shadow-inner border border-gold-border/40 focus-within:border-gold-burnished transition-colors">
               {/* Category Dropdown */}
               <div className="relative shrink-0 border-r border-gray-200" ref={searchDropdownRef}>
                 <button
                   type="button"
                   onClick={() => setIsCategoryDropdownOpen(!isCategoryDropdownOpen)}
-                  className="px-3.5 py-2.5 bg-gray-50 hover:bg-gray-100 text-charcoal-noir text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
+                  aria-expanded={isCategoryDropdownOpen}
+                  className="px-3.5 py-2.5 bg-gray-50 hover:bg-gray-100 text-charcoal-noir text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer rounded-l-full rtl:rounded-l-none rtl:rounded-r-full select-none"
                 >
-                  <span className="max-w-[110px] truncate">{selectedSearchCategory === 'All' ? 'ALL CATEGORIES' : selectedSearchCategory}</span>
-                  <span className="material-symbols-outlined text-[16px] text-gray-500">expand_more</span>
+                  <span className="max-w-[120px] truncate">
+                    {selectedSearchCategory === 'All' ? (language === 'AR' ? 'جميع الفئات' : 'ALL CATEGORIES') : selectedSearchCategory}
+                  </span>
+                  <span 
+                    className="material-symbols-outlined text-[16px] text-gray-500 transition-transform duration-200"
+                    style={{ transform: isCategoryDropdownOpen ? 'rotate(180deg)' : 'none' }}
+                  >
+                    expand_more
+                  </span>
                 </button>
 
                 {isCategoryDropdownOpen && (
-                  <div className="absolute left-0 mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-2xl py-1 z-50">
+                  <div className="absolute left-0 rtl:left-auto rtl:right-0 top-full mt-2 min-w-[200px] max-h-72 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-2xl py-1 z-50">
                     {categoryOptions.map((cat) => (
                       <button
                         key={cat}
@@ -407,13 +418,21 @@ const Header = () => {
                           setSelectedSearchCategory(cat);
                           setIsCategoryDropdownOpen(false);
                         }}
-                        className={`w-full px-3 py-2 text-left text-xs font-medium hover:bg-gold-light/20 transition-colors ${
+                        className={`w-full px-3.5 py-2.5 text-left rtl:text-right text-xs font-medium hover:bg-amber-50/50 transition-colors flex items-center justify-between ${
                           selectedSearchCategory === cat ? 'text-burgundy-royal font-bold bg-amber-50' : 'text-gray-700'
                         }`}
                       >
-                        {cat === 'All' ? 'All Categories' : cat}
+                        <span className="truncate">{cat === 'All' ? (language === 'AR' ? 'جميع الفئات' : 'All Categories') : cat}</span>
+                        {selectedSearchCategory === cat && (
+                          <span className="material-symbols-outlined text-[16px] text-burgundy-royal">check</span>
+                        )}
                       </button>
                     ))}
+                    {dynamicCategories.length === 0 && (
+                      <div className="px-3.5 py-2 text-[11px] text-gray-400 italic border-t border-gray-100">
+                        {language === 'AR' ? 'لا توجد تصنيفات أخرى حالياً' : 'No extra categories configured'}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -423,7 +442,7 @@ const Header = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={language === 'AR' ? 'ابحث عن عسل السدر، التمور، الهدايا...' : 'Search royal Sidr honey, chocolates, bespoke...'}
+                placeholder={language === 'AR' ? 'ابحث في المتجر...' : 'Search products, collections, categories...'}
                 className="flex-1 px-4 py-2 text-xs sm:text-sm text-charcoal-noir focus:outline-none placeholder:text-gray-400 bg-transparent"
               />
 
@@ -431,7 +450,7 @@ const Header = () => {
               <button
                 type="submit"
                 aria-label="Submit Search"
-                className="w-12 h-10 bg-[#e0b74c] hover:bg-[#eac45f] text-charcoal-noir flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-12 h-10 bg-[#e0b74c] hover:bg-[#eac45f] text-charcoal-noir flex items-center justify-center transition-colors cursor-pointer shrink-0 rounded-r-full rtl:rounded-r-none rtl:rounded-l-full"
               >
                 <span className="material-symbols-outlined text-[20px] font-bold">search</span>
               </button>

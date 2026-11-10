@@ -41,6 +41,7 @@ import StorefrontSettings from './pages/admin/StorefrontSettings';
 import Reviews from './pages/admin/Reviews';
 import AdminLogin from './pages/admin/Login';
 import MasterTemplatePortal from './pages/master/MasterTemplatePortal';
+import MasterLogin from './pages/master/MasterLogin';
 import { StoreConfigProvider } from './context/StoreConfigContext';
 
 function App() {
@@ -77,16 +78,21 @@ function App() {
               </Route>
             </Route>
             
-            {/* Standalone Master Template Studio Portal (Independent) */}
-            <Route path="/master-template" element={<MasterTemplatePortal />} />
+            {/* Master Template Architect Auth Terminal */}
+            <Route path="/master-login" element={<MasterLogin />} />
+
+            {/* Standalone Master Template Studio Portal (Protected: Dual-Gate Option B) */}
+            <Route element={<ProtectedRoute requiredRole="master_admin" requireMasterKey={true} />}>
+              <Route path="/master-template" element={<MasterTemplatePortal />} />
+            </Route>
             <Route path="/master-studio" element={<Navigate to="/master-template" replace />} />
             <Route path="/template-portal" element={<Navigate to="/master-template" replace />} />
             
-            {/* Admin Portal Without Layout */}
+            {/* Store Operations Admin Portal Without Layout */}
             <Route path="/admin/login" element={<AdminLogin />} />
             
             {/* Store Operations Admin Portal With Layout (Protected) */}
-            <Route element={<ProtectedRoute requiredRole="admin" />}>
+            <Route element={<ProtectedRoute requiredRole={['admin', 'store_admin', 'master_admin']} />}>
               <Route element={<AdminLayout />}>
                 <Route path="/admin" element={<Dashboard />} />
                 <Route path="/admin/products" element={<Products />} />

@@ -1,17 +1,37 @@
+import fs from 'fs';
+import path from 'path';
 import { initializeApp } from 'firebase/app';
 import { getFirestore, collection, getDocs } from 'firebase/firestore';
 
+function loadEnv() {
+  const env = {};
+  for (const filename of ['.env', '.env.local']) {
+    const filePath = path.resolve(process.cwd(), filename);
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, 'utf-8');
+      content.split('\n').forEach(line => {
+        const parts = line.trim().split('=');
+        if (parts[0] && parts.length > 1) {
+          env[parts[0].trim()] = parts.slice(1).join('=').trim().replace(/^['"]|['"]$/g, '');
+        }
+      });
+    }
+  }
+  return env;
+}
+
+const env = loadEnv();
 const firebaseConfig = {
-  apiKey: "AIzaSyBs2RacXtlZOrS3uJV_NcSYiu64RpR4q44",
-  authDomain: "master-store-template.firebaseapp.com",
-  projectId: "master-store-template",
-  storageBucket: "master-store-template.firebasestorage.app",
-  messagingSenderId: "855849538137",
-  appId: "1:855849538137:web:bf0c44b7a61e1f1fffd748"
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: env.VITE_FIREBASE_APP_ID
 };
 
 async function main() {
-  console.log('Connecting to master-store-template Firestore via Firebase Client SDK...');
+  console.log(`Connecting to ${firebaseConfig.projectId} Firestore via Firebase Client SDK...`);
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
@@ -22,7 +42,7 @@ async function main() {
     console.log(`✅ Collection '${colName}': ${snap.size} documents found.`);
   }
 
-  console.log('\n🎉 ALL COLLECTIONS VERIFIED ACCESSIBLE VIA CLIENT SDK!');
+  console.log(`\n🎉 ALL COLLECTIONS IN ${firebaseConfig.projectId} VERIFIED ACCESSIBLE!`);
   process.exit(0);
 }
 
@@ -30,4 +50,3 @@ main().catch(err => {
   console.error('Verification failed:', err);
   process.exit(1);
 });
-

@@ -91,7 +91,7 @@ async function main() {
   const isLocalOnly = process.argv.includes('--local-only') || process.argv.includes('-l');
 
   console.log('\n===============================================================');
-  console.log(`📦 MASTER STORE — ${isLocalOnly ? 'LOCAL PHYSICAL BACKUP' : 'COMPLETE DUAL-TIER BACKUP'} ENGINE`);
+  console.log(`📦 MASTER TEMPLATE ENGINE — ${isLocalOnly ? 'LOCAL PHYSICAL BACKUP' : 'COMPLETE DUAL-TIER BACKUP'} ENGINE`);
   console.log('===============================================================\n');
 
   const { dateStr, timeStr, displayTimestamp } = getFormattedDate();
@@ -99,10 +99,10 @@ async function main() {
 
   // 1. Create Local Physical ZIP Archives
   console.log('📁 1. Creating physical local backup on PC...');
-  const zipFileName = `Master_Store_backup_${dateStr}_${timeStr}.zip`;
+  const zipFileName = `Master_Template_backup_${dateStr}_${timeStr}.zip`;
 
-  // Primary location: D:\webstore_Projets\backups\
-  const primaryBackupDir = 'D:\\webstore_Projets\\backups';
+  // Dedicated Master Template folder: D:\webstore_Projets\backups\master_template_engine\
+  const primaryBackupDir = 'D:\\webstore_Projets\\backups\\master_template_engine';
   const primaryZipPath = path.join(primaryBackupDir, zipFileName);
 
   // In-repo backup folder copy: D:\webstore_Projets\Master_Store\backups\
@@ -180,7 +180,7 @@ async function main() {
 
   // 4. Final verification & summary
   const commitHash = runOutput('git rev-parse --short HEAD');
-  const remoteUrl = runOutput('git remote get-url origin') || 'https://github.com/Abdularfath/master-store-template';
+  const remoteUrl = runOutput('git remote get-url origin') || 'https://github.com/Abdularfath/master-template-engine';
   const repoBaseUrl = remoteUrl.replace(/\.git$/, '');
 
   console.log('\n===============================================================');

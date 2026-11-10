@@ -19,62 +19,92 @@ export const AuthProvider = ({ children }) => {
     const [userRole, setUserRole] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    // Master Key verification session state (Option B: Dual Gate)
+    const [isMasterKeyVerified, setIsMasterKeyVerified] = useState(() => {
+        try {
+            return sessionStorage.getItem('master_key_verified') === 'true';
+        } catch (e) {
+            return false;
+        }
+    });
+
+    const verifyMasterKey = (providedKey) => {
+        const expectedKey = import.meta.env.VITE_MASTER_SECURITY_KEY || 'MASTER_STUDIO_KEY_2026';
+        if (providedKey && providedKey.trim() === expectedKey.trim()) {
+            try {
+                sessionStorage.setItem('master_key_verified', 'true');
+            } catch (e) {}
+            setIsMasterKeyVerified(true);
+            return true;
+        }
+        return false;
+    };
+
+    const clearMasterKeyVerification = () => {
+        try {
+            sessionStorage.removeItem('master_key_verified');
+        } catch (e) {}
+        setIsMasterKeyVerified(false);
+    };
+
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
             setCurrentUser(user);
-            setLoading(false);
 
             if (user) {
-                const fetchRole = async () => {
-                    try {
-                        const docRef = doc(db, 'users', user.uid);
-                        const docSnap = await getDoc(docRef);
-                        
-                        if (docSnap.exists()) {
-                            let role = docSnap.data().role || 'customer';
-                            // Hardcode the master admin to ensure they never get locked out
-                            if (user.email === 'devadmin@example.com' && role !== 'admin') {
-                                role = 'admin';
-                                try {
-                                    await setDoc(docRef, { role: 'admin' }, { merge: true });
-                                } catch (e) {
-            toast.error(e?.message || e || "An error occurred");
-                                    console.warn("Could not elevate admin doc:", e.message);
-                                }
-                            }
-                            setUserRole(role);
-                        } else {
-                            const isMasterAdmin = user.email === 'devadmin@example.com';
-                            setUserRole(isMasterAdmin ? 'admin' : 'customer');
-                            try {
-                                await setDoc(docRef, {
-                                    email: user.email,
-                                    role: isMasterAdmin ? 'admin' : 'customer',
-                                    createdAt: new Date().toISOString()
-                                });
-                            } catch (e) {
-            toast.error(e?.message || e || "An error occurred");
-                                console.warn("Could not save initial user doc:", e.message);
-                            }
-                        }
-                    } catch (error) {
-            toast.error(error?.message || error || "An error occurred");
-                        console.error("Error fetching user role:", error.message || error);
+                try {
+                    const docRef = doc(db, 'users', user.uid);
+                    const docSnap = await getDoc(docRef);
+                    
+                    if (docSnap.exists()) {
+                        const role = docSnap.data().role || 'customer';
+                        setUserRole(role);
+                    } else {
+                        // User exists in Auth but not Firestore users collection yet
                         setUserRole('customer');
                     }
-                };
-                fetchRole();
+                } catch (error) {
+                    console.error("Error fetching user role:", error.message || error);
+                    setUserRole('customer');
+                }
             } else {
                 setUserRole(null);
+                clearMasterKeyVerification();
             }
+            setLoading(false);
         });
 
         return unsubscribe;
     }, []);
 
-    // Login function
+    // Standard Login (for Customer and Store Admin)
     const login = (email, password) => {
         return signInWithEmailAndPassword(auth, email, password);
+    };
+
+    // Master Login (Specifically for Master Template Portal - Option B)
+    const loginMaster = async (email, password, masterKey) => {
+        // 1. Verify Master Security Key first
+        const isKeyValid = verifyMasterKey(masterKey);
+        if (!isKeyValid) {
+            throw new Error('Invalid Master Security Key. Access to Master Studio denied.');
+        }
+
+        // 2. Authenticate user
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        
+        // 3. Verify user has master_admin role in Firestore
+        const userDoc = await getDoc(doc(db, 'users', cred.user.uid));
+        const role = userDoc.exists() ? userDoc.data().role : null;
+
+        if (role !== 'master_admin') {
+            await signOut(auth);
+            clearMasterKeyVerification();
+            throw new Error('Access denied: This account does not possess Master Admin privileges.');
+        }
+
+        setUserRole('master_admin');
+        return cred;
     };
 
     // Signup function (Customer only)
@@ -96,14 +126,24 @@ export const AuthProvider = ({ children }) => {
     };
 
     // Logout
-    const logout = () => {
+    const logout = async () => {
+        clearMasterKeyVerification();
         return signOut(auth);
     };
+
+    const isMasterAdmin = userRole === 'master_admin';
+    const isStoreAdmin = userRole === 'admin' || userRole === 'store_admin' || userRole === 'master_admin';
 
     const value = {
         currentUser,
         userRole,
+        isMasterAdmin,
+        isStoreAdmin,
+        isMasterKeyVerified,
+        verifyMasterKey,
+        clearMasterKeyVerification,
         login,
+        loginMaster,
         signup,
         logout,
         loading

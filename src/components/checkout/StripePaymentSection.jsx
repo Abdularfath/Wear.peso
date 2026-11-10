@@ -207,7 +207,9 @@ const StripePaymentSection = ({
   stepNumber = 4
 }) => {
   const { formatPrice, isRTL } = useLocalization();
-  const [selectedMethod, setSelectedMethod] = useState('card'); // 'card' | 'cod' | 'apple_pay' | 'simulate'
+  // Store policy: Online payment options disabled/invisible, Cash on Delivery (COD) only
+  const ENABLE_ONLINE_PAYMENT = false;
+  const [selectedMethod, setSelectedMethod] = useState('cod'); // 'cod' | 'card' | 'apple_pay' | 'simulate'
 
   const handleSimulatedSuccess = () => {
     if (validateCustomerInfo && !validateCustomerInfo()) {
@@ -288,69 +290,71 @@ const StripePaymentSection = ({
         </div>
       </div>
 
-      {/* Payment Methods (Vertical Radio Accordion List) */}
+      {/* Payment Methods */}
       <div className="divide-y divide-gray-200">
-        {/* Method 1: Credit / Debit / ATM Card */}
-        <div className={`p-4 transition-colors ${selectedMethod === 'card' ? 'bg-amber-50/20' : 'bg-white'}`}>
-          <label className="flex items-center gap-3 cursor-pointer select-none">
-            <input
-              type="radio"
-              name="paymentMethod"
-              checked={selectedMethod === 'card'}
-              onChange={() => setSelectedMethod('card')}
-              className="w-4 h-4 text-[#58111A] accent-[#58111A] cursor-pointer"
-            />
-            <div className="flex items-center justify-between flex-1">
-              <span className="font-semibold text-sm text-gray-800">
-                {isRTL ? 'بطاقة الائتمان / الخصم' : 'Credit / Debit / ATM Card'}
-              </span>
-              <span className="text-xs text-gray-500 font-medium">Visa • Mastercard • Amex</span>
-            </div>
-          </label>
+        {/* Method 1: Credit / Debit / ATM Card (Online Payment) */}
+        {ENABLE_ONLINE_PAYMENT && (
+          <div className={`p-4 transition-colors ${selectedMethod === 'card' ? 'bg-amber-50/20' : 'bg-white'}`}>
+            <label className="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="radio"
+                name="paymentMethod"
+                checked={selectedMethod === 'card'}
+                onChange={() => setSelectedMethod('card')}
+                className="w-4 h-4 text-[#58111A] accent-[#58111A] cursor-pointer"
+              />
+              <div className="flex items-center justify-between flex-1">
+                <span className="font-semibold text-sm text-gray-800">
+                  {isRTL ? 'بطاقة الائتمان / الخصم' : 'Credit / Debit / ATM Card'}
+                </span>
+                <span className="text-xs text-gray-500 font-medium">Visa • Mastercard • Amex</span>
+              </div>
+            </label>
 
-          {selectedMethod === 'card' && (
-            <div className="mt-3 ltr:pl-7 rtl:pr-7">
-              {stripePromise && isStripeConfigured() ? (
-                <Elements stripe={stripePromise}>
-                  <StripeCardForm 
-                    totalPayable={totalPayable} 
-                    customerInfo={customerInfo}
-                    onPaymentSuccess={onPaymentSuccess}
-                    isProcessing={isProcessing}
-                    setIsProcessing={setIsProcessing}
-                    validateCustomerInfo={validateCustomerInfo}
-                  />
-                </Elements>
-              ) : (
-                <div className="p-3 bg-gray-50 border border-gray-200 rounded-sm flex flex-col gap-2">
-                  <p className="text-xs text-gray-600">
-                    {isRTL 
-                      ? 'بيئة الدفع الآمنة نشطة. اضغط لتأكيد العملية التجريبية.'
-                      : 'Secure Test Gateway Active. Click below to authorize your test transaction.'}
-                  </p>
-                  <button
-                    type="button"
-                    disabled={isProcessing}
-                    onClick={handleSimulatedSuccess}
-                    className="w-full sm:w-auto self-start px-6 h-11 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">
-                      {isProcessing ? 'hourglass_top' : 'task_alt'}
-                    </span>
-                    <span>
-                      {isProcessing 
-                        ? (isRTL ? 'جاري المعالجة...' : 'Processing...') 
-                        : `${isRTL ? 'دفع' : 'PAY'} ${formatPrice(totalPayable)}`}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+            {selectedMethod === 'card' && (
+              <div className="mt-3 ltr:pl-7 rtl:pr-7">
+                {stripePromise && isStripeConfigured() ? (
+                  <Elements stripe={stripePromise}>
+                    <StripeCardForm 
+                      totalPayable={totalPayable} 
+                      customerInfo={customerInfo}
+                      onPaymentSuccess={onPaymentSuccess}
+                      isProcessing={isProcessing}
+                      setIsProcessing={setIsProcessing}
+                      validateCustomerInfo={validateCustomerInfo}
+                    />
+                  </Elements>
+                ) : (
+                  <div className="p-3 bg-gray-50 border border-gray-200 rounded-sm flex flex-col gap-2">
+                    <p className="text-xs text-gray-600">
+                      {isRTL 
+                        ? 'بيئة الدفع الآمنة نشطة. اضغط لتأكيد العملية التجريبية.'
+                        : 'Secure Test Gateway Active. Click below to authorize your test transaction.'}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={isProcessing}
+                      onClick={handleSimulatedSuccess}
+                      className="w-full sm:w-auto self-start px-6 h-11 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        {isProcessing ? 'hourglass_top' : 'task_alt'}
+                      </span>
+                      <span>
+                        {isProcessing 
+                          ? (isRTL ? 'جاري المعالجة...' : 'Processing...') 
+                          : `${isRTL ? 'دفع' : 'PAY'} ${formatPrice(totalPayable)}`}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* Method 2: Cash on Delivery */}
-        <div className={`p-4 transition-colors ${selectedMethod === 'cod' ? 'bg-amber-50/20' : 'bg-white'}`}>
+        {/* Method 2: Cash on Delivery (Active & Default) */}
+        <div className="p-4 sm:p-5 bg-amber-50/20">
           <label className="flex items-center gap-3 cursor-pointer select-none">
             <input
               type="radio"
@@ -360,126 +364,131 @@ const StripePaymentSection = ({
               className="w-4 h-4 text-[#58111A] accent-[#58111A] cursor-pointer"
             />
             <div className="flex items-center justify-between flex-1">
-              <span className="font-semibold text-sm text-gray-800">
+              <span className="font-semibold text-sm text-gray-900 flex items-center gap-2">
                 {isRTL ? 'الدفع عند الاستلام (نقداً)' : 'Cash on Delivery (COD)'}
+                <span className="text-[10px] bg-[#58111A] text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                  {isRTL ? 'متاح الآن' : 'Available'}
+                </span>
               </span>
-              <span className="material-symbols-outlined text-gray-500 text-[20px]">local_shipping</span>
+              <span className="material-symbols-outlined text-[#58111A] text-[22px]">local_shipping</span>
             </div>
           </label>
 
-          {selectedMethod === 'cod' && (
-            <div className="mt-3 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {isRTL 
-                  ? 'يمكنك سداد المبلغ نقداً عند استلام طلبك من مندوب التوصيل.' 
-                  : 'Pay with cash upon arrival of your courier. Please keep exact change ready.'}
-              </p>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={handleCodSuccess}
-                className="w-full sm:w-auto self-start px-6 h-11 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  {isProcessing ? 'hourglass_top' : 'task_alt'}
-                </span>
-                <span>
-                  {isProcessing 
-                    ? (isRTL ? 'جاري التأكيد...' : 'Confirming Order...') 
-                    : (isRTL ? 'تأكيد الطلب (الدفع عند الاستلام)' : 'CONFIRM ORDER (CASH ON DELIVERY)')}
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Method 3: Apple Pay / Google Pay */}
-        <div className={`p-4 transition-colors ${selectedMethod === 'apple_pay' ? 'bg-amber-50/20' : 'bg-white'}`}>
-          <label className="flex items-center gap-3 cursor-pointer select-none">
-            <input
-              type="radio"
-              name="paymentMethod"
-              checked={selectedMethod === 'apple_pay'}
-              onChange={() => setSelectedMethod('apple_pay')}
-              className="w-4 h-4 text-[#58111A] accent-[#58111A] cursor-pointer"
-            />
-            <div className="flex items-center justify-between flex-1">
-              <span className="font-semibold text-sm text-gray-800">
-                {isRTL ? 'المحفظة الإلكترونية (Apple Pay / GPay)' : 'Digital Wallets (Apple Pay / Google Pay)'}
+          <div className="mt-3.5 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
+            <p className="text-xs text-gray-600 leading-relaxed">
+              {isRTL 
+                ? 'يمكنك سداد المبلغ نقداً عند استلام طلبك من مندوب التوصيل. يرجى تجهيز المبلغ المحدد.' 
+                : 'Pay with cash upon arrival of your courier. Please keep exact change ready for a seamless delivery.'}
+            </p>
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={handleCodSuccess}
+              className="w-full sm:w-auto self-start px-6 h-11 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                {isProcessing ? 'hourglass_top' : 'task_alt'}
               </span>
-              <span className="material-symbols-outlined text-gray-500 text-[20px]">contactless</span>
-            </div>
-          </label>
-
-          {selectedMethod === 'apple_pay' && (
-            <div className="mt-3 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {isRTL 
-                  ? 'الدفع بلمسة واحدة عبر Apple Pay على أجهزة أبل أو Google Pay على متصفح كروم.' 
-                  : 'Fast, 1-touch checkout with Apple Pay on Safari/iOS or Google Pay on Chrome.'}
-              </p>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={handleSimulatedSuccess}
-                className="w-full sm:w-auto self-start px-6 h-11 bg-black hover:bg-gray-900 text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  {isProcessing ? 'hourglass_top' : 'fingerprint'}
-                </span>
-                <span>
-                  {isProcessing 
-                    ? (isRTL ? 'جاري المعالجة...' : 'Authorizing...') 
-                    : (isRTL ? 'دفع عبر المحفظة الرقمية' : 'PAY WITH DIGITAL WALLET')}
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Method 4: Test Simulator */}
-        <div className={`p-4 transition-colors ${selectedMethod === 'simulate' ? 'bg-amber-50/20' : 'bg-white'}`}>
-          <label className="flex items-center gap-3 cursor-pointer select-none">
-            <input
-              type="radio"
-              name="paymentMethod"
-              checked={selectedMethod === 'simulate'}
-              onChange={() => setSelectedMethod('simulate')}
-              className="w-4 h-4 text-[#58111A] accent-[#58111A] cursor-pointer"
-            />
-            <div className="flex items-center justify-between flex-1">
-              <span className="font-semibold text-sm text-gray-800">
-                {isRTL ? 'اختبار الدفع الفوري (وضع المطورين)' : 'Instant Test Order (Development Simulation)'}
+              <span>
+                {isProcessing 
+                  ? (isRTL ? 'جاري التأكيد...' : 'Confirming Order...') 
+                  : (isRTL ? 'تأكيد الطلب (الدفع عند الاستلام)' : 'CONFIRM ORDER (CASH ON DELIVERY)')}
               </span>
-              <span className="material-symbols-outlined text-gray-500 text-[20px]">science</span>
-            </div>
-          </label>
-
-          {selectedMethod === 'simulate' && (
-            <div className="mt-3 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {isRTL 
-                  ? 'يسمح لك هذا الخيار بإنشاء الطلب واختبار المسار كاملاً بضغطة زر دون الحاجة لإدخال بطاقة.' 
-                  : 'Place an order instantly in sandbox mode without entering card numbers to test the end-to-end pipeline.'}
-              </p>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={handleSimulatedSuccess}
-                className="w-full sm:w-auto self-start px-6 h-11 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  {isProcessing ? 'hourglass_top' : 'task_alt'}
-                </span>
-                <span>
-                  {isProcessing 
-                    ? (isRTL ? 'جاري التأكيد...' : 'Simulating...') 
-                    : (isRTL ? 'تأكيد الطلب التجريبي' : 'CONFIRM TEST ORDER')}
-                </span>
-              </button>
-            </div>
-          )}
+            </button>
+          </div>
         </div>
+
+        {/* Method 3: Apple Pay / Google Pay (Online Payment) */}
+        {ENABLE_ONLINE_PAYMENT && (
+          <div className={`p-4 transition-colors ${selectedMethod === 'apple_pay' ? 'bg-amber-50/20' : 'bg-white'}`}>
+            <label className="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="radio"
+                name="paymentMethod"
+                checked={selectedMethod === 'apple_pay'}
+                onChange={() => setSelectedMethod('apple_pay')}
+                className="w-4 h-4 text-[#58111A] accent-[#58111A] cursor-pointer"
+              />
+              <div className="flex items-center justify-between flex-1">
+                <span className="font-semibold text-sm text-gray-800">
+                  {isRTL ? 'المحفظة الإلكترونية (Apple Pay / GPay)' : 'Digital Wallets (Apple Pay / Google Pay)'}
+                </span>
+                <span className="material-symbols-outlined text-gray-500 text-[20px]">contactless</span>
+              </div>
+            </label>
+
+            {selectedMethod === 'apple_pay' && (
+              <div className="mt-3 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  {isRTL 
+                    ? 'الدفع بلمسة واحدة عبر Apple Pay على أجهزة أبل أو Google Pay على متصفح كروم.' 
+                    : 'Fast, 1-touch checkout with Apple Pay on Safari/iOS or Google Pay on Chrome.'}
+                </p>
+                <button
+                  type="button"
+                  disabled={isProcessing}
+                  onClick={handleSimulatedSuccess}
+                  className="w-full sm:w-auto self-start px-6 h-11 bg-black hover:bg-gray-900 text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {isProcessing ? 'hourglass_top' : 'fingerprint'}
+                  </span>
+                  <span>
+                    {isProcessing 
+                      ? (isRTL ? 'جاري المعالجة...' : 'Authorizing...') 
+                      : (isRTL ? 'دفع عبر المحفظة الرقمية' : 'PAY WITH DIGITAL WALLET')}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Method 4: Test Simulator (Online Payment) */}
+        {ENABLE_ONLINE_PAYMENT && (
+          <div className={`p-4 transition-colors ${selectedMethod === 'simulate' ? 'bg-amber-50/20' : 'bg-white'}`}>
+            <label className="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="radio"
+                name="paymentMethod"
+                checked={selectedMethod === 'simulate'}
+                onChange={() => setSelectedMethod('simulate')}
+                className="w-4 h-4 text-[#58111A] accent-[#58111A] cursor-pointer"
+              />
+              <div className="flex items-center justify-between flex-1">
+                <span className="font-semibold text-sm text-gray-800">
+                  {isRTL ? 'اختبار الدفع الفوري (وضع المطورين)' : 'Instant Test Order (Development Simulation)'}
+                </span>
+                <span className="material-symbols-outlined text-gray-500 text-[20px]">science</span>
+              </div>
+            </label>
+
+            {selectedMethod === 'simulate' && (
+              <div className="mt-3 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  {isRTL 
+                    ? 'يسمح لك هذا الخيار بإنشاء الطلب واختبار المسار كاملاً بضغطة زر دون الحاجة لإدخال بطاقة.' 
+                    : 'Place an order instantly in sandbox mode without entering card numbers to test the end-to-end pipeline.'}
+                </p>
+                <button
+                  type="button"
+                  disabled={isProcessing}
+                  onClick={handleSimulatedSuccess}
+                  className="w-full sm:w-auto self-start px-6 h-11 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {isProcessing ? 'hourglass_top' : 'task_alt'}
+                  </span>
+                  <span>
+                    {isProcessing 
+                      ? (isRTL ? 'جاري التأكيد...' : 'Simulating...') 
+                      : (isRTL ? 'تأكيد الطلب التجريبي' : 'CONFIRM TEST ORDER')}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { testCloudinaryConnection, uploadImageToCloudinary } from '../../services/cloudinary';
 import { HomePagePreview } from '../../components/admin/HomePagePreview';
@@ -24,6 +25,8 @@ const MasterTemplatePortal = () => {
     exportConfigJson,
     importConfigJson
   } = useStoreConfig();
+
+  const { currentUser, logout } = useAuth();
 
   const [activeTab, setActiveTab] = useState('theme'); // 'theme' | 'identity' | 'cloud' | 'features'
   const [themeSubTab, setThemeSubTab] = useState('universal'); // 'universal' | 'hero' | 'navbar' | 'buttons' | 'cards' | 'colors' | 'typography'
@@ -314,6 +317,20 @@ const MasterTemplatePortal = () => {
                 {isPublishing ? 'sync' : 'cloud_upload'}
               </span>
               <span>{isPublishing ? 'Publishing...' : 'Publish Master Changes'}</span>
+            </button>
+
+            {/* Lock / Exit Master Studio Session */}
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                toast.success('Master Studio session locked.');
+              }}
+              className="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/60 transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+              title="Lock Master Studio session and sign out"
+            >
+              <span className="material-symbols-outlined text-[16px]">lock</span>
+              <span className="hidden sm:inline">Lock Studio</span>
             </button>
           </div>
         </div>
@@ -1183,10 +1200,10 @@ const MasterTemplatePortal = () => {
                   </label>
                   <input
                     type="text"
-                    value={formData.firebase?.projectId || 'master-store-template'}
+                    value={formData.firebase?.projectId || import.meta.env.VITE_FIREBASE_PROJECT_ID || 'master-template-engine'}
                     onChange={(e) => handleInputChange('firebase', 'projectId', e.target.value)}
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono bg-slate-50 text-slate-800"
-                    placeholder="master-store-template"
+                    placeholder="master-template-engine"
                   />
                 </div>
 
@@ -1196,16 +1213,16 @@ const MasterTemplatePortal = () => {
                   </label>
                   <input
                     type="text"
-                    value={formData.firebase?.authDomain || 'master-store-template.firebaseapp.com'}
+                    value={formData.firebase?.authDomain || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'master-template-engine.firebaseapp.com'}
                     onChange={(e) => handleInputChange('firebase', 'authDomain', e.target.value)}
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono bg-slate-50 text-slate-800"
-                    placeholder="master-store-template.firebaseapp.com"
+                    placeholder="master-template-engine.firebaseapp.com"
                   />
                 </div>
 
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 mt-2">
                   <span className="material-symbols-outlined text-emerald-600">verified</span>
-                  <span>Active Firestore Connection: <strong>master-store-template</strong> is ready.</span>
+                  <span>Active Firestore Connection: <strong>{import.meta.env.VITE_FIREBASE_PROJECT_ID || 'master-template-engine'}</strong> is ready.</span>
                 </div>
               </div>
             </div>
