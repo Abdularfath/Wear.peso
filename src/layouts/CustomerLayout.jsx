@@ -5,11 +5,11 @@ import Footer from '../components/Footer';
 
 const CustomerLayout = () => {
   return (
-    <div className="bg-surface text-on-surface font-body-md text-body-md antialiased flex flex-col min-h-screen">
+    <div className="bg-surface text-on-surface font-body-md text-body-md antialiased flex flex-col min-h-screen overflow-x-clip">
       <Header />
       
       {/* Main Content Area */}
-      <main className="flex flex-col relative w-full pb-safe bg-surface flex-grow">
+      <main className="flex flex-col relative w-full pb-safe bg-surface flex-grow overflow-x-clip">
         <Outlet />
       </main>
       

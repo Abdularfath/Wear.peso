@@ -103,18 +103,18 @@
 }
 
 @layer base {
-  html, body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
+  html {
+    scroll-behavior: smooth;
+    overflow-y: auto;
+  }
+  body {
     margin: 0;
     padding: 0;
     background-color: var(--theme-background, #FCF9F4);
     color: var(--theme-text-primary, #1A1414);
     font-family: var(--theme-font-body, 'Manrope', sans-serif);
-  }
-  body {
-    overscroll-behavior: none;
+    min-height: 100vh;
+    overflow-x: clip;
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
