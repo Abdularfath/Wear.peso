@@ -137,7 +137,7 @@ const ProductCard = ({ product }) => {
       <div>
         {/* Top Badges & Heart Container */}
         <div 
-          className="relative w-full h-56 sm:h-64 overflow-hidden flex items-center justify-center p-3 mb-4 transition-all"
+          className="relative w-full h-44 sm:h-64 overflow-hidden flex items-center justify-center p-2.5 sm:p-3 mb-2.5 sm:mb-4 transition-all"
           style={{
             backgroundColor: colors.surfaceAlt || '#FAF7F2',
             borderRadius: innerImageRadius,
@@ -221,7 +221,7 @@ const ProductCard = ({ product }) => {
             {product.category || (language === 'AR' ? 'مجموعة ملكية' : 'Royal Reserve')}
           </span>
           <h3 
-            className="font-headline-md text-base sm:text-lg font-bold leading-snug line-clamp-1 transition-colors"
+            className="font-headline-md text-sm sm:text-lg font-bold leading-snug line-clamp-1 transition-colors"
             style={{ color: colors.textPrimary || '#1A1414' }}
           >
             {product.name}
@@ -244,7 +244,7 @@ const ProductCard = ({ product }) => {
         {/* Price Row */}
         <div className="flex items-baseline justify-between">
           <div className="flex items-baseline gap-2">
-            <span className="font-headline-sm text-lg font-bold" style={{ color: colors.primary || '#58111A' }}>
+            <span className="font-headline-sm text-sm sm:text-lg font-bold" style={{ color: colors.primary || '#58111A' }}>
               {formatPrice(Number(product.price) || 0)}
             </span>
             {product.originalPrice && Number(product.originalPrice) > Number(product.price) && (
