@@ -104,7 +104,9 @@
 
 @layer base {
   html, body {
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     margin: 0;
     padding: 0;
     background-color: var(--theme-background, #FCF9F4);

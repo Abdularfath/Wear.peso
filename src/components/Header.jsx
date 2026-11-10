@@ -241,23 +241,23 @@ const Header = () => {
   }
 
   return (
-    <header className="sticky top-0 w-full z-50 shadow-md" data-testid="storefront-navbar" data-navbar-style={navbarStyle}>
+    <header className="sticky top-0 w-full max-w-full z-50 shadow-md overflow-x-hidden sm:overflow-visible" data-testid="storefront-navbar" data-navbar-style={navbarStyle}>
       {/* ============================================================== */}
       {/* TIER 1: TOP UTILITY TICKER BAR                                */}
       {/* ============================================================== */}
       <div 
-        className="border-b border-black/20 text-cream-alabaster text-xs py-2 px-4 sm:px-8 transition-colors"
+        className="border-b border-black/20 text-cream-alabaster text-xs py-1.5 sm:py-2 px-3 sm:px-8 transition-colors w-full overflow-hidden"
         style={{ backgroundColor: 'var(--theme-header-ticker-bg, #420b17)' }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 w-full">
           {/* Left: Language Toggle & Currency Dropdown */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Language Switcher Pill */}
             <div className="flex items-center bg-[#2d0710] rounded-full p-0.5 border border-[#6b1e2e]">
               <button
                 type="button"
                 onClick={() => setLanguage('EN')}
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer ${
                   language === 'EN'
                     ? 'bg-[#d4af37] text-charcoal-noir shadow-xs'
                     : 'text-cream-alabaster/70 hover:text-white'
@@ -268,7 +268,7 @@ const Header = () => {
               <button
                 type="button"
                 onClick={() => setLanguage('AR')}
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer ${
                   language === 'AR'
                     ? 'bg-[#d4af37] text-charcoal-noir shadow-xs'
                     : 'text-cream-alabaster/70 hover:text-white'
@@ -285,11 +285,11 @@ const Header = () => {
               <button
                 type="button"
                 onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2d0710] border border-[#6b1e2e] text-[11px] font-semibold text-cream-alabaster hover:border-[#d4af37] transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-[#2d0710] border border-[#6b1e2e] text-[10px] sm:text-[11px] font-semibold text-cream-alabaster hover:border-[#d4af37] transition-colors cursor-pointer"
               >
                 <span>{CURRENCY_LIST.find(c => c.code === currency)?.flag || '🇦🇪'}</span>
                 <span>{currency}</span>
-                <span className="material-symbols-outlined text-[14px] text-gold-radiant">expand_more</span>
+                <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-gold-radiant">expand_more</span>
               </button>
 
               {isCurrencyDropdownOpen && (
@@ -332,7 +332,7 @@ const Header = () => {
           )}
 
           {/* Right: Quick Action [ MY ORDERS ] */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/account/orders"
               className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full border border-gold-burnished/60 text-gold-radiant hover:bg-gold-burnished/15 text-xs font-semibold uppercase tracking-wider transition-all"
@@ -348,25 +348,25 @@ const Header = () => {
       {/* TIER 2: MAIN BRAND NAVIGATION & SEARCH BAR                     */}
       {/* ============================================================== */}
       <div 
-        className="py-2.5 sm:py-3.5 px-3 sm:px-8 border-b border-black/20 transition-colors relative z-30"
+        className="py-2 sm:py-3.5 px-3 sm:px-8 border-b border-black/20 transition-colors relative z-30 w-full"
         style={{ backgroundColor: 'var(--theme-header-bg, #4a0d1a)' }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 lg:gap-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 w-full">
           {/* Left: Brand Emblem & Title */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             {/* Mobile Hamburger Button */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-gold-radiant hover:text-white"
+              className="lg:hidden w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-gold-radiant hover:text-white shrink-0 cursor-pointer"
               aria-label="Open Navigation Menu"
             >
-              <span className="material-symbols-outlined text-[26px] sm:text-[28px]">menu</span>
+              <span className="material-symbols-outlined text-[24px] sm:text-[28px]">menu</span>
             </button>
 
-            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
+            <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
               {/* Crest Logo Box */}
-              <div className="w-10 h-10 sm:w-12 sm:h-12 border border-gold-border/60 rounded-lg p-1 flex items-center justify-center bg-black/20 shadow-inner group-hover:border-gold-radiant transition-colors overflow-hidden">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 border border-gold-border/60 rounded-lg p-0.5 sm:p-1 flex items-center justify-center bg-black/20 shadow-inner group-hover:border-gold-radiant transition-colors overflow-hidden shrink-0">
                 <img
                   src={storeLogo}
                   alt={storeName}
@@ -376,15 +376,15 @@ const Header = () => {
                     e.target.nextSibling.style.display = 'block';
                   }}
                 />
-                <span className="material-symbols-outlined text-gold-radiant text-2xl hidden">storefront</span>
+                <span className="material-symbols-outlined text-gold-radiant text-xl sm:text-2xl hidden">storefront</span>
               </div>
 
               {/* Text Typography */}
-              <div className="flex flex-col">
-                <span className="font-headline-sm text-lg sm:text-2xl font-bold tracking-tight text-white group-hover:text-gold-radiant transition-colors leading-none font-theme-headline">
+              <div className="flex flex-col min-w-0">
+                <span className="font-headline-sm text-base sm:text-2xl font-bold tracking-tight text-white group-hover:text-gold-radiant transition-colors leading-none font-theme-headline truncate">
                   {storeName}
                 </span>
-                <span className="text-[8.5px] sm:text-[10px] font-label-caps text-gold-burnished uppercase tracking-widest mt-0.5 sm:mt-1 leading-tight line-clamp-1">
+                <span className="text-[7.5px] sm:text-[10px] font-label-caps text-gold-burnished uppercase tracking-wider sm:tracking-widest mt-0.5 sm:mt-1 leading-tight truncate">
                   {storeTagline}
                 </span>
               </div>
@@ -541,7 +541,7 @@ const Header = () => {
             {/* Wishlist Heart Icon with Counter Badge */}
             <Link
               to="/wishlist"
-              className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-cream-alabaster hover:text-gold-radiant transition-colors"
+              className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-cream-alabaster hover:text-gold-radiant transition-colors shrink-0"
               aria-label="Wishlist"
             >
               <span className="material-symbols-outlined text-[22px] sm:text-[24px]">favorite</span>
@@ -555,7 +555,7 @@ const Header = () => {
             {/* Prominent Gold Shopping Bag Pill Button */}
             <Link
               to="/cart"
-              className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#e0b74c] hover:bg-[#eac45f] text-charcoal-noir shadow-md active:scale-98 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#e0b74c] hover:bg-[#eac45f] text-charcoal-noir shadow-md active:scale-98 transition-all cursor-pointer shrink-0"
               aria-label="View Shopping Bag"
             >
               <div className="relative flex items-center justify-center">
@@ -566,7 +566,7 @@ const Header = () => {
                   </span>
                 )}
               </div>
-              <div className="flex flex-col text-left leading-tight hidden xs:flex">
+              <div className="flex flex-col text-left leading-tight hidden sm:flex">
                 <span className="text-[9px] font-label-caps uppercase font-bold tracking-wider text-charcoal-noir/80">
                   {language === 'AR' ? 'الحقيبة' : 'SHOPPING BAG'}
                 </span>
@@ -579,8 +579,8 @@ const Header = () => {
         </div>
 
         {/* Mobile Search Input Bar (Fully Synchronized with Category Filter) */}
-        <div className="lg:hidden mt-2.5 relative z-30">
-          <form onSubmit={handleSearchSubmit} className="w-full relative flex items-center bg-white rounded-full shadow-inner border border-gold-border/40 focus-within:border-gold-burnished transition-colors">
+        <div className="lg:hidden mt-2 relative z-30 w-full">
+          <form onSubmit={handleSearchSubmit} className="w-full max-w-full relative flex items-center bg-white rounded-full shadow-inner border border-gold-border/40 focus-within:border-gold-burnished transition-colors">
             {/* Mobile Category Dropdown Selector */}
             <div className="relative shrink-0 border-r border-gray-200" ref={mobileSearchDropdownRef}>
               <button
