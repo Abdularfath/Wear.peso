@@ -5,6 +5,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useConciergeInquiries } from '../../hooks/useConciergeInquiries';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const Concierge = () => {
@@ -12,6 +13,9 @@ const Concierge = () => {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { settings } = useStorefrontSettings();
+  const { storeConfig } = useStoreConfig();
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeCity = storeConfig?.identity?.originCity || 'Dubai';
   const { submitInquiry } = useConciergeInquiries();
   const navigate = useNavigate();
 
@@ -186,8 +190,8 @@ const Concierge = () => {
 
             {/* Editorial Title Block */}
             <div className="mt-space-2xs">
-              <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-burgundy-royal tracking-tight">AL SULTAN Concierge</h1>
-              <p className="font-title-editorial text-title-editorial text-charcoal-muted italic mt-0.5">VIP Protocol Atelier &amp; Honey Sommelier</p>
+              <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-burgundy-royal tracking-tight uppercase">{storeName} Concierge</h1>
+              <p className="font-title-editorial text-title-editorial text-charcoal-muted italic mt-0.5">VIP Horology &amp; Bespoke Consultation</p>
             </div>
 
             {/* Sommelier Availability Card with Honeycomb Warmth */}
@@ -630,9 +634,9 @@ const Concierge = () => {
               </div>
             </div>
             <div className="pt-space-xs text-center border-t border-cream-alabaster/10 flex flex-col items-center gap-1">
-              <span className="font-headline-sm text-headline-sm text-gold-antique">السلطان • AL SULTAN</span>
+              <span className="font-headline-sm text-headline-sm text-gold-antique uppercase">{storeName}</span>
               <span className="font-label-caps text-label-caps text-cream-alabaster/50 text-[9px] uppercase tracking-widest">
-                H.H. Sheikh Zayed Road Flagship • Dubai Mall Fashion Avenue Vitrine
+                Boulevard Plaza Tower 1 Flagship • {storeCity} Vitrine
               </span>
             </div>
           </div>

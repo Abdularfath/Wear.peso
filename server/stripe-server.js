@@ -1,5 +1,5 @@
 /**
- * Al Sultan Luxe - Standalone Stripe Payment Server
+ * ZSW_Watches - Standalone Stripe Payment Server
  * 
  * Run with: node server/stripe-server.js
  * Default Port: 4242
@@ -50,7 +50,7 @@ const server = http.createServer(async (req, res) => {
           metadata: {
             customerName: customerInfo?.fullName || 'Valued Guest',
             customerEmail: customerInfo?.email || '',
-            store: 'Al Sultan Luxe'
+            store: 'ZSW_Watches'
           }
         });
 
@@ -76,5 +76,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`[Al Sultan Luxe] Stripe Payment Server active on port ${PORT}`);
+  console.log(`[ZSW_Watches] Stripe Payment Server active on port ${PORT}`);
 });

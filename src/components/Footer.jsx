@@ -46,10 +46,10 @@ const Footer = () => {
   const { settings } = useStorefrontSettings();
   const { storeConfig } = useStoreConfig();
 
-  const storeName = storeConfig?.identity?.name || 'AL SULTAN';
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   const originCity = storeConfig?.identity?.originCity || 'DUBAI';
-  const supportEmail = storeConfig?.identity?.contactEmail || settings?.conciergeEmail || 'concierge@alsultan.ae';
-  const supportPhone = storeConfig?.identity?.contactPhone || settings?.vipHotline || '+971 4 800 SULTAN';
+  const supportEmail = storeConfig?.identity?.contactEmail || settings?.conciergeEmail || 'concierge@zsw_watches.dev';
+  const supportPhone = storeConfig?.identity?.contactPhone || settings?.vipHotline || '+971 4 800 WATCHES';
   const whatsappNum = storeConfig?.identity?.whatsappNumber || settings?.whatsappNumber || '+971 50 123 4567';
   const flagshipAddr = storeConfig?.identity?.physicalAddress || settings?.flagshipAddress || 'Boulevard Plaza Tower 1, Downtown Dubai';
 
@@ -245,7 +245,7 @@ const Footer = () => {
         {/* Bottom Bar: Copyright & City Tags */}
         <div className="border-t border-gold-border/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-charcoal-muted">
           <span>
-            © 2026 AL SULTAN UAE. {language === 'AR' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+            © 2026 {storeName}. {language === 'AR' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
           </span>
           <span className="font-label-caps text-gold-burnished/80 tracking-widest uppercase">
             DUBAI • ABU DHABI • RIYADH • DOHA

@@ -6,12 +6,16 @@ import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../../firebase';
 import CountryCodeSelector from '../../components/common/CountryCodeSelector';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const Login = () => {
   const { language, setLanguage, isRTL } = useLocalization();
   const { settings } = useStorefrontSettings();
-  const vipHotline = settings?.vipHotline || '+971 4 800 SULTAN';
+  const { storeConfig } = useStoreConfig();
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
+  const vipHotline = settings?.vipHotline || storeConfig?.identity?.contactPhone || '+971 4 800 WATCHES';
   const [authMethod, setAuthMethod] = useState('email'); // 'email' | 'phone'
   const [email, setEmail] = useState('');
   const [countryCode, setCountryCode] = useState('+971');
@@ -79,14 +83,14 @@ const Login = () => {
           <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-primary/5 rounded-full blur-2xl pointer-events-none"></div>
           <div className="relative flex flex-col items-center">
             <div className="w-20 h-16 mb-space-xs flex items-center justify-center">
-              <img alt="Al Sultan Sovereign Emblem" className="h-full w-auto object-contain rounded-[10px] shadow-sm" src="/logo.png" />
+              <img alt={`${storeName} Emblem`} className="h-full w-auto object-contain rounded-[10px] shadow-sm" src={storeLogo} />
             </div>
             <div className="inline-flex items-center gap-space-2xs px-space-xs py-0.5 rounded-full bg-surface-container-low mb-space-2xs">
               <span className="material-symbols-outlined text-[14px] text-gold-antique" style={{ fontVariationSettings: "'FILL' 1" }}>stars</span>
-              <span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-widest">Protocol • Dubai Diwan Tier</span>
+              <span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-widest">Client Portal • Curated Horology</span>
             </div>
-            <h1 className="font-headline-md text-headline-md text-burgundy-royal tracking-tight mb-1">
-              AL SULTAN CONNOISSEUR
+            <h1 className="font-headline-md text-headline-md text-burgundy-royal tracking-tight mb-1 uppercase">
+              {storeName} CLIENT LOUNGE
             </h1>
             <p className="font-title-editorial text-title-editorial text-gold-burnished leading-tight mb-space-2xs">
               بوابة النخبة والبروتوكول الملكي
@@ -271,7 +275,7 @@ const Login = () => {
           </div>
           <div className="min-w-0 flex-1">
             <span className="font-label-caps text-[10px] text-gold-antique tracking-widest uppercase block">Member Exclusives</span>
-            <p className="font-title-editorial text-title-editorial text-burgundy-royal truncate">Al Sultan Private Reserve 1974</p>
+            <p className="font-title-editorial text-title-editorial text-burgundy-royal truncate">{storeName} Private Horology Vault</p>
             <p className="font-body-sm text-[11px] text-charcoal-muted line-clamp-1">Complimentary tasting protocol reserved for registered dignitaries.</p>
           </div>
           <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
@@ -335,7 +339,7 @@ const Login = () => {
             </button>
           </div>
           <p className="font-body-sm text-[11px] text-charcoal-muted max-w-[280px]">
-            AL SULTAN • Royal Confectionery &amp; Gourmet Dates Flagship • Dubai, UAE
+            {storeName} • Curated Luxury Watches &amp; Timepieces • Dubai, UAE
           </p>
         </div>
       </div>

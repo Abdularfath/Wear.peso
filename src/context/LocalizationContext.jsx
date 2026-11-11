@@ -441,8 +441,8 @@ const TRANSLATIONS = {
     AR: "يومياً: 10:00 صباحاً – 11:00 مساءً"
   },
   copyright: {
-    EN: "© 2026 AL SULTAN LUXE UAE. Handcrafted with Royal Distinction.",
-    AR: "© 2026 السلطان الفاخر الإمارات. صُنعت بكل تميز وفخامة ملكية."
+    EN: "© 2026 ZSW_Watches. Curated Luxury Timepieces & Fine Horology.",
+    AR: "© 2026 ZSW_Watches. ساعات فاخرة وتصميمات استثنائية."
   }
 };
 

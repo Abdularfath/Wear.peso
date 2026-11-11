@@ -1,14 +1,14 @@
 @echo off
-title Al Sultan Luxe - Production Deployment to Firebase
+title ZSW_Watches - Production Deployment to Firebase
 color 0A
 cls
 echo ======================================================================
-echo             AL SULTAN LUXE - PRODUCTION FIREBASE DEPLOYMENT
+echo             ZSW_WATCHES - PRODUCTION FIREBASE DEPLOYMENT
 echo ======================================================================
 echo.
-echo Target Project : al-sultan-webstore-57ede
+echo Target Project : zsw-watches
 echo Public Folder  : dist/
-echo Live URL       : https://al-sultan-webstore-57ede.web.app
+echo Live URL       : https://zsw-watches.web.app
 echo.
 echo ----------------------------------------------------------------------
 echo STEP 1: Firebase Authentication
@@ -44,7 +44,7 @@ echo.
 echo ======================================================================
 echo   DEPLOYMENT FINISHED!
 echo   Your webstore is now live at:
-echo   https://al-sultan-webstore-57ede.web.app
+echo   https://zsw-watches.web.app
 echo ======================================================================
 echo.
 echo Press any key to close this window.

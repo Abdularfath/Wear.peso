@@ -8,6 +8,7 @@ import { useLocalization } from '../../context/LocalizationContext';
 import { getProductGallery, getLocalizedDescription, getProductWeightVariants } from '../../utils/productHelpers';
 import ProductCard from '../../components/ProductCard';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const ProductDetail = () => {
@@ -19,6 +20,8 @@ const ProductDetail = () => {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, t, isRTL } = useLocalization();
   const { settings } = useStorefrontSettings();
+  const { storeConfig } = useStoreConfig();
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
@@ -143,7 +146,7 @@ const ProductDetail = () => {
     try {
       await submitReview({
         productId: id,
-        productName: product?.name || 'Al Sultan Reserve',
+        productName: product?.name || `${storeName} Reserve`,
         userName: reviewForm.name || (isRTL ? 'عميل ملكي' : 'Royal Patron'),
         userEmail: reviewForm.email,
         rating: reviewForm.rating,
@@ -314,7 +317,7 @@ const ProductDetail = () => {
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="inline-flex items-center gap-1.5 text-gold-burnished font-label-caps text-xs tracking-widest uppercase font-bold">
               <span className="material-symbols-outlined text-sm">stars</span>
-              {isRTL ? 'محصول خاص من السلطان' : 'Al Sultan Private Reserve'}
+              {isRTL ? `إصدار خاص من ${storeName}` : `${storeName} Signature Collection`}
             </span>
             {!isProductOutOfStock(product) ? (
               <span className="text-[10px] font-label-caps uppercase tracking-wider font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200">
@@ -705,8 +708,8 @@ const ProductDetail = () => {
                     value: product.storage || (isRTL ? 'يحفظ في درجة حرارة 18°C–24°C بعيداً عن الرطوبة وأشعة الشمس' : 'Store at 18°C–24°C in a cool, dark pantry')
                   },
                   {
-                    label: isRTL ? 'بلد المنشأ والتعبئة' : 'Country of Origin',
-                    value: product.origin || (isRTL ? 'حضرموت / مركز السلطان للتوزيع - دبي' : 'Hadramaut Valley / Al Sultan Dubai Hub')
+                    label: isRTL ? 'بلد المنشأ والتوزيع' : 'Origin & Distribution',
+                    value: product.origin || (isRTL ? `سويسرا / مركز ${storeName} للتوزيع - دبي` : `Switzerland / ${storeName} Dubai Hub`)
                   },
                   {
                     label: isRTL ? 'الاعتماد والرقابة' : 'Quality Certification',

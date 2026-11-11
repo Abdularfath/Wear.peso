@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useProfile } from '../../hooks/useProfile';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useLocalization } from '../../context/LocalizationContext';
 
 const FALLBACK_BOXES = {
@@ -16,6 +17,8 @@ const GiftBox = () => {
   const { addToCart } = useCart();
   const { profile } = useProfile();
   const { settings } = useStorefrontSettings();
+  const { storeConfig } = useStoreConfig();
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   const navigate = useNavigate();
 
   // Dynamic Coffret Boxes from Admin Settings
@@ -191,7 +194,7 @@ const GiftBox = () => {
       messageLabel: "Bespoke Message",
       charLimit: "characters",
       cardSimulation: "Imperial Dedication Card Simulation",
-      calligrapherSeal: "Al Sultan Royal Calligrapher • Dubai Vitrine",
+      calligrapherSeal: `${storeName} Master Atelier • Dubai Vitrine`,
       ribbonLabel: "Silk Satin Presentation Ribbon",
       ribbonBurgundy: "Imperial Burgundy",
       ribbonGold: "Desert Gold Satin",

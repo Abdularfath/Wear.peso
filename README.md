@@ -1,16 +1,71 @@
-# React + Vite
+# ZSW_Watches Webstore (`zsw_watches.dev`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Production-ready luxury webstore built with React 19, Vite, Tailwind CSS, and Firebase, powered by the Master Template Engine.
 
-Currently, two official plugins are available:
+## 🚀 Overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**ZSW_Watches** (`zsw_watches.dev`) is a luxury webstore designed for curated horology, precision timepieces, and bespoke client experiences.
 
-## React Compiler
+### Key Features
+- **Master Template Engine**: Fully customizable store identity, universal layout archetypes (Hero, Navbar, Cards), and theme presets.
+- **Storefront & Catalog**: Rich product presentation, category browsing, multi-currency support (AED, USD, EUR, SAR), and bilingual localization (English / Arabic RTL).
+- **Cart & VIP Checkout**: Streamlined cart and checkout flow with integrated Stripe payment processing.
+- **VIP Concierge & Atelier**: Dedicated client appointment concierge and bespoke packaging atelier.
+- **Admin Management Portal**: Comprehensive admin dashboard for orders, product catalog, customer management, coupons, and live store customization.
+- **Firebase Backend**: Real-time Firestore database and authentication persistence.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- **Framework**: React 19 + Vite 8
+- **Styling**: Tailwind CSS 3.4
+- **Routing**: React Router 7
+- **Database & Auth**: Firebase / Cloud Firestore
+- **Payments**: Stripe React & SDK
+- **Media**: Cloudinary CDN Integration
+
+---
+
+## 📦 Getting Started
+
+### 1. Install Dependencies
+```bash
+npm install
+```
+
+### 2. Environment Variables
+Copy `.env.example` to `.env` or `.env.local` and add your Firebase and Stripe keys:
+```bash
+cp .env.example .env.local
+```
+
+Required environment variables:
+```env
+VITE_FIREBASE_API_KEY="your_api_key"
+VITE_FIREBASE_AUTH_DOMAIN="your_project_id.firebaseapp.com"
+VITE_FIREBASE_PROJECT_ID="your_project_id"
+VITE_FIREBASE_STORAGE_BUCKET="your_project_id.firebasestorage.app"
+VITE_FIREBASE_MESSAGING_SENDER_ID="your_sender_id"
+VITE_FIREBASE_APP_ID="your_app_id"
+VITE_STRIPE_PUBLISHABLE_KEY="pk_test_..."
+STRIPE_SECRET_KEY="sk_test_..."
+```
+
+### 3. Run Development Server
+```bash
+npm run dev
+```
+
+### 4. Build for Production
+```bash
+npm run build
+```
+
+---
+
+## ⚙️ Store Configuration
+
+Store metadata, branding, and theme archetypes can be adjusted in:
+- `src/config/store.config.js`: Default store configuration, contact details, social links, and theme presets.
+- Admin Portal: Accessible at `/admin/store-settings` to customize theme styles, colors, banners, and layout in real-time.

@@ -15,7 +15,7 @@ const Dashboard = () => {
   const { customers, loading: loadingCustomers } = useCustomers();
   const { storeConfig } = useStoreConfig();
 
-  const storeName = storeConfig?.identity?.name || 'AL SULTAN';
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   const originCity = storeConfig?.identity?.originCity || 'DUBAI';
   const currencyCode = storeConfig?.identity?.defaultCurrency || 'AED';
 

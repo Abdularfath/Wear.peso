@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useProfile } from '../../hooks/useProfile';
 import { useAddresses } from '../../hooks/useAddresses';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const Account = () => {
@@ -13,8 +14,11 @@ const Account = () => {
   const { logout, currentUser } = useAuth();
   const { profile } = useProfile();
   const { addresses, addAddress, deleteAddress, setDefaultAddress, loading: addressesLoading } = useAddresses();
+  const { storeConfig } = useStoreConfig();
   const navigate = useNavigate();
   const [userData, setUserData] = useState(null);
+
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
 
   // Address modal states
   const [isAddAddressOpen, setIsAddAddressOpen] = useState(false);
@@ -552,7 +556,7 @@ const Account = () => {
       Sign Out of Sovereign Portal (تسجيل الخروج)
     </button>
 <p className="font-body-sm text-body-sm text-outline">
-      Al Sultan Connoisseur House • Encrypted Sovereign Session ID #{shortUid}-DXB
+      {storeName} Client Lounge • Encrypted Sovereign Session ID #{shortUid}-DXB
     </p>
 </div>
 </div>

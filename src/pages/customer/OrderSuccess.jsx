@@ -2,12 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useOrders } from '../../hooks/useOrders';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const OrderSuccess = () => {
   const { id } = useParams();
   const { getOrderById } = useOrders();
   const { formatPrice, language, isRTL } = useLocalization();
+  const { storeConfig } = useStoreConfig();
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -56,10 +59,10 @@ const OrderSuccess = () => {
           <div className="bg-burgundy-royal text-on-primary rounded-[14px] p-space-lg shadow-md relative overflow-hidden">
             <div className="relative z-10 flex flex-col gap-space-xs">
               <h1 className="font-headline-md text-headline-md text-pure-white leading-tight">
-                {isRTL ? 'تم تأكيد طلبك الملكي من السلطان' : 'Al Sultan Sovereign Order Confirmed'}
+                {isRTL ? `تم تأكيد طلبك من ${storeName}` : `${storeName} Order Confirmed`}
               </h1>
               <p className="font-headline-sm text-headline-sm text-gold-radiant leading-none">
-                {isRTL ? 'شكراً لثقتكم واختياركم ذوق السلاطين' : 'تم تأكيد الطلب الملكي'}
+                {isRTL ? 'شكراً لثقتكم واختياركم لنا' : 'Order Received Successfully'}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-space-2xs mt-space-xs pt-space-xs bg-burgundy-deep/60 px-space-sm py-space-xs rounded-[10px]">
                 <div className="flex flex-col">

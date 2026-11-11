@@ -521,24 +521,24 @@ export const THEME_PRESETS = {
 
 export const DEFAULT_STORE_CONFIG = {
   identity: {
-    name: "Al Sultan",
-    legalName: "Al Sultan Haute Confectionery & Honey LLC",
-    tagline: "Haute Confectionery & Perfumes • Dubai",
-    establishedYear: "1997",
+    name: "ZSW_Watches",
+    legalName: "ZSW Watches LLC",
+    tagline: "Luxury Timepieces & Curated Horology",
+    establishedYear: "2024",
     originCity: "Dubai",
-    region: "UAE & GCC",
+    region: "UAE & Global",
     logoUrl: "/logo.png",
     faviconUrl: "/favicon.png",
     defaultCurrency: "AED",
-    contactEmail: "concierge@alsultan.ae",
-    contactPhone: "+971 4 800 SULTAN",
+    contactEmail: "concierge@zsw_watches.dev",
+    contactPhone: "+971 4 800 WATCHES",
     whatsappNumber: "+971 50 123 4567",
     physicalAddress: "Boulevard Plaza Tower 1, Downtown Dubai, UAE",
     physicalAddressArabic: "برج بوليفارد بلازا 1، وسط مدينة دبي، الإمارات العربية المتحدة",
     socialLinks: {
-      instagram: "https://instagram.com/alsultan_luxury",
-      facebook: "https://facebook.com/alsultan.webstore",
-      twitter: "https://x.com/alsultan_ae",
+      instagram: "https://instagram.com/zsw_watches",
+      facebook: "https://facebook.com/zsw_watches",
+      twitter: "https://x.com/zsw_watches",
       tiktok: ""
     }
   },
@@ -547,7 +547,7 @@ export const DEFAULT_STORE_CONFIG = {
     ...THEME_PRESETS.royal_luxury
   },
   features: {
-    enableColdChainShipping: true,
+    enableColdChainShipping: false,
     enableGiftAtelier: true,
     enableConciergeBooking: true,
     enablePhysicalSalons: true,
@@ -557,10 +557,10 @@ export const DEFAULT_STORE_CONFIG = {
     enableWishlist: true
   },
   shipping: {
-    freeShippingThreshold: 500,
-    standardShippingFee: 35,
-    shippingNoticeEn: "Same-day courier in Dubai • Next-day express across UAE.",
-    shippingNoticeAr: "دبي: توصيل مبرد في نفس اليوم | الإمارات: توصيل خلال 24 ساعة."
+    freeShippingThreshold: 1000,
+    standardShippingFee: 50,
+    shippingNoticeEn: "Complimentary insured delivery across UAE • Worldwide express courier.",
+    shippingNoticeAr: "توصيل مؤمن مجاني في الإمارات • شحن سريع لجميع أنحاء العالم."
   },
   cloudinary: {
     cloudName: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLOUDINARY_CLOUD_NAME) || "dwbrabkha",

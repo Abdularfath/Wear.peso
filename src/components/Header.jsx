@@ -97,8 +97,8 @@ const Header = () => {
   const { categories: firestoreCategories } = useCategories();
   const { storeConfig } = useStoreConfig();
 
-  const storeName = storeConfig?.identity?.name || 'AL SULTAN';
-  const storeTagline = storeConfig?.identity?.tagline || 'HAUTE CONFECTIONERY & PERFUMES • DUBAI';
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeTagline = storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES & HOROLOGY • DUBAI';
   const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
 
   // Search state

@@ -53,7 +53,7 @@ function stripeApiPlugin(env) {
                 customerName: customerInfo?.fullName || 'Valued Guest',
                 customerEmail: customerInfo?.email || '',
                 customerPhone: customerInfo?.phone || '',
-                store: 'Al Sultan Luxe'
+                store: 'ZSW_Watches'
               }
             });
 

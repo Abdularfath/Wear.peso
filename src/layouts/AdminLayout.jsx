@@ -12,7 +12,7 @@ const AdminLayout = () => {
   const { logout } = useAuth();
   const { storeConfig } = useStoreConfig();
 
-  const storeName = storeConfig?.identity?.name || 'AL SULTAN';
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   const originCity = storeConfig?.identity?.originCity || 'DUBAI';
   const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
 

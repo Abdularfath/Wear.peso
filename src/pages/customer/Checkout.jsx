@@ -10,9 +10,10 @@ import CountryCodeSelector from '../../components/common/CountryCodeSelector';
 import StripePaymentSection from '../../components/checkout/StripePaymentSection';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
-const LAST_CHECKOUT_KEY = 'al_sultan_last_checkout_details';
+const LAST_CHECKOUT_KEY = 'zsw_watches_last_checkout_details';
 
 const Checkout = () => {
   const location = useLocation();
@@ -38,7 +39,12 @@ const Checkout = () => {
   const { addresses, addAddress } = useAddresses();
   const { currency, formatPrice, isRTL } = useLocalization();
   const { settings } = useStorefrontSettings();
+  const { storeConfig } = useStoreConfig();
   const navigate = useNavigate();
+
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
+  const storeTagline = storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES';
 
   // Single-item direct checkout state (isolated from user's regular cart)
   const [directItems, setDirectItems] = useState(() => {
@@ -466,13 +472,13 @@ const Checkout = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2.5">
-              <img src="/logo.png" alt="Al Sultan" className="h-9 w-auto object-contain" />
+              <img src={storeLogo} alt={storeName} className="h-9 w-auto object-contain" />
               <div className="flex flex-col">
-                <span className="text-base font-black tracking-tight text-[#58111A] leading-none">
-                  {isRTL ? 'السلطان' : 'AL SULTAN'}
+                <span className="text-base font-black tracking-tight text-[#58111A] leading-none uppercase">
+                  {storeName}
                 </span>
                 <span className="text-[9px] font-bold tracking-widest uppercase text-amber-700 mt-0.5">
-                  {isRTL ? 'متجر إلكتروني' : 'ROYAL SWEETS & HONEY'}
+                  {storeTagline}
                 </span>
               </div>
             </Link>

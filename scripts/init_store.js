@@ -63,10 +63,10 @@ async function main() {
   console.log('Easily convert this template into a new client store.\n');
 
   // 1. Store Identity
-  const name = getArg('--name') || await askQuestion('1. Enter New Store Name', 'Aura Luxe');
-  const tagline = getArg('--tagline') || await askQuestion('2. Enter Store Tagline / Slogan', 'Modern Essentials & Lifestyle');
-  const currency = getArg('--currency') || await askQuestion('3. Base Currency (AED, USD, EUR, SAR, GBP, INR)', 'USD');
-  const originCity = getArg('--city') || await askQuestion('4. Origin / Headquarters City', 'New York');
+  const name = getArg('--name') || await askQuestion('1. Enter New Store Name', 'ZSW_Watches');
+  const tagline = getArg('--tagline') || await askQuestion('2. Enter Store Tagline / Slogan', 'Luxury Timepieces & Curated Horology');
+  const currency = getArg('--currency') || await askQuestion('3. Base Currency (AED, USD, EUR, SAR, GBP, INR)', 'AED');
+  const originCity = getArg('--city') || await askQuestion('4. Origin / Headquarters City', 'Dubai');
   
   // 2. Theme Selection
   console.log('\nAvailable Design Theme Presets:');

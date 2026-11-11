@@ -2,11 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import CountryCodeSelector from '../../components/common/CountryCodeSelector';
 import toast from 'react-hot-toast';
 
 const Signup = () => {
   const { language, setLanguage, isRTL } = useLocalization();
+  const { storeConfig } = useStoreConfig();
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -67,7 +71,7 @@ const Signup = () => {
 {/* Sovereign Crest Header */}
 <div className="relative flex flex-col items-center text-center space-y-space-sm mb-space-lg">
 <div className="relative p-space-xs rounded-full bg-surface-container-low shadow-sm flex items-center justify-center">
-<img alt="Al Sultan Insignia" className="w-16 h-auto object-contain rounded-[10px] drop-shadow-sm" src="/logo.png" />
+<img alt={`${storeName} Insignia`} className="w-16 h-auto object-contain rounded-[10px] drop-shadow-sm" src={storeLogo} />
 </div>
 <div className="inline-flex items-center gap-space-2xs px-space-sm py-space-2xs rounded-full bg-cream-parchment shadow-sm">
 <span className="material-symbols-outlined text-gold-antique text-[16px]" style={{fontVariationSettings: "'FILL' 1"}}>stars</span>
@@ -316,7 +320,7 @@ const Signup = () => {
 <input checked={agreedToTerms} onChange={(e) => setAgreedToTerms(e.target.checked)} className="accent-burgundy-royal mt-1 w-4 h-4 rounded" required type="checkbox" />
 <div className="flex-1">
 <p className="font-body-md text-body-md text-charcoal-noir leading-snug">
-              I agree to the Al Sultan Sovereign House Protocol &amp; VIP Gifting Charter.
+              I agree to the {storeName} Client Protocol &amp; Terms of Service.
             </p>
 <p className="font-body-sm text-body-sm text-charcoal-muted mt-0.5">
               أوافق على ميثاق الخصوصية والبروتوكول الملكي للدار
@@ -392,7 +396,7 @@ const Signup = () => {
     </button>
   </div>
   <p className="font-body-sm text-[11px] text-charcoal-muted max-w-[280px]">
-    AL SULTAN • Royal Confectionery &amp; Gourmet Dates Flagship • Dubai, UAE
+    {storeName} • Curated Luxury Watches &amp; Timepieces • Dubai, UAE
   </p>
 </div>
 </div>

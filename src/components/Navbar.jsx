@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocalization } from '../context/LocalizationContext';
+import { useStoreConfig } from '../context/StoreConfigContext';
 
 const Navbar = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -12,7 +13,12 @@ const Navbar = () => {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { language, setLanguage, currency, setCurrency, isRTL, t } = useLocalization();
+  const { storeConfig } = useStoreConfig();
   const navigate = useNavigate();
+
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
+  const storeCity = storeConfig?.identity?.originCity || 'DUBAI';
 
   useEffect(() => {
     if (isSearchOpen && searchInputRef.current) {
@@ -55,13 +61,13 @@ const Navbar = () => {
 
             <Link to="/" className="flex items-center gap-2.5">
               <img 
-                alt="Al Sultan Logo" 
+                alt={`${storeName} Logo`} 
                 className="h-10 w-auto object-contain rounded shadow-xs" 
-                src="/logo.png" 
+                src={storeLogo} 
               />
               <div className="flex flex-col text-left">
-                <span className="font-headline-sm text-lg md:text-xl tracking-tight text-burgundy-royal leading-none font-bold">AL SULTAN</span>
-                <span className="font-label-caps text-[9px] md:text-[10px] text-gold-burnished tracking-widest uppercase mt-0.5">السلطان • DUBAI</span>
+                <span className="font-headline-sm text-lg md:text-xl tracking-tight text-burgundy-royal leading-none font-bold uppercase">{storeName}</span>
+                <span className="font-label-caps text-[9px] md:text-[10px] text-gold-burnished tracking-widest uppercase mt-0.5">{storeCity} • TIMEPIECES</span>
               </div>
             </Link>
           </div>
@@ -186,8 +192,8 @@ const Navbar = () => {
           <div className="p-6 flex flex-col gap-6">
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="font-headline-md text-xl text-burgundy-royal font-bold">AL SULTAN</span>
-                <span className="font-label-caps text-xs text-gold-burnished uppercase tracking-wider">Haute Confectionery</span>
+                <span className="font-headline-md text-xl text-burgundy-royal font-bold uppercase">{storeName}</span>
+                <span className="font-label-caps text-xs text-gold-burnished uppercase tracking-wider">Luxury Timepieces</span>
               </div>
               <button 
                 className="w-10 h-10 flex items-center justify-center text-charcoal-noir hover:text-burgundy-royal" 

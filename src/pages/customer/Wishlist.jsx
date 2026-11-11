@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useProducts } from '../../hooks/useProducts';
 import toast from 'react-hot-toast';
 
@@ -43,7 +44,9 @@ const DEFAULT_WISHLIST_PAIRINGS = [
 const Wishlist = () => {
   const { formatPrice, language, isRTL, t } = useLocalization();
   const { settings } = useStorefrontSettings();
+  const { storeConfig } = useStoreConfig();
   const { products } = useProducts();
+  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   const [activeTab, setActiveTab] = useState('all');
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -68,7 +71,7 @@ const Wishlist = () => {
 
   const handleShare = async () => {
     const url = window.location.href;
-    const title = 'My Al Sultan Luxe Wishlist';
+    const title = `My ${storeName} Wishlist`;
     
     if (navigator.share) {
       try {
@@ -404,8 +407,8 @@ const Wishlist = () => {
 <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
 </div>
 <div className="flex flex-col">
-<span className="font-headline-sm text-headline-sm text-burgundy-royal">Al Sultan Sovereign Guarantee</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">ضمان السلطان للمنتجات الملكية والأصالة</span>
+<span className="font-headline-sm text-headline-sm text-burgundy-royal">{storeName} Authenticity Guarantee</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted">ضمان الأصالة والجودة العالية</span>
 </div>
 </div>
 <div className="grid grid-cols-2 gap-space-sm">
