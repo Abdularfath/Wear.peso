@@ -3,46 +3,46 @@
 @tailwind utilities;
 
 :root {
-  /* Dynamic Master Store Theme Tokens */
-  --theme-primary: #58111A;
-  --theme-primary-hover: #420A11;
-  --theme-secondary: #994348;
-  --theme-accent: #C5A059;
-  --theme-accent-light: #E5C158;
-  --theme-accent-gold: #D4AF37;
-  --theme-background: #FCF9F4;
-  --theme-surface: #FAF7F2;
-  --theme-surface-alt: #F4EFEB;
+  /* Dynamic Master Store Theme Tokens — The 1916 Company Light Luxury */
+  --theme-primary: #006039;
+  --theme-primary-hover: #00482B;
+  --theme-secondary: #111111;
+  --theme-accent: #006039;
+  --theme-accent-light: #008751;
+  --theme-accent-gold: #C5A059;
+  --theme-background: #FFFFFF;
+  --theme-surface: #F8F8F7;
+  --theme-surface-alt: #F4F2EE;
   --theme-card-bg: #FFFFFF;
-  --theme-header-bg: #4A0D1A;
-  --theme-header-ticker-bg: #420B17;
-  --theme-header-text: #FFFFFF;
-  --theme-header-text-muted: #E5C158;
-  --theme-footer-bg: #151214;
-  --theme-text-primary: #1A1414;
-  --theme-text-muted: #6B5E5E;
-  --theme-border: rgba(212, 175, 55, 0.28);
-  --theme-font-headline: 'EB Garamond', serif;
-  --theme-font-body: 'Manrope', sans-serif;
-  --theme-radius-btn: 14px;
+  --theme-header-bg: #FFFFFF;
+  --theme-header-ticker-bg: #F8F8F8;
+  --theme-header-text: #111111;
+  --theme-header-text-muted: #666666;
+  --theme-footer-bg: #111111;
+  --theme-text-primary: #111111;
+  --theme-text-muted: #666666;
+  --theme-border: #E5E5E5;
+  --theme-font-headline: 'Playfair Display', Georgia, serif;
+  --theme-font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --theme-radius-btn: 2px;
   --theme-btn-border-width: 1px;
   --theme-btn-border-style: solid;
-  --theme-btn-border-color: rgba(212, 175, 55, 0.4);
+  --theme-btn-border-color: #006039;
   --theme-btn-transform: uppercase;
-  --theme-btn-padding-x: 20px;
-  --theme-btn-padding-y: 10px;
-  --theme-btn-font-size: 12px;
-  --theme-btn-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --theme-btn-padding-x: 24px;
+  --theme-btn-padding-y: 12px;
+  --theme-btn-font-size: 11px;
+  --theme-btn-shadow: none;
 
-  --theme-radius-card: 16px;
+  --theme-radius-card: 2px;
   --theme-card-border-width: 1px;
   --theme-card-border-style: solid;
-  --theme-card-border-color: rgba(212, 175, 55, 0.28);
-  --theme-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  --theme-card-border-color: #EAEAEA;
+  --theme-card-shadow: none;
 
-  --theme-hero-style: luxury_editorial;
-  --theme-navbar-style: classic_luxury;
-  --theme-card-style: luxury_framed;
+  --theme-hero-style: the_1916_editorial;
+  --theme-navbar-style: the_1916_split;
+  --theme-card-style: the_1916_minimal;
   --theme-section-rhythm: 64px;
 }
 

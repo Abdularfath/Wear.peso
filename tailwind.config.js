@@ -8,15 +8,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        // The 1916 Company Dedicated Theme Tokens
-        "the1916-dark": "#0B0C10",
-        "the1916-surface": "#16171B",
-        "the1916-elevated": "#1C1D22",
-        "the1916-gold": "#C5A880",
-        "the1916-gold-hover": "#B38E5D",
-        "the1916-gold-glow": "rgba(197, 168, 128, 0.15)",
-        "the1916-muted": "#8E8E93",
-        "the1916-border": "rgba(255, 255, 255, 0.1)",
+        // The 1916 Company Dedicated Theme Tokens (Light Editorial Luxury)
+        "the1916-dark": "#111111",
+        "the1916-bg": "#FFFFFF",
+        "the1916-surface": "#F8F8F7",
+        "the1916-elevated": "#F4F2EE",
+        "the1916-card": "#FFFFFF",
+        "the1916-rolex": "#006039",
+        "the1916-rolex-hover": "#00482B",
+        "the1916-gold": "#B89D6A",
+        "the1916-gold-hover": "#A3834C",
+        "the1916-gold-glow": "rgba(184, 157, 106, 0.15)",
+        "the1916-muted": "#666666",
+        "the1916-border": "#E5E5E5",
 
         // Universal Theme Dynamic Tokens
         "theme-primary": "var(--theme-primary, #58111A)",

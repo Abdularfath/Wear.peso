@@ -4,9 +4,6 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { useLocalization } from '../context/LocalizationContext';
-import { useStorefrontSettings } from '../hooks/useStorefrontSettings';
-import { useCategories } from '../hooks/useCategories';
-import { useStoreConfig } from '../context/StoreConfigContext';
 
 const CURRENCY_LIST = [
   { code: 'USD', flag: '🇺🇸', label: 'USD ($)' },
@@ -16,39 +13,6 @@ const CURRENCY_LIST = [
   { code: 'SAR', flag: '🇸🇦', label: 'SAR (ر.س)' }
 ];
 
-const FEATURED_BRANDS = [
-  { name: 'Rolex', link: '/collections?search=Rolex', badge: 'Certified Pre-Owned' },
-  { name: 'Patek Philippe', link: '/collections?search=Patek', badge: 'Grand Complications' },
-  { name: 'Audemars Piguet', link: '/collections?search=Audemars', badge: 'Royal Oak' },
-  { name: 'A. Lange & Söhne', link: '/collections?search=Lange', badge: 'Saxon Horology' },
-  { name: 'F.P. Journe', link: '/collections?search=Journe', badge: 'Independent Master' },
-  { name: 'Vacheron Constantin', link: '/collections?search=Vacheron', badge: 'Geneva Seal' },
-  { name: 'Cartier', link: '/collections?search=Cartier', badge: 'Iconic Shapes' },
-  { name: 'Omega', link: '/collections?search=Omega', badge: 'Speedmaster & Seamaster' },
-  { name: 'De Bethune', link: '/collections?search=De%20Bethune', badge: 'High Horology' },
-  { name: 'H. Moser & Cie', link: '/collections?search=Moser', badge: 'Very Rare' },
-  { name: 'Tudor', link: '/collections?search=Tudor', badge: 'Born to Dare' },
-  { name: 'IWC Schaffhausen', link: '/collections?search=IWC', badge: 'Pilot & Portugieser' }
-];
-
-const FEATURED_CATEGORIES = [
-  { name: 'Chronographs', link: '/collections?category=Chronographs', count: '14 Models' },
-  { name: 'Grand Complications', link: '/collections?category=Grand%20Complications', count: '8 Models' },
-  { name: 'Tourbillons & Skeleton', link: '/collections?category=Tourbillons', count: '6 Models' },
-  { name: 'Automatic & Mechanical', link: '/collections?category=Automatic', count: '18 Models' },
-  { name: 'Modern Independents', link: '/collections?category=Modern%20Independents', count: '10 Models' },
-  { name: 'Watch Winders & Cases', link: '/collections?category=Accessories', count: '5 Models' }
-];
-
-const GLOBAL_LOUNGES = [
-  { city: 'New York', address: 'Madison Avenue Penthouse, NYC', phone: '+1 (212) 465-2255' },
-  { city: 'Geneva', address: 'Rue du Rhône 42, 1204 Genève', phone: '+41 22 819 94 00' },
-  { city: 'Dubai', address: 'Gate Village, Building 3, DIFC', phone: '+971 4 800 92824' },
-  { city: 'Zurich', address: 'Bahnhofstrasse 28, 8001 Zürich', phone: '+41 44 214 60 00' },
-  { city: 'Hong Kong', address: 'Two International Finance Centre, Central', phone: '+852 3018 3045' },
-  { city: 'Singapore', address: 'Marina Bay Financial Centre Tower 1', phone: '+65 6817 8390' }
-];
-
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -56,21 +20,22 @@ const Header = () => {
   const { wishlistCount } = useWishlist();
   const { currentUser, userProfile, signOut } = useAuth();
   const { language, setLanguage, currency, setCurrency, isRTL } = useLocalization();
-  const { storeConfig } = useStoreConfig();
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [activeMegaMenu, setActiveMegaMenu] = useState(null); // 'preowned' | 'brands' | 'lounges'
+  const [activeMegaMenu, setActiveMegaMenu] = useState(null); // 'preowned' | 'watches' | 'rolex' | 'patek'
   const [isCurrencyDropdownOpen, setIsCurrencyDropdownOpen] = useState(false);
   const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showAnnouncement, setShowAnnouncement] = useState(true);
 
   const searchInputRef = useRef(null);
   const currencyDropdownRef = useRef(null);
   const accountDropdownRef = useRef(null);
+  const megaMenuTimeoutRef = useRef(null);
 
-  // Focus search input when open
+  // Focus search input when opened
   useEffect(() => {
     if (isSearchOpen && searchInputRef.current) {
       searchInputRef.current.focus();
@@ -98,6 +63,17 @@ const Header = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const handleMouseEnterMenu = (menuKey) => {
+    if (megaMenuTimeoutRef.current) clearTimeout(megaMenuTimeoutRef.current);
+    setActiveMegaMenu(menuKey);
+  };
+
+  const handleMouseLeaveMenu = () => {
+    megaMenuTimeoutRef.current = setTimeout(() => {
+      setActiveMegaMenu(null);
+    }, 120);
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -107,53 +83,56 @@ const Header = () => {
     }
   };
 
-  const displayName = currentUser?.displayName || userProfile?.name || currentUser?.email?.split('@')[0] || 'Patron';
+  const displayName = currentUser?.displayName || userProfile?.name || currentUser?.email?.split('@')[0] || 'Account';
 
   return (
-    <header className="sticky top-0 w-full z-50 bg-[#0B0C10] text-white shadow-xl transition-all" data-testid="storefront-navbar">
+    <header className="sticky top-0 w-full z-50 bg-white text-[#111111] transition-all font-sans" data-testid="storefront-navbar">
       {/* ============================================================== */}
-      {/* TIER 1: TOP 1916 ANNOUNCEMENT & CLIENT ADVISORY BAR           */}
+      {/* TIER 1: TOP UTILITY & ANNOUNCEMENT BAR (From Image 1 & 2)      */}
       {/* ============================================================== */}
-      <div className="bg-[#000000] border-b border-white/10 text-xs py-2 px-4 sm:px-8 text-[#A1A1A6]">
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
-          {/* Left: Global Lounges Hotline */}
-          <div className="hidden lg:flex items-center gap-3 text-[11px] font-mono tracking-wider">
-            <span className="text-[#C5A880] flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px]">call</span>
-              <span>+1 (866) 853-5388</span>
-            </span>
-            <span className="text-white/20">•</span>
-            <span>DUBAI</span>
-            <span className="text-white/20">•</span>
-            <span>GENEVA</span>
-            <span className="text-white/20">•</span>
-            <span>NEW YORK</span>
-            <span className="text-white/20">•</span>
-            <span>ZURICH</span>
+      <div className="bg-[#F6F6F6] border-b border-[#E5E5E5] text-[12px] text-[#444444] px-4 sm:px-8 py-2 relative">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between">
+          
+          {/* Left Links: Locations | Contact Us | Sell & Trade */}
+          <div className="hidden md:flex items-center gap-5 text-[12px] font-normal">
+            <Link to="/concierge" className="hover:text-black transition-colors">Locations</Link>
+            <Link to="/concierge" className="hover:text-black transition-colors">Contact Us</Link>
+            <Link to="/concierge" className="hover:text-black transition-colors">Sell & Trade</Link>
           </div>
 
-          {/* Center: Trust Guarantee Ticker */}
-          <div className="flex-1 text-center font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-white/90 truncate">
-            <span className="text-[#C5A880]">100% CERTIFIED AUTHENTIC</span> &nbsp;|&nbsp; 
-            <span>COMPLIMENTARY INSURED OVERNIGHT SHIPPING & 2-YEAR WARRANTY</span>
-          </div>
+          {/* Center Announcement: Since 1916. Discover 110 Years. */}
+          {showAnnouncement && (
+            <div className="flex-1 text-center text-[12px] text-[#222222] truncate px-2">
+              <span>Since 1916. </span>
+              <Link to="/collections" className="underline hover:text-black font-medium">Discover 110 Years.</Link>
+            </div>
+          )}
 
-          {/* Right: Currency & Language Controls */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Currency Dropdown */}
+          {/* Right Utility: Search | Account | Wishlist | Bag */}
+          <div className="flex items-center gap-5 shrink-0 ml-auto md:ml-0">
+            {/* Search Trigger */}
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              className="flex items-center gap-1.5 hover:text-black transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[17px]">search</span>
+              <span className="hidden sm:inline">Search</span>
+            </button>
+
+            {/* Currency Selector */}
             <div className="relative" ref={currencyDropdownRef}>
               <button
                 type="button"
                 onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-none bg-[#16171B] border border-white/15 text-[11px] font-mono font-semibold text-white hover:border-[#C5A880] transition-colors cursor-pointer"
+                className="flex items-center gap-1 hover:text-black transition-colors cursor-pointer"
               >
-                <span>{CURRENCY_LIST.find(c => c.code === currency)?.flag || '🇺🇸'}</span>
                 <span>{currency}</span>
-                <span className="material-symbols-outlined text-[13px] text-[#C5A880]">expand_more</span>
+                <span className="material-symbols-outlined text-[14px]">expand_more</span>
               </button>
 
               {isCurrencyDropdownOpen && (
-                <div className="absolute right-0 mt-1 w-32 bg-[#16171B] border border-white/15 shadow-2xl z-50 py-1">
+                <div className="absolute right-0 mt-1.5 w-32 bg-white border border-[#E5E5E5] shadow-xl z-50 py-1">
                   {CURRENCY_LIST.map((curr) => (
                     <button
                       key={curr.code}
@@ -162,8 +141,8 @@ const Header = () => {
                         setCurrency(curr.code);
                         setIsCurrencyDropdownOpen(false);
                       }}
-                      className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left hover:bg-[#25262C] cursor-pointer transition-colors ${
-                        currency === curr.code ? 'text-[#C5A880] font-bold bg-white/5' : 'text-white/80'
+                      className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left hover:bg-[#F6F6F6] cursor-pointer transition-colors ${
+                        currency === curr.code ? 'font-bold text-[#006039]' : 'text-[#333333]'
                       }`}
                     >
                       <span>{curr.flag}</span>
@@ -174,374 +153,403 @@ const Header = () => {
               )}
             </div>
 
-            {/* Language Switcher */}
-            <button
-              type="button"
-              onClick={() => setLanguage(language === 'EN' ? 'AR' : 'EN')}
-              className="text-[11px] font-mono font-bold px-2 py-0.5 border border-white/15 hover:border-[#C5A880] text-[#C5A880] transition-colors"
-            >
-              {language === 'EN' ? 'عربي' : 'EN'}
-            </button>
+            {/* Account */}
+            <div className="relative" ref={accountDropdownRef}>
+              {currentUser ? (
+                <button
+                  type="button"
+                  onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
+                  className="flex items-center gap-1 hover:text-black transition-colors cursor-pointer"
+                >
+                  <span className="truncate max-w-[90px]">{displayName}</span>
+                  <span className="material-symbols-outlined text-[14px]">expand_more</span>
+                </button>
+              ) : (
+                <Link to="/login" className="hover:text-black transition-colors">
+                  Account
+                </Link>
+              )}
+
+              {isAccountDropdownOpen && currentUser && (
+                <div className="absolute right-0 mt-1.5 w-44 bg-white border border-[#E5E5E5] shadow-xl z-50 py-2 text-xs">
+                  <div className="px-3 py-1 text-gray-500 border-b border-gray-100">
+                    Signed in as <strong className="text-black block truncate">{currentUser.email}</strong>
+                  </div>
+                  {userProfile?.role === 'admin' && (
+                    <Link to="/admin" className="block px-3 py-1.5 text-black hover:bg-gray-100 font-medium">
+                      Admin Dashboard
+                    </Link>
+                  )}
+                  <Link to="/profile" className="block px-3 py-1.5 text-gray-700 hover:bg-gray-100">
+                    My Account
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => signOut()}
+                    className="w-full text-left px-3 py-1.5 text-red-600 hover:bg-gray-100 border-t border-gray-100 cursor-pointer"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Wishlist */}
+            <Link to="/wishlist" className="hover:text-black transition-colors relative flex items-center">
+              <span>Wishlist</span>
+              {wishlistCount > 0 && (
+                <span className="ml-1 text-[10px] bg-[#111111] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Shopping Bag */}
+            <Link to="/cart" className="hover:text-black transition-colors relative flex items-center" aria-label="Shopping Bag">
+              <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-2 text-[10px] bg-[#006039] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Close Announcement Button */}
+            {showAnnouncement && (
+              <button
+                type="button"
+                onClick={() => setShowAnnouncement(false)}
+                className="text-gray-400 hover:text-black ml-1 text-xs"
+                title="Dismiss"
+              >
+                ✕
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       {/* ============================================================== */}
-      {/* TIER 2: MAIN BRAND NAVBAR                                     */}
+      {/* TIER 2: MAIN BRAND HEADER (Patek Plaque + Logo + Rolex Plaque)  */}
       {/* ============================================================== */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-6">
-        {/* Left: Mobile Menu Trigger + Brand Emblem */}
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-white hover:text-[#C5A880] transition-colors"
-            aria-label="Toggle menu"
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between border-b border-[#EAEAEA]">
+        
+        {/* Left: Patek Philippe Authorized Retailer Plaque (From Image 1 & 2) */}
+        <div className="hidden lg:flex items-center">
+          <Link
+            to="/collections?search=Patek"
+            className="border border-[#D4D4D4] bg-white px-4 py-2 flex flex-col items-center justify-center text-center shadow-xs hover:border-[#111111] transition-colors"
           >
-            <span className="material-symbols-outlined text-[26px]">
-              {isMobileMenuOpen ? 'close' : 'menu'}
+            {/* Calatrava Cross Icon */}
+            <span className="text-[#8B5A2B] text-base leading-none mb-0.5">✤</span>
+            <span className="font-serif text-[11px] tracking-[0.14em] uppercase text-[#111111] font-semibold leading-tight">
+              PATEK PHILIPPE
             </span>
-          </button>
+            <span className="text-[9px] tracking-[0.2em] uppercase text-[#666666] leading-tight">
+              GENEVE
+            </span>
+            <span className="text-[7.5px] tracking-[0.18em] uppercase text-[#888888] mt-0.5">
+              AUTHORIZED RETAILER
+            </span>
+          </Link>
+        </div>
 
-          {/* THE 1916 COMPANY LOGO */}
-          <Link to="/" className="flex flex-col items-start leading-none group">
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[0.18em] uppercase text-white group-hover:text-[#C5A880] transition-colors">
-              THE 1916 COMPANY
-            </span>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[8px] font-mono tracking-[0.25em] text-[#C5A880] uppercase">
-                EST. 1916 • SWISS HOROLOGY
+        {/* Mobile Menu Hamburger (Visible on small screens) */}
+        <button
+          type="button"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="lg:hidden p-2 text-black hover:text-[#006039]"
+          aria-label="Toggle Navigation"
+        >
+          <span className="material-symbols-outlined text-[28px]">
+            {isMobileMenuOpen ? 'close' : 'menu'}
+          </span>
+        </button>
+
+        {/* Center: THE 1916 COMPANY ICONIC LOGO (Exact as in Image 1 & 2) */}
+        <Link to="/" className="flex flex-col items-center text-center group">
+          <span className="font-['Playfair_Display',serif] italic text-base sm:text-lg text-[#111111] leading-none">
+            The
+          </span>
+          <span className="font-['Playfair_Display',serif] font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#006039] transition-colors">
+            1916
+          </span>
+          <span className="font-['Playfair_Display',serif] italic text-sm sm:text-base text-[#111111] leading-none">
+            Company
+          </span>
+        </Link>
+
+        {/* Right: Rolex Official Jeweler Plaque (From Image 1 & 2) */}
+        <div className="hidden lg:flex items-center">
+          <Link
+            to="/collections?search=Rolex"
+            className="border border-[#D4D4D4] bg-white px-3.5 py-1.5 flex items-center gap-3 shadow-xs hover:border-[#006039] transition-colors"
+          >
+            {/* Watch Dial Graphic / Rolex Crown */}
+            <div className="w-8 h-8 rounded-full border border-[#C5A880] bg-[#FAF8F5] flex items-center justify-center p-0.5 shrink-0 shadow-xs">
+              <span className="material-symbols-outlined text-[18px] text-[#A3834C]">watch</span>
+            </div>
+            <div className="flex flex-col items-start leading-tight">
+              <span className="text-[#006039] font-sans font-bold text-[12px] tracking-[0.16em] uppercase flex items-center gap-1">
+                <span className="text-[10px]">♛</span> ROLEX
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]"></span>
-              <span className="text-[8px] font-mono tracking-[0.2em] text-[#8E8E93] uppercase">
-                ZSW WATCHES
+              <span className="text-[8px] font-sans tracking-[0.18em] uppercase text-[#666666]">
+                OFFICIAL JEWELER
               </span>
             </div>
           </Link>
         </div>
 
-        {/* Center: Desktop Navigation Links with Mega Menus */}
-        <nav className="hidden lg:flex items-center gap-7 h-full text-[13px] font-mono uppercase tracking-[0.14em]">
-          {/* Pre-Owned Watches */}
-          <div
-            className="relative h-full flex items-center"
-            onMouseEnter={() => setActiveMegaMenu('preowned')}
-            onMouseLeave={() => setActiveMegaMenu(null)}
-          >
-            <Link 
-              to="/collections" 
-              className="hover:text-[#C5A880] transition-colors py-4 flex items-center gap-1"
-            >
-              <span>PRE-OWNED</span>
-              <span className="material-symbols-outlined text-[14px] text-[#C5A880]">expand_more</span>
-            </Link>
-
-            {/* Pre-Owned Mega Menu */}
-            {activeMegaMenu === 'preowned' && (
-              <div className="absolute top-full left-0 w-[800px] bg-[#16171B] border border-white/10 shadow-2xl p-6 grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2 duration-150">
-                <div>
-                  <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase mb-3 border-b border-white/10 pb-2">
-                    POPULAR CATEGORIES
-                  </h4>
-                  <ul className="space-y-2 text-[12px] text-white/80">
-                    {FEATURED_CATEGORIES.map(cat => (
-                      <li key={cat.name}>
-                        <Link to={cat.link} className="hover:text-[#C5A880] transition-colors flex justify-between">
-                          <span>{cat.name}</span>
-                          <span className="text-white/40 text-[10px]">{cat.count}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase mb-3 border-b border-white/10 pb-2">
-                    FEATURED MAISONS
-                  </h4>
-                  <ul className="space-y-2 text-[12px] text-white/80">
-                    <li><Link to="/collections?search=Rolex" className="hover:text-[#C5A880] transition-colors">Rolex Certified Pre-Owned</Link></li>
-                    <li><Link to="/collections?search=Patek" className="hover:text-[#C5A880] transition-colors">Patek Philippe</Link></li>
-                    <li><Link to="/collections?search=Audemars" className="hover:text-[#C5A880] transition-colors">Audemars Piguet</Link></li>
-                    <li><Link to="/collections?search=Lange" className="hover:text-[#C5A880] transition-colors">A. Lange & Söhne</Link></li>
-                    <li><Link to="/collections?search=Journe" className="hover:text-[#C5A880] transition-colors">F.P. Journe</Link></li>
-                    <li><Link to="/collections?search=Vacheron" className="hover:text-[#C5A880] transition-colors">Vacheron Constantin</Link></li>
-                  </ul>
-                </div>
-
-                <div className="bg-[#0B0C10] p-4 border border-white/5 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[9px] font-mono text-[#C5A880] uppercase tracking-widest block mb-1">
-                      1916 VAULT CURATION
-                    </span>
-                    <h5 className="font-serif text-sm font-semibold text-white mb-2">
-                      Rolex Daytona & Patek Nautilus
-                    </h5>
-                    <p className="text-[11px] text-[#A1A1A6] leading-relaxed">
-                      Hand-inspected, serialized timepieces backed by our comprehensive 2-Year Global Warranty.
-                    </p>
-                  </div>
-                  <Link
-                    to="/collections"
-                    className="mt-4 inline-block text-center py-2 bg-[#C5A880] text-black text-[10px] font-bold uppercase tracking-widest hover:bg-[#B38E5D] transition-colors"
-                  >
-                    EXPLORE FULL VAULT
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Brands */}
-          <div
-            className="relative h-full flex items-center"
-            onMouseEnter={() => setActiveMegaMenu('brands')}
-            onMouseLeave={() => setActiveMegaMenu(null)}
-          >
-            <Link 
-              to="/collections" 
-              className="hover:text-[#C5A880] transition-colors py-4 flex items-center gap-1"
-            >
-              <span>BRANDS</span>
-              <span className="material-symbols-outlined text-[14px] text-[#C5A880]">expand_more</span>
-            </Link>
-
-            {/* Brands Mega Menu */}
-            {activeMegaMenu === 'brands' && (
-              <div className="absolute top-full -left-20 w-[840px] bg-[#16171B] border border-white/10 shadow-2xl p-6 grid grid-cols-4 gap-4 animate-in fade-in slide-in-from-top-2 duration-150">
-                {FEATURED_BRANDS.map(brand => (
-                  <Link
-                    key={brand.name}
-                    to={brand.link}
-                    className="p-3 bg-[#111215] border border-white/5 hover:border-[#C5A880]/60 transition-all flex flex-col group"
-                  >
-                    <span className="font-serif text-sm font-semibold text-white group-hover:text-[#C5A880] transition-colors">
-                      {brand.name}
-                    </span>
-                    <span className="text-[10px] font-mono text-[#8E8E93] uppercase tracking-wider mt-0.5">
-                      {brand.badge}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Sell & Trade */}
-          <Link to="/concierge" className="hover:text-[#C5A880] transition-colors py-4">
-            SELL & TRADE
-          </Link>
-
-          {/* Collector Lounges */}
-          <div
-            className="relative h-full flex items-center"
-            onMouseEnter={() => setActiveMegaMenu('lounges')}
-            onMouseLeave={() => setActiveMegaMenu(null)}
-          >
-            <Link to="/concierge" className="hover:text-[#C5A880] transition-colors py-4 flex items-center gap-1">
-              <span>LOUNGES</span>
-              <span className="material-symbols-outlined text-[14px] text-[#C5A880]">expand_more</span>
-            </Link>
-
-            {/* Lounges Mega Menu */}
-            {activeMegaMenu === 'lounges' && (
-              <div className="absolute top-full -left-40 w-[720px] bg-[#16171B] border border-white/10 shadow-2xl p-6 grid grid-cols-3 gap-4 animate-in fade-in slide-in-from-top-2 duration-150">
-                {GLOBAL_LOUNGES.map(lounge => (
-                  <div key={lounge.city} className="p-3 bg-[#111215] border border-white/5">
-                    <span className="text-[11px] font-mono text-[#C5A880] uppercase tracking-widest block font-bold">
-                      {lounge.city}
-                    </span>
-                    <p className="text-[11px] text-white/80 mt-1 line-clamp-1">{lounge.address}</p>
-                    <p className="text-[10px] text-[#8E8E93] font-mono mt-1">{lounge.phone}</p>
-                  </div>
-                ))}
-                <div className="col-span-3 pt-2 border-t border-white/10 flex justify-between items-center text-[11px]">
-                  <span className="text-[#A1A1A6]">Schedule a private 1-on-1 viewing at any salon worldwide</span>
-                  <Link to="/concierge" className="text-[#C5A880] font-bold hover:underline">
-                    BOOK APPOINTMENT →
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* The 1916 Journal */}
-          <Link to="/collections?category=Limited%20Edition" className="hover:text-[#C5A880] transition-colors py-4">
-            JOURNAL
-          </Link>
-        </nav>
-
-        {/* Right: Search, Wishlist, User, Bag */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {/* Search Trigger Button */}
-          <button
-            type="button"
-            onClick={() => setIsSearchOpen(!isSearchOpen)}
-            className="p-2 text-white hover:text-[#C5A880] transition-colors cursor-pointer"
-            aria-label="Search watches"
-          >
-            <span className="material-symbols-outlined text-[22px]">search</span>
-          </button>
-
-          {/* Wishlist Link with Badge */}
-          <Link
-            to="/wishlist"
-            className="relative p-2 text-white hover:text-[#C5A880] transition-colors"
-            aria-label="Wishlist"
-          >
-            <span className="material-symbols-outlined text-[22px]">favorite_border</span>
-            {wishlistCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#C5A880] text-black text-[9px] font-mono font-bold flex items-center justify-center">
-                {wishlistCount}
+        {/* Mobile Bag Link */}
+        <div className="flex lg:hidden items-center gap-2">
+          <Link to="/cart" className="p-2 relative text-black" aria-label="Cart">
+            <span className="material-symbols-outlined text-[24px]">shopping_bag</span>
+            {cartCount > 0 && (
+              <span className="absolute top-1 right-1 text-[10px] bg-[#006039] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                {cartCount}
               </span>
             )}
-          </Link>
-
-          {/* Account Profile / VIP Portal */}
-          <div className="relative" ref={accountDropdownRef}>
-            <button
-              type="button"
-              onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
-              className="p-2 text-white hover:text-[#C5A880] transition-colors cursor-pointer flex items-center"
-              aria-label="Client Account"
-            >
-              <span className="material-symbols-outlined text-[22px]">person</span>
-            </button>
-
-            {isAccountDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-[#16171B] border border-white/15 shadow-2xl z-50 py-2">
-                {currentUser ? (
-                  <>
-                    <div className="px-4 py-2 border-b border-white/10">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#C5A880] block">
-                        AUTHENTICATED PATRON
-                      </span>
-                      <p className="text-xs font-semibold text-white truncate">{displayName}</p>
-                    </div>
-                    <Link to="/account" className="block px-4 py-2 text-xs text-white/80 hover:bg-[#25262C] hover:text-[#C5A880]">
-                      Client Lounge / Dashboard
-                    </Link>
-                    <Link to="/admin" className="block px-4 py-2 text-xs text-white/80 hover:bg-[#25262C] hover:text-[#C5A880]">
-                      Store Admin Portal
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => { signOut(); setIsAccountDropdownOpen(false); }}
-                      className="w-full text-left px-4 py-2 text-xs text-rose-400 hover:bg-rose-950/20"
-                    >
-                      Sign Out
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <div className="px-4 py-2 border-b border-white/10">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#C5A880] block">
-                        THE 1916 COMPANY
-                      </span>
-                      <p className="text-xs text-white/70">Client Sign In / Register</p>
-                    </div>
-                    <Link to="/login" className="block px-4 py-2 text-xs text-white/80 hover:bg-[#25262C] hover:text-[#C5A880]">
-                      Sign In to Account
-                    </Link>
-                    <Link to="/signup" className="block px-4 py-2 text-xs text-[#C5A880] font-semibold hover:bg-[#25262C]">
-                      Create Collector Profile
-                    </Link>
-                    <Link to="/admin" className="block px-4 py-2 text-xs text-white/50 hover:bg-[#25262C] hover:text-white border-t border-white/5">
-                      Admin Portal
-                    </Link>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Cart Bag Pill */}
-          <Link
-            to="/cart"
-            className="flex items-center gap-2 py-1.5 px-3 bg-[#C5A880] hover:bg-[#B38E5D] text-black font-mono font-bold text-[12px] tracking-wider transition-all"
-            aria-label="Shopping Bag"
-          >
-            <span className="material-symbols-outlined text-[17px]">shopping_bag</span>
-            <span>{cartCount}</span>
           </Link>
         </div>
       </div>
 
       {/* ============================================================== */}
-      {/* EXPANDABLE SEARCH OVERLAY                                      */}
+      {/* TIER 3: HORIZONTAL NAV BAR (Exact Menu in Image 1 & 2)         */}
+      {/* ============================================================== */}
+      <nav className="hidden lg:block border-b border-[#EAEAEA] relative">
+        <div className="max-w-[1440px] mx-auto px-8 flex items-center justify-center gap-8 h-12 text-[13px] font-sans font-normal text-[#111111]">
+          
+          <Link
+            to="/collections?search=Rolex"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            Rolex
+          </Link>
+
+          <Link
+            to="/collections?category=Rolex%20CPO"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            Rolex Certified Pre-Owned
+          </Link>
+
+          <Link
+            to="/collections?search=Patek"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            Patek Philippe
+          </Link>
+
+          <Link
+            to="/collections"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            Watches
+          </Link>
+
+          {/* Pre-Owned (Mega Menu as shown in Image 2) */}
+          <div
+            className="h-full flex items-center"
+            onMouseEnter={() => handleMouseEnterMenu('preowned')}
+            onMouseLeave={handleMouseLeaveMenu}
+          >
+            <Link
+              to="/collections"
+              className={`h-full flex items-center hover:text-[#006039] transition-colors border-b-2 cursor-pointer ${
+                activeMegaMenu === 'preowned' ? 'border-[#111111] text-[#111111] font-medium' : 'border-transparent'
+              }`}
+            >
+              Pre-Owned
+            </Link>
+          </div>
+
+          <Link
+            to="/collections?category=Jewelry"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            Jewelry
+          </Link>
+
+          <Link
+            to="/collections?category=Handbags"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            Handbags
+          </Link>
+
+          <Link
+            to="/collections?search=David%20Yurman"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            David Yurman
+          </Link>
+
+          <Link
+            to="/concierge"
+            className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+          >
+            Journal
+          </Link>
+        </div>
+
+        {/* ============================================================== */}
+        {/* MEGA MENU: PRE-OWNED (Exact 1-to-1 match of Image 2)           */}
+        {/* ============================================================== */}
+        {activeMegaMenu === 'preowned' && (
+          <div
+            className="absolute top-full left-0 w-full bg-white border-b border-[#E5E5E5] shadow-2xl z-50 animate-in fade-in duration-150"
+            onMouseEnter={() => handleMouseEnterMenu('preowned')}
+            onMouseLeave={handleMouseLeaveMenu}
+          >
+            <div className="max-w-[1440px] mx-auto px-8 py-8 grid grid-cols-12 gap-8 items-start">
+              
+              {/* Column 1: By Collection (Col 1-2) */}
+              <div className="col-span-2">
+                <h4 className="text-[12px] font-sans font-medium text-[#777777] uppercase tracking-wider mb-3">
+                  By Collection
+                </h4>
+                <ul className="space-y-2.5 text-[13px] text-[#222222]">
+                  <li><Link to="/collections?filter=new" className="hover:text-[#006039] transition-colors block">New Arrivals</Link></li>
+                  <li><Link to="/collections?filter=mens" className="hover:text-[#006039] transition-colors block">Men's Watches</Link></li>
+                  <li><Link to="/collections?filter=womens" className="hover:text-[#006039] transition-colors block">Women's Watches</Link></li>
+                  <li><Link to="/collections?category=Jewelry" className="hover:text-[#006039] transition-colors block">Pre-Owned Jewelry</Link></li>
+                  <li><Link to="/collections?category=Handbags" className="hover:text-[#006039] transition-colors block">Pre-Owned Handbags</Link></li>
+                  <li><Link to="/collections?filter=sale" className="text-[#C53030] hover:text-[#991B1B] font-medium transition-colors block">Sale</Link></li>
+                  <li className="pt-3">
+                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#006039] transition-colors block">
+                      Shop All
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Column 2: Popular Brands - Col A (Col 3-4) */}
+              <div className="col-span-2">
+                <h4 className="text-[12px] font-sans font-medium text-[#777777] uppercase tracking-wider mb-3">
+                  Popular Brands
+                </h4>
+                <ul className="space-y-2.5 text-[13px] text-[#222222]">
+                  <li><Link to="/collections?category=Rolex%20CPO" className="hover:text-[#006039] transition-colors block">Rolex Certified Pre-Owned</Link></li>
+                  <li><Link to="/collections?search=Lange" className="hover:text-[#006039] transition-colors block">A. Lange & Söhne</Link></li>
+                  <li><Link to="/collections?search=Audemars" className="hover:text-[#006039] transition-colors block">Audemars Piguet</Link></li>
+                  <li><Link to="/collections?search=Breguet" className="hover:text-[#006039] transition-colors block">Breguet</Link></li>
+                  <li><Link to="/collections?search=Breitling" className="hover:text-[#006039] transition-colors block">Breitling</Link></li>
+                  <li><Link to="/collections?search=Cartier" className="hover:text-[#006039] transition-colors block">Cartier</Link></li>
+                  <li className="pt-3">
+                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#006039] transition-colors block">
+                      View All Brands
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Column 3: Popular Brands - Col B (Col 5-6) */}
+              <div className="col-span-2 pt-6">
+                <ul className="space-y-2.5 text-[13px] text-[#222222]">
+                  <li><Link to="/collections?search=De%20Bethune" className="hover:text-[#006039] transition-colors block">De Bethune</Link></li>
+                  <li><Link to="/collections?search=Journe" className="hover:text-[#006039] transition-colors block">F.P. Journe</Link></li>
+                  <li><Link to="/collections?search=Grand%20Seiko" className="hover:text-[#006039] transition-colors block">Grand Seiko</Link></li>
+                  <li><Link to="/collections?search=Moser" className="hover:text-[#006039] transition-colors block">H. Moser & Cie.</Link></li>
+                  <li><Link to="/collections?search=IWC" className="hover:text-[#006039] transition-colors block">IWC Schaffhausen</Link></li>
+                  <li><Link to="/collections?search=Jaeger" className="hover:text-[#006039] transition-colors block">Jaeger-LeCoultre</Link></li>
+                </ul>
+              </div>
+
+              {/* Column 4: Popular Brands - Col C (Col 7-8) */}
+              <div className="col-span-2 pt-6">
+                <ul className="space-y-2.5 text-[13px] text-[#222222]">
+                  <li><Link to="/collections?search=Omega" className="hover:text-[#006039] transition-colors block">OMEGA</Link></li>
+                  <li><Link to="/collections?search=Patek" className="hover:text-[#006039] transition-colors block">Patek Philippe</Link></li>
+                  <li><Link to="/collections?search=Tudor" className="hover:text-[#006039] transition-colors block">TUDOR</Link></li>
+                  <li><Link to="/collections?search=Vacheron" className="hover:text-[#006039] transition-colors block">Vacheron Constantin</Link></li>
+                </ul>
+              </div>
+
+              {/* Column 5: Right Promo Card (Col 9-12) (From Image 2) */}
+              <div className="col-span-4">
+                <Link
+                  to="/collections?filter=gold"
+                  className="block relative aspect-[16/10] overflow-hidden bg-[#222222] group shadow-md"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop"
+                    alt="Gold Watches for the Holidays"
+                    className="w-full h-full object-cover filter brightness-90 group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col justify-end p-6 text-white">
+                    <h3 className="font-['Playfair_Display',serif] text-2xl font-normal leading-tight">
+                      Gold Watches
+                    </h3>
+                    <p className="font-['Playfair_Display',serif] italic text-xl text-amber-200 leading-tight mb-3">
+                      for the Holidays
+                    </p>
+                    <span className="text-xs uppercase font-sans font-semibold tracking-wider underline underline-offset-4">
+                      SHOP NOW
+                    </span>
+                  </div>
+                </Link>
+              </div>
+
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* ============================================================== */}
+      {/* INSTANT SEARCH OVERLAY                                          */}
       {/* ============================================================== */}
       {isSearchOpen && (
-        <div className="bg-[#111215] border-t border-b border-white/10 px-4 sm:px-8 py-5 animate-in fade-in duration-200">
-          <div className="max-w-4xl mx-auto">
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-              <span className="material-symbols-outlined absolute left-4 text-[#C5A880] text-[24px]">search</span>
+        <div className="bg-[#FAF9F8] border-b border-[#E5E5E5] px-4 py-4 animate-in slide-in-from-top duration-200">
+          <div className="max-w-3xl mx-auto flex items-center gap-3">
+            <span className="material-symbols-outlined text-[#666666]">search</span>
+            <form onSubmit={handleSearchSubmit} className="flex-1">
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by brand, reference number, model, or complication (e.g. Rolex Daytona, 5711, Chronograph)..."
-                className="w-full bg-[#16171B] border border-white/20 pl-13 pr-24 py-3.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#C5A880] font-mono"
+                placeholder="Search reference numbers, Rolex, Patek Philippe, Daytona..."
+                className="w-full bg-transparent border-none text-sm text-[#111111] focus:outline-none placeholder:text-[#888888]"
               />
-              <button
-                type="submit"
-                className="absolute right-2 px-4 py-2 bg-[#C5A880] text-black text-xs font-mono font-bold tracking-widest hover:bg-[#B38E5D] cursor-pointer"
-              >
-                SEARCH
-              </button>
             </form>
-
-            {/* Quick Keyword Pills */}
-            <div className="flex flex-wrap items-center gap-2 mt-3 text-[11px] font-mono">
-              <span className="text-[#8E8E93]">POPULAR:</span>
-              {['Rolex Daytona', 'Nautilus', 'Royal Oak', 'Moonwatch', 'Santos', 'F.P. Journe'].map(term => (
-                <button
-                  key={term}
-                  type="button"
-                  onClick={() => {
-                    navigate(`/collections?search=${encodeURIComponent(term)}`);
-                    setIsSearchOpen(false);
-                  }}
-                  className="px-2.5 py-1 bg-[#16171B] border border-white/10 text-white/80 hover:border-[#C5A880] hover:text-[#C5A880] transition-colors"
-                >
-                  {term}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(false)}
+              className="text-[#666666] hover:text-black text-sm"
+            >
+              ✕
+            </button>
           </div>
         </div>
       )}
 
       {/* ============================================================== */}
-      {/* MOBILE NAVIGATION DRAWER                                      */}
+      {/* MOBILE DRAWER MENU                                             */}
       {/* ============================================================== */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#111215] border-t border-white/10 p-6 flex flex-col gap-4 font-mono uppercase tracking-wider text-sm max-h-[80vh] overflow-y-auto">
-          <Link to="/collections" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
-            Pre-Owned Watches
-          </Link>
-          <Link to="/collections?category=Chronographs" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
-            Chronographs & Complications
-          </Link>
-          <Link to="/collections?search=Rolex" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
-            Rolex Certified Pre-Owned
-          </Link>
-          <Link to="/collections?search=Patek" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
-            Patek Philippe
-          </Link>
-          <Link to="/collections?search=Audemars" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
-            Audemars Piguet
-          </Link>
-          <Link to="/concierge" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
-            Sell & Trade Your Watch
-          </Link>
-          <Link to="/concierge" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
-            Global Collector Lounges
-          </Link>
-          <div className="pt-4 flex flex-col gap-2 text-xs">
-            <span className="text-[#C5A880]">CLIENT CONCIERGE HOTLINE</span>
-            <span className="text-white font-mono text-sm">+1 (866) 853-5388</span>
-            <span className="text-[#8E8E93] text-[11px]">Dubai • New York • Geneva • Zurich</span>
+        <div className="lg:hidden fixed inset-0 top-[110px] bg-white z-40 overflow-y-auto p-6 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="border-b border-gray-200 pb-3">
+              <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Navigation</h4>
+              <ul className="space-y-3 text-sm font-medium">
+                <li><Link to="/collections?search=Rolex" className="block text-black">Rolex</Link></li>
+                <li><Link to="/collections?category=Rolex%20CPO" className="block text-[#006039]">Rolex Certified Pre-Owned</Link></li>
+                <li><Link to="/collections?search=Patek" className="block text-black">Patek Philippe</Link></li>
+                <li><Link to="/collections" className="block text-black">Watches</Link></li>
+                <li><Link to="/collections" className="block text-black">Pre-Owned</Link></li>
+                <li><Link to="/collections?category=Jewelry" className="block text-black">Jewelry</Link></li>
+                <li><Link to="/collections?category=Handbags" className="block text-black">Handbags</Link></li>
+                <li><Link to="/concierge" className="block text-black">Collector Lounges</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Client Services</h4>
+              <div className="space-y-2 text-sm text-gray-700">
+                <Link to="/concierge" className="block">Sell & Trade Your Watch</Link>
+                <Link to="/concierge" className="block">Book Lounge Appointment</Link>
+                <a href="tel:8444852929" className="block font-mono text-[#006039] font-bold">+1 (844) 485-2929</a>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { useProducts, isProductOutOfStock } from '../../hooks/useProducts';
-import { useCart } from '../../context/CartContext';
-import { useWishlist } from '../../context/WishlistContext';
+import { useProducts } from '../../hooks/useProducts';
 import { useLocalization } from '../../context/LocalizationContext';
 import ProductCard from '../../components/ProductCard';
 
@@ -39,7 +36,7 @@ const PRICE_TIERS = [
 ];
 
 const Collections = () => {
-  const { language, isRTL, formatPrice } = useLocalization();
+  const { isRTL } = useLocalization();
   const { products, loading } = useProducts();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -143,27 +140,27 @@ const Collections = () => {
     (searchQuery ? 1 : 0);
 
   return (
-    <div className="bg-[#0B0C10] text-[#E8E6E3] min-h-screen pb-24" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Editorial Horological Banner */}
-      <section className="border-b border-[#1F2228] bg-gradient-to-b from-[#141519] to-[#0B0C10] py-10 sm:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex items-center justify-center gap-3 text-[#C5A880] mb-3">
-            <span className="w-12 h-px bg-[#C5A880]/50"></span>
-            <span className="font-mono text-xs uppercase tracking-[0.3em]">THE 1916 COMPANY ARCHIVE</span>
-            <span className="w-12 h-px bg-[#C5A880]/50"></span>
+      <section className="border-b border-[#E5E5E5] bg-[#F4F2EE] py-10 sm:py-14">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 text-center">
+          <div className="flex items-center justify-center gap-3 text-[#006039] mb-2">
+            <span className="w-10 h-px bg-[#006039]/40"></span>
+            <span className="text-xs uppercase tracking-[0.2em] font-bold">THE 1916 COMPANY INVENTORY</span>
+            <span className="w-10 h-px bg-[#006039]/40"></span>
           </div>
 
-          <h1 className="font-['Cinzel',serif] text-3xl sm:text-4xl lg:text-5xl text-white font-normal tracking-tight mb-3">
-            {isRTL ? 'خزينة الساعات المعتمدة' : 'The Certified Pre-Owned Watch Vault'}
+          <h1 className="font-['Playfair_Display',serif] text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
+            {isRTL ? 'خزينة الساعات المعتمدة' : 'Certified Pre-Owned Watches'}
           </h1>
-          <p className="text-[#8E8E93] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
+          <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
             {isRTL
               ? 'مجموعة منتقاة بدقة من أندر الساعات الفاخرة المعتمدة من رولكس وباتيك فيليب وأوديمار بيغيه، مع ضمان سنتين وتوصيل مؤمن.'
-              : 'Explore exceptional certified pre-owned and collector timepieces from Rolex, Patek Philippe, Audemars Piguet, and leading independent maisons. Each watch backed by a 2-year warranty.'}
+              : 'Explore certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and leading independent maisons. Each watch backed by a 2-year warranty.'}
           </p>
 
           {searchQuery && (
-            <div className="mt-4 inline-flex items-center gap-2 bg-[#1A1C22] border border-[#C5A880]/40 px-4 py-1.5 text-xs text-[#C5A880]">
+            <div className="mt-4 inline-flex items-center gap-2 bg-white border border-[#D1D5DB] px-4 py-1 text-xs text-[#111111] shadow-2xs">
               <span>Results for "{searchQuery}"</span>
               <button
                 onClick={() => {
@@ -171,7 +168,7 @@ const Collections = () => {
                   p.delete('search');
                   setSearchParams(p);
                 }}
-                className="hover:text-white"
+                className="hover:text-[#006039] font-bold ml-1"
               >
                 ✕
               </button>
@@ -181,26 +178,26 @@ const Collections = () => {
       </section>
 
       {/* Main Filter & Grid Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-8">
         {/* Top Control Bar: Active filters & sorting */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#1F2228]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5E5E5]">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-              className="lg:hidden flex items-center gap-2 px-4 py-2 bg-[#16171B] border border-[#242730] text-xs font-mono uppercase tracking-wider text-white"
+              className="lg:hidden flex items-center gap-2 px-3 py-1.5 bg-white border border-[#D1D5DB] text-xs font-semibold uppercase tracking-wider text-[#111111]"
             >
               <span className="material-symbols-outlined text-sm">tune</span>
               <span>Filters ({activeFiltersCount})</span>
             </button>
 
-            <span className="text-xs font-mono text-[#8E8E93]">
-              SHOWING <strong className="text-white">{filteredProducts.length}</strong> TIMEPIECES
+            <span className="text-xs text-[#666666]">
+              SHOWING <strong className="text-[#111111]">{filteredProducts.length}</strong> TIMEPIECES
             </span>
 
             {activeFiltersCount > 0 && (
               <button
                 onClick={clearAllFilters}
-                className="text-xs text-[#C5A880] hover:underline font-mono uppercase tracking-wider cursor-pointer"
+                className="text-xs text-[#006039] hover:underline font-semibold uppercase tracking-wider cursor-pointer"
               >
                 Clear All ({activeFiltersCount})
               </button>
@@ -208,13 +205,13 @@ const Collections = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#8E8E93] font-mono uppercase hidden sm:inline">SORT BY:</span>
+            <span className="text-xs text-[#777777] uppercase hidden sm:inline">SORT BY:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-[#141519] border border-[#242730] text-xs text-white p-2 font-mono uppercase tracking-wider cursor-pointer focus:border-[#C5A880] outline-none"
+              className="bg-white border border-[#D1D5DB] text-xs text-[#111111] p-1.5 font-sans uppercase tracking-wider cursor-pointer focus:border-[#006039] outline-none rounded-[2px]"
             >
-              <option value="featured">Curated & Featured</option>
+              <option value="featured">Featured</option>
               <option value="price-desc">Price: High to Low</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="name-asc">Brand: A to Z</option>
@@ -223,26 +220,26 @@ const Collections = () => {
         </div>
 
         {/* 2-Column: Left Sidebar Facets + Right Products Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 items-start">
           
           {/* Desktop Left Facets Sidebar */}
-          <aside className={`lg:col-span-3 space-y-6 ${mobileFilterOpen ? 'block' : 'hidden lg:block'}`}>
+          <aside className={`lg:col-span-3 space-y-5 ${mobileFilterOpen ? 'block' : 'hidden lg:block'}`}>
             {/* Maisons / Brands Filter */}
-            <div className="bg-[#141519] border border-[#1F2228] p-5">
-              <h3 className="font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] text-[#C5A880] mb-3 pb-2 border-b border-[#242730]">
+            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
                 Maison / Brand
               </h3>
-              <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
                 {MAISONS.map(brand => {
                   const isSelected = selectedBrand === brand;
                   return (
                     <button
                       key={brand}
                       onClick={() => handleBrandChange(brand)}
-                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
-                          ? 'bg-[#1F2228] text-[#C5A880] font-semibold border-l-2 border-[#C5A880]'
-                          : 'text-[#8E8E93] hover:text-white hover:bg-[#181A20]'
+                          ? 'bg-[#006039] text-white font-semibold'
+                          : 'text-[#444444] hover:text-black hover:bg-white'
                       }`}
                     >
                       <span>{brand}</span>
@@ -254,21 +251,21 @@ const Collections = () => {
             </div>
 
             {/* Complications / Categories */}
-            <div className="bg-[#141519] border border-[#1F2228] p-5">
-              <h3 className="font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] text-[#C5A880] mb-3 pb-2 border-b border-[#242730]">
+            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
                 Category & Complication
               </h3>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {WATCH_CATEGORIES.map(cat => {
                   const isSelected = selectedCategory === cat;
                   return (
                     <button
                       key={cat}
                       onClick={() => handleCategoryChange(cat)}
-                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
-                          ? 'bg-[#1F2228] text-[#C5A880] font-semibold border-l-2 border-[#C5A880]'
-                          : 'text-[#8E8E93] hover:text-white hover:bg-[#181A20]'
+                          ? 'bg-[#006039] text-white font-semibold'
+                          : 'text-[#444444] hover:text-black hover:bg-white'
                       }`}
                     >
                       <span>{cat}</span>
@@ -280,21 +277,21 @@ const Collections = () => {
             </div>
 
             {/* Price Tier Filter */}
-            <div className="bg-[#141519] border border-[#1F2228] p-5">
-              <h3 className="font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] text-[#C5A880] mb-3 pb-2 border-b border-[#242730]">
+            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
                 Price Range
               </h3>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {PRICE_TIERS.map((tier, idx) => {
                   const isSelected = selectedPriceTier === idx;
                   return (
                     <button
                       key={tier.label}
                       onClick={() => setSelectedPriceTier(idx)}
-                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
-                          ? 'bg-[#1F2228] text-[#C5A880] font-semibold border-l-2 border-[#C5A880]'
-                          : 'text-[#8E8E93] hover:text-white hover:bg-[#181A20]'
+                          ? 'bg-[#006039] text-white font-semibold'
+                          : 'text-[#444444] hover:text-black hover:bg-white'
                       }`}
                     >
                       <span>{tier.label}</span>
@@ -306,19 +303,19 @@ const Collections = () => {
             </div>
 
             {/* Condition Filter */}
-            <div className="bg-[#141519] border border-[#1F2228] p-5">
-              <h3 className="font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] text-[#C5A880] mb-3 pb-2 border-b border-[#242730]">
+            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
                 Condition Grade
               </h3>
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-2 gap-1.5 text-xs">
                 {['All', 'CPO', 'Unworn', 'Vault'].map(cond => (
                   <button
                     key={cond}
                     onClick={() => setSelectedCondition(cond)}
-                    className={`p-2 border text-center transition-all cursor-pointer font-mono ${
+                    className={`p-1.5 border text-center transition-all cursor-pointer rounded-[2px] ${
                       selectedCondition === cond
-                        ? 'border-[#C5A880] bg-[#1F2228] text-[#C5A880] font-bold'
-                        : 'border-[#242730] text-[#8E8E93] hover:border-[#3A3D48]'
+                        ? 'border-[#006039] bg-[#006039] text-white font-bold'
+                        : 'border-[#D1D5DB] bg-white text-[#444444] hover:border-black'
                     }`}
                   >
                     {cond === 'All' ? 'All Grades' : cond}
@@ -332,8 +329,8 @@ const Collections = () => {
           <main className="lg:col-span-9">
             {loading ? (
               <div className="flex flex-col items-center justify-center p-20 gap-3">
-                <div className="w-8 h-8 border-2 border-[#C5A880] border-t-transparent rounded-full animate-spin"></div>
-                <span className="text-xs font-mono text-[#8E8E93] uppercase tracking-widest">Accessing Vault...</span>
+                <div className="w-8 h-8 border-2 border-[#006039] border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-xs font-sans text-[#666666] uppercase tracking-widest">Accessing Vault...</span>
               </div>
             ) : filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -342,22 +339,22 @@ const Collections = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center p-16 bg-[#141519] border border-[#242730] max-w-lg mx-auto">
-                <span className="material-symbols-outlined text-[48px] text-[#C5A880] mb-3">inventory_2</span>
-                <h3 className="font-['Cinzel',serif] text-xl text-white mb-2">No Matching References Found</h3>
-                <p className="text-xs text-[#8E8E93] mb-6">
+              <div className="text-center p-16 bg-[#F8F8F7] border border-[#EAEAEA] max-w-lg mx-auto rounded-[2px]">
+                <span className="material-symbols-outlined text-[48px] text-[#888888] mb-2">inventory_2</span>
+                <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-1">No Matching References Found</h3>
+                <p className="text-xs text-[#666666] mb-5">
                   We could not locate timepieces matching your current filter criteria. Our horological advisors can assist with sourcing specific allocations.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <button
                     onClick={clearAllFilters}
-                    className="px-6 py-2.5 bg-[#C5A880] text-black font-semibold text-xs uppercase tracking-wider hover:bg-[#d8be98] cursor-pointer"
+                    className="px-5 py-2 bg-[#111111] text-white font-sans font-semibold text-xs uppercase tracking-wider hover:bg-[#333333] cursor-pointer rounded-[2px]"
                   >
                     Reset All Filters
                   </button>
                   <Link
                     to="/concierge"
-                    className="px-6 py-2.5 bg-transparent border border-[#3A3D48] text-white hover:border-[#C5A880] text-xs uppercase tracking-wider font-mono flex items-center justify-center"
+                    className="px-5 py-2 bg-white border border-[#111111] text-[#111111] hover:bg-[#F6F6F6] text-xs uppercase tracking-wider font-semibold rounded-[2px]"
                   >
                     Request Timepiece Sourcing
                   </Link>

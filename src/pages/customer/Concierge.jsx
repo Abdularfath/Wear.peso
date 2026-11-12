@@ -56,7 +56,7 @@ const LOUNGES = [
 ];
 
 const Concierge = () => {
-  const { isRTL, t } = useLocalization();
+  const { isRTL } = useLocalization();
   const { submitInquiry } = useConciergeInquiries();
 
   const [activeTab, setActiveTab] = useState('lounge'); // 'lounge' | 'trade' | 'source'
@@ -97,7 +97,7 @@ const Concierge = () => {
         guestCount: 1
       });
 
-      setSuccessNotice(`Thank you, ${fullName}. Your concierge request for our ${selectedLounge} lounge has been lodged with a Senior Horological Advisor.`);
+      setSuccessNotice(`Thank you, ${fullName}. Your request for our ${selectedLounge} lounge has been lodged with a Senior Horological Advisor.`);
       toast.success('Inquiry submitted successfully.');
       // Reset
       setFullName('');
@@ -113,36 +113,36 @@ const Concierge = () => {
   };
 
   return (
-    <div className="bg-[#0B0C10] text-[#E8E6E3] min-h-screen pb-24" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Hero Banner */}
-      <section className="border-b border-[#1F2228] bg-gradient-to-b from-[#141519] to-[#0B0C10] py-12 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex items-center justify-center gap-3 text-[#C5A880] mb-3">
-            <span className="w-12 h-px bg-[#C5A880]/50"></span>
-            <span className="font-mono text-xs uppercase tracking-[0.3em]">BESPOKE CLIENT SERVICES</span>
-            <span className="w-12 h-px bg-[#C5A880]/50"></span>
+      <section className="border-b border-[#E5E5E5] bg-[#F4F2EE] py-12 sm:py-16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 text-center">
+          <div className="flex items-center justify-center gap-3 text-[#006039] mb-2">
+            <span className="w-10 h-px bg-[#006039]/40"></span>
+            <span className="text-xs uppercase tracking-[0.2em] font-bold">BESPOKE CLIENT SERVICES</span>
+            <span className="w-10 h-px bg-[#006039]/40"></span>
           </div>
 
-          <h1 className="font-['Cinzel',serif] text-3xl sm:text-4xl lg:text-5xl text-white font-normal tracking-tight mb-4">
+          <h1 className="font-['Playfair_Display',serif] text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-3">
             {isRTL ? 'خدمات الكونسيرج ومكاتب كبار المقتنين' : 'Private Client Concierge & Lounges'}
           </h1>
-          <p className="text-[#8E8E93] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
+          <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
             {isRTL
               ? 'احجز موعداً خاصاً في صالاتنا العالمية في دبي وجنيف ونيويورك ولندن، أو احصل على تقييم فوري لبيع أو مبادلة ساعتك النادرة.'
               : 'Access private viewing salons across Geneva, Dubai, New York, London, Zurich, and Hong Kong. Meet with dedicated horologists to acquire, trade, or service museum-grade timepieces.'}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-[#C5A880]">
-            <span className="flex items-center gap-1.5 bg-[#16171B] border border-[#242730] px-3.5 py-1.5">
-              <span className="material-symbols-outlined text-sm">verified</span>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-[#111111]">
+            <span className="flex items-center gap-1.5 bg-white border border-[#D1D5DB] px-3.5 py-1.5 rounded-[2px] shadow-2xs">
+              <span className="material-symbols-outlined text-sm text-[#006039]">verified</span>
               <span>Direct Swiss Watchmaker Diagnostics</span>
             </span>
-            <span className="flex items-center gap-1.5 bg-[#16171B] border border-[#242730] px-3.5 py-1.5">
-              <span className="material-symbols-outlined text-sm">lock</span>
+            <span className="flex items-center gap-1.5 bg-white border border-[#D1D5DB] px-3.5 py-1.5 rounded-[2px] shadow-2xs">
+              <span className="material-symbols-outlined text-sm text-[#006039]">lock</span>
               <span>Strict Discretion & Privacy</span>
             </span>
-            <span className="flex items-center gap-1.5 bg-[#16171B] border border-[#242730] px-3.5 py-1.5">
-              <span className="material-symbols-outlined text-sm">swap_horiz</span>
+            <span className="flex items-center gap-1.5 bg-white border border-[#D1D5DB] px-3.5 py-1.5 rounded-[2px] shadow-2xs">
+              <span className="material-symbols-outlined text-sm text-[#006039]">swap_horiz</span>
               <span>Same-Day Wire or Immediate Trade Credit</span>
             </span>
           </div>
@@ -150,20 +150,20 @@ const Concierge = () => {
       </section>
 
       {/* Main Interactive Form & Global Lounge Cards */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
           {/* Left Column: Interactive Intake Form */}
-          <div className="lg:col-span-7 bg-[#141519] border border-[#242730] p-6 sm:p-10">
+          <div className="lg:col-span-7 bg-[#F8F8F7] border border-[#EAEAEA] p-6 sm:p-10 rounded-[2px] shadow-xs">
             {/* Service Tabs */}
-            <div className="grid grid-cols-3 gap-2 border-b border-[#242730] pb-4 mb-6">
+            <div className="grid grid-cols-3 gap-2 border-b border-[#E5E5E5] pb-3 mb-6">
               <button
                 type="button"
                 onClick={() => { setActiveTab('lounge'); setSuccessNotice(''); }}
-                className={`py-2 text-xs font-['Cinzel',serif] uppercase tracking-wider text-center transition-all cursor-pointer border-b-2 ${
+                className={`py-2 text-xs font-sans uppercase tracking-wider text-center transition-all cursor-pointer border-b-2 font-semibold ${
                   activeTab === 'lounge'
-                    ? 'border-[#C5A880] text-[#C5A880] font-bold'
-                    : 'border-transparent text-[#8E8E93] hover:text-white'
+                    ? 'border-[#006039] text-[#006039]'
+                    : 'border-transparent text-[#777777] hover:text-black'
                 }`}
               >
                 Lounge Viewing
@@ -171,10 +171,10 @@ const Concierge = () => {
               <button
                 type="button"
                 onClick={() => { setActiveTab('trade'); setSuccessNotice(''); }}
-                className={`py-2 text-xs font-['Cinzel',serif] uppercase tracking-wider text-center transition-all cursor-pointer border-b-2 ${
+                className={`py-2 text-xs font-sans uppercase tracking-wider text-center transition-all cursor-pointer border-b-2 font-semibold ${
                   activeTab === 'trade'
-                    ? 'border-[#C5A880] text-[#C5A880] font-bold'
-                    : 'border-transparent text-[#8E8E93] hover:text-white'
+                    ? 'border-[#006039] text-[#006039]'
+                    : 'border-transparent text-[#777777] hover:text-black'
                 }`}
               >
                 Sell & Trade
@@ -182,10 +182,10 @@ const Concierge = () => {
               <button
                 type="button"
                 onClick={() => { setActiveTab('source'); setSuccessNotice(''); }}
-                className={`py-2 text-xs font-['Cinzel',serif] uppercase tracking-wider text-center transition-all cursor-pointer border-b-2 ${
+                className={`py-2 text-xs font-sans uppercase tracking-wider text-center transition-all cursor-pointer border-b-2 font-semibold ${
                   activeTab === 'source'
-                    ? 'border-[#C5A880] text-[#C5A880] font-bold'
-                    : 'border-transparent text-[#8E8E93] hover:text-white'
+                    ? 'border-[#006039] text-[#006039]'
+                    : 'border-transparent text-[#777777] hover:text-black'
                 }`}
               >
                 Watch Sourcing
@@ -193,14 +193,14 @@ const Concierge = () => {
             </div>
 
             {successNotice ? (
-              <div className="p-6 bg-[#0B0C10] border border-[#C5A880]/60 text-center space-y-3">
-                <span className="material-symbols-outlined text-[48px] text-[#C5A880]">task_alt</span>
-                <h3 className="font-['Cinzel',serif] text-xl text-white">Consultation Request Confirmed</h3>
-                <p className="text-xs text-[#8E8E93] max-w-md mx-auto leading-relaxed">{successNotice}</p>
+              <div className="p-6 bg-white border border-[#006039] text-center space-y-3 rounded-[2px] shadow-sm">
+                <span className="material-symbols-outlined text-[48px] text-[#006039]">task_alt</span>
+                <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111]">Consultation Request Confirmed</h3>
+                <p className="text-xs text-[#666666] max-w-md mx-auto leading-relaxed">{successNotice}</p>
                 <button
                   type="button"
                   onClick={() => setSuccessNotice('')}
-                  className="mt-4 px-6 py-2 bg-[#C5A880] text-black font-semibold text-xs uppercase tracking-wider cursor-pointer"
+                  className="mt-3 px-6 py-2 bg-[#006039] text-white font-semibold text-xs uppercase tracking-wider cursor-pointer rounded-[2px]"
                 >
                   Submit Another Inquiry
                 </button>
@@ -208,12 +208,12 @@ const Concierge = () => {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                 <div>
-                  <h3 className="font-['Cinzel',serif] text-xl text-white mb-1">
+                  <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-1">
                     {activeTab === 'lounge' && 'Schedule a Private Lounge Viewing'}
                     {activeTab === 'trade' && 'Request Watch Trade-In / Outright Sale Valuation'}
                     {activeTab === 'source' && 'Request Rare Timepiece Allocation & Sourcing'}
                   </h3>
-                  <p className="text-[#8E8E93] text-xs">
+                  <p className="text-[#666666] text-xs">
                     {activeTab === 'lounge' && 'Select your preferred city lounge and time. A dedicated advisor will confirm within 2 hours.'}
                     {activeTab === 'trade' && 'Provide your watch reference number and condition. Receive an insured shipping kit and certified valuation.'}
                     {activeTab === 'source' && 'Our global network of private collectors and authorized vaults can secure holy grail references.'}
@@ -222,49 +222,49 @@ const Concierge = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div>
-                    <label className="block text-[#8E8E93] mb-1 font-mono uppercase">Full Name *</label>
+                    <label className="block text-[#444444] mb-1 font-medium uppercase">Full Name *</label>
                     <input
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Lord Edward Sterling"
-                      className="w-full bg-[#0B0C10] border border-[#242730] p-3 text-white focus:border-[#C5A880] outline-none"
+                      className="w-full bg-white border border-[#D1D5DB] p-2.5 text-black focus:border-[#006039] outline-none rounded-[2px]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#8E8E93] mb-1 font-mono uppercase">Telephone / WhatsApp *</label>
+                    <label className="block text-[#444444] mb-1 font-medium uppercase">Telephone / WhatsApp *</label>
                     <input
                       type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+971 50 123 4567"
-                      className="w-full bg-[#0B0C10] border border-[#242730] p-3 text-white focus:border-[#C5A880] outline-none"
+                      className="w-full bg-white border border-[#D1D5DB] p-2.5 text-black focus:border-[#006039] outline-none rounded-[2px]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[#8E8E93] mb-1 font-mono uppercase">Email Address *</label>
+                    <label className="block text-[#444444] mb-1 font-medium uppercase">Email Address *</label>
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="edward@domain.com"
-                      className="w-full bg-[#0B0C10] border border-[#242730] p-3 text-white focus:border-[#C5A880] outline-none"
+                      className="w-full bg-white border border-[#D1D5DB] p-2.5 text-black focus:border-[#006039] outline-none rounded-[2px]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#8E8E93] mb-1 font-mono uppercase">Collector Lounge Location</label>
+                    <label className="block text-[#444444] mb-1 font-medium uppercase">Collector Lounge Location</label>
                     <select
                       value={selectedLounge}
                       onChange={(e) => setSelectedLounge(e.target.value)}
-                      className="w-full bg-[#0B0C10] border border-[#242730] p-3 text-white focus:border-[#C5A880] outline-none"
+                      className="w-full bg-white border border-[#D1D5DB] p-2.5 text-black focus:border-[#006039] outline-none rounded-[2px]"
                     >
                       <option value="Dubai">Dubai — DIFC Gate Precinct 4</option>
                       <option value="Geneva">Geneva — 42 Rue du Rhône</option>
@@ -278,7 +278,7 @@ const Concierge = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[#8E8E93] mb-1 font-mono uppercase">
+                    <label className="block text-[#444444] mb-1 font-medium uppercase">
                       {activeTab === 'trade' ? 'Watch Brand & Reference #' : 'Timepiece Reference of Interest'}
                     </label>
                     <input
@@ -286,36 +286,36 @@ const Concierge = () => {
                       value={watchDetails}
                       onChange={(e) => setWatchDetails(e.target.value)}
                       placeholder={activeTab === 'trade' ? 'e.g. Rolex Daytona 116500LN (Mint, 2021)' : 'e.g. Patek Philippe Nautilus 5711'}
-                      className="w-full bg-[#0B0C10] border border-[#242730] p-3 text-white focus:border-[#C5A880] outline-none"
+                      className="w-full bg-white border border-[#D1D5DB] p-2.5 text-black focus:border-[#006039] outline-none rounded-[2px]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#8E8E93] mb-1 font-mono uppercase">Preferred Appointment Date</label>
+                    <label className="block text-[#444444] mb-1 font-medium uppercase">Preferred Appointment Date</label>
                     <input
                       type="date"
                       value={preferredDate}
                       onChange={(e) => setPreferredDate(e.target.value)}
-                      className="w-full bg-[#0B0C10] border border-[#242730] p-3 text-white focus:border-[#C5A880] outline-none"
+                      className="w-full bg-white border border-[#D1D5DB] p-2.5 text-black focus:border-[#006039] outline-none rounded-[2px]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[#8E8E93] mb-1 font-mono uppercase">Special Requests / Provenance Notes</label>
+                  <label className="block text-[#444444] mb-1 font-medium uppercase">Special Requests / Provenance Notes</label>
                   <textarea
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Provide additional details regarding box, papers, service history, or specific timing needs..."
-                    className="w-full bg-[#0B0C10] border border-[#242730] p-3 text-white focus:border-[#C5A880] outline-none"
+                    className="w-full bg-white border border-[#D1D5DB] p-2.5 text-black focus:border-[#006039] outline-none rounded-[2px]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full mt-4 py-4 bg-[#C5A880] hover:bg-[#d8be98] text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full mt-3 py-3.5 bg-[#006039] hover:bg-[#00482B] text-white font-semibold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 rounded-[2px] shadow-sm"
                 >
                   {submitting ? 'Submitting to Vault...' : 'Submit Concierge Request'}
                 </button>
@@ -325,35 +325,35 @@ const Concierge = () => {
 
           {/* Right Column: Global Lounge Directory */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#1F2228]">
-              <span className="font-['Cinzel',serif] text-sm uppercase tracking-wider text-white">
+            <div className="flex items-center justify-between pb-2 border-b border-[#EAEAEA]">
+              <span className="font-['Playfair_Display',serif] text-sm uppercase tracking-wider text-[#111111] font-bold">
                 Global Collector Lounges
               </span>
-              <span className="text-xs font-mono text-[#C5A880]">6 Flagships</span>
+              <span className="text-xs text-[#006039] font-bold">6 Flagships</span>
             </div>
 
             <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
               {LOUNGES.map((lounge) => (
                 <div
                   key={lounge.city}
-                  className="bg-[#141519] border border-[#242730] p-4 flex gap-4 items-center group hover:border-[#C5A880] transition-colors"
+                  className="bg-white border border-[#EAEAEA] p-4 flex gap-4 items-center group hover:border-[#111111] transition-all rounded-[2px] shadow-2xs hover:shadow-md"
                 >
                   <img
                     src={lounge.image}
                     alt={lounge.city}
-                    className="w-20 h-20 object-cover shrink-0 border border-[#242730]"
+                    className="w-20 h-20 object-cover shrink-0 border border-[#E5E5E5] rounded-[2px]"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-['Cinzel',serif] text-sm text-white font-medium">{lounge.city}</h4>
-                      <span className="text-[10px] font-mono text-[#C5A880] uppercase tracking-wider">{lounge.name}</span>
+                      <h4 className="font-['Playfair_Display',serif] text-sm text-[#111111] font-bold">{lounge.city}</h4>
+                      <span className="text-[10px] text-[#006039] uppercase font-bold">{lounge.name}</span>
                     </div>
-                    <p className="text-[11px] text-[#8E8E93] truncate mt-1">{lounge.address}</p>
-                    <div className="mt-2 flex items-center justify-between text-[11px] font-mono">
-                      <a href={`tel:${lounge.phone.replace(/[^0-9+]/g, '')}`} className="text-[#C5A880] hover:underline">
+                    <p className="text-[11px] text-[#666666] truncate mt-0.5">{lounge.address}</p>
+                    <div className="mt-2 flex items-center justify-between text-[11px]">
+                      <a href={`tel:${lounge.phone.replace(/[^0-9+]/g, '')}`} className="text-[#006039] font-bold hover:underline">
                         {lounge.phone}
                       </a>
-                      <span className="text-[#6E7179] text-[10px]">{lounge.hours}</span>
+                      <span className="text-[#888888] text-[10px]">{lounge.hours}</span>
                     </div>
                   </div>
                 </div>
@@ -361,15 +361,15 @@ const Concierge = () => {
             </div>
 
             {/* Direct Client Advisory Line */}
-            <div className="bg-[#1A1C22] border border-[#C5A880]/30 p-5 text-center space-y-2">
-              <span className="text-[#C5A880] font-mono text-xs uppercase tracking-widest block">
+            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-5 text-center space-y-1.5 rounded-[2px]">
+              <span className="text-[#006039] text-xs uppercase tracking-wider block font-bold">
                 IMMEDIATE ASSISTANCE
               </span>
-              <h4 className="font-['Cinzel',serif] text-white text-base">Speak with a Watch Advisor</h4>
-              <p className="text-xs text-[#8E8E93]">Available Monday through Saturday, 9am - 8pm EST</p>
+              <h4 className="font-['Playfair_Display',serif] text-[#111111] text-base font-bold">Speak with a Watch Advisor</h4>
+              <p className="text-xs text-[#666666]">Available Monday through Saturday, 9am - 8pm EST</p>
               <a
                 href="tel:8444852929"
-                className="inline-block mt-2 font-mono text-sm text-[#C5A880] font-bold hover:underline"
+                className="inline-block mt-1 text-sm text-[#006039] font-bold hover:underline"
               >
                 +1 (844) 485-2929
               </a>

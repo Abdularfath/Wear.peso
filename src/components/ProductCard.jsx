@@ -4,15 +4,13 @@ import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocalization } from '../context/LocalizationContext';
-import { useStoreConfig } from '../context/StoreConfigContext';
 import { isProductOutOfStock } from '../hooks/useProducts';
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice, language, isRTL } = useLocalization();
-  const { storeConfig } = useStoreConfig();
+  const { formatPrice, language } = useLocalization();
   const [imgHovered, setImgHovered] = useState(false);
 
   if (!product) return null;
@@ -20,7 +18,7 @@ const ProductCard = ({ product }) => {
   const outOfStock = isProductOutOfStock(product);
   const isWishlisted = isInWishlist(product.id);
 
-  // Gallery resolution for hover angle if available
+  // Gallery resolution for hover angle
   const mainImage = product.imageUrl || '';
   const secondaryImage = (product.galleryImages && product.galleryImages.length > 0) 
     ? product.galleryImages[0] 
@@ -41,18 +39,18 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) {
-      toast.error(language === 'AR' ? 'عذراً، هذه القطعة غير متوفرة حالياً' : 'This timepiece is currently reserved.');
+      toast.error(language === 'AR' ? 'عذراً، هذه القطعة محجوزة حالياً' : 'This timepiece is currently reserved.');
       return;
     }
     addToCart(product, 1);
-    toast.success(`${product.name} ${language === 'AR' ? 'أضيفت إلى حقيبتك' : 'added to your bag'}`);
+    toast.success(`${product.name} ${language === 'AR' ? 'أضيفت إلى حقيبتك' : 'added to your vault bag'}`);
   };
 
   const handleBuyNow = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) {
-      toast.error(language === 'AR' ? 'عذراً، هذه القطعة غير متوفرة حالياً' : 'This timepiece is currently reserved.');
+      toast.error(language === 'AR' ? 'عذراً، هذه القطعة محجوزة حالياً' : 'This timepiece is currently reserved.');
       return;
     }
     addToCart(product, 1);
@@ -65,39 +63,40 @@ const ProductCard = ({ product }) => {
     toggleWishlist(product);
   };
 
+  const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
+
   return (
     <div 
       onClick={handleCardClick}
       data-testid="product-card"
-      className={`group relative transition-all duration-300 flex flex-col justify-between cursor-pointer bg-[#16171B] border border-white/10 hover:border-[#C5A880]/60 hover:shadow-2xl ${
+      className={`group relative transition-all duration-300 flex flex-col justify-between cursor-pointer bg-white border border-[#EAEAEA] hover:border-[#111111] hover:shadow-xl ${
         outOfStock ? 'opacity-85' : 'hover:-translate-y-1'
       }`}
     >
       <div>
-        {/* Top Badges & Heart Container */}
-        <div className="relative w-full aspect-square sm:aspect-[4/4.5] overflow-hidden flex items-center justify-center p-4 bg-[#111215] border-b border-white/5">
-          {/* 1916 Certified Badge */}
+        {/* Top Badges & Image Container */}
+        <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center p-6 bg-[#F8F8F8] border-b border-[#EAEAEA]">
+          {/* CPO Badge */}
           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1 items-start">
-            <span className="px-2.5 py-1 text-[9px] font-mono uppercase tracking-[0.15em] font-semibold bg-[#0B0C10]/90 backdrop-blur-sm text-[#C5A880] border border-[#C5A880]/40">
-              {product.badge || '1916 CERTIFIED'}
+            <span className={`px-2.5 py-0.5 text-[9px] font-sans uppercase tracking-[0.14em] font-semibold rounded-[2px] ${
+              isRolex 
+                ? 'bg-[#006039] text-white' 
+                : 'bg-[#111111] text-white'
+            }`}>
+              {product.badge || '1916 CERTIFIED PRE-OWNED'}
             </span>
-            {product.isVip && (
-              <span className="px-2 py-0.5 text-[8px] font-mono uppercase tracking-widest font-bold bg-[#C5A880] text-[#000]">
-                VAULT
-              </span>
-            )}
           </div>
 
           {/* Availability Status */}
           <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
             {outOfStock ? (
-              <span className="px-2 py-0.5 bg-rose-950/80 text-rose-300 border border-rose-500/30 text-[9px] uppercase tracking-wider font-semibold">
+              <span className="px-2 py-0.5 bg-rose-100 text-rose-800 text-[9px] uppercase tracking-wider font-semibold rounded-[2px]">
                 RESERVED
               </span>
             ) : (
-              <span className="px-2 py-0.5 bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 text-[9px] uppercase tracking-wider font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                AVAILABLE
+              <span className="px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[9px] uppercase tracking-wider font-semibold rounded-[2px] flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                READY TO SHIP
               </span>
             )}
           </div>
@@ -106,15 +105,15 @@ const ProductCard = ({ product }) => {
           <button
             type="button"
             onClick={handleWishlistToggle}
-            className={`absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+            className={`absolute bottom-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
               isWishlisted
-                ? 'bg-[#C5A880] text-black shadow-lg'
-                : 'bg-black/60 backdrop-blur-md text-white/70 hover:text-white hover:bg-black/90'
+                ? 'bg-[#006039] text-white shadow-md'
+                : 'bg-white/90 backdrop-blur-md text-[#555555] hover:text-[#006039] border border-[#E5E5E5] hover:bg-white'
             }`}
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
             <span
-              className="material-symbols-outlined text-[18px]"
+              className="material-symbols-outlined text-[17px]"
               style={{ fontVariationSettings: isWishlisted ? "'FILL' 1" : "'FILL' 0" }}
             >
               {isWishlisted ? 'favorite' : 'favorite_border'}
@@ -128,39 +127,39 @@ const ProductCard = ({ product }) => {
               alt={product.name}
               onMouseEnter={() => setImgHovered(true)}
               onMouseLeave={() => setImgHovered(false)}
-              className={`w-full h-full object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-108 ${
-                outOfStock ? 'grayscale-[30%] opacity-70' : ''
+              className={`w-full h-full object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-105 ${
+                outOfStock ? 'grayscale-[20%] opacity-70' : ''
               }`}
             />
           ) : (
-            <span className="material-symbols-outlined text-[48px] text-[#C5A880]">watch</span>
+            <span className="material-symbols-outlined text-[48px] text-[#888888]">watch</span>
           )}
 
-          {/* Quick-glance Box & Papers Banner */}
+          {/* Box & Papers Banner */}
           {product.boxAndPapers && (
-            <div className="absolute inset-x-0 bottom-0 py-1 bg-black/80 backdrop-blur-xs text-[#A1A1A6] text-center text-[9px] uppercase tracking-widest font-mono border-t border-white/5">
+            <div className="absolute inset-x-0 bottom-0 py-1 bg-white/95 text-[#555555] text-center text-[9px] uppercase tracking-wider font-sans border-t border-[#EAEAEA]">
               BOX & PAPERS INCLUDED
             </div>
           )}
         </div>
 
         {/* Watch Information */}
-        <div className="p-4 flex flex-col gap-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] font-semibold text-[#C5A880]">
+        <div className="p-4 flex flex-col gap-1">
+          <span className="font-sans text-[11px] uppercase tracking-[0.16em] font-bold text-[#111111]">
             {brandName}
           </span>
-          <h3 className="font-serif text-[15px] sm:text-[17px] font-medium leading-snug text-white line-clamp-1 group-hover:text-[#C5A880] transition-colors">
+          <h3 className="font-['Playfair_Display',serif] text-[15px] sm:text-[16px] font-normal leading-snug text-[#111111] line-clamp-1 group-hover:text-[#006039] transition-colors">
             {product.name}
           </h3>
           
           {specText && (
-            <p className="text-[11px] font-mono tracking-wider text-[#8E8E93] line-clamp-1">
+            <p className="text-[11px] font-sans text-[#666666] line-clamp-1">
               {specText}
             </p>
           )}
 
           {product.condition && (
-            <p className="text-[11px] text-[#A1A1A6]/80 line-clamp-1 italic">
+            <p className="text-[11px] text-[#777777] line-clamp-1 italic">
               {product.condition}
             </p>
           )}
@@ -168,22 +167,22 @@ const ProductCard = ({ product }) => {
       </div>
 
       {/* Bottom Section: Price, Financing & Action Buttons */}
-      <div className="p-4 pt-0 flex flex-col gap-3">
+      <div className="p-4 pt-0 flex flex-col gap-2.5">
         {/* Price & Affirm Note */}
-        <div className="pt-3 border-t border-white/10 flex flex-col gap-0.5">
+        <div className="pt-2.5 border-t border-[#EAEAEA] flex flex-col gap-0.5">
           <div className="flex items-baseline justify-between">
-            <span className="text-lg sm:text-xl font-bold font-mono tracking-tight text-white">
+            <span className="text-lg font-bold font-sans tracking-tight text-[#111111]">
               {formatPrice(Number(product.price) || 0)}
             </span>
             {product.originalPrice && Number(product.originalPrice) > Number(product.price) && (
-              <span className="text-xs line-through font-mono text-[#8E8E93]">
+              <span className="text-xs line-through text-[#888888]">
                 {formatPrice(Number(product.originalPrice))}
               </span>
             )}
           </div>
           {monthlyEstimate > 0 && (
-            <span className="text-[10px] text-[#A1A1A6] tracking-wide">
-              Or ${monthlyEstimate.toLocaleString()}/mo with Affirm
+            <span className="text-[10px] text-[#666666] tracking-wide">
+              Starting at <strong className="text-[#111111]">${monthlyEstimate.toLocaleString()}/mo</strong> with Affirm
             </span>
           )}
         </div>
@@ -195,14 +194,13 @@ const ProductCard = ({ product }) => {
             data-testid="add-to-bag-btn"
             disabled={outOfStock}
             onClick={handleAddToCart}
-            className={`py-2 px-2 text-[11px] uppercase font-bold tracking-wider transition-all border flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 text-[11px] uppercase font-sans font-bold tracking-wider transition-all border flex items-center justify-center gap-1.5 rounded-[2px] ${
               outOfStock 
-                ? 'opacity-40 cursor-not-allowed border-white/10 text-white/50' 
-                : 'bg-[#1C1D22] hover:bg-[#25262C] text-white border-white/20 active:scale-95 cursor-pointer'
+                ? 'opacity-40 cursor-not-allowed border-[#EAEAEA] text-gray-400' 
+                : 'bg-white hover:bg-[#F6F6F6] text-[#111111] border-[#111111] active:scale-95 cursor-pointer'
             }`}
           >
-            <span className="material-symbols-outlined text-[15px]">shopping_bag</span>
-            <span>{language === 'AR' ? 'حقيبة' : 'BAG'}</span>
+            <span>BAG</span>
           </button>
 
           <button
@@ -210,14 +208,15 @@ const ProductCard = ({ product }) => {
             data-testid="buy-now-btn"
             disabled={outOfStock}
             onClick={handleBuyNow}
-            className={`py-2 px-2 text-[11px] uppercase font-bold tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 text-[11px] uppercase font-sans font-bold tracking-wider transition-all flex items-center justify-center gap-1.5 rounded-[2px] ${
               outOfStock 
-                ? 'opacity-40 cursor-not-allowed bg-[#C5A880]/30 text-black/50' 
-                : 'bg-[#C5A880] hover:bg-[#B38E5D] text-black shadow-md active:scale-95 cursor-pointer'
+                ? 'opacity-40 cursor-not-allowed bg-gray-200 text-gray-500' 
+                : isRolex
+                  ? 'bg-[#006039] hover:bg-[#00482B] text-white shadow-xs active:scale-95 cursor-pointer'
+                  : 'bg-[#111111] hover:bg-[#333333] text-white shadow-xs active:scale-95 cursor-pointer'
             }`}
           >
-            <span>{language === 'AR' ? 'شراء' : 'ACQUIRE'}</span>
-            <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+            <span>BUY NOW</span>
           </button>
         </div>
       </div>

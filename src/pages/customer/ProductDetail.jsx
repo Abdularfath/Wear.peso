@@ -5,29 +5,23 @@ import { useReviews } from '../../hooks/useReviews';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocalization } from '../../context/LocalizationContext';
-import { getProductGallery, getLocalizedDescription, getProductWeightVariants, getLocalizedBadge } from '../../utils/productHelpers';
+import { getProductGallery, getLocalizedDescription } from '../../utils/productHelpers';
 import ProductCard from '../../components/ProductCard';
-import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
-import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { getProductById, products, fetchProducts } = useProducts();
-  const { reviews, submitReview, loading: reviewsLoading } = useReviews(id);
+  const { reviews, submitReview } = useReviews(id);
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice, t, isRTL, currency } = useLocalization();
-  const { settings } = useStorefrontSettings();
-  const { storeConfig } = useStoreConfig();
-  const storeName = storeConfig?.identity?.name || 'THE 1916 COMPANY';
+  const { formatPrice, t, isRTL } = useLocalization();
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [selectedVariant, setSelectedVariant] = useState(null);
   const [isAdded, setIsAdded] = useState(false);
   const [activeTab, setActiveTab] = useState('specs'); // 'specs' | 'inspection' | 'provenance' | 'reviews'
   const [showReviewModal, setShowReviewModal] = useState(false);
@@ -73,16 +67,6 @@ const ProductDetail = () => {
     fetchProduct();
   }, [id]);
 
-  const variants = React.useMemo(() => getProductWeightVariants(product, isRTL), [product, isRTL]);
-
-  useEffect(() => {
-    if (variants && variants.length > 0) {
-      setSelectedVariant(variants[0]);
-    } else {
-      setSelectedVariant(null);
-    }
-  }, [product?.id, variants]);
-
   const effectivePrice = Number(product?.price) || 0;
   const affirmMonthly = Math.round(effectivePrice / 24);
 
@@ -90,13 +74,13 @@ const ProductDetail = () => {
     if (product) {
       if (isProductOutOfStock(product) || isAdded) {
         if (isProductOutOfStock(product)) {
-          toast.error(`${product.name} is currently reserved in our vault.`);
+          toast.error(`${product.name} is currently reserved.`);
         }
         return;
       }
       addToCart(product, 1);
       setIsAdded(true);
-      toast.success(isRTL ? 'تمت إضافة الساعة إلى حقيبة المقتنيات' : 'Timepiece added to your vault');
+      toast.success(isRTL ? 'تمت إضافة الساعة إلى حقيبة المقتنيات' : 'Timepiece added to your vault bag');
       setTimeout(() => setIsAdded(false), 2000);
     }
   };
@@ -104,7 +88,7 @@ const ProductDetail = () => {
   const handleBuyNow = () => {
     if (product) {
       if (isProductOutOfStock(product)) {
-        toast.error(`${product.name} is currently reserved in our vault.`);
+        toast.error(`${product.name} is currently reserved.`);
         return;
       }
       const itemToAdd = {
@@ -128,14 +112,14 @@ const ProductDetail = () => {
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
     if (!reviewForm.comment.trim()) {
-      toast.error('Please provide your horological review.');
+      toast.error('Please provide your review.');
       return;
     }
     setSubmittingReview(true);
     try {
       await submitReview({
         productId: id,
-        productName: product?.name || '1916 Certified Timepiece',
+        productName: product?.name || 'Certified Timepiece',
         userName: reviewForm.name || 'Collector',
         userEmail: reviewForm.email,
         rating: reviewForm.rating,
@@ -144,7 +128,7 @@ const ProductDetail = () => {
       });
       setReviewForm({ rating: 5, name: '', email: '', title: '', comment: '' });
       setShowReviewModal(false);
-      toast.success('Your review has been submitted for certification.');
+      toast.success('Your review has been submitted.');
     } catch (err) {
       // toast handled
     } finally {
@@ -154,10 +138,10 @@ const ProductDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] bg-[#0B0C10] flex items-center justify-center">
+      <div className="min-h-[70vh] bg-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-2 border-[#C5A880] border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-[#C5A880] font-mono text-xs uppercase tracking-widest">Opening Master Vault...</span>
+          <div className="w-10 h-10 border-2 border-[#006039] border-t-transparent rounded-full animate-spin"></div>
+          <span className="text-[#006039] font-sans text-xs uppercase tracking-widest font-semibold">Opening Vault...</span>
         </div>
       </div>
     );
@@ -165,11 +149,11 @@ const ProductDetail = () => {
 
   if (error || !product) {
     return (
-      <div className="min-h-[70vh] bg-[#0B0C10] flex flex-col items-center justify-center p-8 text-center text-white">
-        <span className="material-symbols-outlined text-[54px] text-[#C5A880] mb-4">watch</span>
-        <h2 className="font-['Cinzel',serif] text-2xl text-white mb-2">{isRTL ? 'الساعة غير متوفرة' : 'Timepiece Not Found'}</h2>
-        <p className="text-[#8E8E93] text-sm max-w-md mb-6">{error || 'This reference is no longer available in our active certified vault.'}</p>
-        <Link to="/collections" className="px-8 py-3 bg-[#C5A880] text-black font-semibold text-xs uppercase tracking-widest hover:bg-[#d8be98] transition-colors">
+      <div className="min-h-[70vh] bg-white flex flex-col items-center justify-center p-8 text-center text-[#111111]">
+        <span className="material-symbols-outlined text-[54px] text-gray-400 mb-3">watch</span>
+        <h2 className="font-['Playfair_Display',serif] text-2xl mb-2">{isRTL ? 'الساعة غير متوفرة' : 'Timepiece Not Found'}</h2>
+        <p className="text-[#666666] text-sm max-w-md mb-6">{error || 'This reference is no longer available in our active certified vault.'}</p>
+        <Link to="/collections" className="px-8 py-3 bg-[#111111] text-white font-semibold text-xs uppercase tracking-widest hover:bg-[#333333] transition-colors rounded-[2px]">
           {isRTL ? 'تصفح المجموعة المعتمدة' : 'Explore Certified Vault'}
         </Link>
       </div>
@@ -181,34 +165,34 @@ const ProductDetail = () => {
   const refNum = product.referenceNumber || product.sku || '1916-REF';
   const gallery = getProductGallery(product);
   const outOfStock = isProductOutOfStock(product);
+  const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
 
   const relatedProducts = (products || [])
     .filter(p => p.id !== id && (p.brand === product.brand || p.category === product.category))
     .slice(0, 4);
 
   return (
-    <div className="bg-[#0B0C10] text-[#E8E6E3] min-h-screen pt-4 pb-24" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="bg-white text-[#111111] min-h-screen pt-2 pb-24 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Horological Breadcrumb */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 text-xs text-[#8E8E93] border-b border-[#1F2228] flex items-center gap-2">
-        <Link to="/" className="hover:text-[#C5A880] transition-colors">{t('home') || 'Home'}</Link>
-        <span className="text-[#3A3D45]">/</span>
-        <Link to="/collections" className="hover:text-[#C5A880] transition-colors">{product.category || 'Timepieces'}</Link>
-        <span className="text-[#3A3D45]">/</span>
-        <span className="text-[#C5A880] uppercase tracking-wider">{brandName}</span>
-        <span className="text-[#3A3D45]">/</span>
-        <span className="text-white truncate font-medium">{refNum}</span>
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 text-xs text-[#777777] border-b border-[#EAEAEA] flex items-center gap-2">
+        <Link to="/" className="hover:text-black transition-colors">{t('home') || 'Home'}</Link>
+        <span className="text-[#CCCCCC]">/</span>
+        <Link to="/collections" className="hover:text-black transition-colors">{product.category || 'Watches'}</Link>
+        <span className="text-[#CCCCCC]">/</span>
+        <span className="uppercase tracking-wider text-[#111111] font-medium">{brandName}</span>
+        <span className="text-[#CCCCCC]">/</span>
+        <span className="text-[#777777] truncate">{refNum}</span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-8">
         {/* 2-Column Responsive Timepiece Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           
           {/* Left Column: High-Res Multi-Angle Gallery */}
           <div className="lg:col-span-7 flex flex-col gap-4 lg:sticky lg:top-28">
-            <div className="relative w-full aspect-square bg-[#141519] border border-[#242730] rounded-none flex items-center justify-center p-8 overflow-hidden group">
+            <div className="relative w-full aspect-square bg-[#F8F8F8] border border-[#EAEAEA] rounded-[2px] flex items-center justify-center p-8 overflow-hidden group">
               {/* CPO Badge Tag */}
-              <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-[#0B0C10]/90 border border-[#C5A880]/50 px-3 py-1.5 text-[10px] tracking-widest text-[#C5A880] uppercase font-mono font-semibold">
-                <span className="material-symbols-outlined text-xs">verified</span>
+              <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 text-[10px] tracking-widest uppercase font-sans font-semibold rounded-[2px] shadow-xs text-white bg-[#006039]">
                 <span>{product.badge || '1916 CERTIFIED PRE-OWNED'}</span>
               </div>
 
@@ -218,25 +202,25 @@ const ProductDetail = () => {
                   e.preventDefault();
                   toggleWishlist(product);
                 }}
-                className="absolute top-4 right-4 z-10 w-10 h-10 bg-[#0B0C10]/80 border border-[#2A2D35] flex items-center justify-center hover:border-[#C5A880] text-white hover:text-[#C5A880] transition-all cursor-pointer"
-                title="Save to Private Wishlist"
+                className="absolute top-4 right-4 z-10 w-9 h-9 bg-white border border-[#E5E5E5] rounded-full flex items-center justify-center hover:border-black text-[#555555] hover:text-black transition-all cursor-pointer shadow-xs"
+                title="Save to Wishlist"
               >
                 <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: isInWishlist(product.id) ? "'FILL' 1" : "'FILL' 0" }}>
                   {isInWishlist(product.id) ? 'favorite' : 'favorite_border'}
                 </span>
               </button>
 
-              {/* Primary Image with Magnification Hover */}
+              {/* Primary Image */}
               <img
                 src={activeImage || product.imageUrl}
                 alt={primaryTitle}
-                className="w-full h-full object-contain filter drop-shadow-2xl transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-contain filter drop-shadow-md transition-transform duration-500 group-hover:scale-105"
               />
 
               {/* 30-Point Inspection Stamp */}
-              <div className="absolute bottom-4 right-4 bg-[#0B0C10]/85 border border-[#242730] px-3 py-1.5 flex items-center gap-2 pointer-events-none">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#C5A880]">30-Point Certified</span>
+              <div className="absolute bottom-4 right-4 bg-white/95 border border-[#EAEAEA] px-3 py-1 flex items-center gap-2 pointer-events-none rounded-[2px] shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-[#006039] animate-pulse"></span>
+                <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#006039]">30-Point Certified</span>
               </div>
             </div>
 
@@ -249,8 +233,8 @@ const ProductDetail = () => {
                     <button
                       key={idx}
                       onClick={() => setActiveImage(img)}
-                      className={`aspect-square bg-[#141519] border p-2 flex items-center justify-center transition-all cursor-pointer ${
-                        isActive ? 'border-[#C5A880] ring-1 ring-[#C5A880]' : 'border-[#242730] opacity-60 hover:opacity-100 hover:border-[#4A4E5A]'
+                      className={`aspect-square bg-[#F8F8F8] border p-2 flex items-center justify-center transition-all cursor-pointer rounded-[2px] ${
+                        isActive ? 'border-[#006039] ring-1 ring-[#006039]' : 'border-[#EAEAEA] opacity-70 hover:opacity-100 hover:border-gray-400'
                       }`}
                     >
                       <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-contain" />
@@ -261,21 +245,21 @@ const ProductDetail = () => {
             )}
 
             {/* Horological Inspection Highlights Strip */}
-            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#1F2228] text-center text-xs">
-              <div className="bg-[#141519] border border-[#1F2228] p-3">
-                <span className="material-symbols-outlined text-[#C5A880] text-base mb-1 block">security</span>
-                <span className="font-semibold text-white block">2-Year Warranty</span>
-                <span className="text-[10px] text-[#8E8E93]">1916 Global Guarantee</span>
+            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#EAEAEA] text-center text-xs">
+              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
+                <span className="material-symbols-outlined text-[#006039] text-lg mb-0.5 block">security</span>
+                <span className="font-semibold text-[#111111] block">2-Year Warranty</span>
+                <span className="text-[10px] text-[#666666]">1916 Global Guarantee</span>
               </div>
-              <div className="bg-[#141519] border border-[#1F2228] p-3">
-                <span className="material-symbols-outlined text-[#C5A880] text-base mb-1 block">verified_user</span>
-                <span className="font-semibold text-white block">100% Authentic</span>
-                <span className="text-[10px] text-[#8E8E93]">Swiss Watchmaker Inspected</span>
+              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
+                <span className="material-symbols-outlined text-[#006039] text-lg mb-0.5 block">verified_user</span>
+                <span className="font-semibold text-[#111111] block">100% Authentic</span>
+                <span className="text-[10px] text-[#666666]">Swiss Certified Watchmakers</span>
               </div>
-              <div className="bg-[#141519] border border-[#1F2228] p-3">
-                <span className="material-symbols-outlined text-[#C5A880] text-base mb-1 block">local_shipping</span>
-                <span className="font-semibold text-white block">Armored Transit</span>
-                <span className="text-[10px] text-[#8E8E93]">Overnight Insured Courier</span>
+              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
+                <span className="material-symbols-outlined text-[#006039] text-lg mb-0.5 block">local_shipping</span>
+                <span className="font-semibold text-[#111111] block">Armored Transit</span>
+                <span className="text-[10px] text-[#666666]">Fully Insured Express Courier</span>
               </div>
             </div>
           </div>
@@ -284,55 +268,55 @@ const ProductDetail = () => {
           <div className="lg:col-span-5 flex flex-col">
             {/* Maison & Reference */}
             <div className="flex items-center justify-between">
-              <span className="text-[#C5A880] font-['Cinzel',serif] text-sm uppercase tracking-[0.25em] font-bold">
+              <span className="font-sans font-bold text-sm uppercase tracking-[0.18em] text-[#111111]">
                 {brandName}
               </span>
-              <span className="font-mono text-xs text-[#8E8E93] bg-[#16171B] border border-[#242730] px-2.5 py-0.5">
+              <span className="font-sans text-xs text-[#666666] bg-[#F8F8F7] border border-[#EAEAEA] px-2.5 py-0.5 rounded-[2px]">
                 Ref. {refNum}
               </span>
             </div>
 
             {/* Timepiece Title */}
-            <h1 className="font-['Cinzel',serif] text-2xl sm:text-3xl font-normal text-white mt-2 leading-snug">
+            <h1 className="font-['Playfair_Display',serif] text-2xl sm:text-3xl font-normal text-[#111111] mt-2 leading-snug">
               {primaryTitle}
             </h1>
 
             {/* Subtitle / Case Size / Complication */}
-            <div className="flex items-center gap-3 mt-2 text-xs text-[#8E8E93]">
+            <div className="flex items-center gap-2 mt-2 text-xs text-[#666666]">
               {product.caseSize && <span>{product.caseSize}</span>}
               {product.caseSize && <span>•</span>}
               {product.caseMaterial && <span>{product.caseMaterial}</span>}
               {product.movement && <span>•</span>}
-              <span className="text-[#C5A880]">{product.category || 'Haute Horlogerie'}</span>
+              <span className="text-[#006039] font-medium">{product.category || 'Haute Horlogerie'}</span>
             </div>
 
             {/* Price & Financing Block */}
-            <div className="mt-6 p-5 bg-[#141519] border border-[#242730] flex flex-col gap-3">
+            <div className="mt-6 p-5 bg-[#F8F8F7] border border-[#EAEAEA] flex flex-col gap-3 rounded-[2px]">
               <div className="flex items-baseline justify-between">
                 <div>
-                  <span className="font-['Cinzel',serif] text-3xl sm:text-4xl text-white font-bold tracking-tight">
+                  <span className="font-sans text-3xl sm:text-4xl text-[#111111] font-bold tracking-tight">
                     {formatPrice(effectivePrice)}
                   </span>
                   {product.originalPrice && Number(product.originalPrice) > effectivePrice && (
-                    <span className="ml-3 text-sm text-[#8E8E93] line-through font-mono">
+                    <span className="ml-3 text-sm text-[#888888] line-through">
                       {formatPrice(product.originalPrice)}
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-mono tracking-widest uppercase text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-2 py-0.5">
+                <span className="text-[10px] font-sans tracking-wider uppercase text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 font-bold rounded-[2px]">
                   Ready to Ship
                 </span>
               </div>
 
               {/* Affirm Financing Estimate */}
-              <div className="flex items-center justify-between pt-3 border-t border-[#242730] text-xs">
-                <span className="text-[#8E8E93]">
-                  Starting at <strong className="text-white font-mono">{formatPrice(affirmMonthly)}/mo</strong> with Affirm
+              <div className="flex items-center justify-between pt-3 border-t border-[#E5E5E5] text-xs">
+                <span className="text-[#555555]">
+                  Starting at <strong className="text-black font-semibold">{formatPrice(affirmMonthly)}/mo</strong> with Affirm
                 </span>
                 <button
                   type="button"
                   onClick={() => toast('Affirm monthly payment options available at checkout.', { icon: '💳' })}
-                  className="text-[#C5A880] hover:underline text-[11px] font-mono uppercase tracking-wider cursor-pointer"
+                  className="text-[#006039] hover:underline text-xs font-semibold uppercase tracking-wider cursor-pointer"
                 >
                   Prequalify
                 </button>
@@ -340,21 +324,21 @@ const ProductDetail = () => {
             </div>
 
             {/* Provenance Checklist */}
-            <div className="mt-4 p-4 bg-[#141519] border border-[#242730] flex flex-col gap-2.5 text-xs">
+            <div className="mt-4 p-4 bg-white border border-[#EAEAEA] flex flex-col gap-2.5 text-xs rounded-[2px]">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-emerald-400 text-sm">check_circle</span>
-                <span className="text-[#8E8E93]">Condition:</span>
-                <strong className="text-white font-medium">{product.condition || 'Mint Certified Pre-Owned (9.8/10)'}</strong>
+                <span className="material-symbols-outlined text-[#006039] text-sm">check_circle</span>
+                <span className="text-[#666666]">Condition:</span>
+                <strong className="text-[#111111] font-medium">{product.condition || 'Mint Certified Pre-Owned (9.8/10)'}</strong>
               </div>
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-emerald-400 text-sm">check_circle</span>
-                <span className="text-[#8E8E93]">Box & Papers:</span>
-                <strong className="text-white font-medium">{product.boxAndPapers || 'Original Presentation Box & Guarantee Card'}</strong>
+                <span className="material-symbols-outlined text-[#006039] text-sm">check_circle</span>
+                <span className="text-[#666666]">Box & Papers:</span>
+                <strong className="text-[#111111] font-medium">{product.boxAndPapers || 'Original Presentation Box & Guarantee Card'}</strong>
               </div>
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-emerald-400 text-sm">check_circle</span>
-                <span className="text-[#8E8E93]">Warranty:</span>
-                <strong className="text-white font-medium">{product.warranty || 'The 1916 Company 2-Year Global Warranty'}</strong>
+                <span className="material-symbols-outlined text-[#006039] text-sm">check_circle</span>
+                <span className="text-[#666666]">Warranty:</span>
+                <strong className="text-[#111111] font-medium">{product.warranty || 'The 1916 Company 2-Year Global Warranty'}</strong>
               </div>
             </div>
 
@@ -365,7 +349,11 @@ const ProductDetail = () => {
                   type="button"
                   onClick={handleBuyNow}
                   disabled={outOfStock}
-                  className="w-full py-4 bg-[#C5A880] hover:bg-[#d8be98] text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg"
+                  className={`w-full py-3.5 font-bold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm rounded-[2px] ${
+                    isRolex
+                      ? 'bg-[#006039] hover:bg-[#00482B] text-white'
+                      : 'bg-[#111111] hover:bg-[#333333] text-white'
+                  }`}
                 >
                   <span className="material-symbols-outlined text-base">shopping_bag</span>
                   <span>{isRTL ? 'شراء فوري' : 'BUY NOW'}</span>
@@ -374,7 +362,7 @@ const ProductDetail = () => {
                   type="button"
                   onClick={handleAddToCart}
                   disabled={outOfStock}
-                  className="w-full py-4 bg-[#1A1C22] hover:bg-[#252830] text-white border border-[#3A3D48] hover:border-[#C5A880] font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-white hover:bg-[#F6F6F6] text-[#111111] border border-[#111111] font-bold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 rounded-[2px]"
                 >
                   <span className="material-symbols-outlined text-base">add_box</span>
                   <span>{isAdded ? (isRTL ? 'تمت الإضافة' : 'ADDED TO VAULT') : (isRTL ? 'إضافة إلى الحقيبة' : 'ADD TO VAULT')}</span>
@@ -385,14 +373,14 @@ const ProductDetail = () => {
                 <button
                   type="button"
                   onClick={() => setShowLoungeModal(true)}
-                  className="w-full py-3 bg-transparent hover:bg-[#141519] text-[#C5A880] border border-[#C5A880]/50 hover:border-[#C5A880] text-[11px] font-mono uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-2.5 bg-[#F8F8F7] hover:bg-white text-[#111111] border border-[#D1D5DB] hover:border-black text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-[2px]"
                 >
                   <span className="material-symbols-outlined text-sm">storefront</span>
                   <span>Book Private Lounge Viewing</span>
                 </button>
                 <Link
                   to="/concierge"
-                  className="w-full py-3 bg-transparent hover:bg-[#141519] text-[#8E8E93] hover:text-white border border-[#242730] hover:border-[#4A4E5A] text-[11px] font-mono uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-2.5 bg-[#F8F8F7] hover:bg-white text-[#111111] border border-[#D1D5DB] hover:border-black text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-[2px]"
                 >
                   <span className="material-symbols-outlined text-sm">swap_horiz</span>
                   <span>Trade-In Valuation</span>
@@ -401,14 +389,14 @@ const ProductDetail = () => {
             </div>
 
             {/* Expert Concierge Hotline */}
-            <div className="mt-6 pt-4 border-t border-[#1F2228] flex items-center justify-between text-xs text-[#8E8E93]">
+            <div className="mt-6 pt-4 border-t border-[#EAEAEA] flex items-center justify-between text-xs text-[#666666]">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#C5A880] text-base">support_agent</span>
+                <span className="material-symbols-outlined text-[#006039] text-base">support_agent</span>
                 <span>Need advice on this reference?</span>
               </div>
               <a
                 href="tel:8444852929"
-                className="text-[#C5A880] hover:underline font-mono font-medium"
+                className="text-[#006039] hover:underline font-bold"
               >
                 +1 (844) 485-2929
               </a>
@@ -417,44 +405,44 @@ const ProductDetail = () => {
         </div>
 
         {/* Deep Horological Tabs Section */}
-        <div ref={tabsSectionRef} className="mt-16 pt-8 border-t border-[#1F2228]">
-          <div className="flex items-center border-b border-[#242730] overflow-x-auto gap-1">
+        <div ref={tabsSectionRef} className="mt-16 pt-8 border-t border-[#EAEAEA]">
+          <div className="flex items-center border-b border-[#E5E5E5] overflow-x-auto gap-2">
             <button
               onClick={() => setActiveTab('specs')}
-              className={`px-6 py-3 font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] transition-all cursor-pointer border-b-2 shrink-0 ${
+              className={`px-6 py-3 font-sans text-xs uppercase tracking-[0.16em] transition-all cursor-pointer border-b-2 shrink-0 ${
                 activeTab === 'specs'
-                  ? 'border-[#C5A880] text-[#C5A880] font-bold bg-[#141519]'
-                  : 'border-transparent text-[#8E8E93] hover:text-white'
+                  ? 'border-[#006039] text-[#006039] font-bold'
+                  : 'border-transparent text-[#666666] hover:text-black'
               }`}
             >
               Technical Specifications
             </button>
             <button
               onClick={() => setActiveTab('inspection')}
-              className={`px-6 py-3 font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] transition-all cursor-pointer border-b-2 shrink-0 ${
+              className={`px-6 py-3 font-sans text-xs uppercase tracking-[0.16em] transition-all cursor-pointer border-b-2 shrink-0 ${
                 activeTab === 'inspection'
-                  ? 'border-[#C5A880] text-[#C5A880] font-bold bg-[#141519]'
-                  : 'border-transparent text-[#8E8E93] hover:text-white'
+                  ? 'border-[#006039] text-[#006039] font-bold'
+                  : 'border-transparent text-[#666666] hover:text-black'
               }`}
             >
               30-Point Inspection
             </button>
             <button
               onClick={() => setActiveTab('provenance')}
-              className={`px-6 py-3 font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] transition-all cursor-pointer border-b-2 shrink-0 ${
+              className={`px-6 py-3 font-sans text-xs uppercase tracking-[0.16em] transition-all cursor-pointer border-b-2 shrink-0 ${
                 activeTab === 'provenance'
-                  ? 'border-[#C5A880] text-[#C5A880] font-bold bg-[#141519]'
-                  : 'border-transparent text-[#8E8E93] hover:text-white'
+                  ? 'border-[#006039] text-[#006039] font-bold'
+                  : 'border-transparent text-[#666666] hover:text-black'
               }`}
             >
               Provenance & History
             </button>
             <button
               onClick={() => setActiveTab('reviews')}
-              className={`px-6 py-3 font-['Cinzel',serif] text-xs uppercase tracking-[0.2em] transition-all cursor-pointer border-b-2 shrink-0 ${
+              className={`px-6 py-3 font-sans text-xs uppercase tracking-[0.16em] transition-all cursor-pointer border-b-2 shrink-0 ${
                 activeTab === 'reviews'
-                  ? 'border-[#C5A880] text-[#C5A880] font-bold bg-[#141519]'
-                  : 'border-transparent text-[#8E8E93] hover:text-white'
+                  ? 'border-[#006039] text-[#006039] font-bold'
+                  : 'border-transparent text-[#666666] hover:text-black'
               }`}
             >
               Collector Reviews ({reviews.length})
@@ -465,50 +453,50 @@ const ProductDetail = () => {
             {/* Tab 1: Technical Specifications */}
             {activeTab === 'specs' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
-                <div className="bg-[#141519] border border-[#242730] p-6">
-                  <h3 className="font-['Cinzel',serif] text-base text-[#C5A880] uppercase tracking-wider mb-4 border-b border-[#242730] pb-2">
+                <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 rounded-[2px]">
+                  <h3 className="font-['Playfair_Display',serif] text-base text-[#111111] uppercase tracking-wider mb-4 border-b border-[#E5E5E5] pb-2">
                     Case & Dimensions
                   </h3>
                   <dl className="space-y-3">
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Case Size</dt>
-                      <dd className="text-white font-mono font-medium">{product.caseSize || '40mm'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Case Size</dt>
+                      <dd className="text-black font-semibold">{product.caseSize || '40mm'}</dd>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Case Material</dt>
-                      <dd className="text-white font-medium">{product.caseMaterial || 'Stainless Steel'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Case Material</dt>
+                      <dd className="text-black font-medium">{product.caseMaterial || 'Oystersteel'}</dd>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Bezel</dt>
-                      <dd className="text-white font-medium">{product.bezel || 'Ceramic / Stainless'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Bezel</dt>
+                      <dd className="text-black font-medium">{product.bezel || 'Ceramic Cerachrom / Steel'}</dd>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Water Resistance</dt>
-                      <dd className="text-white font-mono">{product.waterResistance || '100m / 330ft'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Water Resistance</dt>
+                      <dd className="text-black">{product.waterResistance || '100m / 330ft'}</dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="bg-[#141519] border border-[#242730] p-6">
-                  <h3 className="font-['Cinzel',serif] text-base text-[#C5A880] uppercase tracking-wider mb-4 border-b border-[#242730] pb-2">
+                <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 rounded-[2px]">
+                  <h3 className="font-['Playfair_Display',serif] text-base text-[#111111] uppercase tracking-wider mb-4 border-b border-[#E5E5E5] pb-2">
                     Movement & Dial
                   </h3>
                   <dl className="space-y-3">
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Movement Calibre</dt>
-                      <dd className="text-white font-medium">{product.movement || 'In-House Automatic Calibre'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Movement Calibre</dt>
+                      <dd className="text-black font-medium">{product.movement || 'In-House Automatic Calibre'}</dd>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Power Reserve</dt>
-                      <dd className="text-white font-mono">{product.powerReserve || '48 - 72 Hours'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Power Reserve</dt>
+                      <dd className="text-black">{product.powerReserve || '48 - 72 Hours'}</dd>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Dial Color</dt>
-                      <dd className="text-white font-medium">{product.dialColor || 'Original Factory Dial'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Dial Color</dt>
+                      <dd className="text-black font-medium">{product.dialColor || 'Original Factory Dial'}</dd>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-[#1F2228]">
-                      <dt className="text-[#8E8E93]">Bracelet / Strap</dt>
-                      <dd className="text-white font-medium">{product.bracelet || 'Original Bracelet with Deployment Clasp'}</dd>
+                    <div className="flex justify-between py-1 border-b border-[#EAEAEA]">
+                      <dt className="text-[#666666]">Bracelet / Strap</dt>
+                      <dd className="text-black font-medium">{product.bracelet || 'Original Bracelet with Deployment Clasp'}</dd>
                     </div>
                   </dl>
                 </div>
@@ -517,45 +505,45 @@ const ProductDetail = () => {
 
             {/* Tab 2: 30-Point Inspection */}
             {activeTab === 'inspection' && (
-              <div className="bg-[#141519] border border-[#242730] p-6 sm:p-8">
+              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 sm:p-8 rounded-[2px]">
                 <div className="max-w-3xl">
-                  <span className="text-[#C5A880] font-mono text-xs uppercase tracking-widest block mb-1">
+                  <span className="text-[#006039] font-sans text-xs uppercase tracking-widest block mb-1 font-bold">
                     CERTIFIED PRE-OWNED PROTOCOL
                   </span>
-                  <h3 className="font-['Cinzel',serif] text-2xl text-white mb-3">
+                  <h3 className="font-['Playfair_Display',serif] text-2xl text-[#111111] mb-2">
                     Master Watchmaker 30-Point Certification
                   </h3>
-                  <p className="text-[#8E8E93] text-sm leading-relaxed mb-6">
-                    Every timepiece acquired by The 1916 Company is subjected to a comprehensive diagnostic and physical inspection conducted by our Swiss-trained master watchmakers in our state-of-the-art horological service ateliers.
+                  <p className="text-[#666666] text-sm leading-relaxed mb-6">
+                    Every timepiece acquired by The 1916 Company is subjected to a comprehensive diagnostic and physical inspection conducted by our Swiss-trained master watchmakers.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-[#242730]">
-                  <div className="space-y-3">
-                    <h4 className="text-white font-mono text-xs uppercase tracking-wider text-[#C5A880]">1. Authenticity & Diagnostics</h4>
-                    <ul className="text-xs text-[#8E8E93] space-y-2">
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Serial & Reference Verification</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Lost & Stolen Registry Clearance</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Dial & Hand Originality Check</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Case & Bezel Geometry Analysis</li>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-[#E5E5E5]">
+                  <div className="space-y-2.5">
+                    <h4 className="text-[#111111] font-bold text-xs uppercase tracking-wider">1. Authenticity & Diagnostics</h4>
+                    <ul className="text-xs text-[#555555] space-y-2">
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Serial & Reference Verification</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Lost & Stolen Registry Clearance</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Dial & Hand Originality Check</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Case & Bezel Geometry Analysis</li>
                     </ul>
                   </div>
-                  <div className="space-y-3">
-                    <h4 className="text-white font-mono text-xs uppercase tracking-wider text-[#C5A880]">2. Mechanical Performance</h4>
-                    <ul className="text-xs text-[#8E8E93] space-y-2">
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> 5-Position Chronometer Timing</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Amplitude & Beat Error Benchmarking</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Full Power Reserve Verification</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Demagnetization Treatment</li>
+                  <div className="space-y-2.5">
+                    <h4 className="text-[#111111] font-bold text-xs uppercase tracking-wider">2. Mechanical Performance</h4>
+                    <ul className="text-xs text-[#555555] space-y-2">
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> 5-Position Chronometer Timing</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Amplitude & Beat Error Benchmarking</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Full Power Reserve Verification</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Demagnetization Treatment</li>
                     </ul>
                   </div>
-                  <div className="space-y-3">
-                    <h4 className="text-white font-mono text-xs uppercase tracking-wider text-[#C5A880]">3. Water Resistance & Seal</h4>
-                    <ul className="text-xs text-[#8E8E93] space-y-2">
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Vacuum & Pressure Testing</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Crown Gasket & Tube Inspection</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Case Back Seal Replacement</li>
-                      <li className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Bracelet Tension & Clasp Locking Test</li>
+                  <div className="space-y-2.5">
+                    <h4 className="text-[#111111] font-bold text-xs uppercase tracking-wider">3. Water Resistance & Seal</h4>
+                    <ul className="text-xs text-[#555555] space-y-2">
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Vacuum & Pressure Testing</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Crown Gasket & Tube Inspection</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Case Back Seal Replacement</li>
+                      <li className="flex items-center gap-2"><span className="text-[#006039] font-bold">✓</span> Bracelet Tension & Clasp Locking Test</li>
                     </ul>
                   </div>
                 </div>
@@ -564,24 +552,24 @@ const ProductDetail = () => {
 
             {/* Tab 3: Provenance & History */}
             {activeTab === 'provenance' && (
-              <div className="bg-[#141519] border border-[#242730] p-6 sm:p-8 space-y-6">
+              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 sm:p-8 space-y-6 rounded-[2px]">
                 <div>
-                  <h3 className="font-['Cinzel',serif] text-xl text-white mb-3">Historical Context & Reference Significance</h3>
-                  <p className="text-[#8E8E93] text-sm leading-relaxed">
+                  <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-2">Historical Context & Reference Significance</h3>
+                  <p className="text-[#555555] text-sm leading-relaxed">
                     {getLocalizedDescription(product, isRTL)}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#242730] text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#E5E5E5] text-xs">
                   <div>
-                    <h4 className="text-[#C5A880] uppercase tracking-wider font-mono mb-2">Original Box & Documentation</h4>
-                    <p className="text-[#8E8E93] leading-relaxed">
+                    <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">Original Box & Documentation</h4>
+                    <p className="text-[#666666] leading-relaxed">
                       {product.boxAndPapers || 'Accompanied by the manufacturer presentation box, dated guarantee card, user manual, and The 1916 Company certification dossier.'}
                     </p>
                   </div>
                   <div>
-                    <h4 className="text-[#C5A880] uppercase tracking-wider font-mono mb-2">Two-Year Global Warranty</h4>
-                    <p className="text-[#8E8E93] leading-relaxed">
+                    <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">Two-Year Global Warranty</h4>
+                    <p className="text-[#666666] leading-relaxed">
                       All certified pre-owned timepieces are backed by our comprehensive two-year mechanical warranty, honoring factory standards of accuracy and performance.
                     </p>
                   </div>
@@ -591,35 +579,35 @@ const ProductDetail = () => {
 
             {/* Tab 4: Reviews */}
             {activeTab === 'reviews' && (
-              <div className="bg-[#141519] border border-[#242730] p-6 sm:p-8 space-y-6">
+              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 sm:p-8 space-y-6 rounded-[2px]">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-['Cinzel',serif] text-xl text-white">Collector Testimonials</h3>
-                    <p className="text-xs text-[#8E8E93]">Authenticated client acquisitions and reviews.</p>
+                    <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111]">Collector Testimonials</h3>
+                    <p className="text-xs text-[#666666]">Authenticated client acquisitions and reviews.</p>
                   </div>
                   <button
                     onClick={() => setShowReviewModal(true)}
-                    className="px-5 py-2.5 bg-[#C5A880] text-black font-semibold text-xs uppercase tracking-wider hover:bg-[#d8be98] cursor-pointer"
+                    className="px-4 py-2 bg-[#111111] text-white font-semibold text-xs uppercase tracking-wider hover:bg-[#333333] cursor-pointer rounded-[2px]"
                   >
                     Submit Review
                   </button>
                 </div>
 
                 {reviews.length > 0 ? (
-                  <div className="space-y-4 pt-4">
+                  <div className="space-y-3 pt-3">
                     {reviews.map((r, i) => (
-                      <div key={i} className="p-4 bg-[#0B0C10] border border-[#242730]">
-                        <div className="flex items-center justify-between text-xs mb-2">
-                          <span className="font-semibold text-white">{r.userName || 'Verified Collector'}</span>
-                          <span className="text-amber-400">{'★'.repeat(r.rating || 5)}</span>
+                      <div key={i} className="p-4 bg-white border border-[#EAEAEA] rounded-[2px]">
+                        <div className="flex items-center justify-between text-xs mb-1.5">
+                          <span className="font-semibold text-[#111111]">{r.userName || 'Verified Collector'}</span>
+                          <span className="text-amber-500">{'★'.repeat(r.rating || 5)}</span>
                         </div>
-                        {r.title && <h4 className="text-white text-sm font-medium mb-1">{r.title}</h4>}
-                        <p className="text-xs text-[#8E8E93]">{r.comment}</p>
+                        {r.title && <h4 className="text-[#111111] text-sm font-medium mb-1">{r.title}</h4>}
+                        <p className="text-xs text-[#555555]">{r.comment}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-[#8E8E93] italic py-4">No reviews yet for this specific reference. Be the first collector to review.</p>
+                  <p className="text-xs text-[#666666] italic py-3">No reviews yet for this specific reference. Be the first collector to review.</p>
                 )}
               </div>
             )}
@@ -628,17 +616,17 @@ const ProductDetail = () => {
 
         {/* Curated from the Vault / Related Timepieces */}
         {relatedProducts.length > 0 && (
-          <div className="mt-16 pt-12 border-t border-[#1F2228]">
-            <div className="flex items-center justify-between mb-8">
+          <div className="mt-16 pt-10 border-t border-[#EAEAEA]">
+            <div className="flex items-center justify-between mb-6">
               <div>
-                <span className="text-[#C5A880] font-mono text-xs uppercase tracking-widest block mb-1">
+                <span className="text-xs font-sans uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
                   CURATED RECOMMENDATIONS
                 </span>
-                <h2 className="font-['Cinzel',serif] text-2xl text-white">
-                  Complementary Timepieces from the Vault
+                <h2 className="font-['Playfair_Display',serif] text-2xl text-[#111111]">
+                  Complementary Timepieces
                 </h2>
               </div>
-              <Link to="/collections" className="text-xs text-[#C5A880] hover:underline uppercase tracking-wider font-mono">
+              <Link to="/collections" className="text-xs font-sans text-[#111111] hover:text-[#006039] hover:underline font-semibold">
                 View All Watches →
               </Link>
             </div>
@@ -654,29 +642,29 @@ const ProductDetail = () => {
 
       {/* Private Lounge Viewing Modal */}
       {showLoungeModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141519] border border-[#C5A880]/50 max-w-md w-full p-6 relative">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E5E5E5] max-w-md w-full p-6 relative rounded-[2px] shadow-2xl">
             <button
               onClick={() => setShowLoungeModal(false)}
-              className="absolute top-4 right-4 text-[#8E8E93] hover:text-white"
+              className="absolute top-4 right-4 text-gray-400 hover:text-black font-bold"
             >
               ✕
             </button>
-            <span className="text-[#C5A880] font-mono text-xs uppercase tracking-widest block mb-1">
+            <span className="text-[#006039] font-sans text-xs uppercase tracking-widest block mb-1 font-bold">
               EXCLUSIVE CONCIERGE
             </span>
-            <h3 className="font-['Cinzel',serif] text-xl text-white mb-2">Book Private Lounge Viewing</h3>
-            <p className="text-xs text-[#8E8E93] mb-4">
+            <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-1">Book Private Lounge Viewing</h3>
+            <p className="text-xs text-[#666666] mb-4">
               Schedule a personalized consultation with a Senior Watch Specialist to view Ref. {refNum}.
             </p>
 
             <form onSubmit={handleLoungeSubmit} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[#8E8E93] mb-1">Select Collector Lounge</label>
+                <label className="block text-[#444444] mb-1 font-medium">Select Collector Lounge</label>
                 <select
                   value={loungeCity}
                   onChange={(e) => setLoungeCity(e.target.value)}
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2.5 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 >
                   <option value="Dubai">Dubai — DIFC Gate Precinct</option>
                   <option value="Geneva">Geneva — Rue du Rhône</option>
@@ -687,39 +675,39 @@ const ProductDetail = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[#8E8E93] mb-1">Your Full Name</label>
+                <label className="block text-[#444444] mb-1 font-medium">Your Full Name</label>
                 <input
                   type="text"
                   required
                   value={loungeName}
                   onChange={(e) => setLoungeName(e.target.value)}
                   placeholder="e.g. Alexander Hamilton"
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2.5 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 />
               </div>
               <div>
-                <label className="block text-[#8E8E93] mb-1">Telephone / WhatsApp</label>
+                <label className="block text-[#444444] mb-1 font-medium">Telephone / WhatsApp</label>
                 <input
                   type="tel"
                   required
                   value={loungePhone}
                   onChange={(e) => setLoungePhone(e.target.value)}
                   placeholder="+971 50 000 0000"
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2.5 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 />
               </div>
               <div>
-                <label className="block text-[#8E8E93] mb-1">Preferred Date</label>
+                <label className="block text-[#444444] mb-1 font-medium">Preferred Date</label>
                 <input
                   type="date"
                   value={loungeDate}
                   onChange={(e) => setLoungeDate(e.target.value)}
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2.5 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full mt-4 py-3 bg-[#C5A880] text-black font-semibold text-xs uppercase tracking-widest hover:bg-[#d8be98] cursor-pointer"
+                className="w-full mt-4 py-3 bg-[#111111] hover:bg-[#333333] text-white font-semibold text-xs uppercase tracking-widest cursor-pointer rounded-[2px]"
               >
                 Confirm Appointment Request
               </button>
@@ -730,24 +718,24 @@ const ProductDetail = () => {
 
       {/* Review Submission Modal */}
       {showReviewModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141519] border border-[#242730] max-w-md w-full p-6 relative">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E5E5E5] max-w-md w-full p-6 relative rounded-[2px] shadow-2xl">
             <button
               onClick={() => setShowReviewModal(false)}
-              className="absolute top-4 right-4 text-[#8E8E93] hover:text-white"
+              className="absolute top-4 right-4 text-gray-400 hover:text-black font-bold"
             >
               ✕
             </button>
-            <h3 className="font-['Cinzel',serif] text-xl text-white mb-2">Submit Horological Review</h3>
-            <p className="text-xs text-[#8E8E93] mb-4">Share your impressions on Ref. {refNum}.</p>
+            <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-1">Submit Horological Review</h3>
+            <p className="text-xs text-[#666666] mb-4">Share your impressions on Ref. {refNum}.</p>
 
             <form onSubmit={handleReviewSubmit} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[#8E8E93] mb-1">Rating</label>
+                <label className="block text-[#444444] mb-1 font-medium">Rating</label>
                 <select
                   value={reviewForm.rating}
                   onChange={(e) => setReviewForm({ ...reviewForm, rating: Number(e.target.value) })}
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 >
                   <option value={5}>★★★★★ (5 Stars - Exceptional)</option>
                   <option value={4}>★★★★☆ (4 Stars - Excellent)</option>
@@ -755,40 +743,40 @@ const ProductDetail = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[#8E8E93] mb-1">Your Name</label>
+                <label className="block text-[#444444] mb-1 font-medium">Your Name</label>
                 <input
                   type="text"
                   value={reviewForm.name}
                   onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
                   placeholder="Collector Name"
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 />
               </div>
               <div>
-                <label className="block text-[#8E8E93] mb-1">Review Title</label>
+                <label className="block text-[#444444] mb-1 font-medium">Review Title</label>
                 <input
                   type="text"
                   value={reviewForm.title}
                   onChange={(e) => setReviewForm({ ...reviewForm, title: e.target.value })}
                   placeholder="e.g. Masterpiece on the wrist"
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 />
               </div>
               <div>
-                <label className="block text-[#8E8E93] mb-1">Review Comments</label>
+                <label className="block text-[#444444] mb-1 font-medium">Review Comments</label>
                 <textarea
                   rows={4}
                   required
                   value={reviewForm.comment}
                   onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
                   placeholder="Describe timing accuracy, condition, and wrist presence..."
-                  className="w-full bg-[#0B0C10] border border-[#242730] p-2 text-white"
+                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submittingReview}
-                className="w-full py-3 bg-[#C5A880] text-black font-semibold uppercase tracking-wider text-xs hover:bg-[#d8be98] cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 bg-[#111111] text-white font-semibold uppercase tracking-wider text-xs hover:bg-[#333333] cursor-pointer disabled:opacity-50 rounded-[2px]"
               >
                 {submittingReview ? 'Submitting...' : 'Submit Review'}
               </button>

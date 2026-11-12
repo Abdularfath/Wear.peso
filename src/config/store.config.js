@@ -191,41 +191,43 @@ export const THEME_PRESETS = {
   the_1916_luxury: {
     id: "the_1916_luxury",
     name: "The 1916 Company Horology Luxury",
-    description: "Deep midnight black, elevated slate charcoal, champagne gold (#C5A880) accents, architectural lines, and haute horology aesthetics.",
+    description: "Pure white (#FFFFFF) and warm studio ecru (#F4F2EE), Rolex green (#006039) accents, pitch black (#111111) text, and haute horology serif & grotesk typography.",
     universalArchetype: {
       heroStyle: "modern_minimal",
       navbarStyle: "minimal_clean",
       cardStyle: "clean_minimal"
     },
     colors: {
-      primary: "#C5A880",
-      primaryHover: "#B38E5D",
-      secondary: "#16171B",
-      accent: "#C5A880",
-      accentLight: "#E2CCA7",
-      accentGold: "#C5A880",
-      background: "#0B0C10",
-      surface: "#16171B",
-      surfaceAlt: "#1C1D22",
-      cardBg: "#16171B",
-      headerBg: "#0B0C10",
-      headerTickerBg: "#000000",
-      headerText: "#FFFFFF",
-      headerTextMuted: "#C5A880",
-      footerBg: "#060709",
-      textPrimary: "#FFFFFF",
-      textMuted: "#8E8E93",
-      border: "rgba(255, 255, 255, 0.12)"
+      primary: "#006039", // Iconic 1916 Rolex Green
+      primaryHover: "#00482B",
+      secondary: "#111111", // Jet Black
+      accent: "#B89D6A", // Warm Champagne Gold
+      accentLight: "#EFE8DC",
+      accentGold: "#B89D6A",
+      rolexGreen: "#006039",
+      background: "#FFFFFF",
+      surface: "#F8F8F7",
+      surfaceAlt: "#F4F2EE",
+      cardBg: "#FFFFFF",
+      headerBg: "#FFFFFF",
+      headerTickerBg: "#F6F6F6",
+      headerText: "#111111",
+      headerTextMuted: "#666666",
+      footerBg: "#111111",
+      footerText: "#FFFFFF",
+      textPrimary: "#111111",
+      textMuted: "#666666",
+      border: "#E5E5E5"
     },
     typography: {
       fontHeadline: "Playfair Display",
       fontBody: "Inter"
     },
     buttons: {
-      borderRadius: "0px",
+      borderRadius: "3px",
       borderWidth: "1px",
       borderStyle: "solid",
-      borderColor: "#C5A880",
+      borderColor: "#006039",
       spacing: "standard",
       textTransform: "uppercase",
       shadow: "none"
@@ -234,7 +236,7 @@ export const THEME_PRESETS = {
       borderRadius: "0px",
       borderWidth: "1px",
       borderStyle: "solid",
-      borderColor: "rgba(255, 255, 255, 0.1)",
+      borderColor: "#EAEAEA",
       shadow: "none",
       padding: "comfortable"
     },

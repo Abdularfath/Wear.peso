@@ -456,7 +456,7 @@ const Checkout = () => {
           <p className="text-sm text-gray-500 mb-6">Explore our collections and add items to your bag.</p>
           <Link 
             to="/collections" 
-            className="w-full py-3 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs text-center"
+            className="w-full py-3 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs text-center"
           >
             Shop Now
           </Link>
@@ -466,7 +466,7 @@ const Checkout = () => {
   }
 
   return (
-    <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F1F3F6] text-gray-800 font-sans antialiased pb-24">
+    <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F8F7] text-gray-800 font-sans antialiased pb-24">
       {/* 1. Flipkart / Amazon Minimal Trust Header */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -474,7 +474,7 @@ const Checkout = () => {
             <Link to="/" className="flex items-center gap-2.5">
               <img src={storeLogo} alt={storeName} className="h-9 w-auto object-contain" />
               <div className="flex flex-col">
-                <span className="text-base font-black tracking-tight text-[#58111A] leading-none uppercase">
+                <span className="text-base font-black tracking-tight text-[#006039] leading-none uppercase">
                   {storeName}
                 </span>
                 <span className="text-[9px] font-bold tracking-widest uppercase text-amber-700 mt-0.5">
@@ -487,7 +487,7 @@ const Checkout = () => {
           <div className="flex items-center gap-4">
             <Link 
               to="/cart" 
-              className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#58111A] transition-colors"
+              className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#006039] transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">shopping_bag</span>
               <span>{isRTL ? 'العودة إلى السلة' : 'Back to Cart'}</span>
@@ -513,7 +513,7 @@ const Checkout = () => {
                   : 'Direct Checkout: You are purchasing this item directly. Any other items in your bag remain safely saved.'}
               </span>
             </div>
-            <Link to="/cart" className="text-xs font-bold text-[#58111A] hover:underline shrink-0">
+            <Link to="/cart" className="text-xs font-bold text-[#006039] hover:underline shrink-0">
               {isRTL ? 'عرض السلة الكاملة' : 'View Full Bag'}
             </Link>
           </div>
@@ -558,7 +558,7 @@ const Checkout = () => {
                         navigate('/login', { state: { from: { pathname: '/checkout' } } });
                       }
                     }}
-                    className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#58111A] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#006039] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     {isRTL ? 'تغيير' : 'CHANGE'}
                   </button>
@@ -566,8 +566,8 @@ const Checkout = () => {
               </div>
             ) : (
               <div className="bg-white border border-gray-200 rounded-sm shadow-xs overflow-hidden">
-                <div className="bg-[#58111A] text-white px-5 py-3.5 flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full bg-white text-[#58111A] text-xs font-bold flex items-center justify-center shrink-0">
+                <div className="bg-[#006039] text-white px-5 py-3.5 flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full bg-white text-[#006039] text-xs font-bold flex items-center justify-center shrink-0">
                     1
                   </span>
                   <h3 className="font-bold text-sm tracking-wider uppercase">
@@ -587,7 +587,7 @@ const Checkout = () => {
                     <Link
                       to="/login"
                       state={{ from: { pathname: '/checkout' } }}
-                      className="px-6 py-2.5 bg-[#58111A] hover:bg-[#420A11] text-white text-center font-bold text-xs uppercase tracking-wider rounded-sm transition-all shadow-xs"
+                      className="px-6 py-2.5 bg-[#006039] hover:bg-[#00482B] text-white text-center font-bold text-xs uppercase tracking-wider rounded-sm transition-all shadow-xs"
                     >
                       {isRTL ? 'تسجيل الدخول' : 'Sign In'}
                     </Link>
@@ -607,9 +607,9 @@ const Checkout = () => {
             {activeStep === 2 ? (
               <div className="bg-white border border-gray-200 rounded-sm shadow-xs overflow-hidden">
                 {/* Active Header */}
-                <div className="bg-[#58111A] text-white px-5 py-3.5 flex items-center justify-between">
+                <div className="bg-[#006039] text-white px-5 py-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full bg-white text-[#58111A] text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-white text-[#006039] text-xs font-bold flex items-center justify-center shrink-0">
                       2
                     </span>
                     <h3 className="font-bold text-sm tracking-wider uppercase">
@@ -631,7 +631,7 @@ const Checkout = () => {
                               onClick={() => handleSelectAddressCard(addr)}
                               className={`p-4 sm:p-4.5 rounded-sm border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${
                                 isSelected
-                                  ? 'border-[#58111A] bg-amber-50/20 ring-1 ring-[#58111A]'
+                                  ? 'border-[#006039] bg-emerald-50/30 ring-1 ring-[#006039]'
                                   : 'border-gray-200 bg-white hover:border-gray-300'
                               }`}
                             >
@@ -641,7 +641,7 @@ const Checkout = () => {
                                   name="addressChoice"
                                   checked={isSelected}
                                   onChange={() => handleSelectAddressCard(addr)}
-                                  className="w-4 h-4 mt-1 text-[#58111A] accent-[#58111A] cursor-pointer"
+                                  className="w-4 h-4 mt-1 text-[#006039] accent-[#006039] cursor-pointer"
                                 />
                                 <div className="flex flex-col min-w-0">
                                   <div className="flex items-center gap-2 flex-wrap">
@@ -668,7 +668,7 @@ const Checkout = () => {
                                     e.stopPropagation();
                                     handleDeliverHere();
                                   }}
-                                  className="w-full sm:w-auto px-6 h-10 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs self-end sm:self-center cursor-pointer shrink-0"
+                                  className="w-full sm:w-auto px-6 h-10 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs self-end sm:self-center cursor-pointer shrink-0"
                                 >
                                   {isRTL ? 'التوصيل هنا' : 'DELIVER HERE'}
                                 </button>
@@ -690,7 +690,7 @@ const Checkout = () => {
                             value={formData.fullName}
                             onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
                             placeholder="Full Name"
-                            className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#58111A]"
+                            className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#006039]"
                           />
                         </div>
                         <div className="flex flex-col gap-1">
@@ -708,7 +708,7 @@ const Checkout = () => {
                               value={formData.phone}
                               onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                               placeholder="50 123 4567"
-                              className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#58111A]"
+                              className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#006039]"
                             />
                           </div>
                         </div>
@@ -718,7 +718,7 @@ const Checkout = () => {
                       <button
                         type="button"
                         onClick={() => setIsAddingNewAddress(true)}
-                        className="p-3.5 border border-dashed border-gray-300 hover:border-[#58111A] hover:bg-gray-50 rounded-sm text-xs font-bold text-[#58111A] flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="p-3.5 border border-dashed border-gray-300 hover:border-[#006039] hover:bg-gray-50 rounded-sm text-xs font-bold text-[#006039] flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[18px]">add</span>
                         <span>{isRTL ? '+ إضافة عنوان جديد' : '+ ADD A NEW ADDRESS'}</span>
@@ -753,7 +753,7 @@ const Checkout = () => {
                             value={newAddressForm.fullName}
                             onChange={(e) => setNewAddressForm(prev => ({ ...prev, fullName: e.target.value }))}
                             placeholder="e.g. Tariq Al Mansoori"
-                            className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#58111A]"
+                            className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#006039]"
                           />
                         </div>
 
@@ -772,7 +772,7 @@ const Checkout = () => {
                               value={newAddressForm.phone}
                               onChange={(e) => setNewAddressForm(prev => ({ ...prev, phone: e.target.value }))}
                               placeholder="50 123 4567"
-                              className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#58111A]"
+                              className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#006039]"
                             />
                           </div>
                         </div>
@@ -786,7 +786,7 @@ const Checkout = () => {
                           <select
                             value={newAddressForm.emirate}
                             onChange={(e) => setNewAddressForm(prev => ({ ...prev, emirate: e.target.value }))}
-                            className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#58111A]"
+                            className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#006039]"
                           >
                             <option value="Dubai">Dubai (Same-Day Express Available)</option>
                             <option value="Abu Dhabi">Abu Dhabi</option>
@@ -809,7 +809,7 @@ const Checkout = () => {
                                 name="newAddrTag"
                                 checked={newAddressForm.tag === 'Home'}
                                 onChange={() => setNewAddressForm(prev => ({ ...prev, tag: 'Home' }))}
-                                className="accent-[#58111A]"
+                                className="accent-[#006039]"
                               />
                               <span>Home</span>
                             </label>
@@ -819,7 +819,7 @@ const Checkout = () => {
                                 name="newAddrTag"
                                 checked={newAddressForm.tag === 'Work'}
                                 onChange={() => setNewAddressForm(prev => ({ ...prev, tag: 'Work' }))}
-                                className="accent-[#58111A]"
+                                className="accent-[#006039]"
                               />
                               <span>Work / Office</span>
                             </label>
@@ -837,14 +837,14 @@ const Checkout = () => {
                           value={newAddressForm.address}
                           onChange={(e) => setNewAddressForm(prev => ({ ...prev, address: e.target.value }))}
                           placeholder="e.g. Jumeirah 3, Street 14b, Villa 88"
-                          className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#58111A] resize-none"
+                          className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#006039] resize-none"
                         ></textarea>
                       </div>
 
                       <div className="flex items-center gap-3 pt-2">
                         <button
                           type="submit"
-                          className="px-6 py-2.5 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer"
+                          className="px-6 py-2.5 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer"
                         >
                           {isRTL ? 'حفظ والتوصيل هنا' : 'SAVE AND DELIVER HERE'}
                         </button>
@@ -888,7 +888,7 @@ const Checkout = () => {
                   <button
                     type="button"
                     onClick={() => setActiveStep(2)}
-                    className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#58111A] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                    className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#006039] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   >
                     {isRTL ? 'تغيير' : 'CHANGE'}
                   </button>
@@ -899,9 +899,9 @@ const Checkout = () => {
             {/* STEP 3: ORDER SUMMARY STRIP */}
             {activeStep === 3 ? (
               <div className="bg-white border border-gray-200 rounded-sm shadow-xs overflow-hidden">
-                <div className="bg-[#58111A] text-white px-5 py-3.5 flex items-center justify-between">
+                <div className="bg-[#006039] text-white px-5 py-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full bg-white text-[#58111A] text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-white text-[#006039] text-xs font-bold flex items-center justify-center shrink-0">
                       3
                     </span>
                     <h3 className="font-bold text-sm tracking-wider uppercase">
@@ -1011,7 +1011,7 @@ const Checkout = () => {
                     <button
                       type="button"
                       onClick={() => setActiveStep(4)}
-                      className="w-full sm:w-auto px-10 h-12 bg-[#58111A] hover:bg-[#420A11] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full sm:w-auto px-10 h-12 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
                     >
                       <span>{isRTL ? 'متابعة للدفع' : 'CONTINUE'}</span>
                       <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -1047,7 +1047,7 @@ const Checkout = () => {
                   <button
                     type="button"
                     onClick={() => setActiveStep(3)}
-                    className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#58111A] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                    className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#006039] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   >
                     {isRTL ? 'تغيير' : 'CHANGE'}
                   </button>
@@ -1151,7 +1151,7 @@ const Checkout = () => {
                 {/* Total Amount */}
                 <div className="flex justify-between items-center text-sm font-bold text-gray-900 pt-1">
                   <span>{isRTL ? 'المبلغ الإجمالي للدفع' : 'Total Amount Payable'}</span>
-                  <span className="text-base text-[#58111A]">{formatPrice(totalPayable)}</span>
+                  <span className="text-base text-[#006039]">{formatPrice(totalPayable)}</span>
                 </div>
 
                 {/* Savings Callout */}
@@ -1194,11 +1194,11 @@ const Checkout = () => {
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
                       placeholder={isRTL ? 'أدخل كود الخصم' : 'Enter Coupon Code'}
-                      className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#58111A] font-mono uppercase"
+                      className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#006039] font-mono uppercase"
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 bg-[#58111A] hover:bg-[#420A11] text-white text-xs font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
+                      className="px-4 py-2 bg-[#006039] hover:bg-[#00482B] text-white text-xs font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
                     >
                       {isRTL ? 'تطبيق' : 'APPLY'}
                     </button>
