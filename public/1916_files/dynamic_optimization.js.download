@@ -1,0 +1,2548 @@
+(function () {
+// The whole pixel runs inside an IIFE: a second <script> load of this file on the
+// same page must be a SILENT no-op (not a top-level redeclaration SyntaxError and
+// not a second observer) — duplicate GTM tags must not pollute the site console.
+if (window.__SA_DYO_INITIALIZED__) {
+  return;
+}
+window.__SA_DYO_INITIALIZED__ = true;
+// Per-install ownership token: our insertion markers carry it so cleanup can
+// never mistake customer-authored markup with the same public values for ours.
+const saDyoInstallToken = Math.random().toString(36).slice(2, 10);
+window.ottoDyoState = [];
+
+// ========== GLOBAL VARIABLES & CONSTANTS ==========
+// Declare variables in global scope so they're accessible to all functions
+
+let saDyoHeaderInsertionCount = 0;
+let saDyoHeaderTitleTagCount = 0;
+let saDyoHeaderMetaTagCount = 0;
+let saDyoBodyHtmlTopInsertionCount = 0;
+let saDyoBodyHtmlBottomInsertionCount = 0;
+let saDyoLinksUpdationCount = 0;
+let saDyoImagesAltsUpdationCount = 0;
+let saDyoFooterHtmlInsertionCount = 0;
+let saDyoHydrationReady = false;
+let saDyoInitialApplyDone = false;
+
+const SA_BASE_API_ROUTE_PROD = 'https://sa.searchatlas.com/api/v2';
+const SA_BASE_API_ROUTE_STAGING = 'https://sa.staging.searchatlas.com/api/v2';
+const saDyoHeadersUpdationCount = {h1: 0, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0};
+
+// ========== ENFORCEMENT LEDGER, BREAKER, TIMERS, LEGACY SWITCH ==========
+// OTTO-3855: the pixel keeps its edits alive against frameworks that restore their
+// own values during hydration or route renders. Budgets are bounded three ways:
+// per slot (survives node replacement), per 10s window, and per route. Route
+// changes are rate-limited in a rolling window, never capped for the page's
+// lifetime — a long SPA session must keep applying every route it visits.
+
+const SA_DYO_SLOT_RETRY_LIMIT = 5;
+const SA_DYO_SLOT_RETRY_WINDOW_MS = 10000;
+const SA_DYO_WINDOW_APPLY_LIMIT = 10;
+const SA_DYO_WINDOW_MS = 10000;
+const SA_DYO_ROUTE_APPLY_LIMIT = 60;
+const SA_DYO_ROUTE_BUMP_LIMIT = 20;
+const SA_DYO_ROUTE_BUMP_WINDOW_MS = 10000;
+const SA_DYO_VERIFY_DELAYS_MS = [500, 1000, 2000, 4000, 8000];
+const SA_DYO_PULSE_MS = 10000;
+const SA_DYO_PULSE_UNTIL_MS = 30000;
+const SA_DYO_SCAN_MIN_INTERVAL_MS = 500;
+const SA_DYO_FETCH_TIMEOUT_MS = 8000;
+
+// slot ledger: budgets keyed by `kind|name-or-currentText|ordinal` — replacing the
+// node that occupies a slot consumes the SAME budget (defeats 100ms node churn).
+const saDyoSlotLedger = new Map();
+// element ledger: live per-node state, pruned when the node detaches.
+const saDyoElementLedger = new Map();
+// breaker: rolling apply window + per-route apply ceiling + rolling route-bump window.
+let saDyoApplyTimestamps = [];
+let saDyoRouteApplies = 0;
+let saDyoBumpTimestamps = [];
+let saDyoRouteGeneration = 0;
+let saDyoBreakerTrippedAt = 0;
+let saDyoLastScanAt = 0;
+// a throttled scan is deferred, not dropped; a due time (not a flag) so a
+// trailing scan cancelled by a route change can never wedge future ones
+let saDyoTrailingScanDueAt = 0;
+let saDyoCurrentFetchAbort = null;
+let saDyoActiveQuietObserver = null;
+let saDyoRouteCoalesceCancel = null;
+let saDyoUrlPollId = null;
+// the exact nodes our last head insertion created (see dyoHeadBlockIntact)
+let saDyoHeadOwnedNodes = [];
+
+// timer registry: every delayed callback is cancellable by route change/unload and
+// carries a generation token so a prior route's work can never apply to a new page.
+const saDyoTimers = new Set();
+// set by any managed write in the current applyPageData pass; a fully no-op
+// pass must not consume window/route breaker budget
+let saDyoWroteThisApply = false;
+const saDyoSchedule = (fn, delay) => {
+  const generation = saDyoRouteGeneration;
+  const id = setTimeout(() => {
+    saDyoTimers.delete(id);
+    if (generation !== saDyoRouteGeneration) return;
+    fn();
+  }, delay);
+  saDyoTimers.add(id);
+  return id;
+};
+const saDyoScheduleInterval = (fn, delay) => {
+  const generation = saDyoRouteGeneration;
+  const id = setInterval(() => {
+    if (generation !== saDyoRouteGeneration) {
+      clearInterval(id);
+      saDyoTimers.delete(id);
+      return;
+    }
+    fn();
+  }, delay);
+  saDyoTimers.add(id);
+  return id;
+};
+const saDyoClearTimers = () => {
+  saDyoTimers.forEach(id => {
+    clearTimeout(id);
+    clearInterval(id);
+  });
+  saDyoTimers.clear();
+};
+
+const normalizeLedgerText = text => (text || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+
+const dyoSlotKey = (kind, discriminator, ordinal) => `${kind}|${normalizeLedgerText(discriminator)}|${ordinal}`;
+const dyoSlotBase = (kind, discriminator) => `${kind}|${normalizeLedgerText(discriminator)}|`;
+
+const getSlotState = slotKey => {
+  let state = saDyoSlotLedger.get(slotKey);
+  if (!state) {
+    state = {reapplies: [], gaveUp: false, gaveUpAt: 0, routeGeneration: -1};
+    saDyoSlotLedger.set(slotKey, state);
+  }
+  return state;
+};
+
+const recordElementState = (element, slotKey, status) => {
+  if (!element) return;
+  const now = Date.now();
+  const previous = saDyoElementLedger.get(element) || {slot: slotKey, reverted: 0, reapplies: 0, status: 'unknown'};
+  previous.status = status;
+  previous.updatedAt = now;
+  saDyoElementLedger.set(element, previous);
+  // prune detached nodes while we're here; cardinality is a handful of elements
+  saDyoElementLedger.forEach((value, key) => {
+    if (!key.isConnected) saDyoElementLedger.delete(key);
+  });
+  // diagnostics: explicit array projection — never Object.fromEntries over elements
+  window.ottoDyoState = Array.from(saDyoElementLedger.entries()).map(([element2, state2]) => ({
+    kind: element2.tagName ? element2.tagName.toLowerCase() : 'node',
+    slot: state2.slot,
+    text: normalizeLedgerText(element2.textContent),
+    status: state2.status,
+    reverted: state2.reverted,
+    reappliesInWindow: saDyoSlotLedger.get(state2.slot)?.reapplies.length || 0,
+    slotGaveUp: Boolean(saDyoSlotLedger.get(state2.slot)?.gaveUp),
+  }));
+};
+
+const dyoCanRetrySlot = (slotKey, alreadyCorrect = false) => {
+  const now = Date.now();
+  const state = getSlotState(slotKey);
+  state.reapplies = state.reapplies.filter(ts => now - ts < SA_DYO_SLOT_RETRY_WINDOW_MS);
+  // gave-up expires with the window: a slot that went quiet deserves a fresh
+  // budget later in the page's life (hydration settles, editors stop typing)
+  if (state.gaveUp) {
+    if (!state.gaveUpAt || now - state.gaveUpAt >= SA_DYO_SLOT_RETRY_WINDOW_MS) {
+      state.gaveUp = false;
+      state.gaveUpAt = 0;
+    } else {
+      return false;
+    }
+  }
+  // the slot's first apply on a route is the route's own edit, not a retry: it
+  // must not spend the revert budget, or a reader browsing 5 pages within 10s
+  // exhausts the shared title slot. Gave-up still carries across routes, and
+  // route bumps are rate-limited, so a hostile rewriter stays bounded.
+  if (state.routeGeneration !== saDyoRouteGeneration) {
+    state.routeGeneration = saDyoRouteGeneration;
+    return true;
+  }
+  if (state.reapplies.length >= SA_DYO_SLOT_RETRY_LIMIT) {
+    state.gaveUp = true;
+    state.gaveUpAt = now;
+    consolePrint(`OTTO element ${slotKey} gave up`);
+    return false;
+  }
+  // an apply that finds the value already correct is a no-op: it must not
+  // consume budget (otherwise double-apply paths starve legitimate retries)
+  if (alreadyCorrect) return true;
+  state.reapplies.push(now);
+  return true;
+};
+
+const dyoMarkReverted = (element, slotKey) => {
+  const state = saDyoElementLedger.get(element) || {slot: slotKey, reverted: 0, reapplies: 0, status: 'held'};
+  state.reverted += 1;
+  saDyoElementLedger.set(element, state);
+  recordElementState(element, slotKey, 'reverted');
+};
+
+const dyoBreakerOpen = () => {
+  const now = Date.now();
+  // per-route ceiling: exhaustion holds until the next real route change
+  if (saDyoRouteApplies >= SA_DYO_ROUTE_APPLY_LIMIT) return true;
+  if (saDyoBreakerTrippedAt && now - saDyoBreakerTrippedAt < SA_DYO_WINDOW_MS) return true;
+  saDyoApplyTimestamps = saDyoApplyTimestamps.filter(ts => now - ts < SA_DYO_WINDOW_MS);
+  // strict ceiling: a full window refuses the NEXT apply instead of allowing one more
+  return saDyoApplyTimestamps.length >= SA_DYO_WINDOW_APPLY_LIMIT;
+};
+
+const dyoCountApply = () => {
+  const now = Date.now();
+  saDyoApplyTimestamps.push(now);
+  saDyoRouteApplies += 1;
+  if (saDyoApplyTimestamps.length >= SA_DYO_WINDOW_APPLY_LIMIT || saDyoRouteApplies >= SA_DYO_ROUTE_APPLY_LIMIT) {
+    saDyoBreakerTrippedAt = now;
+    consolePrint('OTTO apply breaker open — going quiet');
+  }
+};
+
+// Takes a route-bump slot. Returns 0 when the route may be handled now, else the
+// ms until the oldest bump leaves the window (the caller retries then) — a
+// route-flap storm is throttled, but the route the user lands on still applies.
+const dyoTakeBump = () => {
+  const now = Date.now();
+  saDyoBumpTimestamps = saDyoBumpTimestamps.filter(ts => now - ts < SA_DYO_ROUTE_BUMP_WINDOW_MS);
+  if (saDyoBumpTimestamps.length >= SA_DYO_ROUTE_BUMP_LIMIT) {
+    const retryInMs = saDyoBumpTimestamps[0] + SA_DYO_ROUTE_BUMP_WINDOW_MS - now;
+    consolePrint(`OTTO route bump limit reached — retrying in ${retryInMs}ms`);
+    return Math.max(retryInMs, 1);
+  }
+  saDyoBumpTimestamps.push(now);
+  return 0;
+};
+
+const dyoResetRouteLedgers = () => {
+  saDyoApplyTimestamps = [];
+  saDyoBreakerTrippedAt = 0;
+  saDyoRouteApplies = 0;
+  saDyoElementLedger.clear();
+  if (!saDyoLegacyMode) window.ottoDyoState = [];
+  // slot ledger SURVIVES: drop only entries whose selector can no longer resolve —
+  // done lazily during the next slot resolution; a route must not mint fresh budgets.
+};
+
+// legacy switch: sessionStorage (try/catch — sandboxed iframes throw on storage
+// access) or the otto-url-details `dyo_legacy` field; absent/false = new behavior.
+let saDyoLegacySessionFlag = false;
+try {
+  saDyoLegacySessionFlag = window.sessionStorage.getItem('sa_dyo_legacy') === '1';
+} catch (storageError) {
+  saDyoLegacySessionFlag = false;
+}
+// mode is derived PER PAYLOAD (session flag OR the current response's field),
+// so a later response without dyo_legacy returns the pixel to the new pipeline
+let saDyoLegacyMode = saDyoLegacySessionFlag;
+
+// ========== SANDBOXED CONTEXT DETECTION & REAL URL HELPERS ==========
+// Third-party script managers (Partytown, Cloudflare Zaraz, GTM custom
+// templates, iframe-based loaders, service-worker proxies, etc.) may execute
+// scripts inside sandboxed iframes or workers where window.location does NOT
+// reflect the actual page URL. These helpers detect that and resolve the real URL.
+
+// Cached result — sandbox status never changes during a page's lifecycle
+let _saDyoSandboxDetected = null;
+
+// Regex patterns for known sandbox/proxy URL paths.
+// Using word-boundary-aware regexes to avoid false positives on real page
+// paths like "/social-worker-resources/" or "/sandbox-toys/".
+const SA_DYO_SANDBOX_PATTERNS = [
+  /[/~]partytown[/-]/i, // Builder.io Partytown  e.g. /~partytown/sandbox-sw.html
+  /\/zaraz\//i, // Cloudflare Zaraz      e.g. /cdn-cgi/zaraz/
+  /\/gtm-msr\b/i, // GTM sandboxed mode    e.g. /gtm-msr.js
+  /-sandbox-sw\.html/i, // Service-worker sandbox e.g. partytown-sandbox-sw.html
+  /partytown-proxy\b/i, // Partytown PHP proxy   e.g. /partytown-proxy.php
+  /\/script-proxy[/.]/i, // Generic script proxy  e.g. /script-proxy.php?url=
+];
+
+/**
+ * Detects if the script is running inside a sandboxed/proxied context
+ * where window.location may not reflect the actual page URL.
+ *
+ * Detection strategy (ordered from most-reliable to least):
+ *   1. URL pattern matching — checks if window.location looks like a
+ *      sandbox/proxy path (no false positives on normal pages)
+ *   2. Same-origin iframe check — if we're in an iframe AND the top
+ *      window has a different pathname, it's a sandbox iframe
+ *   3. document.baseURI mismatch — some sandboxes set baseURI to the
+ *      real page URL while running from a different location
+ *
+ * Result is cached after first call.
+ *
+ * @return {boolean} true if running in a sandboxed context
+ */
+const isSandboxedContext = () => {
+  if (_saDyoSandboxDetected !== null) return _saDyoSandboxDetected;
+
+  // Check 1: Does our URL look like a known sandbox/proxy path?
+  // This is the most reliable check — no false positives on real pages.
+  try {
+    const href = window.location.href;
+    if (SA_DYO_SANDBOX_PATTERNS.some(re => re.test(href))) {
+      _saDyoSandboxDetected = true;
+      return true;
+    }
+  } catch (e) {
+    // Can't read window.location — likely sandboxed
+    _saDyoSandboxDetected = true;
+    return true;
+  }
+
+  // Check 2: Are we in a same-origin iframe with a different path than top?
+  // We only flag this if top has a genuinely different pathname (rules out
+  // legitimate same-page iframes where path matches).
+  try {
+    if (window !== window.top) {
+      // Same-origin — we can compare paths
+      if (window.top.location.pathname !== window.location.pathname) {
+        _saDyoSandboxDetected = true;
+        return true;
+      }
+    }
+  } catch (e) {
+    // Cross-origin iframe — we can't get the real URL from top anyway,
+    // so don't flag as sandboxed (our fallback strategies won't help).
+  }
+
+  // Check 3: Does document.baseURI differ from window.location?
+  // Some sandbox tools set document.baseURI to the real page but run the
+  // script from a different location.
+  try {
+    if (document.baseURI) {
+      const baseUrl = new URL(document.baseURI);
+      if (baseUrl.origin === window.location.origin &&
+          baseUrl.pathname !== window.location.pathname) {
+        _saDyoSandboxDetected = true;
+        return true;
+      }
+    }
+  } catch (e) {
+    // Ignore — not all environments support baseURI comparison
+  }
+
+  _saDyoSandboxDetected = false;
+  return false;
+};
+
+/**
+ * Builds a location-like object from a URL string.
+ * Used as a fallback when we can't access a real Location object.
+ * @param {string} urlStr - A full URL string
+ * @return {Object} An object with the same shape as window.location
+ */
+const buildLocationFromUrl = urlStr => {
+  const parsed = new URL(urlStr);
+  return {
+    href: parsed.href,
+    origin: parsed.origin,
+    pathname: parsed.pathname,
+    search: parsed.search,
+    hash: parsed.hash,
+    hostname: parsed.hostname,
+    host: parsed.host,
+    protocol: parsed.protocol,
+  };
+};
+
+/**
+ * Gets the real page location, escaping any sandboxed context.
+ *
+ * For strategies 1 & 2 (window.top / window.parent) we return the live
+ * Location object — it stays current across SPA navigations.
+ * For strategies 3 & 4 (baseURI / referrer) we return a static snapshot
+ * which may go stale on SPA navigation (but these are last-resort fallbacks).
+ *
+ * @return {Location|Object} The real page Location object (or location-like object)
+ */
+const getRealLocation = () => {
+  if (!isSandboxedContext()) {
+    return window.location;
+  }
+
+  // Strategy 1: top window's location (same-origin — stays live across SPA nav)
+  try {
+    if (window.top && window.top.location && window.top.location.href) {
+      return window.top.location;
+    }
+  } catch (e) {
+    // Cross-origin — try next strategy
+  }
+
+  // Strategy 2: parent window's location (same-origin — stays live)
+  try {
+    if (window.parent && window.parent !== window &&
+        window.parent.location && window.parent.location.href) {
+      return window.parent.location;
+    }
+  } catch (e) {
+    // Cross-origin — try next strategy
+  }
+
+  // Strategy 3: document.baseURI (static snapshot — may go stale on SPA nav)
+  try {
+    if (document.baseURI &&
+        document.baseURI !== window.location.href &&
+        !document.baseURI.startsWith('about:')) {
+      return buildLocationFromUrl(document.baseURI);
+    }
+  } catch (e) {
+    // Invalid URL — try next strategy
+  }
+
+  // Strategy 4: document.referrer (static — the page that loaded the sandbox)
+  try {
+    if (document.referrer && document.referrer !== window.location.href) {
+      return buildLocationFromUrl(document.referrer);
+    }
+  } catch (e) {
+    // Invalid URL — fallback
+  }
+
+  // All strategies exhausted — use window.location as-is
+  return window.location;
+};
+
+/**
+ * Returns the correct window to attach navigation listeners to.
+ * In a sandboxed iframe, SPA navigation (pushState/popstate) happens on
+ * the TOP window — the sandbox's own window never sees those events.
+ * @return {Window} The window object to use for navigation event binding
+ */
+const getNavigationWindow = () => {
+  if (!isSandboxedContext()) return window;
+  try {
+    if (window.top && window.top !== window) return window.top;
+  } catch (e) {
+    // Cross-origin — fall back to our own window
+  }
+  try {
+    if (window.parent && window.parent !== window) return window.parent;
+  } catch (e) {
+    // Cross-origin
+  }
+  return window;
+};
+
+/**
+ * Gets the real page URL (origin + pathname), escaping sandboxed contexts.
+ * @return {string} The actual page URL without query params or hash
+ */
+const getRealPageUrl = () => {
+  const loc = getRealLocation();
+  return loc.origin + loc.pathname;
+};
+
+/**
+ * Gets the real full URL including query params.
+ * @return {string} The actual full page URL
+ */
+const getRealFullUrl = () => {
+  const loc = getRealLocation();
+  return loc.href;
+};
+
+const saDyoRealLocation = getRealLocation();
+const saDyoUrlParams = new URLSearchParams(saDyoRealLocation.search);
+const saDyoDiagnosticsExist = saDyoUrlParams.has('diagnostics');
+
+// Delay (in ms) before resetting isApplyingPageData flag
+// Allows queued MutationObserver callbacks to be skipped
+const FLAG_RESET_DELAY_MS = 50;
+
+// Global flag to prevent re-entrant DOM modifications
+let isApplyingPageData = false;
+
+// ========== OBSERVER CLEANUP (Must be defined before applyPageData) ==========
+/**
+ * Cleans up the main DOM observer.
+ * Called before DOM modifications and on page navigation.
+ */
+const cleanupTargetedObservers = () => {
+  // The new pipeline never blinds itself: a revert landing while the observer is
+  // disconnected is exactly the hydration bug. isApplyingPageData already shields
+  // the callback from our own writes; the value comparison in handleDOMChanges
+  // makes them a no-op. Legacy mode keeps the historical disconnect.
+  if (saDyoLegacyMode && typeof domObserver !== 'undefined' && domObserver) {
+    domObserver.disconnect();
+    consolePrint('DOM observer disconnected for cleanup');
+    return;
+  }
+  consolePrint('DOM observer remains connected during apply');
+};
+
+/**
+ * Reconnects the DOM observer after modifications are complete.
+ * Called after applyPageData finishes.
+ */
+const reconnectDOMObserver = () => {
+  if (typeof domObserver === 'undefined' || !domObserver) {
+    return;
+  }
+
+  // Observe body for content changes
+  if (document.body) {
+    domObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['href', 'alt', 'src'],
+    });
+  }
+
+  // Observe head for meta tag changes
+  if (document.head) {
+    domObserver.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['content', 'href'],
+    });
+  }
+
+  consolePrint('DOM observer reconnected');
+};
+
+// ========== FUNCTION DEFINITIONS (Always available) ==========
+// These functions are defined outside the initialization guard so they're
+// always available for testing and external use
+
+const saDyoApiRoute = () => {
+  return document.getElementById('sa-dynamic-optimization')?.getAttribute('src') === 'https://dashboard.staging.searchatlas.com/scripts/dynamic_optimization.js' ||
+    document.getElementById('sa-dynamic-optimization-loader')?.getAttribute('src') === 'https://dashboard.staging.searchatlas.com/scripts/dynamic_optimization.js' ?
+    SA_BASE_API_ROUTE_STAGING : SA_BASE_API_ROUTE_PROD;
+};
+
+const consolePrint = strData => {
+  if (saDyoDiagnosticsExist) {
+    console.debug(strData);
+  }
+};
+
+// eslint-disable-next-line valid-jsdoc
+/**
+ * Detects if the current page is a Wix website.
+ * Wix sites require longer wait times due to their complex hydration process.
+ */
+const isWixSite = () => {
+  return !!(window.wixBiSession ||
+            document.querySelector('[data-wix-root]') ||
+            document.querySelector('meta[name="generator"][content*="Wix"]') ||
+            window.wixPerformanceMeasurements ||
+            document.querySelector('link[href*="parastorage.com"]'));
+};
+
+// eslint-disable-next-line valid-jsdoc
+/**
+ * Waits for the page to be fully loaded and hydration to complete.
+ * Wix sites get longer wait times due to complex hydration.
+ * Other sites get faster execution.
+ *
+ * Strategy:
+ * 1. Wait for window.load event (all resources loaded)
+ * 2. For Wix: Wait minimum time after load (for hydration to start)
+ * 3. Wait for DOM to stabilize
+ * 4. Add extra buffer for deferred tasks
+ */
+const waitForPageReady = callback => {
+  const isWix = isWixSite();
+
+  // Wix sites need longer waits due to complex hydration
+  const MIN_WAIT_AFTER_LOAD_MS = isWix ? 2000 : 0; // Wix: 2000ms, Others: none
+  const STABILITY_THRESHOLD_MS = isWix ? 1000 : 0; // Wix: 1000ms, Others: none
+  const POST_STABILITY_DELAY_MS = isWix ? 500 : 0; // Wix: 500ms, Others: none
+  const MAX_WAIT_MS = isWix ? 12000 : 0; // Wix: 12s, Others: 8s
+
+  consolePrint(`Site detection: ${isWix ? 'Wix' : 'Non-Wix'} (min wait: ${MIN_WAIT_AFTER_LOAD_MS}ms, stability: ${STABILITY_THRESHOLD_MS}ms, buffer: ${POST_STABILITY_DELAY_MS}ms)`);
+
+  const startTime = Date.now();
+  let stabilityTimer = null;
+  let mutationObserver = null;
+
+  const executeCallback = reason => {
+    consolePrint(`Page ready: ${reason}`);
+    // Clean up observer
+    if (mutationObserver) {
+      mutationObserver.disconnect();
+      mutationObserver = null;
+    }
+    if (stabilityTimer) {
+      clearTimeout(stabilityTimer);
+      stabilityTimer = null;
+    }
+
+    // Add post-stability delay for Wix sites
+    if (POST_STABILITY_DELAY_MS > 0) {
+      consolePrint(`Adding ${POST_STABILITY_DELAY_MS}ms post-stability buffer (Wix)`);
+      setTimeout(() => {
+        saDyoHydrationReady = true;
+        const totalElapsed = Date.now() - startTime;
+        consolePrint(`Executing callback after total ${totalElapsed}ms wait`);
+        callback();
+      }, POST_STABILITY_DELAY_MS);
+    } else {
+      // Non-Wix: execute immediately
+      saDyoHydrationReady = true;
+      const totalElapsed = Date.now() - startTime;
+      consolePrint(`Executing callback after total ${totalElapsed}ms wait`);
+      callback();
+    }
+  };
+
+  const startStabilityCheck = () => {
+    consolePrint('Starting DOM stability check');
+
+    // Set up mutation observer to detect DOM changes
+    mutationObserver = new MutationObserver(() => {
+      // DOM changed - reset stability timer
+      if (stabilityTimer) {
+        clearTimeout(stabilityTimer);
+      }
+
+      const elapsed = Date.now() - startTime;
+      if (elapsed >= MAX_WAIT_MS) {
+        executeCallback(`Max wait time reached (${MAX_WAIT_MS}ms)`);
+        return;
+      }
+
+      // Start new stability timer
+      stabilityTimer = setTimeout(() => {
+        const totalElapsed = Date.now() - startTime;
+        executeCallback(`DOM stable for ${STABILITY_THRESHOLD_MS}ms (total: ${totalElapsed}ms)`);
+      }, STABILITY_THRESHOLD_MS);
+    });
+
+    // Observe all DOM changes (body and head)
+    if (document.body) {
+      mutationObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        characterData: true,
+      });
+    }
+    if (document.head) {
+      mutationObserver.observe(document.head, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        characterData: true,
+      });
+    }
+
+    // Start initial stability timer
+    stabilityTimer = setTimeout(() => {
+      const elapsed = Date.now() - startTime;
+      executeCallback(`DOM initially stable for ${STABILITY_THRESHOLD_MS}ms (total: ${elapsed}ms)`);
+    }, STABILITY_THRESHOLD_MS);
+
+    // Safety timeout
+    setTimeout(() => {
+      if (mutationObserver) {
+        executeCallback(`Safety timeout after ${MAX_WAIT_MS}ms`);
+      }
+    }, MAX_WAIT_MS - (Date.now() - startTime));
+  };
+
+  // Wait minimum time after load before checking stability (Wix only)
+  const startWithMinWait = () => {
+    if (MIN_WAIT_AFTER_LOAD_MS > 0) {
+      consolePrint(`Waiting minimum ${MIN_WAIT_AFTER_LOAD_MS}ms after load for Wix hydration`);
+      setTimeout(() => {
+        consolePrint(`Minimum wait complete, now checking DOM stability`);
+        startStabilityCheck();
+      }, MIN_WAIT_AFTER_LOAD_MS);
+    } else {
+      // Non-Wix: start stability check immediately
+      startStabilityCheck();
+    }
+  };
+
+  // Wait for load event first, then apply minimum wait
+  if (document.readyState === 'complete') {
+    consolePrint('Document already complete, applying minimum wait');
+    startWithMinWait();
+  } else {
+    consolePrint('Waiting for window load event');
+    window.addEventListener('load', () => {
+      consolePrint('Window load event fired, applying minimum wait');
+      startWithMinWait();
+    }, {once: true});
+  }
+};
+
+// Readiness gate for the new apply path. Applies when ALL of: no
+// framework-still-hydrating signal, DOM quiet (250ms) or requestIdleCallback fired,
+// and the data/url/generation are still current. Deadline is
+// max(load+1.5s, data+1.5s) while no hydrating signal holds — both a post-load
+// and a post-data settle must elapse so late data cannot collapse it (data+2s
+// applies only when navigation timing is unavailable); a hydrating signal
+// holds past the deadline up to an independent 3s cap, then applies anyway (the
+// documented AC1-vs-AC3 tension case). Wix's historical waits (load + 2s, 1s of
+// DOM stability, 0.5s buffer, 12s max) ride along as an extra hold measured from
+// window.load, so Wix behavior is preserved inside the same predicate.
+// Hydration signals and the Wix hold apply to the FIRST load only: hydration
+// happens once, and a global that lingers after it (TanStack may keep $_TSR)
+// must not delay every client-side route change to the hard cap.
+const saDyoHydratingSignal = () => Boolean(window.$_TSR);
+const SA_DYO_WIX_MIN_AFTER_LOAD_MS = 2000;
+const SA_DYO_WIX_STABILITY_MS = 1000;
+const SA_DYO_WIX_BUFFER_MS = 500;
+const SA_DYO_WIX_MAX_WAIT_MS = 12000;
+
+const saDyoLoadFiredAt = () => {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (nav && nav.loadEventStart > 0) return performance.timeOrigin + nav.loadEventStart;
+  } catch (timingError) {
+    // performance API unavailable — fall through to null
+  }
+  return null;
+};
+
+const saDyoGateAndApply = (pageData, pageUrl, generation, isRouteChange = false, waitForFullParse = true) => {
+  const startedAt = Date.now();
+  const dataAt = startedAt;
+  const isWixHold = !isRouteChange && isWixSite();
+  // the general 3s cap must not cut the Wix hold short; Wix keeps its legacy max
+  const hardCapAt = startedAt + (isWixHold ? SA_DYO_WIX_MAX_WAIT_MS : 3000);
+  let wixStableAt = 0;
+  let lastMutationAt = startedAt;
+  let idleFired = false;
+  let resolved = false;
+
+  const quietObserver = new MutationObserver(() => {
+    lastMutationAt = Date.now();
+  });
+  if (document.documentElement) {
+    // childList + characterData only: attribute churn (animations, live regions,
+    // class flips) must not hold the gate hostage or starve the quiet leg
+    quietObserver.observe(document.documentElement, {childList: true, subtree: true, characterData: true});
+  }
+  saDyoActiveQuietObserver = quietObserver;
+  // only a genuine idle callback releases the gate; a timeout-fired one does not
+  // (it carries no idleness evidence — the deadline/hard-cap legs still bound us)
+  const requestIdle = window.requestIdleCallback || (callback => setTimeout(() => callback({didTimeout: true}), 1500));
+  try {
+    requestIdle(event => {
+      if (!event || !event.didTimeout) idleFired = true;
+    }, {timeout: 1500});
+  } catch (idleError) {
+    // Safari without requestIdleCallback uses the fallback above; nothing to do
+  }
+
+  const settle = reason => {
+    if (resolved) return;
+    resolved = true;
+    quietObserver.disconnect();
+    if (saDyoActiveQuietObserver === quietObserver) saDyoActiveQuietObserver = null;
+    consolePrint(`Readiness gate released (${reason})`);
+    // re-check route and URL inside the callback, never before the wait
+    if (generation !== saDyoRouteGeneration) return;
+    if (getRealPageUrl() !== pageUrl) return;
+    // publish only now: while the gate is pending, the observer path must not
+    // be able to apply this data mid-hydration (the gate is the only applier)
+    window.otto_js_pageData = pageData;
+    if (dyoBreakerOpen()) {
+      consolePrint('Breaker open at gate release — skipping apply');
+      return;
+    }
+    applyPageData(pageData);
+  };
+
+  const poll = () => {
+    if (resolved) return;
+    if (generation !== saDyoRouteGeneration) {
+      resolved = true;
+      quietObserver.disconnect();
+      if (saDyoActiveQuietObserver === quietObserver) saDyoActiveQuietObserver = null;
+      return;
+    }
+    const now = Date.now();
+    const hydrating = !isRouteChange && saDyoHydratingSignal();
+    const quiet = now - lastMutationAt >= 250;
+    let wixHeld = false;
+    if (isWixHold) {
+      // legacy waitForPageReady: a 2s wait starting at window.load (or at data
+      // arrival when load already fired), THEN a 1s window without DOM changes
+      // that opens only after that wait, then a 0.5s buffer
+      const loadAt = saDyoLoadFiredAt();
+      if (!wixStableAt && loadAt) {
+        const minWaitEndsAt = Math.max(loadAt, startedAt) + SA_DYO_WIX_MIN_AFTER_LOAD_MS;
+        if (now - Math.max(minWaitEndsAt, lastMutationAt) >= SA_DYO_WIX_STABILITY_MS) wixStableAt = now;
+      }
+      wixHeld = !wixStableAt || now < wixStableAt + SA_DYO_WIX_BUFFER_MS;
+    }
+    // on a classic server-rendered page the legacy pixel waited for window.load;
+    // applying mid-parse would insert body-bottom HTML and fabricate a footer
+    // in the middle of the streaming document — hold until parsing completes.
+    // The hard cap also respects parse completion, with an absolute 10s ceiling
+    // so a pathological never-finishing parser cannot hold the gate forever.
+    const parseComplete = !waitForFullParse || document.readyState === 'complete';
+    if (now >= hardCapAt && (parseComplete || now >= startedAt + 10000)) {
+      settle('hard-cap');
+      return;
+    }
+    if (!hydrating && !wixHeld && parseComplete) {
+      if (quiet || idleFired) {
+        settle(quiet ? 'quiet' : 'idle');
+        return;
+      }
+      // Deadline semantics: a late response must not collapse the deadline to
+      // "now" — apply only once BOTH a post-load wait and a post-data settle
+      // wait have elapsed, whichever is LATER (max, not min).
+      const loadAt = saDyoLoadFiredAt();
+      const postLoadDeadline = loadAt ? loadAt + 1500 : dataAt + 2000;
+      const deadlineAt = Math.max(postLoadDeadline, dataAt + 1500);
+      if (now >= deadlineAt) {
+        settle('deadline');
+        return;
+      }
+    }
+    saDyoSchedule(poll, 50);
+  };
+  poll();
+};
+
+const fetchData = async (pageUrl, uuid, isRouteChange = false) => {
+  const generation = saDyoRouteGeneration;
+  let saDyoApiUrl = `${saDyoApiRoute()}/otto-url-details/?url=${encodeURIComponent(pageUrl)}`;
+  if (uuid) saDyoApiUrl += `&uuid=${uuid}`;
+  const abortController = new AbortController();
+  saDyoCurrentFetchAbort = abortController;
+  const abortTimer = saDyoSchedule(() => abortController.abort(), SA_DYO_FETCH_TIMEOUT_MS);
+
+  try {
+    const saDyoResponse = await fetch(saDyoApiUrl, {signal: abortController.signal});
+    if (!saDyoResponse.ok) {
+      consolePrint('API call failed.');
+      // never leave a previous route's data lying around for enforcement to re-apply
+      if (generation === saDyoRouteGeneration) window.otto_js_pageData = null;
+      return;
+    }
+    const saDyoPageData = await saDyoResponse.json();
+    // a late response from a previous route must never overwrite or apply
+    if (generation !== saDyoRouteGeneration) {
+      consolePrint('Stale response discarded');
+      return;
+    }
+    // honor the backend rollback lever per payload; absent/false = new behavior
+    saDyoLegacyMode = saDyoLegacySessionFlag || saDyoPageData.dyo_legacy === true;
+    consolePrint(`API response: ${saDyoPageData}`);
+
+    if (saDyoLegacyMode) {
+      window.otto_js_pageData = saDyoPageData;
+      // legacy pipeline keeps its historical gating and URL check placement
+      if (getRealPageUrl() === pageUrl) {
+        waitForPageReady(() => applyPageData(saDyoPageData));
+      }
+    } else {
+      // new pipeline publishes otto_js_pageData only when the readiness gate
+      // releases (inside settle) — the observer path cannot bypass the gate
+      saDyoGateAndApply(saDyoPageData, pageUrl, generation, isRouteChange);
+    }
+    return saDyoPageData;
+  } catch (error) {
+    consolePrint(`Fetch error: ${error}`);
+  } finally {
+    clearTimeout(abortTimer);
+    saDyoTimers.delete(abortTimer);
+  }
+};
+
+const postPageCrawlLogs = async (pageUrl, uuid, context) => {
+  try {
+    const saDyoUseragent = navigator.userAgent;
+    if (saDyoUseragent.includes('bot')) {
+      const saDyoApiUrl = `${saDyoApiRoute()}/otto-page-crawl-logs/`;
+      const saDyoBodyData = {
+        otto_uuid: uuid,
+        url: pageUrl,
+        user_agent: saDyoUseragent,
+        context: context,
+      };
+
+      try {
+        const saDyoResources = performance.getEntriesByType('resource');
+
+        // 1. Average Page Response Time
+        const saDyoTotalResponseTime = saDyoResources.reduce((sum, resource) => sum + (resource.responseEnd - resource.startTime), 0);
+        const saDyoAverageResponseTime = (saDyoResources.length > 0) ? (saDyoTotalResponseTime / saDyoResources.length).toFixed(2) : null;
+
+        // 2. Total Download Size
+        const saDyoTotalDownloadSize = saDyoResources.reduce((sum, resource) => sum + (resource.transferSize || 0), 0);
+        const saDyoTotalDownloadSizeKB = (saDyoTotalDownloadSize / 1024).toFixed(2);
+
+        if (saDyoAverageResponseTime) {
+          saDyoBodyData.average_response_time = saDyoAverageResponseTime;
+        }
+
+        if (saDyoTotalDownloadSizeKB) {
+          saDyoBodyData.total_download_size_kb = saDyoTotalDownloadSizeKB;
+        }
+      } catch (error) {
+        consolePrint(`Resources error: ${error}`);
+      }
+
+      const saDyoResponse = await fetch(saDyoApiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(saDyoBodyData),
+      });
+
+      if (!saDyoResponse.ok) {
+        consolePrint('API call failed.');
+        return;
+      }
+      const pageData = await saDyoResponse.json();
+      consolePrint(`API response: ${pageData}`);
+    }
+  } catch (error) {
+    consolePrint(`Fetch error: ${error}`);
+  }
+};
+
+// Our head block is owned BY REFERENCE: exactly the nodes our last insertion
+// created. A marker range would also sweep up whatever a head manager put
+// between our comments, and a lone surviving marker could neither be trusted
+// nor cleaned. The block is intact only while every element we inserted is
+// still connected (comment markers stand in when it carried no elements);
+// whitespace text nodes never count.
+const dyoHeadBlockIntact = () => {
+  if (!saDyoHeadOwnedNodes.length) return false;
+  const elements = saDyoHeadOwnedNodes.filter(node => node.nodeType === Node.ELEMENT_NODE);
+  const required = elements.length ? elements : saDyoHeadOwnedNodes.filter(node => node.nodeType === Node.COMMENT_NODE);
+  return required.every(node => node.isConnected);
+};
+
+const dyoRemoveOwnedHeadNodes = () => {
+  saDyoHeadOwnedNodes.forEach(node => {
+    if (node.isConnected) node.remove();
+  });
+  saDyoHeadOwnedNodes = [];
+};
+
+// Inserts `html` at the top of <head> and records the nodes it created.
+const dyoInsertOwnedHeadBlock = html => {
+  const previousFirst = document.head.firstChild;
+  document.head.insertAdjacentHTML('afterbegin', html);
+  const owned = [];
+  for (let node = document.head.firstChild; node && node !== previousFirst; node = node.nextSibling) {
+    owned.push(node);
+  }
+  saDyoHeadOwnedNodes = owned;
+};
+
+// Stored recommendations can already carry entities (crawled titles, AI output
+// such as &rsquo;). The legacy pixel decoded them by writing the title as HTML;
+// a text-node write must decode first. A <textarea> parses its content as
+// RCDATA, so markup in the value never executes or becomes elements.
+let saDyoEntityDecoder = null;
+const dyoDecodeEntities = value => {
+  if (value === null || value === undefined) return '';
+  const text = String(value);
+  if (!text.includes('&')) return text;
+  if (!saDyoEntityDecoder) saDyoEntityDecoder = document.createElement('textarea');
+  saDyoEntityDecoder.innerHTML = text;
+  return saDyoEntityDecoder.value;
+};
+
+// The document's own <title> elements: an inline SVG icon's <title> is its
+// tooltip / accessible name and is never ours to write or verify.
+const dyoDocumentTitles = () => Array.from(document.querySelectorAll('title'))
+  .filter(element => element.namespaceURI === 'http://www.w3.org/1999/xhtml');
+
+// Writes text into an element without removing any nodes the framework owns:
+// the first text node receives the value, remaining text nodes are emptied, and
+// a missing text node is created. When the element has child ELEMENTS (a
+// previously text-only heading re-rendered with inline markup), descendant text
+// nodes across the whole subtree are reconciled the same way via TreeWalker —
+// rewriting only the direct children would leave the inline text behind and
+// produce mangled output like "OTTO headingWorld".
+const dyoWriteTextNodes = (element, value) => {
+  const textNodes = [];
+  if (element.childNodes.length && !element.children.length) {
+    element.childNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) textNodes.push(node);
+    });
+  } else {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+      textNodes.push(node);
+      node = walker.nextNode();
+    }
+  }
+  if (!textNodes.length) {
+    element.appendChild(document.createTextNode(value));
+    saDyoWroteThisApply = true;
+    return;
+  }
+  const changed = textNodes[0].nodeValue !== value || textNodes.slice(1).some(node => node.nodeValue !== '');
+  textNodes[0].nodeValue = value;
+  textNodes.slice(1).forEach(node => {
+    node.nodeValue = '';
+  });
+  if (changed) saDyoWroteThisApply = true;
+};
+
+// In-place edits made on the current route (new path only): the value the
+// framework rendered and the value we wrote. A route change hands the framework
+// back its DOM, otherwise a shared node keeps route N's edit on route N+1 and
+// route N+1's current_value match never hits. A node whose value changed since
+// our write belongs to the framework again and is left alone.
+let saDyoInPlaceEdits = [];
+
+const dyoTextNodesOf = element => {
+  const nodes = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    nodes.push(node);
+    node = walker.nextNode();
+  }
+  return nodes;
+};
+
+const dyoFindEdit = (element, attribute) => saDyoInPlaceEdits.find(edit => edit.element === element && edit.attribute === attribute);
+
+const dyoTrackTextEdit = (element, write) => {
+  if (saDyoLegacyMode) {
+    write();
+    return;
+  }
+  // every text node present before a write is recorded with its value: the first
+  // write captures the framework's text, and a re-apply after a framework change
+  // adds the nodes it created since (a replaced title text node, an inline <em>)
+  let edit = dyoFindEdit(element, null);
+  if (!edit) {
+    edit = {kind: 'text', element, attribute: null, original: []};
+    saDyoInPlaceEdits.push(edit);
+  }
+  dyoTextNodesOf(element).forEach(node => {
+    const recorded = edit.original.find(([recordedNode]) => recordedNode === node);
+    const lastWritten = edit.written?.find(([writtenNode]) => writtenNode === node)?.[1];
+    if (!recorded) edit.original.push([node, node.nodeValue]);
+    else if (lastWritten !== undefined && node.nodeValue !== lastWritten) recorded[1] = node.nodeValue;
+  });
+  write();
+  // per node, what our write left: restore touches only nodes that still hold it
+  edit.written = dyoTextNodesOf(element).map(node => [node, node.nodeValue]);
+};
+
+const dyoSetAttributeTracked = (element, attribute, value) => {
+  if (!saDyoLegacyMode) {
+    let edit = dyoFindEdit(element, attribute);
+    if (!edit) {
+      edit = {kind: 'attr', element, attribute, original: element.getAttribute(attribute)};
+      saDyoInPlaceEdits.push(edit);
+    } else if (element.getAttribute(attribute) !== edit.written) {
+      // the framework wrote its own value since ours: that is the one to give back
+      edit.original = element.getAttribute(attribute);
+    }
+    element.setAttribute(attribute, value);
+    edit.written = element.getAttribute(attribute);
+    return;
+  }
+  element.setAttribute(attribute, value);
+};
+
+const dyoTrackCreated = element => {
+  if (!saDyoLegacyMode) saDyoInPlaceEdits.push({kind: 'created', element, attribute: null, written: element.outerHTML});
+};
+
+const dyoRestoreInPlaceEdits = () => {
+  const edits = saDyoInPlaceEdits;
+  saDyoInPlaceEdits = [];
+  edits.reverse().forEach(edit => {
+    const {element} = edit;
+    if (!element.isConnected) return;
+    if (edit.kind === 'created') {
+      if (element.outerHTML === edit.written) element.remove();
+      return;
+    }
+    if (edit.kind === 'attr') {
+      if (element.getAttribute(edit.attribute) !== edit.written) return;
+      if (edit.original === null) element.removeAttribute(edit.attribute);
+      else element.setAttribute(edit.attribute, edit.original);
+      return;
+    }
+    // decided per text node, not per element: a framework that added an inline
+    // <em> next to our text still leaves our text node holding our value. A node
+    // that no longer holds what we wrote is the framework's again and stays; a
+    // node the framework added after our last write is not in `written` at all.
+    const originalOf = new Map(edit.original);
+    edit.written.forEach(([node, writtenValue]) => {
+      if (!element.contains(node) || node.nodeValue !== writtenValue) return;
+      // every text node present before a write is recorded, so an unrecorded one
+      // is the node our write created into an empty element
+      if (originalOf.has(node)) node.nodeValue = originalOf.get(node);
+      else node.remove();
+    });
+  });
+};
+
+// A stored href is often relative, and element.href is always resolved: compare the
+// attribute as written and the resolved form, or a relative value never matches and
+// verification re-applies it until the breaker locks the route.
+const dyoHrefMatches = (element, value) => {
+  if (!element || value == null) return false;
+  if (element.getAttribute('href') === value || element.href === value) return true;
+  try {
+    return element.href === new URL(value, getRealPageUrl()).href;
+  } catch (urlError) {
+    return false;
+  }
+};
+
+const setElementTextInPlace = (element, value) => dyoTrackTextEdit(element, () => dyoWriteTextNodes(element, value));
+
+const insertMetaElementLegacy = (name, property, value) => {
+  const saDyoMetaAttribute = property ? 'property' : 'name';
+  const saDyoMetaTag = `<meta ${saDyoMetaAttribute}="${property ? property : name}" content="${value}">`;
+  saDyoHeaderMetaTagCount++;
+  consolePrint(`Inserting tag element: ${saDyoMetaTag}`);
+  document.head.insertAdjacentHTML('afterbegin', saDyoMetaTag);
+};
+
+const replaceMetaData = metaData => {
+  // Add null/undefined check to prevent destructuring errors
+  if (!metaData || typeof metaData !== 'object') {
+    consolePrint('Invalid metaData provided to replaceMetaData');
+    return;
+  }
+
+  let saDyoHeaderElementExist = false;
+  const {type, name, property, recommended_value: recommendedValue} = metaData;
+  const saDyoRecommendedValue = recommendedValue;
+
+  // Skip unsupported types (e.g., link/canonical is handled elsewhere)
+  if (type && type !== 'title' && type !== 'meta') {
+    consolePrint(`Skipping unsupported header replacement type: ${type}`);
+    return;
+  }
+
+  const saDyoMetaSelector = `meta[name="${(name || property)?.trim()}"], meta[property="${(name || property)?.trim()}"]`;
+
+  if (saDyoLegacyMode) {
+    // legacy pipeline verbatim: remove-and-insert title, single-match meta edit
+    if (type === 'title') {
+      const saDyoTitles = document.querySelectorAll('title');
+      if (saDyoTitles?.length) {
+        saDyoTitles?.forEach(item => {
+          if (!window?.next) item?.remove();
+        });
+      }
+      saDyoHeaderElementExist = false;
+    } else {
+      saDyoHeaderElementExist = document.querySelector(saDyoMetaSelector) || false;
+    }
+    if (saDyoHeaderElementExist) {
+      consolePrint(`Header Meta - ${saDyoHeaderElementExist}`);
+      if (type === 'title') {
+        saDyoHeaderTitleTagCount++;
+        consolePrint(`Replacing existing title content - ${saDyoRecommendedValue}`);
+        saDyoHeaderElementExist.innerHTML = saDyoRecommendedValue;
+      } else {
+        consolePrint(`Replacing existing Meta content - ${saDyoRecommendedValue}`);
+        saDyoHeaderMetaTagCount++;
+        saDyoHeaderElementExist.setAttribute('content', saDyoRecommendedValue);
+      }
+    } else {
+      if (type === 'title') {
+        consolePrint(`Header Title Not Found - ${type}`);
+        saDyoHeaderTitleTagCount++;
+        if (window?.next) {
+          const saDyoTitle = document.querySelector('title');
+          saDyoTitle.innerHTML = saDyoRecommendedValue;
+        } else {
+          const saDyoTitleTag = `<title>${saDyoRecommendedValue}</title>`;
+          consolePrint(`Inserting Title tag element: ${saDyoTitleTag}`);
+          document.head.insertAdjacentHTML('afterbegin', saDyoTitleTag);
+        }
+      } else {
+        insertMetaElementLegacy(name, property, saDyoRecommendedValue);
+      }
+    }
+    return;
+  }
+
+  // new pipeline: edit framework-owned nodes in place; every matching instance
+  // gets the recommended value; insert (safely) only when the node is missing.
+  if (type === 'title') {
+    const saDyoTitleText = dyoDecodeEntities(saDyoRecommendedValue);
+    const saDyoTitleElements = dyoDocumentTitles();
+    if (saDyoTitleElements.length) {
+      saDyoHeaderTitleTagCount++;
+      // every title instance receives the SAME value, so they share ONE budget
+      // slot keyed without DOM order — ordinal drift cannot mint fresh budgets
+      const slotKey = dyoSlotKey('title', 'title', 0);
+      // one budget consumption per pass for the whole slot, never per element:
+      // N duplicate titles must not burn N retries of the shared budget
+      const anyTitleWrong = saDyoTitleElements.some(titleElement => titleElement.textContent !== saDyoTitleText);
+      if (dyoCanRetrySlot(slotKey, !anyTitleWrong)) {
+        saDyoTitleElements.forEach(titleElement => {
+          if (titleElement.textContent !== saDyoTitleText) {
+            consolePrint(`Editing title in place - ${saDyoTitleText}`);
+            setElementTextInPlace(titleElement, saDyoTitleText);
+          }
+          recordElementState(titleElement, slotKey, 'held');
+        });
+      }
+    } else {
+      consolePrint(`Header Title Not Found - ${type}`);
+      saDyoHeaderTitleTagCount++;
+      const slotKey = dyoSlotKey('title', 'title', 0);
+      if (dyoCanRetrySlot(slotKey)) {
+        const titleElement = document.createElement('title');
+        titleElement.appendChild(document.createTextNode(saDyoTitleText));
+        document.head.appendChild(titleElement);
+        dyoTrackCreated(titleElement);
+        saDyoWroteThisApply = true;
+        recordElementState(titleElement, slotKey, 'held');
+        consolePrint(`Inserted title element: ${saDyoTitleText}`);
+      }
+    }
+  } else {
+    const metaKey = (name || property)?.trim();
+    // a key-less meta entry has nothing to select; never build meta[name="undefined"]
+    if (!metaKey) {
+      consolePrint('Skipping meta replacement without name/property');
+      return;
+    }
+    const metaElements = Array.from(document.querySelectorAll(saDyoMetaSelector));
+    if (metaElements.length) {
+      saDyoHeaderMetaTagCount++;
+      const slotKey = dyoSlotKey('meta', metaKey, 0);
+      const anyMetaWrong = metaElements.some(metaElement => metaElement.getAttribute('content') !== saDyoRecommendedValue);
+      if (dyoCanRetrySlot(slotKey, !anyMetaWrong)) {
+        metaElements.forEach(metaElement => {
+          if (metaElement.getAttribute('content') !== saDyoRecommendedValue) {
+            consolePrint(`Replacing existing Meta content - ${saDyoRecommendedValue}`);
+            dyoSetAttributeTracked(metaElement, 'content', saDyoRecommendedValue);
+            saDyoWroteThisApply = true;
+          }
+          recordElementState(metaElement, slotKey, 'held');
+        });
+      }
+    } else {
+      consolePrint(`Header Meta Not Found - ${type}`);
+      saDyoHeaderMetaTagCount++;
+      const slotKey = dyoSlotKey('meta', metaKey, 0);
+      if (dyoCanRetrySlot(slotKey)) {
+        const metaElement = document.createElement('meta');
+        if (property) metaElement.setAttribute('property', property);
+        else metaElement.setAttribute('name', name);
+        metaElement.setAttribute('content', saDyoRecommendedValue);
+        document.head.appendChild(metaElement);
+        dyoTrackCreated(metaElement);
+        saDyoWroteThisApply = true;
+        recordElementState(metaElement, slotKey, 'held');
+        consolePrint(`Inserted meta element: ${metaKey}`);
+      }
+    }
+  }
+};
+
+const getBaseImageUrl = url => (url.match(/^(.*?\.(jpg|jpeg|png|gif|webp|svg))/i) || [url])[0];
+
+const addAltTextToImages = images => {
+  const saDyoAllImgsElements = document.querySelectorAll(`img`);
+  saDyoAllImgsElements?.forEach(imgElement => {
+    images?.forEach(([imageUrl, altText]) => {
+      Array.from(imgElement.attributes)?.forEach(attribute => {
+        if (attribute && (attribute.value === imageUrl ||
+            attribute.value?.includes(getBaseImageUrl(imageUrl)))) {
+          saDyoImagesAltsUpdationCount++;
+          consolePrint(`Adding/updating alt text for ${imgElement} with: ${altText}`);
+          if (imgElement.alt !== altText) {
+            dyoSetAttributeTracked(imgElement, 'alt', altText);
+            saDyoWroteThisApply = true;
+          }
+        }
+      });
+    });
+  });
+  consolePrint(`Total alt texts updated: ${saDyoImagesAltsUpdationCount}`);
+};
+
+let intervalID;
+
+// Enhanced function to remove all dynamic optimization content for SPAs
+const removeDynamicOptimizationContent = () => {
+  try {
+    // Head block: remove exactly the nodes our insertion created (whatever of
+    // them survives) — never a marker range, which would also take nodes a head
+    // manager placed between our comments.
+    dyoRemoveOwnedHeadNodes();
+
+    // Removal requires BOTH the public marker value and this install's private
+    // token — a customer-authored node with the (public, guessable) marker
+    // value alone is never ours to delete.
+    document.querySelectorAll(
+      `[data-otto-pixel="dyo-body-top"][data-otto-token="${saDyoInstallToken}"],` +
+      `[data-otto-pixel="dyo-body-bottom"][data-otto-token="${saDyoInstallToken}"],` +
+      `[data-otto-pixel="dyo-footer"][data-otto-token="${saDyoInstallToken}"]`,
+    ).forEach(element => element.remove());
+
+    if (saDyoLegacyMode) {
+      // legacy cleanup verbatim: generic markers + diagnostics-only comment walk
+      const saDyoElementsToRemove = document.querySelectorAll('[data-otto-pixel="dynamic-seo"],[data-otto-pixel="searchatlas"]');
+      saDyoElementsToRemove.forEach(element => {
+        element.remove();
+      });
+
+      if (typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) {
+        const walker = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_COMMENT,
+          {
+            acceptNode: function(node) {
+              return node.nodeValue &&
+                (node.nodeValue.includes('Dynamic Optimization') ||
+                 node.nodeValue.includes('SearchAtlas')) ?
+                NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            },
+          },
+        );
+
+        const commentsToRemove = [];
+        let node;
+        while (node = walker.nextNode()) {
+          commentsToRemove.push(node);
+        }
+        commentsToRemove.forEach(comment => {
+          comment.remove();
+        });
+      }
+    }
+
+    // Reset counters for fresh start - only if variables exist
+    if (typeof saDyoHeaderInsertionCount !== 'undefined') saDyoHeaderInsertionCount = 0;
+    if (typeof saDyoHeaderTitleTagCount !== 'undefined') saDyoHeaderTitleTagCount = 0;
+    if (typeof saDyoHeaderMetaTagCount !== 'undefined') saDyoHeaderMetaTagCount = 0;
+    if (typeof saDyoBodyHtmlTopInsertionCount !== 'undefined') saDyoBodyHtmlTopInsertionCount = 0;
+    if (typeof saDyoBodyHtmlBottomInsertionCount !== 'undefined') saDyoBodyHtmlBottomInsertionCount = 0;
+    if (typeof saDyoLinksUpdationCount !== 'undefined') saDyoLinksUpdationCount = 0;
+    if (typeof saDyoImagesAltsUpdationCount !== 'undefined') saDyoImagesAltsUpdationCount = 0;
+    if (typeof saDyoFooterHtmlInsertionCount !== 'undefined') saDyoFooterHtmlInsertionCount = 0;
+    if (typeof saDyoHeadersUpdationCount !== 'undefined' && saDyoHeadersUpdationCount) {
+      Object.keys(saDyoHeadersUpdationCount).forEach(key => {
+        saDyoHeadersUpdationCount[key] = 0;
+      });
+    }
+  } catch (error) {
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Error removing dynamic optimization content: ${error}`);
+    } else {
+      console.warn(`Error removing dynamic optimization content: ${error}`);
+    }
+  }
+};
+
+// Detect SPA framework for better compatibility
+const detectSPAFramework = () => {
+  if (typeof window === 'undefined') return 'unknown';
+
+  // Next.js detection
+  if (window?.next || window?.__NEXT_DATA__) return 'nextjs';
+
+  // Angular detection
+  if (window?.ng || document.querySelector('[ng-app], [data-ng-app], [ng-controller]') || window?.angular) return 'angular';
+
+  // Vue detection
+  if (window?.Vue || document.querySelector('[v-app], [data-v-app]') || window?.__VUE__) return 'vue';
+
+  // React detection (vanilla React apps)
+  if (window?.React || document.querySelector('#root, #app, [data-reactroot]')) return 'react';
+
+  // Nuxt.js detection
+  if (window?.$nuxt || window?.__NUXT__) return 'nuxt';
+
+  return 'unknown';
+};
+
+// Post-apply enforcement: fixed schedule (0.5-8s) plus a 10s pulse through 30s.
+// Every callback is generation-stamped via saDyoSchedule, so a prior route's
+// checks can never run against a new page.
+const saDyoScheduleVerification = pageData => {
+  const appliedAt = Date.now();
+  SA_DYO_VERIFY_DELAYS_MS.forEach(delay => {
+    saDyoSchedule(() => {
+      if (isApplyingPageData || dyoBreakerOpen()) return;
+      if (!doesDOMMatchOurChanges(pageData)) handleDOMChanges();
+    }, delay);
+  });
+  const pulse = () => {
+    if (Date.now() - appliedAt >= SA_DYO_PULSE_UNTIL_MS) return;
+    if (!isApplyingPageData && !dyoBreakerOpen() && !doesDOMMatchOurChanges(pageData)) handleDOMChanges();
+    saDyoSchedule(pulse, SA_DYO_PULSE_MS);
+  };
+  saDyoSchedule(pulse, SA_DYO_PULSE_MS);
+};
+
+const applyPageData = saDyoPageData => {
+  // stamp the route generation at entry: the delayed flag-reset callback must
+  // never debit a NEW route's budgets or schedule verification for dead data
+  const applyGeneration = saDyoRouteGeneration;
+// Prevent re-entrant calls
+  if (isApplyingPageData) {
+    consolePrint('applyPageData already in progress, skipping');
+    return;
+  }
+
+  // Handle null/undefined data gracefully
+  if (!saDyoPageData || typeof saDyoPageData !== 'object') {
+    if (typeof consolePrint === 'function') {
+      consolePrint('No valid page data provided to applyPageData');
+    }
+    return;
+  }
+  // reset only for a pass that really runs: a skipped re-entrant call must not
+  // erase the in-flight pass's write flag (the breaker would under-count it)
+  saDyoWroteThisApply = false;
+
+  // Set flag at the start to prevent any observer callbacks during application
+  isApplyingPageData = true;
+
+  try {
+  // Clean up any existing observers FIRST before modifying DOM
+    cleanupTargetedObservers();
+
+    // Remove any existing dynamic optimization content to prevent duplicates
+    removeDynamicOptimizationContent();
+
+    const framework = detectSPAFramework();
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Detected SPA framework: ${framework}`);
+    }
+
+    // Handle header HTML insertion
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Header HTML insertion started: ${saDyoPageData.header_html_insertion}`);
+    }
+    // removal above already dropped our previous block, so this only skips when
+    // an intact block somehow survived it
+    const saDyoHeadAlreadyMarked = !saDyoLegacyMode && dyoHeadBlockIntact();
+    const saDyoHtmlToInject = saDyoPageData.header_html_insertion && !saDyoHeadAlreadyMarked ?
+      (saDyoLegacyMode ?
+        `${(typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+          '<!-- Dynamic Optimization Header Integration Start -->' : ''}${saDyoPageData.header_html_insertion}${
+          (typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+            '<!-- Dynamic Optimization Header Integration Ended -->' : ''}` :
+        `<!--otto-dyo-head-start-${saDyoInstallToken}-->${saDyoPageData.header_html_insertion}<!--otto-dyo-head-end-${saDyoInstallToken}-->`) : '';
+    if (saDyoHtmlToInject) {
+      if (saDyoLegacyMode) {
+        document.head.insertAdjacentHTML('afterbegin', saDyoHtmlToInject);
+      } else {
+        dyoInsertOwnedHeadBlock(saDyoHtmlToInject);
+      }
+      saDyoWroteThisApply = true;
+      if (typeof saDyoHeaderInsertionCount !== 'undefined') {
+        saDyoHeaderInsertionCount++;
+      }
+    }
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Header HTML insertion ended: ${saDyoHtmlToInject}`);
+    }
+
+    try {
+      if (typeof consolePrint === 'function') {
+        consolePrint(`Header replacements started: ${saDyoPageData.header_replacements}`);
+      }
+      if (Array.isArray(saDyoPageData.header_replacements)) {
+        saDyoPageData.header_replacements?.forEach(data => {
+          replaceMetaData(data);
+        });
+      }
+      if (typeof consolePrint === 'function') {
+        consolePrint(`Header replacements ended: ${saDyoPageData.header_replacements}`);
+      }
+    } catch (error) {
+      if (typeof consolePrint === 'function') {
+        consolePrint(`Header replacements Error: ${error}`);
+      }
+    }
+
+    const saDyoBodyElement = document.querySelector('body');
+    if (!saDyoBodyElement) {
+      if (typeof consolePrint === 'function') {
+        consolePrint('Warning: Body element not found');
+      }
+      return;
+    }
+
+    // Handle body top HTML insertion
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Body top HTML insertion started: ${saDyoPageData.body_top_html_insertion}`);
+    }
+    const saDyoTopHtmlToInject = saDyoPageData.body_top_html_insertion ?
+      (saDyoLegacyMode ?
+        `${(typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+          '<!-- Dynamic Optimization Body Top Integration Start -->' : ''}${saDyoPageData.body_top_html_insertion}${
+          (typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+            '<!-- Dynamic Optimization Body Top Integration Ended -->' : ''} ` :
+        `<div data-otto-pixel="dyo-body-top" data-otto-token="${saDyoInstallToken}">${saDyoPageData.body_top_html_insertion}</div>`) : '';
+    if (saDyoTopHtmlToInject) {
+      if (typeof saDyoBodyHtmlTopInsertionCount !== 'undefined') {
+        saDyoBodyHtmlTopInsertionCount++;
+      }
+      saDyoBodyElement.insertAdjacentHTML('afterbegin', saDyoTopHtmlToInject);
+      saDyoWroteThisApply = true;
+    }
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Body top HTML insertion ended: ${saDyoTopHtmlToInject}`);
+    }
+
+    // Handle body bottom HTML insertion
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Body bottom HTML insertion started: ${saDyoPageData.body_bottom_html_insertion}`);
+    }
+    const saDyoBottomHtmlToInject = saDyoPageData.body_bottom_html_insertion ?
+      (saDyoLegacyMode ?
+        `${(typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+          '<!-- Dynamic Optimization Body Bottom Integration Start -->' : ''}${saDyoPageData.body_bottom_html_insertion}${
+          (typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+            '<!-- Dynamic Optimization Body Bottom Integration Ended -->' : ''} ` :
+        `<div data-otto-pixel="dyo-body-bottom" data-otto-token="${saDyoInstallToken}">${saDyoPageData.body_bottom_html_insertion}</div>`) : '';
+    if (saDyoBottomHtmlToInject) {
+      if (typeof saDyoBodyHtmlBottomInsertionCount !== 'undefined') {
+        saDyoBodyHtmlBottomInsertionCount++;
+      }
+      saDyoBodyElement.insertAdjacentHTML('beforeend', saDyoBottomHtmlToInject);
+      saDyoWroteThisApply = true;
+    }
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Body bottom HTML insertion ended: ${saDyoBottomHtmlToInject}`);
+    }
+
+    // Handle body substitutions
+    if (typeof consolePrint === 'function') {
+      consolePrint('Body substitutions started');
+    }
+    if (saDyoPageData.body_substitutions && typeof saDyoPageData.body_substitutions === 'object') {
+      for (const [saDyoBodySubstitutionsKey, saDyoData] of Object.entries(saDyoPageData.body_substitutions)) {
+        if (saDyoBodySubstitutionsKey !== 'images') {
+          if (typeof consolePrint === 'function') {
+            consolePrint(`${saDyoBodySubstitutionsKey} - updating element value: ${saDyoData}`);
+          }
+          if (saDyoBodySubstitutionsKey === 'links') {
+            const listData = Object.entries(saDyoData);
+            listData.forEach(([oldUrl, newUrl]) => {
+              try {
+                // stored URLs are often relative; new URL() throws on them, and this
+                // catch used to skip the whole replacement
+                const pathname = new URL(oldUrl, getRealPageUrl()).pathname;
+                // Normalize URLs by removing trailing slashes for comparison
+                const normalizeUrl = url => url?.replace(/\/$/, '');
+
+                document.querySelectorAll('a[href]')?.forEach(element => {
+                  const elementHref = element.href;
+                  const elementHrefAttr = element.getAttribute('href');
+
+                  // Check if matches: full URL (with/without trailing slash) or pathname.
+                  // Compare the attribute too: a relative old URL never equals the resolved
+                  // element.href, so it would match nothing and the link would stay untouched.
+                  if (normalizeUrl(elementHref) === normalizeUrl(oldUrl) || normalizeUrl(elementHrefAttr) === normalizeUrl(oldUrl) || elementHrefAttr === pathname) {
+                    if (dyoHrefMatches(element, newUrl)) return;
+                    if (saDyoLegacyMode) element.href = newUrl;
+                    else dyoSetAttributeTracked(element, 'href', newUrl);
+                    saDyoLinksUpdationCount++;
+                    saDyoWroteThisApply = true;
+                  }
+                });
+              } catch (e) {
+                consolePrint(`Replacing Old Url: ${oldUrl} with New Url: ${newUrl} Failed`);
+              }
+            });
+          } else if (saDyoBodySubstitutionsKey === 'headings') {
+            saDyoData?.forEach(item => {
+              document.querySelectorAll(item.type)?.forEach((element, elementIndexWithinType) => {
+              // New pipeline: if this element is a ledger-tracked slot we already
+              // edited, re-apply to it directly — a framework revert to a third
+              // value no longer hides the heading from the current_value match.
+                if (!saDyoLegacyMode) {
+                  const ledgerState = saDyoElementLedger.get(element);
+                  const ledgerBase = dyoSlotBase('heading', `${item.type}:${item.current_value}`);
+                  if (ledgerState && ledgerState.slot && ledgerState.slot.startsWith(ledgerBase) && element.isConnected) {
+                    const alreadyCorrect = element.textContent.trim() === (item.recommended_value || '').trim();
+                    if (dyoCanRetrySlot(ledgerState.slot, alreadyCorrect)) {
+                      if (!alreadyCorrect) setElementTextInPlace(element, item.recommended_value);
+                      recordElementState(element, ledgerState.slot, 'held');
+                    }
+                    return;
+                  }
+                }
+              // Keep deployed heading matching aligned with PreviewModal so crawler/live DOM
+              // punctuation spacing and invisible-character drift compare consistently.
+                const normalizeText = text => (text || '')
+                  .replace(/&nbsp;/g, ' ')
+                  .replace(/&amp;/g, '&')
+                  .replace(/&quot;/g, '"')
+                  .replace(/&#0?39;|&#x27;/g, "'")
+                  .replace(/[­​-‏‪-‮⁠﻿]/g, '')
+                  .replace(/[‘’‚‛′]/g, "'")
+                  .replace(/[“”„‟″]/g, '"')
+                  .replace(/[‐‑‒–—−]/g, '-')
+                  .replace(/ /g, ' ')
+                  .replace(/…/g, '...')
+                  .replace(/[：，．；]/g, char => ({'：': ':', '，': ',', '．': '.', '；': ';'}[char] || char))
+                  .replace(/\s+/g, ' ')
+                  .trim()
+                  .replace(/\s*([,:;.!?])\s*(?=\S)/g, (match, punctuation, offset, whole) => {
+                    const before = whole[offset - 1] || '';
+                    const after = whole[offset + match.length] || '';
+                    if ((/\d/.test(before) && /\d/.test(after)) || after === punctuation) return match;
+                    return `${punctuation} `;
+                  })
+                  .replace(/\s*([,:;.!?])\s*$/, '$1');
+
+                const elementText = normalizeText(element.textContent);
+                const targetText = normalizeText(item.current_value);
+
+                if (elementText === targetText) {
+                  consolePrint(`${item.type} - heading - ${element.textContent} - Recommended heading - ${item.recommended_value}`);
+                  saDyoHeadersUpdationCount[item.type]++;
+
+                  // More precise text replacement that preserves HTML structure
+                  const replaceTextInNode = (node, oldText, newText) => {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                      const nodeText = normalizeText(node.textContent);
+                      if (nodeText.includes(normalizeText(oldText))) {
+                      // Handle partial matches within text nodes
+                        node.textContent = node.textContent.replace(oldText, newText);
+                      }
+                    } else {
+                    // Recursively process child nodes
+                      Array.from(node.childNodes).forEach(child => {
+                        replaceTextInNode(child, oldText, newText);
+                      });
+                    }
+                  };
+
+                  // More robust text replacement for complex cases
+                  const replaceComplexText = (element, oldText, newText) => {
+                    const walker = document.createTreeWalker(
+                      element,
+                      NodeFilter.SHOW_TEXT,
+                      null,
+                      false,
+                    );
+
+                    const textNodes = [];
+                    let node;
+                    while (node = walker.nextNode()) {
+                      textNodes.push(node);
+                    }
+
+                    // Combine all text content
+                    const fullText = textNodes.map(n => n.textContent).join('');
+                    const normalizedFullText = normalizeText(fullText);
+                    const normalizedOldText = normalizeText(oldText);
+
+                    if (normalizedFullText === normalizedOldText) {
+                    // Clear all text nodes first
+                      textNodes.forEach(textNode => {
+                        textNode.textContent = '';
+                      });
+
+                      // Put the new text in the first text node
+                      if (textNodes.length > 0) {
+                        textNodes[0].textContent = newText;
+                      }
+                    } else if (normalizedFullText.includes(normalizedOldText)) {
+                    // For partial matches, use the original logic
+                      const replacedText = fullText.replace(oldText, newText);
+
+                      // Distribute the new text back to text nodes
+                      let currentIndex = 0;
+                      textNodes.forEach(textNode => {
+                        const nodeLength = textNode.textContent.length;
+                        if (currentIndex < replacedText.length) {
+                          const newNodeText = replacedText.substr(currentIndex, nodeLength);
+                          textNode.textContent = newNodeText;
+                          currentIndex += nodeLength;
+                        } else {
+                          textNode.textContent = '';
+                        }
+                      });
+                    }
+                  };
+
+                  const targetElement = element;
+
+                  // If the element only contains text (no child elements), do simple replacement.
+                  // We are inside the normalized `elementText === targetText` branch, so drifted raw
+                  // text (punctuation spacing, smart quotes, invisible chars) must be fully replaced
+                  // with the recommendation — a raw string replace would silently miss it.
+                  if (targetElement.children.length === 0) {
+                    if (saDyoLegacyMode) {
+                      targetElement.textContent = item.recommended_value;
+                    } else {
+                      const slotKey = dyoSlotKey('heading', `${item.type}:${item.current_value}`, elementIndexWithinType);
+                      const alreadyCorrect = targetElement.textContent.trim() === (item.recommended_value || '').trim();
+                      if (dyoCanRetrySlot(slotKey, alreadyCorrect)) {
+                        if (!alreadyCorrect) setElementTextInPlace(targetElement, item.recommended_value);
+                        recordElementState(targetElement, slotKey, 'held');
+                      }
+                    }
+                  } else {
+                  // Markup headings are ledger-tracked too: a framework revert
+                  // to a THIRD value must be recoverable and churn must be
+                  // per-slot budgeted — exactly like leaf headings.
+                    const slotKey = dyoSlotKey('heading', `${item.type}:${item.current_value}`, elementIndexWithinType);
+                    const alreadyCorrect = normalizeText(targetElement.textContent) === normalizeText(item.recommended_value);
+                    if (dyoCanRetrySlot(slotKey, alreadyCorrect)) {
+                      if (!alreadyCorrect) {
+                        dyoTrackTextEdit(targetElement, () => {
+                          replaceComplexText(targetElement, item.current_value, item.recommended_value);
+
+                          // If complex replacement didn't work, try the recursive approach
+                          if (normalizeText(targetElement.textContent) === targetText) {
+                            replaceTextInNode(targetElement, item.current_value, item.recommended_value);
+                          }
+                        });
+                        saDyoWroteThisApply = true;
+                      }
+                      recordElementState(targetElement, slotKey, 'held');
+                    }
+                  }
+                }
+              });
+            });
+          }
+        }
+      }
+    }
+    if (typeof consolePrint === 'function') {
+      consolePrint('Body substitutions ended');
+    }
+
+    if (Array.isArray(saDyoPageData.header_replacements) && saDyoPageData.header_replacements?.length > 0) {
+      const saDyoCanonicalLink = saDyoPageData.header_replacements.find(item=> item?.type == 'link' && item?.rel == 'canonical');
+      const element = document.querySelector(`link[rel="canonical"]`);
+      const canonicalDiffers = saDyoLegacyMode ?
+        element?.href !== saDyoCanonicalLink?.recommended_value :
+        !dyoHrefMatches(element, saDyoCanonicalLink?.recommended_value);
+      if (saDyoCanonicalLink && element && canonicalDiffers) {
+        if (saDyoLegacyMode) element.href = saDyoCanonicalLink?.recommended_value;
+        else dyoSetAttributeTracked(element, 'href', saDyoCanonicalLink?.recommended_value);
+        saDyoWroteThisApply = true;
+      }
+    }
+
+    if (typeof consolePrint === 'function') {
+      consolePrint('Intersection of missing alt tags started');
+    }
+    saDyoPageData?.body_substitutions?.images && addAltTextToImages(Object.entries(saDyoPageData?.body_substitutions?.images));
+    if (typeof consolePrint === 'function') {
+      consolePrint('Intersection of missing alt tags ended');
+    }
+
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Footer HTML insertion started: ${saDyoPageData.footer_html_insertion}`);
+    }
+    if (saDyoPageData.footer_html_insertion) {
+      let saDyoFooterElement = document.querySelector('footer');
+      if (!saDyoFooterElement) {
+        if (typeof consolePrint === 'function') {
+          consolePrint('Footer element not found');
+        }
+        saDyoFooterElement = document.createElement('footer');
+        document.body.appendChild(saDyoFooterElement);
+        if (typeof consolePrint === 'function') {
+          consolePrint('Footer element added to footer');
+        }
+      }
+
+      // Wrap footer content with data-otto-pixel for proper cleanup
+      const saDyoFooterHtmlToInject = saDyoPageData.footer_html_insertion ?
+        `<div data-otto-pixel="${saDyoLegacyMode ? 'dynamic-seo' : 'dyo-footer'}"${saDyoLegacyMode ? '' : ` data-otto-token="${saDyoInstallToken}"`}>${(typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+          '<!-- Dynamic Optimization Footer Integration Start -->' : ''}${saDyoPageData.footer_html_insertion}${
+          (typeof saDyoDiagnosticsExist !== 'undefined' && saDyoDiagnosticsExist) ?
+            '<!-- Dynamic Optimization Footer Integration Ended -->' : ''}</div>` : '';
+      if (typeof saDyoFooterHtmlInsertionCount !== 'undefined') {
+        saDyoFooterHtmlInsertionCount++;
+      }
+      saDyoFooterElement.insertAdjacentHTML('beforeend', saDyoFooterHtmlToInject);
+      saDyoWroteThisApply = true;
+      if (typeof consolePrint === 'function') {
+        consolePrint(`Footer HTML inserted: ${saDyoFooterHtmlToInject}`);
+      }
+    }
+    if (typeof consolePrint === 'function') {
+      consolePrint(`Footer HTML insertion ended: ${saDyoPageData.footer_html_insertion}`);
+    }
+
+    if (typeof consolePrint === 'function') {
+      consolePrint('*************************************************************');
+      consolePrint('******************** Diagnostics Summary ********************');
+      consolePrint(`Header Insertions: ${saDyoHeaderInsertionCount}`);
+      consolePrint(`Header Title Updated: ${saDyoHeaderTitleTagCount}`);
+      consolePrint(`Body Top HTML Insertions: ${saDyoBodyHtmlTopInsertionCount}`);
+      consolePrint(`Body Bottom HTML Insertions: ${saDyoBodyHtmlBottomInsertionCount}`);
+      consolePrint(`Footer HTML Insertions: ${saDyoFooterHtmlInsertionCount}`);
+
+      consolePrint(`Header Meta Tag Updated: ${saDyoHeaderMetaTagCount} out of ${Array.isArray(saDyoPageData.header_replacements) ? saDyoPageData.header_replacements?.filter(item => item.type != 'title')?.length : 0}`);
+      consolePrint(`Image Alt Replacements: ${saDyoImagesAltsUpdationCount} out of ${(saDyoPageData.body_substitutions && 'images' in saDyoPageData.body_substitutions) ? Object.keys(saDyoPageData.body_substitutions?.images)?.length : 0}`);
+      consolePrint(`Link Replacements: ${saDyoLinksUpdationCount} out of ${(saDyoPageData.body_substitutions && 'links' in saDyoPageData.body_substitutions) ? Object.keys(saDyoPageData.body_substitutions?.links)?.length : 0}`);
+      Object.entries(saDyoHeadersUpdationCount).forEach(value => {
+        consolePrint(`${value[0]} headings replaced - ${value[1]}`);
+      });
+      consolePrint('*************************************************************');
+      consolePrint('*************************************************************');
+    }
+  } finally {
+  // Use setTimeout to ensure the flag is reset AFTER any queued MutationObserver callbacks
+  // This prevents race conditions where observer callbacks fire between DOM changes and flag reset
+    setTimeout(() => {
+      isApplyingPageData = false;
+      saDyoInitialApplyDone = true;
+      reconnectDOMObserver();
+      consolePrint('applyPageData complete, flag reset');
+      if (applyGeneration !== saDyoRouteGeneration) return;
+      if (!saDyoLegacyMode) {
+        if (saDyoWroteThisApply) dyoCountApply();
+        saDyoScheduleVerification(saDyoPageData);
+      }
+    }, FLAG_RESET_DELAY_MS);
+  }
+};
+
+// Interval function that respects the isApplyingPageData flag
+const intervalFunctionToRendermetaData = saDyoPageData => {
+  if (!saDyoLegacyMode) {
+    // New pipeline: the readiness gate applies and applyPageData's finally block
+    // schedules the finite verification set. No permanent 3s interval exists.
+    return;
+  }
+  intervalID = setInterval(() => {
+  // Skip if currently applying page data to prevent conflicts
+    if (isApplyingPageData) {
+      consolePrint('Interval skipped - applyPageData in progress');
+      return;
+    }
+    if (!saDyoHydrationReady) {
+      consolePrint('Interval skipped - hydration not complete');
+      return;
+    }
+    if (saDyoInitialApplyDone) {
+      consolePrint('Interval skipped - initial apply completed');
+      return;
+    }
+
+    // Set the flag before making changes
+    isApplyingPageData = true;
+    try {
+      if (Array.isArray(saDyoPageData.header_replacements)) {
+        saDyoPageData.header_replacements?.forEach(data => {
+          replaceMetaData(data);
+        });
+      }
+    } finally {
+    // Reset with delay to allow any queued observer callbacks to be skipped
+      setTimeout(() => {
+        isApplyingPageData = false;
+      }, FLAG_RESET_DELAY_MS);
+    }
+  }, 3000);
+};
+
+// Track if load listener has been added to prevent duplicates
+let loadListenerAdded = false;
+
+const initializeScript = async () => {
+  consolePrint('Script initialization');
+  const sandboxed = isSandboxedContext();
+  if (sandboxed) {
+    consolePrint(`Sandboxed context detected. window.location: ${window.location.href}`);
+    consolePrint(`Real page URL resolved to: ${getRealPageUrl()}`);
+  }
+  const saDyoUuid = document.getElementById('sa-otto')?.getAttribute('data-uuid') || document.getElementById('searchatlas')?.getAttribute('data-uuid') || document.getElementById('sa-dynamic-optimization')?.getAttribute('data-uuid');
+  consolePrint(`UUID: ${saDyoUuid}`);
+  try {
+    // In sandboxed contexts, SPA navigation (pushState/popstate) happens on
+    // the top window — the sandbox never sees those events. We attach
+    // listeners to the correct window so route changes are detected.
+    const navWindow = getNavigationWindow();
+    if (sandboxed && navWindow !== window) {
+      consolePrint(`Attaching navigation listeners to top window`);
+    }
+
+    if (saDyoLegacyMode) {
+      const saDyoPushState = navWindow.history.pushState;
+      navWindow.history.pushState = function() {
+        // eslint-disable-next-line prefer-rest-params
+        saDyoPushState.apply(navWindow.history, arguments);
+        navWindow.dispatchEvent(new Event('locationchange'));
+      };
+      navWindow.onpopstate = function() {
+        navWindow.dispatchEvent(new Event('locationchange'));
+      };
+      navWindow.addEventListener('locationchange', async () => {
+        cleanupTargetedObservers();
+        removeDynamicOptimizationContent();
+        clearInterval(intervalID);
+        const saDyoPageData = await fetchData(getRealPageUrl(), saDyoUuid);
+        if (saDyoPageData) {
+        // Post crawl logs for bots (no need to add duplicate load listener)
+          postPageCrawlLogs(getRealFullUrl(), saDyoUuid, null);
+
+          intervalFunctionToRendermetaData(saDyoPageData);
+          setTimeout(() => {
+            clearInterval(intervalID);
+          }, 30000);
+        }
+      });
+    } else {
+      let lastHandledPageUrl = getRealPageUrl();
+      let saDyoRouteCoalesceTimer = null;
+
+      const installUrlPoll = () => {
+        // singleton: overlapping route handlers must not stack intervals —
+        // clear any surviving poll before arming a fresh one
+        if (saDyoUrlPollId !== null) {
+          clearInterval(saDyoUrlPollId);
+          saDyoTimers.delete(saDyoUrlPollId);
+        }
+        // compare against the last HANDLED page, never a baseline taken when the
+        // poll was armed: re-arming after a navigation we missed would otherwise
+        // adopt the unhandled URL as "known" and never report it
+        saDyoUrlPollId = saDyoScheduleInterval(() => {
+          if (getRealPageUrl() !== lastHandledPageUrl) notifyDyoRouteChange();
+        }, 250);
+      };
+
+      const handleDyoRouteChange = async () => {
+        consolePrint(`Route change handling (generation ${saDyoRouteGeneration})`);
+        if (saDyoLegacyMode) {
+          // payload-flipped legacy: run the exact legacy locationchange body —
+          // the detection hooks are a harmless superset, but the apply
+          // pipeline, cleanup and refetch must be the legacy ones
+          removeDynamicOptimizationContent();
+          clearInterval(intervalID);
+          const legacyData = await fetchData(getRealPageUrl(), saDyoUuid);
+          if (legacyData) {
+            postPageCrawlLogs(getRealFullUrl(), saDyoUuid, null);
+            intervalFunctionToRendermetaData(legacyData);
+            setTimeout(() => {
+              clearInterval(intervalID);
+            }, 30000);
+          }
+          return;
+        }
+        // notifyDyoRouteChange already invalidated the generation and cleared
+        // pageData synchronously; here we do the bounded cleanup + refetch
+        saDyoClearTimers();
+        // the poll is the only detector for a router that captured pushState
+        // before we wrapped it — keep it watching while the fetch is in flight
+        installUrlPoll();
+        if (saDyoActiveQuietObserver) {
+          saDyoActiveQuietObserver.disconnect();
+          saDyoActiveQuietObserver = null;
+        }
+        if (saDyoCurrentFetchAbort) saDyoCurrentFetchAbort.abort();
+        // rate-limit BEFORE tearing anything down: a throttled flap keeps the
+        // current content and retries once the window frees a slot; the retry is
+        // generation-stamped, so a newer navigation supersedes it
+        const bumpRetryInMs = dyoTakeBump();
+        if (bumpRetryInMs) {
+          installUrlPoll();
+          saDyoSchedule(handleDyoRouteChange, bumpRetryInMs);
+          return;
+        }
+        if (!saDyoLegacyMode) {
+          dyoResetRouteLedgers();
+          window.otto_js_pageData = null;
+          // before the refetch, so a failed or empty response leaves the framework's values
+          dyoRestoreInPlaceEdits();
+        } else {
+          window.otto_js_pageData = null;
+        }
+        removeDynamicOptimizationContent();
+        const saDyoPageData = await fetchData(getRealPageUrl(), saDyoUuid, true);
+        if (saDyoPageData) {
+          postPageCrawlLogs(getRealFullUrl(), saDyoUuid, null);
+        }
+        // re-arm the URL poll: it is stamped with the CURRENT generation, so it
+        // survives until the next bump — without this it dies at the first
+        // route change and hook-less navigations stop being detected
+        installUrlPoll();
+      };
+
+      const notifyDyoRouteChange = () => {
+        // same-URL events (replaceState UTM scrubbers, hash/anchor navigation)
+        // must not burn route bump budget or flicker content away
+        const currentPageUrl = getRealPageUrl();
+        if (currentPageUrl === lastHandledPageUrl) return;
+        lastHandledPageUrl = currentPageUrl;
+        // invalidate SYNCHRONOUSLY, before the 200ms coalescing window: during
+        // that window the observer path must not be able to apply route N's
+        // data onto route N+1's DOM, and route N's request must not remain live
+        saDyoRouteGeneration += 1;
+        window.otto_js_pageData = null;
+        if (saDyoCurrentFetchAbort) saDyoCurrentFetchAbort.abort();
+        if (saDyoRouteCoalesceTimer) return;
+        saDyoRouteCoalesceTimer = setTimeout(() => {
+          saDyoRouteCoalesceTimer = null;
+          handleDyoRouteChange();
+        }, 200);
+        saDyoRouteCoalesceCancel = () => clearTimeout(saDyoRouteCoalesceTimer);
+      };
+
+      // Every hook installs in isolation — one failure (e.g. cross-origin top)
+      // must never take the rest down. The wrap guard prevents double-wrapping
+      // on repeated installs; popstate uses addEventListener so the site's own
+      // handler survives.
+      try {
+        const originalPushState = navWindow.history.pushState;
+        if (!originalPushState.__saDyoWrapped) {
+          const wrappedPushState = function() {
+            // eslint-disable-next-line prefer-rest-params
+            const result = originalPushState.apply(navWindow.history, arguments);
+            notifyDyoRouteChange();
+            return result;
+          };
+          wrappedPushState.__saDyoWrapped = true;
+          navWindow.history.pushState = wrappedPushState;
+        }
+      } catch (hookError) {
+        consolePrint(`pushState hook issue: ${hookError}`);
+      }
+      try {
+        const originalReplaceState = navWindow.history.replaceState;
+        if (!originalReplaceState.__saDyoWrapped) {
+          const wrappedReplaceState = function() {
+            // eslint-disable-next-line prefer-rest-params
+            const result = originalReplaceState.apply(navWindow.history, arguments);
+            notifyDyoRouteChange();
+            return result;
+          };
+          wrappedReplaceState.__saDyoWrapped = true;
+          navWindow.history.replaceState = wrappedReplaceState;
+        }
+      } catch (hookError) {
+        consolePrint(`replaceState hook issue: ${hookError}`);
+      }
+      try {
+        navWindow.addEventListener('popstate', notifyDyoRouteChange);
+      } catch (hookError) {
+        consolePrint(`popstate hook issue: ${hookError}`);
+      }
+      try {
+        if (navWindow.navigation?.addEventListener) {
+          // `navigate` fires before the URL commits (notify would see the old
+          // page and return); these fire after it
+          navWindow.navigation.addEventListener('currententrychange', notifyDyoRouteChange);
+          navWindow.navigation.addEventListener('navigatesuccess', notifyDyoRouteChange);
+        }
+      } catch (hookError) {
+        consolePrint(`navigation api hook issue: ${hookError}`);
+      }
+      try {
+        installUrlPoll();
+      } catch (hookError) {
+        consolePrint(`url poll issue: ${hookError}`);
+      }
+    }
+  } catch (error) {
+    consolePrint(`Routing issue: ${error}`);
+  }
+
+  // Only add load listener once
+  if (!loadListenerAdded) {
+    loadListenerAdded = true;
+    window.addEventListener('load', () => {
+      postPageCrawlLogs(getRealFullUrl(), saDyoUuid, null);
+    });
+  }
+
+  // A prior pixel instance or an integration may have left stale global page
+  // data; the observer path must not be able to apply it while the initial
+  // readiness gate is pending.
+  if (!saDyoLegacyMode) window.otto_js_pageData = null;
+  const saDyoPageData = await fetchData(getRealPageUrl(), saDyoUuid);
+  if (saDyoPageData) {
+    intervalFunctionToRendermetaData(saDyoPageData);
+    setTimeout(() => {
+      clearInterval(intervalID);
+    }, 30000);
+
+    window.otto_js_installed = true;
+    window.otto_js_uuid = saDyoUuid;
+  }
+  consolePrint('Script ended');
+};
+
+// ========== EXPOSE FUNCTIONS TO WINDOW (For testing and external use) ==========
+window.detectSPAFramework = detectSPAFramework;
+window.removeDynamicOptimizationContent = removeDynamicOptimizationContent;
+window.applyPageData = applyPageData;
+window.initializeScript = initializeScript;
+
+// ========== EXECUTION ==========
+// The double-init guard lives at the top of the IIFE; execution starts here.
+consolePrint('[SA Dynamic Optimization] Initializing script...');
+initializeScript();
+
+// Export cleanup and reconnect functions globally
+window.cleanupTargetedObservers = cleanupTargetedObservers;
+window.reconnectDOMObserver = reconnectDOMObserver;
+
+
+let mutationDebounceTimeout = null;
+const MUTATION_DEBOUNCE_DELAY = 2000; // ms
+
+/**
+ * Checks if the current DOM state matches our applied changes
+ * @param {Object} saDyoPageData - The page data with expected values
+ * @return {boolean} true if DOM matches our changes, false otherwise
+ */
+const doesDOMMatchOurChanges = saDyoPageData => {
+  if (!saDyoPageData || typeof saDyoPageData !== 'object') {
+    return true; // No data to check against - assume OK (fail-safe)
+  }
+
+  try {
+    // Check header replacements (meta tags and title)
+    if (Array.isArray(saDyoPageData.header_replacements)) {
+      for (const metaData of saDyoPageData.header_replacements) {
+        if (!metaData || typeof metaData !== 'object') continue;
+
+        const {type, name, property, recommended_value: recommendedValue} = metaData;
+
+        if (type === 'title') {
+          const titleElements = saDyoLegacyMode ? Array.from(document.querySelectorAll('title')) : dyoDocumentTitles();
+          if (!titleElements.length) {
+            // a framework that REMOVED our title must never read as "matching"
+            if (!saDyoLegacyMode) {
+              consolePrint('Title mismatch: element missing');
+              return false;
+            }
+          } else if (!saDyoLegacyMode) {
+            // every instance carries the OTTO value — verify them all, not just
+            // the first (apply writes all instances); compare what apply wrote
+            const titleText = dyoDecodeEntities(recommendedValue);
+            for (const titleElement of titleElements) {
+              if (titleElement.textContent !== titleText) {
+                consolePrint(`Title mismatch: expected "${titleText}", found "${titleElement.textContent}"`);
+                dyoMarkReverted(titleElement, dyoSlotKey('title', 'title', 0));
+                return false;
+              }
+            }
+          } else if (titleElements[0].textContent !== recommendedValue) {
+            consolePrint(`Title mismatch: expected "${recommendedValue}", found "${titleElements[0].textContent}"`);
+            return false;
+          }
+        } else if (saDyoLegacyMode ? type !== 'link' : (!type || type === 'meta') && (name || property)?.trim()) {
+          // new pipeline verifies only what replaceMetaData writes: a schema
+          // `script` entry or a key-less meta can never match and would
+          // otherwise re-apply on every check until the breaker locks the route
+          const metaSelector = `meta[name="${(name || property)?.trim()}"], meta[property="${(name || property)?.trim()}"]`;
+          const metaElements = Array.from(document.querySelectorAll(metaSelector));
+          if (!metaElements.length) {
+            if (!saDyoLegacyMode) {
+              consolePrint('Meta mismatch: element missing');
+              return false;
+            }
+          } else if (!saDyoLegacyMode) {
+            for (const metaElement of metaElements) {
+              if (metaElement.getAttribute('content') !== recommendedValue) {
+                consolePrint(`Meta mismatch: expected "${recommendedValue}", found "${metaElement.getAttribute('content')}"`);
+                dyoMarkReverted(metaElement, dyoSlotKey('meta', (name || property)?.trim(), 0));
+                return false;
+              }
+            }
+          } else if (metaElements[0].getAttribute('content') !== recommendedValue) {
+            consolePrint(`Meta mismatch: expected "${recommendedValue}", found "${metaElements[0].getAttribute('content')}"`);
+            return false;
+          }
+        }
+      }
+    }
+
+    // Check canonical link
+    if (Array.isArray(saDyoPageData.header_replacements)) {
+      const canonicalLink = saDyoPageData.header_replacements.find(item => item?.type === 'link' && item?.rel === 'canonical');
+      if (canonicalLink) {
+        const canonicalElement = document.querySelector('link[rel="canonical"]');
+        const canonicalDiffers = saDyoLegacyMode ?
+          canonicalElement?.href !== canonicalLink.recommended_value :
+          !dyoHrefMatches(canonicalElement, canonicalLink.recommended_value);
+        if (canonicalElement && canonicalDiffers) {
+          consolePrint(`Canonical mismatch: expected "${canonicalLink.recommended_value}", found "${canonicalElement.href}"`);
+          return false;
+        }
+      }
+    }
+
+    // Check headings
+    if (saDyoPageData.body_substitutions && saDyoPageData.body_substitutions.headings) {
+      const normalizeText = text => (text || '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#0?39;|&#x27;/g, "'")
+        .replace(/[­​-‏‪-‮⁠﻿]/g, '')
+        .replace(/[‘’‚‛′]/g, "'")
+        .replace(/[“”„‟″]/g, '"')
+        .replace(/[‐‑‒–—−]/g, '-')
+        .replace(/ /g, ' ')
+        .replace(/…/g, '...')
+        .replace(/[：，．；]/g, char => ({'：': ':', '，': ',', '．': '.', '；': ';'}[char] || char))
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\s*([,:;.!?])\s*(?=\S)/g, (match, punctuation, offset, whole) => {
+          const before = whole[offset - 1] || '';
+          const after = whole[offset + match.length] || '';
+          if ((/\d/.test(before) && /\d/.test(after)) || after === punctuation) return match;
+          return `${punctuation} `;
+        })
+        .replace(/\s*([,:;.!?])\s*$/, '$1');
+
+      for (const headingItem of saDyoPageData.body_substitutions.headings) {
+        // New pipeline: a slot we edited must still hold the recommended text.
+        // Track the element through the ledger so a framework revert to a THIRD
+        // value (neither the old text nor ours) is caught, which the old
+        // current_value comparison alone can never see. Ledger-less (fresh
+        // page, legacy data) falls back to the historical old-value check.
+        let ledgerNeedsReapply = false;
+        if (!saDyoLegacyMode) {
+          const slotBase = dyoSlotBase('heading', `${headingItem.type}:${headingItem.current_value}`);
+          const recommendedText = normalizeText(headingItem.recommended_value);
+          saDyoElementLedger.forEach((state, element) => {
+            if (!state.slot || !state.slot.startsWith(slotBase)) return;
+            if (!element.isConnected) return;
+            if (normalizeText(element.textContent) !== recommendedText) {
+              consolePrint(`Heading needs update: ${headingItem.type} reverted from OTTO text`);
+              dyoMarkReverted(element, state.slot);
+              ledgerNeedsReapply = true;
+            }
+          });
+          if (ledgerNeedsReapply) return false;
+          // ledgerMatched does NOT skip the sibling scan: a framework may insert
+          // an UNTRACKED heading that still carries the old value — the scan
+          // below must keep catching it
+        }
+
+        const headingElements = document.querySelectorAll(headingItem.type);
+
+        for (const element of headingElements) {
+          const elementText = normalizeText(element.textContent);
+          const targetText = normalizeText(headingItem.current_value);
+
+          // If element has OLD value, it needs updating
+          if (elementText === targetText) {
+            consolePrint(`Heading needs update: ${headingItem.type} with text "${elementText}"`);
+            return false;
+          }
+        }
+      }
+    }
+
+    // Check links
+    if (saDyoPageData.body_substitutions && saDyoPageData.body_substitutions.links) {
+      const normalizeUrl = url => url?.replace(/\/$/, '');
+
+      for (const [oldUrl, newUrl] of Object.entries(saDyoPageData.body_substitutions.links)) {
+        try {
+          const pathname = new URL(oldUrl, getRealPageUrl()).pathname;
+          const links = document.querySelectorAll('a[href]');
+          let foundMismatch = false;
+
+          for (const link of links) {
+            const linkHref = link.href;
+            const linkHrefAttr = link.getAttribute('href');
+
+            // If this link matches the old URL, it should have been updated to newUrl
+            if (normalizeUrl(linkHref) === normalizeUrl(oldUrl) || normalizeUrl(linkHrefAttr) === normalizeUrl(oldUrl) || linkHrefAttr === pathname) {
+              if (normalizeUrl(linkHref) !== normalizeUrl(newUrl) && normalizeUrl(linkHrefAttr) !== normalizeUrl(newUrl)) {
+                consolePrint(`Link mismatch: expected "${newUrl}", found "${linkHref}"`);
+                foundMismatch = true;
+                break;
+              }
+            }
+          }
+
+          if (foundMismatch) {
+            return false;
+          }
+        } catch (e) {
+          consolePrint(`Error checking link: ${oldUrl}`);
+        }
+      }
+    }
+
+    // Check image alt texts
+    if (saDyoPageData.body_substitutions && saDyoPageData.body_substitutions.images) {
+      const images = document.querySelectorAll('img');
+
+      for (const [imageUrl, expectedAltText] of Object.entries(saDyoPageData.body_substitutions.images)) {
+        let foundMismatch = false;
+
+        for (const img of images) {
+          // Check if this image matches the URL
+          let matchesUrl = false;
+          for (const attr of Array.from(img.attributes)) {
+            if (attr.value === imageUrl ||
+                attr.value?.includes(getBaseImageUrl(imageUrl))) {
+              matchesUrl = true;
+              break;
+            }
+          }
+
+          if (matchesUrl && img.alt !== expectedAltText) {
+            consolePrint(`Image alt mismatch: expected "${expectedAltText}", found "${img.alt}"`);
+            foundMismatch = true;
+            break;
+          }
+        }
+
+        if (foundMismatch) {
+          return false;
+        }
+      }
+    }
+
+    // Check if our inserted HTML elements are present (header, body top/bottom, footer)
+    // We check for elements with data-otto-pixel attribute or diagnostic comments
+    if (saDyoPageData.header_html_insertion) {
+      let hasHeaderInsertion;
+      if (!saDyoLegacyMode) {
+        // new pipeline: present only while every node we inserted is still
+        // connected. A partly stripped block fails here; the re-apply removes
+        // our survivors by reference and lays one fresh copy.
+        hasHeaderInsertion = dyoHeadBlockIntact();
+      } else {
+        hasHeaderInsertion = document.head.innerHTML.includes(saDyoPageData.header_html_insertion) ||
+          document.querySelector('[data-otto-pixel="dynamic-seo"]') ||
+          (saDyoDiagnosticsExist && document.head.innerHTML.includes('Dynamic Optimization Header Integration'));
+      }
+      if (!hasHeaderInsertion) {
+        consolePrint('Header HTML insertion not found');
+        return false;
+      }
+    }
+
+    if (!saDyoLegacyMode) {
+      // New pipeline: verify by exact token-scoped marker lookups. innerHTML
+      // serialization was a per-scan multi-MB cost on churny pages, and raw
+      // payload-text matching accepted foreign content.
+      if (saDyoPageData.body_top_html_insertion &&
+        !document.querySelector(`[data-otto-pixel="dyo-body-top"][data-otto-token="${saDyoInstallToken}"]`)) {
+        consolePrint('Body top HTML insertion not found');
+        return false;
+      }
+      if (saDyoPageData.body_bottom_html_insertion &&
+        !document.querySelector(`[data-otto-pixel="dyo-body-bottom"][data-otto-token="${saDyoInstallToken}"]`)) {
+        consolePrint('Body bottom HTML insertion not found');
+        return false;
+      }
+      if (saDyoPageData.footer_html_insertion) {
+        const footer = document.querySelector('footer');
+        if (!footer || !footer.querySelector(`[data-otto-pixel="dyo-footer"][data-otto-token="${saDyoInstallToken}"]`)) {
+          consolePrint('Footer HTML insertion not found');
+          return false;
+        }
+      }
+    } else {
+      if (saDyoPageData.body_top_html_insertion) {
+        const hasBodyTopInsertion = document.body.innerHTML.includes(saDyoPageData.body_top_html_insertion) ||
+          (saDyoDiagnosticsExist && document.body.innerHTML.includes('Dynamic Optimization Body Top Integration'));
+        if (!hasBodyTopInsertion) {
+          consolePrint('Body top HTML insertion not found');
+          return false;
+        }
+      }
+
+      if (saDyoPageData.body_bottom_html_insertion) {
+        const hasBodyBottomInsertion = document.body.innerHTML.includes(saDyoPageData.body_bottom_html_insertion) ||
+          (saDyoDiagnosticsExist && document.body.innerHTML.includes('Dynamic Optimization Body Bottom Integration'));
+        if (!hasBodyBottomInsertion) {
+          consolePrint('Body bottom HTML insertion not found');
+          return false;
+        }
+      }
+
+      if (saDyoPageData.footer_html_insertion) {
+        const footer = document.querySelector('footer');
+        const hasFooterInsertion = footer && (
+          footer.innerHTML.includes(saDyoPageData.footer_html_insertion) ||
+          footer.querySelector('[data-otto-pixel="dynamic-seo"]') ||
+          (saDyoDiagnosticsExist && footer.innerHTML.includes('Dynamic Optimization Footer Integration'))
+        );
+        if (!hasFooterInsertion) {
+          consolePrint('Footer HTML insertion not found');
+          return false;
+        }
+      }
+    }
+
+    // All checks passed - DOM matches our changes
+    consolePrint('DOM matches our applied changes - skipping re-application');
+    return true;
+  } catch (error) {
+    consolePrint(`Error checking DOM state: ${error}`);
+    return true; // On error, assume OK to prevent loops (fail-safe)
+  }
+};
+
+const handleDOMChanges = () => {
+  // Prevent infinite loops from our own DOM changes
+  if (isApplyingPageData) {
+    return;
+  }
+
+  if (!saDyoLegacyMode) {
+    // New pipeline: min inter-scan interval bounds CPU on churny pages; the
+    // match-check makes our own writes a no-op; rAF batches the reapply; the
+    // breaker is the final backstop.
+    const now = Date.now();
+    if (now - saDyoLastScanAt < SA_DYO_SCAN_MIN_INTERVAL_MS) {
+      // defer, never drop: a revert landing inside the throttle window (a head
+      // manager writing a frame after the body commit) gets one trailing scan
+      if (saDyoTrailingScanDueAt <= now) {
+        const delay = Math.max(saDyoLastScanAt + SA_DYO_SCAN_MIN_INTERVAL_MS - now, 1);
+        saDyoTrailingScanDueAt = now + delay;
+        saDyoSchedule(handleDOMChanges, delay);
+      }
+      return;
+    }
+    saDyoLastScanAt = now;
+    const pageData = window.otto_js_pageData;
+    if (!pageData) return;
+    // breaker first: once it is open a full DOM scan can change nothing
+    if (dyoBreakerOpen()) return;
+    if (doesDOMMatchOurChanges(pageData)) return;
+    consolePrint('DOM changes detected - re-applying on next animation frame');
+    const scheduleFrame = window.requestAnimationFrame || (callback => setTimeout(callback, 0));
+    scheduleFrame(() => {
+      if (isApplyingPageData || dyoBreakerOpen()) return;
+      if (!window.otto_js_pageData) return;
+      if (!doesDOMMatchOurChanges(window.otto_js_pageData)) {
+        applyPageData(window.otto_js_pageData);
+      }
+    });
+    return;
+  }
+
+  // Clear any existing debounce timeout
+  if (mutationDebounceTimeout) {
+    clearTimeout(mutationDebounceTimeout);
+    mutationDebounceTimeout = null;
+  }
+
+  // Debounce - wait for SPA to finish rendering
+  mutationDebounceTimeout = setTimeout(() => {
+    // Double-check flag after debounce (SPA might have triggered applyPageData)
+    if (isApplyingPageData) {
+      consolePrint('Debounce callback skipped - applyPageData in progress');
+      return;
+    }
+
+    const pageData = window.otto_js_pageData;
+    if (!pageData) {
+      consolePrint('No page data available');
+      return;
+    }
+
+    // Only re-apply if our changes are actually missing
+    if (!doesDOMMatchOurChanges(pageData)) {
+      consolePrint('DOM changes detected - waiting for stability before re-applying');
+      waitForPageReady(() => {
+        consolePrint('Page stable - re-applying optimizations');
+        applyPageData(pageData);
+      });
+    }
+  }, MUTATION_DEBOUNCE_DELAY);
+};
+
+// Create MutationObserver with filtering
+const domObserver = new MutationObserver(mutations => {
+  // Early exit if applying changes (prevents any processing)
+  if (isApplyingPageData) {
+    return;
+  }
+
+  // Filter out mutations from our own elements
+  const relevantMutations = mutations.filter(mutation => {
+    const target = mutation.target;
+
+    // Skip if target is null/undefined
+    if (!target) return false;
+
+    // Skip mutations on elements we control
+    if (target.hasAttribute) {
+      if (target.hasAttribute('data-otto-pixel')) return false;
+    }
+
+    // Skip if inside an element we added
+    if (target.closest && target.closest('[data-otto-pixel]')) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // Only handle DOM changes if there are relevant mutations
+  if (relevantMutations.length > 0) {
+    handleDOMChanges();
+  }
+});
+
+// Start observing after delay to let initial render complete
+setTimeout(() => {
+  // Observe body for content changes
+  if (document.body) {
+    domObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['href', 'alt', 'src'],
+    });
+    consolePrint('MutationObserver started on body');
+  }
+
+  // Observe head for meta tag changes
+  if (document.head) {
+    domObserver.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['content', 'href'],
+    });
+    consolePrint('MutationObserver started on head');
+  }
+}, saDyoLegacyMode ? 200 : 0); // new pipeline observes immediately — hydration must not start blind
+
+// Cleanup observer and every tracked timer on page unload
+window.addEventListener('beforeunload', () => {
+  if (mutationDebounceTimeout) {
+    clearTimeout(mutationDebounceTimeout);
+    mutationDebounceTimeout = null;
+  }
+  saDyoClearTimers();
+  if (saDyoRouteCoalesceCancel) saDyoRouteCoalesceCancel();
+  if (saDyoActiveQuietObserver) {
+    saDyoActiveQuietObserver.disconnect();
+    saDyoActiveQuietObserver = null;
+  }
+  domObserver.disconnect();
+  consolePrint('MutationObserver disconnected');
+});
+})();

@@ -1,0 +1,997 @@
+(this["webpackJsonpsmart-clock"]=this["webpackJsonpsmart-clock"]||[]).push([[0],{105:function(e,t,l){"use strict";l.d(t,"b",function(){return i}),l.d(t,"a",function(){return a});var n=l(8);const r=n.css`
+  letter-spacing: 0em;
+  font-family: "Helvetica Now Text", "Helvetica Neue", "Arial Nova", Helvetica, Arial, sans-serif;
+
+  &:lang(ar),
+  &:lang(fa),
+  &:lang(he) {
+    font-family: Arial, sans-serif;
+    font-style: normal !important;
+    letter-spacing: normal !important;
+  }
+
+  &:lang(hi) {
+    font-family: Kokila, "Nirmala UI", "Kohinoor Devanagari", sans-serif;
+    font-style: normal !important;
+    font-weight: normal !important;
+    letter-spacing: 0 !important;
+  }
+
+  &:lang(ja) {
+    font-family: "ＭＳ Ｐゴシック", "MS P Gothic", HiraKakuProN, "HiraKakuProN-W3", "Hiragino Kaku Gothic ProN W3", sans-serif;
+    font-style: normal !important;
+  }
+
+  &:lang(ko) {
+    font-family: "Malgun Gothic", Dotum, AppleSDGothicNeo-Medium, "Apple SD Gothic Neo Medium", sans-serif;
+    font-style: normal !important;
+  }
+
+  &:lang(th) {
+    font-family: Thonburi, Arial, Helvetica, sans-serif;
+  }
+
+  &:lang(vi) {
+    font-family: Arial, sans-serif;
+  }
+
+  &[data-lang="hans"],
+  &:lang(hans) {
+    font-family: "MHei PRC", sans-serif;
+    font-style: normal !important;
+  }
+
+  &[data-lang="hant"],
+  &:lang(hant) {
+    font-family: "MHei HK", sans-serif;
+    font-style: normal !important;
+  }
+`,s=(n.css`
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-smoothing: antialiased;
+  letter-spacing: 0.05em;
+  font-family: "RolexFont";
+
+  &:lang(ar) {
+    font-family: "Courier New", monospace;
+    font-weight: lighter;
+    font-style: normal !important;
+    letter-spacing: normal !important;
+  }
+
+  &:lang(el) {
+    font-family: Helvetica, Arial, sans-serif;
+  }
+
+  &:lang(fa) {
+    font-family: Tahoma, "Geeza Pro", monospace;
+    font-weight: lighter;
+    letter-spacing: normal !important;
+  }
+
+  &:lang(he) {
+    font-family: Arial, sans-serif;
+    letter-spacing: normal !important;
+  }
+
+  &:lang(hi) {
+    font-family: Kokila, "Nirmala UI", "Kohinoor Devanagari", sans-serif;
+    font-weight: bold;
+    font-style: normal !important;
+    letter-spacing: 0 !important;
+  }
+
+  &:lang(ja) {
+    font-family: "ＭＳ Ｐゴシック", "MS P Gothic", HiraKakuProN, "HiraKakuProN-W3", "Hiragino Kaku Gothic ProN W3", "Helvetica", sans-serif;
+    font-weight: lighter;
+    font-style: normal !important;
+  }
+
+  &:lang(ko) {
+    font-family: "Malgun Gothic", Dotum, AppleSDGothicNeo-Medium, "Apple SD Gothic Neo Medium", "Helvetica", sans-serif;
+    font-weight: lighter;
+    font-style: normal !important;
+  }
+
+  &:lang(th) {
+    font-family: "Engravers Gothic W10 Regular", "Engravers Gothic W02 Regular", "Sukhumvit Set", CordiaUPC, "Helvetica", sans-serif;
+    font-weight: lighter;
+    font-style: normal !important;
+  }
+
+  &:lang(vi) {
+    font-family: Verdana, sans-serif;
+    font-weight: lighter;
+  }
+
+  &:lang(hans) {
+    font-family: "MHei PRC", sans-serif;
+    font-weight: lighter;
+    font-style: normal !important;
+  }
+
+  &:lang(hant) {
+    font-family: "MHei HK", sans-serif;
+    font-weight: lighter;
+    font-style: normal !important;
+  }
+`,"https://static.rolex.com"),i=`\n@font-face {\n  font-family: "Helvetica Now Text";\n  src: url("${s}/Fonts/Rolex/HelveticaNow/8d8e92a7-bfd4-4de7-bc65-45be2306bf81.woff2")\n      format("woff2"),\n    url("${s}/Fonts/Rolex/HelveticaNow/858c1d6a-cfc6-4367-91da-cd8209dcdc6e.woff")\n      format("woff");\n  font-weight: 300;\n  font-style: normal;\n  font-display: swap;\n}\n\n/* Helvetica Now Light Italic */\n@font-face {\n  font-family: "Helvetica Now Text";\n  src: url("${s}/Fonts/Rolex/HelveticaNow/74164382-f210-4a60-95bc-999091a2ed5c.woff2")\n      format("woff2"),\n    url("${s}/Fonts/Rolex/HelveticaNow/1204057f-8fdd-4c47-98f8-6eadb6bfe197.woff")\n      format("woff");\n  font-weight: 300;\n  font-style: italic;\n  font-display: swap;\n}\n\n/* Helvetica Now Regular */\n@font-face {\n  font-family: "Helvetica Now Text";\n  src: url("${s}/Fonts/Rolex/HelveticaNow/aa38329d-5165-4fb4-82c8-fa97778b7cbd.woff2")\n      format("woff2"),\n    url("${s}/Fonts/Rolex/HelveticaNow/7a5a445e-de3f-4690-9002-552575769c45.woff")\n      format("woff");\n  font-weight: 400;\n  font-style: normal;\n  font-display: swap;\n}\n\n/* Helvetica Now Regular Italic */\n@font-face {\n  font-family: "Helvetica Now Text";\n  src: url("${s}/Fonts/Rolex/HelveticaNow/bd4b5949-893c-4f87-843f-a84867b2b03a.woff2")\n      format("woff2"),\n    url("${s}/Fonts/Rolex/HelveticaNow/362618f8-b6bb-4cfa-aaea-8bc0115c0347.woff")\n      format("woff");\n  font-weight: 400;\n  font-style: italic;\n  font-display: block;\n}\n\n/* Helvetica Now Bold */\n@font-face {\n  font-family: "Helvetica Now Text";\n  src: url("${s}/Fonts/Rolex/HelveticaNow/10d97c98-c7f0-4958-b294-92319d027783.woff2")\n      format("woff2"),\n    url("${s}/Fonts/Rolex/HelveticaNow/e4caf272-7860-4dd4-9768-8ecc229ce7c3.woff")\n      format("woff");\n  font-weight: 700;\n  font-style: normal;\n  font-display: swap;\n}\n\n/* RolexFont small version (refers to number of characters in font) */\n/* Languages supported: Bosnian, Czech, Estonian, Indonesian, Irish, Lithuanian, Slovak, Slovenian, Swahili, Zulu */\n\n/* RolexFont S Light */\n@font-face {\n  font-family: "RolexFont-S";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Light-WebS.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Light-WebS.woff")\n      format("woff");\n  font-weight: 300;\n  font-style: normal;\n  font-display: block;\n}\n\n/* RolexFont S Light Italic */\n@font-face {\n  font-family: "RolexFont-S";\n  src: url("${s}/Fonts/Rolex/RolexFont/2.1/RolexFont-LightItalic-WebS.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-LightItalic-WebS.woff")\n      format("woff");\n  font-weight: 300;\n  font-style: italic;\n  font-display: swap;\n}\n\n/* RolexFont S Regular */\n@font-face {\n  font-family: "RolexFont-S";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Regular-WebS.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Regular-WebS.woff")\n      format("woff");\n  font-weight: 400;\n  font-style: normal;\n  font-display: block;\n}\n\n/* RolexFont S Regular Italic */\n@font-face {\n  font-family: "RolexFont-S";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Italic-WebS.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Italic-WebS.woff")\n      format("woff");\n  font-weight: 400;\n  font-style: italic;\n  font-display: swap;\n}\n\n/* RolexFont S Bold */\n@font-face {\n  font-family: "RolexFont-S";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Bold-WebS.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Bold-WebS.woff")\n      format("woff");\n  font-weight: 700;\n  font-style: normal;\n  font-display: swap;\n}\n\n/* RolexFont S Bold Italic */\n@font-face {\n  font-family: "RolexFont-S";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-BoldItalic-WebS.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-BoldItalic-WebS.woff")\n      format("woff");\n  font-weight: 700;\n  font-style: italic;\n  font-display: swap;\n}\n\n/* RolexFont extra large version (refers to number of characters in font) */\n/* Languages supported: Afrikaans, Albanian, Arabic, Azerbaijani, Basque, Belarusian, Bosnian, Bulgarian, Catalan, Croatian, Czech, Danish, Dutch, English, Estonian, Faroese, Filipino, Finnish, French, Galician, German, Hungarian, Icelandic, Indonesian, Irish, Italian, Kazakh, Latvian, Lithuanian, Macedonian, Malay, Mongolian, Norwegian Bokm\xe5l, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swahili, Swedish, Turkish, Urdu, Welsh, Zulu */\n\n/* RolexFont XL Light */\n@font-face {\n  font-family: "RolexFont-XL";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Light-WebXL.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Light-WebXL.woff")\n      format("woff");\n  font-weight: 300;\n  font-style: normal;\n  font-display: swap;\n}\n\n/* RolexFont XL Light Italic */\n@font-face {\n  font-family: "RolexFont-XL";\n  src: url("${s}/Fonts/Rolex/RolexFont/2.1/RolexFont-LightItalic-WebXL.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-LightItalic-WebXL.woff")\n      format("woff");\n  font-weight: 300;\n  font-style: italic;\n  font-display: swap;\n}\n\n/* RolexFont XL Regular */\n@font-face {\n  font-family: "RolexFont-XL";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Regular-WebXL.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Regular-WebXL.woff")\n      format("woff");\n  font-weight: 400;\n  font-style: normal;\n  font-display: swap;\n}\n\n/* RolexFont XL Regular Italic */\n@font-face {\n  font-family: "RolexFont-XL";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Italic-WebXL.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Italic-WebXL.woff")\n      format("woff");\n  font-weight: 400;\n  font-style: italic;\n  font-display: swap;\n}\n\n/* RolexFont XL Bold */\n@font-face {\n  font-family: "RolexFont-XL";\n  src: url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Bold-WebXL.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-Bold-WebXL.woff")\n      format("woff");\n  font-weight: 700;\n  font-style: normal;\n  font-display: swap;\n}\n\n/* RolexFont XL Bold Italic */\n@font-face {\n  font-family: "RolexFont-XL";\n  src: url("${s}/Fonts/Rolex/RolexFont/2.1/RolexFont-BoldItalic-WebXL.woff2")\n      format("woff2"),\n    url("${e=>{let{staticUrl:t=s}=e;return t}}/Fonts/Rolex/RolexFont/2.1/RolexFont-BoldItalic-WebXL.woff")\n      format("woff");\n  font-weight: 700;\n  font-style: italic;\n  font-display: swap;\n}\n`,a=r},108:function(e,t,l){"use strict";l.d(t,"a",function(){return a});var n=l(32),r=l(66),s=l(185),i=Object(r.a)("instance");class a extends s.a{constructor(e){let{apikey:t}=e;if(Object(n.a)(a,i)[i])return Object(n.a)(a,i)[i];super({apikey:t}),this.log=function(){for(var e=arguments.length,t=new Array(e),l=0;l<e;l++)t[l]=arguments[l]},this.handshake()}get parent(){return!1}}Object.defineProperty(a,i,{writable:!0,value:void 0})},131:function(e,t,l){"use strict";l.d(t,"a",function(){return n}),l.d(t,"b",function(){return r});const n=14,r=.3125},173:function(e,t,l){"use strict";t.a=e=>{e&&e instanceof Function&&l.e(3).then(l.bind(null,266)).then(t=>{let{getCLS:l,getFID:n,getFCP:r,getLCP:s,getTTFB:i}=t;l(e),n(e),r(e),s(e),i(e)})}},175:function(e,t,l){"use strict";l.d(t,"a",function(){return i});var n=l(3),r=l(0);const s=Object(n.createContext)();function i(e){let{children:t,cmpid:l}=e;return Object(r.jsx)(s.Provider,{value:{cmpid:l},children:t})}},176:function(e,t,l){"use strict";var n=l(8),r=l(177),s=l(105);l(21);t.a=n.createGlobalStyle`
+  ${r.normalize}
+  
+  html {
+    font-size: calc(var(--root-px) + var(--root-vw));
+    line-height: 1;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    ${s.a};
+  }
+
+  ul, ol {
+    list-style-type: none;
+  }
+
+  body, h1, h2, h3, h4, h5, h6, p, ul, ol, li {
+    margin: 0;
+    padding:0;
+  }
+
+  a { color: inherit }
+
+  code {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+  }
+ 
+`},180:function(e,t,l){"use strict";(function(e){l.d(t,"a",function(){return R});var n,r,s,i,a,o,c,x,h,w,f,p,d,b,j=l(3),u=l(41),m=l(98),k=l(53),g=l(131),O=l(0);const v=Object(j.createContext)({});const y=0,z="(max-width: 414px)",H="(max-width: 767px)",X="(max-width: 1023px)",S="(max-width: 1919px)",C="(max-aspect-ratio: 1/1)",P={hoverable:null===(n=e)||void 0===n||null===(r=n.matchMedia)||void 0===r?void 0:r.call(n,"(hover: hover)"),orientation:null===(s=e)||void 0===s||null===(i=s.matchMedia)||void 0===i?void 0:i.call(s,C),pointerQuality:null===(a=e)||void 0===a||null===(o=a.matchMedia)||void 0===o?void 0:o.call(a,"(pointer: fine)"),xs:null===(c=e)||void 0===c||null===(x=c.matchMedia)||void 0===x?void 0:x.call(c,z),s:null===(h=e)||void 0===h||null===(w=h.matchMedia)||void 0===w?void 0:w.call(h,H),m:null===(f=e)||void 0===f||null===(p=f.matchMedia)||void 0===p?void 0:p.call(f,X),l:null===(d=e)||void 0===d||null===(b=d.matchMedia)||void 0===b?void 0:b.call(d,S)};function R(t){var l,n,r,s,i,a,o,c,x,h,w,f,p,d,b,z,H,X;let{children:S}=t;const C=Object(u.a)(g.a),R=Object(u.a)(g.b),N=Object(u.a)(null!==(l=+(null===(n=P.hoverable)||void 0===n?void 0:n.matches))&&void 0!==l?l:0),E=Object(u.a)(null!==(r=+(null===(s=P.orientation)||void 0===s?void 0:s.matches))&&void 0!==r?r:0),F=Object(u.a)(null!==(i=+(null===(a=P.pointerQuality)||void 0===a?void 0:a.matches))&&void 0!==i?i:0),L=Object(m.a)([N,F],e=>e.reduce((e,t)=>t?e+1:e,0)),$=Object(u.a)(+(null===(o=P.xs)||void 0===o?void 0:o.matches)),T=Object(u.a)(+(null===(c=P.s)||void 0===c?void 0:c.matches)),I=Object(u.a)(+(null===(x=P.m)||void 0===x?void 0:x.matches)),A=Object(u.a)(+(null===(h=P.l)||void 0===h?void 0:h.matches)),_=Object(m.a)([$,T,I,A],e=>e.reduce((e,t,l)=>t?e+1:e,0)),D=Object(u.a)(null!==(w=null===(f=e)||void 0===f||null===(p=f.document)||void 0===p||null===(d=p.documentElement)||void 0===d?void 0:d.clientWidth)&&void 0!==w?w:null),M=Object(m.a)(D,e=>`${null!==e&&void 0!==e?e:"100vw"}`),B=Object(u.a)(null!==(b=null===(z=e)||void 0===z||null===(H=z.document)||void 0===H||null===(X=H.documentElement)||void 0===X?void 0:X.clientHeight)&&void 0!==b?b:null),U=Object(m.a)(B,e=>`${null!==e&&void 0!==e?e:"100vh"}`),G=Object(m.a)([C,R,D],e=>{let[t,l,n]=e;return t+n/100*l||20});return Object(j.useLayoutEffect)(()=>{var t,l,n,r,s,i,a,o,c,x,h,w,f,p,d,b;const j=()=>{D.set(Math.min(document.documentElement.clientWidth,e.innerWidth)),B.set(Math.min(document.documentElement.clientHeight,e.innerHeight))},u=e=>{let{matches:t}=e;return E.set(+t)},m=e=>{let{matches:t}=e;return N.set(+t)},k=e=>{let{matches:t}=e;return F.set(+t)},g=e=>{let{matches:t}=e;return $.set(+t)},O=e=>{let{matches:t}=e;return T.set(+t)},v=e=>{let{matches:t}=e;return I.set(+t)},y=e=>{let{matches:t}=e;return A.set(+t)};return null===(t=e)||void 0===t||null===(l=t.addEventListener)||void 0===l||l.call(t,"resize",j),null===(n=P.orientation)||void 0===n||null===(r=n.addEventListener)||void 0===r||r.call(n,"change",u),null===(s=P.hoverable)||void 0===s||null===(i=s.addEventListener)||void 0===i||i.call(s,"change",m),null===(a=P.pointerQuality)||void 0===a||null===(o=a.addEventListener)||void 0===o||o.call(a,"change",k),null===(c=P.xs)||void 0===c||null===(x=c.addEventListener)||void 0===x||x.call(c,"change",g),null===(h=P.s)||void 0===h||null===(w=h.addEventListener)||void 0===w||w.call(h,"change",O),null===(f=P.m)||void 0===f||null===(p=f.addEventListener)||void 0===p||p.call(f,"change",v),null===(d=P.l)||void 0===d||null===(b=d.addEventListener)||void 0===b||b.call(d,"change",y),()=>{var t,l,n,r,s,i,a,o,c,x,h,w,f,p,d,b;null===(t=e)||void 0===t||null===(l=t.removeEventListener)||void 0===l||l.call(t,"resize",j),null===(n=P.orientation)||void 0===n||null===(r=n.removeEventListener)||void 0===r||r.call(n,"change",u),null===(s=P.hoverable)||void 0===s||null===(i=s.removeEventListener)||void 0===i||i.call(s,"change",m),null===(a=P.pointerQuality)||void 0===a||null===(o=a.removeEventListener)||void 0===o||o.call(a,"change",k),null===(c=P.xs)||void 0===c||null===(x=c.removeEventListener)||void 0===x||x.call(c,"change",g),null===(h=P.s)||void 0===h||null===(w=h.removeEventListener)||void 0===w||w.call(h,"change",O),null===(f=P.m)||void 0===f||null===(p=f.removeEventListener)||void 0===p||p.call(f,"change",v),null===(d=P.l)||void 0===d||null===(b=d.removeEventListener)||void 0===b||b.call(d,"change",y)}}),Object(j.useLayoutEffect)(()=>C.onChange(e=>{var t,l,n,r;return null===(t=document)||void 0===t||null===(l=t.documentElement)||void 0===l||null===(n=l.style)||void 0===n||null===(r=n.setProperty)||void 0===r?void 0:r.call(n,"--root-px",e+"px")})),Object(j.useLayoutEffect)(()=>R.onChange(e=>{var t,l,n,r;return null===(t=document)||void 0===t||null===(l=t.documentElement)||void 0===l||null===(n=l.style)||void 0===n||null===(r=n.setProperty)||void 0===r?void 0:r.call(n,"--root-vw",e+"vw")})),Object(j.useLayoutEffect)(()=>U.onChange(e=>{var t,l,n,r;return null===(t=document)||void 0===t||null===(l=t.documentElement)||void 0===l||null===(n=l.style)||void 0===n||null===(r=n.setProperty)||void 0===r?void 0:r.call(n,"--vh100",e)})),Object(O.jsxs)(v.Provider,{value:{rootpx:C,rootvw:R,hoverable:N,orientation:E,pointerQuality:F,pointer:L,xs:$,s:T,m:I,l:A,xl:y,breakpoint:_,vw100:D,cssvw100:M,vh100:B,cssvh100:U,rem1:G},children:[Object(O.jsx)(k.a,{children:Object(O.jsx)("style",{type:"text/css",children:`\n          :root{ --root-px: ${C.get()}px; --root-vw:${R.get()}vw; --vh100: ${U.get()} }\n        `})}),S]})}}).call(this,l(44))},185:function(e,t,l){"use strict";(function(e){l.d(t,"a",function(){return h});var n=l(32),r=l(66),s=l(186),i=Object(r.a)("apikey"),a=Object(r.a)("debug"),o=Object(r.a)("log"),c=Object(r.a)("port"),x=Object(r.a)("standalone");class h extends s.a{constructor(e){let{apikey:t}=e;super(),Object.defineProperty(this,i,{writable:!0,value:void 0}),Object.defineProperty(this,a,{writable:!0,value:void 0}),Object.defineProperty(this,o,{writable:!0,value:void 0}),Object.defineProperty(this,c,{writable:!0,value:void 0}),Object.defineProperty(this,x,{writable:!0,value:void 0}),Object(n.a)(this,a)[a]=!0,Object(n.a)(this,i)[i]=t,this.handleMessage=this.handleMessage.bind(this)}get apikey(){var e;return null!==(e=Object(n.a)(this,i)[i])&&void 0!==e?e:""}get debug(){return Object(n.a)(this,a)[a]}get log(){var e;return null!==(e=this.debug&&Object(n.a)(this,o)[o])&&void 0!==e?e:Function.prototype}set log(e){"function"===typeof e&&(Object(n.a)(this,o)[o]=e)}get port(){return Object(n.a)(this,c)[c]}get standalone(){var e;return null!==(e=Object(n.a)(this,x)[x])&&void 0!==e&&e}handleMessage(e){let{type:t,data:l}=e;if("message"===t)switch(l){case"ping":this.pong();break;case"pong":this.dispatchEvent(new Event("pong"));break;default:try{const{type:e,...t}=JSON.parse(l);if(e){const l=new Event(e);Object.assign(l,t),this.dispatchEvent(l)}}catch{}}}async handshake(){this.log("handshake()"),await Promise.all([new Promise(t=>{if(!this.parent)return t();this.log("parent awaits port");const l=document.createElement("a");l.setAttribute("href",this.child.src);const n=r=>{let{data:s,origin:i,ports:[a]}=r;if(s!==this.CALLBACK||i!==l.origin||!a)return e.addEventListener("message",n,{once:!0});a.start(),a.postMessage(s),t(a)};e.addEventListener("message",n,{once:!0})}),new Promise(t=>{if(this.parent)return t();this.log("child sends port");const l=new MessageChannel;if(l.port1.start(),e.parent===e)return Object(n.a)(this,x)[x]=!0,t(l.port1);l.port1.addEventListener("message",()=>{Object(n.a)(this,x)[x]=!1,t(l.port1)},{once:!0}),e.parent.postMessage(this.CALLBACK,"*",[l.port2])})]).then(e=>{let[t,l]=e;Object(n.a)(this,c)[c]=null!==t&&void 0!==t?t:l,this.port.addEventListener("message",this.handleMessage),this.dispatchEvent(new Event("portestablished")),this.log("port established",this.port)})}keepAlive(){const e=setTimeout(()=>{this.removeEventListener("pong",t,{once:!0}),this.cleanup()},3e3),t=()=>{clearTimeout(e),setTimeout(()=>this.keepAlive(),3e3)};this.addEventListener("pong",t,{once:!0}),this.ping()}ping(){var e,t;null===this||void 0===this||null===(e=this.port)||void 0===e||null===(t=e.postMessage)||void 0===t||t.call(e,"ping")}pong(){var e,t;null===this||void 0===this||null===(e=this.port)||void 0===e||null===(t=e.postMessage)||void 0===t||t.call(e,"pong")}cleanup(){var e;this.log("destroy"),this.dispatchEvent(new Event("cleanup")),null===this||void 0===this||null===(e=this.port)||void 0===e||e.removeEventListener("message",this.handleMessage),Object(n.a)(this,c)[c]=null}async send(){let e=arguments.length>0&&void 0!==arguments[0]?arguments[0]:{};await new Promise(e=>{if(this.port)return e();this.addEventListener("portestablished",e,{once:!0})}),this.port.postMessage(JSON.stringify(e))}}}).call(this,l(44))},188:function(e,t,l){"use strict";(function(e){l.d(t,"a",function(){return r});var n=l(108);class r extends n.a{constructor(){super(...arguments)}get CALLBACK(){return"rlxSmrtClck"}async infos(){return this.standalone?{location:e.location}:new Promise(e=>{this.addEventListener("infos",t=>{let{isTrusted:l,...n}=t;e(n)},{once:!0}),this.send({type:"infos"})})}}}).call(this,l(44))},191:function(e,t,l){"use strict";l.d(t,"b",function(){return Je});var n=l(8),r=l(26),s=l(53),i=l(103),a=l.n(i),o=l(3),c=l.n(o),x=l(21),h=l(0);const w=n.createGlobalStyle`
+  .gold .fillColor {
+    fill: ${x.c(1)}; //#7d5609
+  }
+  .gold .needleColor{
+    fill: ${x.k(1)};
+  }
+  .gold .fillStroke {
+    stroke:${x.c(1)}; //#7d5609;
+  }
+  .gold .ringColorGradient {
+    fill: url(#ring-gradient-gold);
+  }
+
+.gold .mainColorGradient {
+    fill: url(#gold-gradient);
+}
+
+.gold .color-gradient-a {
+    fill: url(#color-gradient-gold);
+}
+
+.gold .color-gradient-b {
+    fill: url(#color-gradient-gold-2);
+}
+
+  .gold .shape-lines {
+    stroke: ${x.l(1)};#dbcaa5;
+  }
+  #shapePath1{
+    stroke:none;
+    fill-rule:nonzero;
+    fillOpacity:0.85098;
+  }
+  .silver .fillColor {
+    fill: #313131;
+}
+.silver .needleColor {
+  fill: #313131;
+}
+
+.silver .fillStroke {
+    stroke: #3e3e3e;
+}
+
+.silver .ringColorGradient {
+    fill: url(#ring-gradient-silver);
+}
+
+.silver .mainColorGradient {
+    fill: url(#silver-gradient);
+}
+
+.silver .color-gradient-a {
+    fill: url(#color-gradient-silver);
+}
+
+.silver .color-gradient-b {
+    fill: url(#color-gradient-silver-2);
+}
+
+.silver .shape-lines {
+    stroke: #c5c5c5;
+}
+
+`,f=()=>Object(h.jsxs)(h.Fragment,{children:[Object(h.jsx)(w,{}),Object(h.jsxs)("svg",{id:"rolex-clock","aria-hidden":"true",className:"clock",width:"58",height:"58",viewBox:"0 0 560 560",x:"501.5",y:"139",children:[Object(h.jsxs)("defs",{children:[Object(h.jsxs)("filter",{id:"inset-drop-shadow",x0:"-50%",y0:"-50%",width:"200%",height:"200%",children:[Object(h.jsx)("feGaussianBlur",{in:"SourceAlpha",stdDeviation:"8",result:"blur"}),Object(h.jsx)("feOffset",{dx:"20",dy:"20"}),Object(h.jsx)("feComposite",{in2:"SourceAlpha",operator:"arithmetic",k2:"-1",k3:"1",result:"shadowDiff"}),Object(h.jsx)("feFlood",{floodColor:"#000",floodOpacity:"0.8"}),Object(h.jsx)("feComposite",{operator:"in",in2:"shadowDiff"}),Object(h.jsx)("feComposite",{operator:"over",in2:"SourceGraphic",result:"firstfilter"}),Object(h.jsx)("feGaussianBlur",{in:"firstfilter",stdDeviation:"8",result:"blur2"}),Object(h.jsx)("feOffset",{dx:"-20",dy:"20"}),Object(h.jsx)("feComposite",{in2:"firstfilter",operator:"arithmetic",k2:"-1",k3:"1",result:"shadowDiff"}),Object(h.jsx)("feFlood",{floodColor:"#000",floodOpacity:"0.7"}),Object(h.jsx)("feComposite",{in2:"shadowDiff",operator:"in"}),Object(h.jsx)("feComposite",{in2:"firstfilter",operator:"over"})]}),Object(h.jsxs)("filter",{id:"drop-shadow",x0:"-50%",y0:"-50%",width:"200%",height:"200%",children:[Object(h.jsx)("feGaussianBlur",{in:"SourceAlpha",stdDeviation:"2"}),Object(h.jsx)("feOffset",{dx:"2",dy:"2"}),Object(h.jsx)("feComponentTransfer",{children:Object(h.jsx)("feFuncA",{type:"linear",slope:"0.5"})}),Object(h.jsxs)("feMerge",{children:[Object(h.jsx)("feMergeNode",{}),Object(h.jsx)("feMergeNode",{in:"SourceGraphic"})]})]}),Object(h.jsx)("rect",{id:"small-index",className:"fillColor",width:"4",height:"4",fillOpacity:"0.95"}),Object(h.jsx)("rect",{id:"big-index",className:"fillStroke",width:"16",height:"52",fill:"#fff",strokeWidth:"4",fillOpacity:"0.75"}),Object(h.jsx)("rect",{id:"long-index",className:"fillColor",width:"2",height:"20",fillOpacity:"0.75"}),Object(h.jsx)("rect",{id:"bezel-index-reflection",width:"2",height:"2",fill:"$hand-color",fillOpacity:"0.75"}),Object(h.jsx)("polygon",{id:"bezel-shape",points:"0,40 12.2,39.6 14.2,1.1 0,0",fill:"red"}),Object(h.jsxs)("linearGradient",{id:"ring-gradient-gold",gradientUnits:"userSpaceOnUse",x1:"275",y1:"556",x2:"275",y2:"-7",children:[Object(h.jsx)("stop",{offset:"0",stopColor:"#b8ae86"}),Object(h.jsx)("stop",{offset:"0.6485",stopColor:"#bd8b55"}),Object(h.jsx)("stop",{offset:"0.7115",stopColor:"#c0915a"}),Object(h.jsx)("stop",{offset:"0.7954",stopColor:"#c7a266"}),Object(h.jsx)("stop",{offset:"0.8909",stopColor:"#d3bd7b"}),Object(h.jsx)("stop",{offset:"0.9945",stopColor:"#e3e498"}),Object(h.jsx)("stop",{offset:"1",stopColor:"#e4e69a"})]}),Object(h.jsxs)("linearGradient",{id:"ring-gradient-silver",gradientUnits:"userSpaceOnUse",x1:"275",y1:"556",x2:"275",y2:"-7",children:[Object(h.jsx)("stop",{offset:"0",stopColor:"#eee"}),Object(h.jsx)("stop",{offset:"0.6485",stopColor:"#838383"}),Object(h.jsx)("stop",{offset:"0.7115",stopColor:"#A7A7A7"}),Object(h.jsx)("stop",{offset:"0.7954",stopColor:"#BFBFBF"}),Object(h.jsx)("stop",{offset:"0.8909",stopColor:"#CDCDCD"}),Object(h.jsx)("stop",{offset:"0.9945",stopColor:"#EDEDED"}),Object(h.jsx)("stop",{offset:"1",stopColor:"#F2F2F2"})]}),Object(h.jsx)("clipPath",{id:"bezel-shape-clippath",children:Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape",fill:"#f0fff0"})}),Object(h.jsxs)("linearGradient",{id:"gold-gradient",gradientUnits:"userSpaceOnUse",x1:"0",y1:"239.3921",x2:"0",y2:"1.8664",children:[Object(h.jsx)("stop",{offset:"0",stopColor:"#f5eed9 "}),Object(h.jsx)("stop",{offset:"0.2855",stopColor:"white"}),Object(h.jsx)("stop",{offset:"0.5478",stopColor:"#e6d7a6 "}),Object(h.jsx)("stop",{offset:"0.7412",stopColor:"#d4945b "}),Object(h.jsx)("stop",{offset:"0.8974",stopColor:"black"})]}),Object(h.jsxs)("linearGradient",{id:"silver-gradient",gradientUnits:"userSpaceOnUse",x1:"0",y1:"239.3921",x2:"0",y2:"1.8664",fillOpacity:"0.85",children:[Object(h.jsx)("stop",{offset:"0",stopColor:"#fff "}),Object(h.jsx)("stop",{offset:"0.2855",stopColor:"#dcdcdc "}),Object(h.jsx)("stop",{offset:"0.5478",stopColor:"#c5c5c5 "}),Object(h.jsx)("stop",{offset:"0.7412",stopColor:"#838383 "}),Object(h.jsx)("stop",{offset:"0.8974",stopColor:"#121212 "})]}),Object(h.jsxs)("linearGradient",{id:"color-gradient-gold",gradientUnits:"userSpaceOnUse",x1:"845",y1:"561",x2:"845",y2:"-3.38",children:[Object(h.jsx)("stop",{offset:"0.2",stopColor:"#e6d7a6",stopOpacity:"0.3"}),Object(h.jsx)("stop",{offset:"11",stopColor:"#f2ebdd",stopOpacity:"0"})]}),Object(h.jsxs)("linearGradient",{id:"color-gradient-gold-2",gradientUnits:"userSpaceOnUse",x1:"845",y1:"561",x2:"845",y2:"-3.38",children:[Object(h.jsx)("stop",{offset:"0.2",stopColor:"#c0915a",stopOpacity:"0.1"}),Object(h.jsx)("stop",{offset:"11",stopColor:"#f2ebdd",stopOpacity:"0"})]}),Object(h.jsxs)("linearGradient",{id:"color-gradient-silver",gradientUnits:"userSpaceOnUse",x1:"845",y1:"561",x2:"845",y2:"-3.38",children:[Object(h.jsx)("stop",{offset:"0.2",stopColor:"#838383",stopOpacity:"0.7"}),Object(h.jsx)("stop",{offset:"11",stopColor:"#f2ebdd",stopOpacity:"0.15"})]}),Object(h.jsxs)("linearGradient",{id:"color-gradient-silver-2",gradientUnits:"userSpaceOnUse",x1:"845",y1:"561",x2:"845",y2:"-3.38",children:[Object(h.jsx)("stop",{offset:"0.2",stopColor:"#838383",stopOpacity:"0.4"}),Object(h.jsx)("stop",{offset:"11",stopColor:"#f2ebdd",stopOpacity:"0.15"})]}),Object(h.jsxs)("g",{id:"shape-lines",className:"shape-lines",fillOpacity:"0.95",strokeWidth:"1",children:[Object(h.jsx)("line",{x1:"0.25",y1:"0.25",y2:"40"}),Object(h.jsx)("line",{x1:"12.45",y1:"39.6",x2:"14.45",y2:"1.1"})]}),Object(h.jsx)("rect",{className:"mainColorGradient",id:"bezel-color-rect",y:"0",width:"14.2",height:"240"}),Object(h.jsxs)("clipPath",{id:"group-bezel-clipPath",children:[Object(h.jsx)("use",{transform:"rotate(0, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(0, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(6, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(6, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(12, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(12, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(18, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(18, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(24, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(24, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(30, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(30, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(36, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(36, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(42, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(42, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(48, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(48, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(54, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(54, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(60, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(60, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(66, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(66, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(72, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(72, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(78, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(78, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(84, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(84, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(90, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(90, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(96, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(96, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(102, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(102, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(108, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(108, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(114, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(114, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(120, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(120, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(126, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(126, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(132, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(132, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(138, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(138, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(144, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(144, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(150, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(150, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(156, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(156, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(162, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(162, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(168, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(168, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(174, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(174, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(180, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(180, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(186, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(186, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(192, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(192, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(198, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(198, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(204, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(204, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(210, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(210, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(216, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(216, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(222, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(222, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(228, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(228, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(234, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(234, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(240, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(240, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(246, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(246, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(252, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(252, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(258, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(258, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(264, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(264, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(270, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(270, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(276, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(276, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(282, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(282, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(288, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(288, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(294, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(294, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(300, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(300, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(306, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(306, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(312, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(312, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(318, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(318, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(324, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(324, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(330, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(330, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(336, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(336, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(342, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(342, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(348, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(348, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(354, 280, 280) translate(280, 9) scale(-1,1)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"}),Object(h.jsx)("use",{transform:"rotate(354, 280, 280) translate(280, 9)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-shape"})]}),Object(h.jsx)("path",{id:"bezel-ring",d:"M 280 , 280 m 0 -272 a 272 272 0 1 0 1 0 z m 0 46 a 227 227 0 1 1 -1 0 Z"}),Object(h.jsx)("clipPath",{id:"bezel-ring-clipPath",children:Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-ring"})}),Object(h.jsx)("path",{id:"hours-hand-shape",d:"M291.2,280c0-2.2-0.7-4.2-1.7-6l-3.2-134.4h-12.6L270.6,274c-1.1,1.7-1.7,3.8-1.7,6c0,2,0.6,3.9,1.5,5.5 l-0.8,33.1h21l-0.8-33.1C290.6,283.9,291.2,282,291.2,280z",transform:"rotate(0 , 280, 280)"}),Object(h.jsx)("path",{id:"minutes-hand-shape",d:"M291.5,280c0-3.3-1.4-6.3-3.7-8.4l-2.2-172.3H275l-2.6,172.2c-2.3,2.1-3.8,5.1-3.8,8.5 c0,3.2,1.4,6.2,3.5,8.2l-0.5,29.3h16.8l-0.4-29.4C290.1,286.1,291.5,283.2,291.5,280z",transform:"rotate(0 , 280, 280)"}),Object(h.jsx)("path",{id:"seconds-hand-shape",d:"M287.6,280c0-1.9-0.7-3.6-1.9-5l-3.4-205.7H278l-3.6,205.6c-1.2,1.3-2,3.1-2,5.1c0,1.9,0.7,3.5,1.8,4.8 l-1,54.7h13.4l-0.9-54.8C286.9,283.5,287.6,281.8,287.6,280z",transform:"rotate(0 , 280, 280)"}),Object(h.jsx)("polygon",{id:"hours-hand-inner-shape",points:"277.2,153.6 282.8,153.6 284.2,209.8 275.8,209.8",transform:"rotate(0 , 280, 280)"}),Object(h.jsx)("polygon",{id:"minutes-hand-inner-shape",points:"277.1,107.5 282.9,107.5 283.5,190.3 276.5,190.3",transform:"rotate(0 , 280, 280)"}),Object(h.jsx)("g",{id:"hours-hand-plain",children:Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#hours-hand-shape",fill:"#000"})}),Object(h.jsx)("g",{id:"minutes-hand-plain",children:Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#minutes-hand-shape",fill:"url(#gold-gradient)"})}),Object(h.jsx)("g",{id:"seconds-hand-plain",children:Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#seconds-hand-shape",fill:"url(#gold-gradient)"})}),Object(h.jsx)("clipPath",{id:"hours-hand-mask",children:Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#hours-hand-shape"})}),Object(h.jsx)("clipPath",{id:"minutes-hand-mask",children:Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#minutes-hand-shape"})})]}),Object(h.jsxs)("g",{children:[Object(h.jsx)("circle",{fill:"#fff",cx:"280",cy:"280",r:"240",filter:"url(#inset-drop-shadow)"}),Object(h.jsx)("use",{transform:"rotate(0, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(30, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(60, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(90, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(120, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(150, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(180, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(210, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(240, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(270, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(300, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(330, 280, 280) translate(278, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#small-index"}),Object(h.jsx)("use",{transform:"rotate(6, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(12, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(18, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(24, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(36, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(42, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(48, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(54, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(66, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(72, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(78, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(84, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(96, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(102, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(108, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(114, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(126, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(132, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(138, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(144, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(156, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(162, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(168, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(174, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(186, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(192, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(198, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(204, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(216, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(222, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(228, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(234, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(246, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(252, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(258, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(264, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(276, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(282, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(288, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(294, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(306, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(312, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(318, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(324, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(336, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(342, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(348, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("use",{transform:"rotate(354, 280, 280) translate(279, 69)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#long-index"}),Object(h.jsx)("g",{className:"clock-rolex-logo",fillOpacity:"0.85",children:Object(h.jsx)("path",{id:"shapePath1",className:"fillColor",d:"M254.922,113.681 C255.189,113.681 255.457,113.681 255.859,113.554 L266.17,146.968 C267.375,150.794 272.999,153.6 279.828,153.6 C286.657,153.6 292.281,150.794 293.486,146.968 L303.797,113.554 C305.672,113.936 307.68,112.661 308.082,110.875 C308.484,109.09 307.145,107.177 305.27,106.794 C303.395,106.412 301.387,107.687 300.985,109.473 C300.717,111.003 301.387,112.661 302.994,113.299 L291.076,137.658 L292.951,104.881 C294.959,104.881 296.566,103.351 296.566,101.438 C296.566,99.5247 294.959,97.9943 292.951,97.9943 C290.942,97.9943 289.335,99.5247 289.335,101.438 C289.335,102.968 290.406,104.371 292.013,104.754 L284.113,136.893 L280.23,101.565 C282.104,101.31 283.577,99.6523 283.31,97.6117 C283.042,95.8262 281.301,94.4233 279.158,94.6784 C277.284,94.9334 275.811,96.5914 276.079,98.632 C276.346,100.162 277.552,101.31 279.158,101.565 L275.275,136.893 L267.375,104.754 C269.249,104.244 270.455,102.331 269.919,100.545 C269.383,98.7595 267.375,97.6117 265.5,98.1218 C263.625,98.632 262.42,100.545 262.956,102.331 C263.358,103.861 264.831,104.881 266.437,104.881 L268.312,137.658 L256.395,113.299 C258.135,112.406 258.939,110.365 257.868,108.707 C256.796,107.049 254.788,106.284 253.047,107.304 C251.306,108.197 250.503,110.238 251.574,111.896 C252.11,112.916 253.449,113.681 254.922,113.681 M279.694,144.035 C285.988,144.035 291.076,145.565 291.076,147.351 C291.076,149.136 285.988,150.667 279.694,150.667 C273.534,150.667 268.312,149.136 268.312,147.351 C268.312,145.565 273.401,144.035 279.694,144.035 "})}),Object(h.jsxs)("g",{className:"clock-rolex-logo-text fillColor",fillOpacity:"0.85",transform:"translate(0, 10)",children:[Object(h.jsx)("path",{d:"M250,160.5c-7.7,0.1-13.7,6.4-13.6,14.1c0.1,7.7,6.4,13.7,14.1,13.6c7.6-0.1,13.6-6.3,13.6-13.8 C264,166.7,257.7,160.5,250,160.5 M255.8,182.4c-0.4,0.7-1,1.2-1.6,1.6c-1,0.8-2.2,1.3-3.5,1.3c-0.4,0.1-1,0.1-1.5,0 c-1.3-0.1-2.5-0.5-3.5-1.3c-0.7-0.4-1.2-1.1-1.6-1.6c-1.6-2.3-2.4-5.2-2.3-8c0-2.6,0.7-5.3,2.1-7.6c0.8-1.3,1.9-2.3,3.3-3l0,0 l0.2-0.1c0.2-0.1,0.3-0.1,0.5-0.2c1.3-0.4,2.7-0.4,4.1,0c0.2,0,0.4,0.1,0.5,0.2l0.2,0.1l0,0c1.4,0.5,2.5,1.6,3.3,3 c1.4,2.3,2.2,4.9,2.1,7.6C258.2,177.2,257.5,180.1,255.8,182.4"}),Object(h.jsx)("path",{d:"M291.9,177.2h-2v4c-0.1,2.3-2,4.2-4.3,4.2h-8.2v-22h3.7v-2h-13.5v2h3.7v22h-3.7v2h24.3v-6.4l0,0V177.2 L291.9,177.2z"}),Object(h.jsx)("path",{d:"M321.5,161.5H296v2h3.7v22H296v2h25.7v-9.3h-2v3.1l0,0c0,2.4-2,4.3-4.3,4.3h-9.7v-10.9h3.1 c1.8,0,3.2,1.4,3.2,3.2c0,0,0,0,0,0.1l0,0v1.3h1.8v-4.7l0,0v-1.5l0,0v-4.5h-1.8v1.2l0,0c0,0,0,0,0,0.1c0,1.6-1.4,3.1-3.1,3.1 c0,0,0,0-0.1,0h-3.1v-9.2h9.7c2.3,0,4.3,1.9,4.3,4.3l0,0v2.5h2v-8.9H321.5L321.5,161.5z"}),Object(h.jsx)("path",{d:"M355.1,185.5c-1.9,0-2.3-0.7-3.7-2.3l-8.6-10.7l5.6-6.7l0,0c1.5-1.8,2-2.3,3.8-2.4h1.4v-1.9h-10.4v1.9h2.3 c0.4,0,0.9,0.4,0.9,0.9c0,0.2-0.1,0.3-0.1,0.5l-5.1,6l-4-4.9l-0.9-1.1c-0.3-0.3-0.2-0.9,0.1-1.2c0.1-0.1,0.3-0.2,0.5-0.2h2.2v-1.9 h-13v1.9h0.7c1.6,0.1,2.2,0.7,3.4,2.2l7.6,9.5l-6.8,8.1l0,0c-1.5,1.8-2,2.3-3.8,2.4h-1.6v1.9h11.2v-1.9h-2.7 c-0.4,0-0.9-0.3-0.9-0.9c0-0.2,0.1-0.4,0.2-0.5l6-7.3l5.1,6.3l0.8,1c0.3,0.4,0.2,1-0.1,1.2c-0.1,0.1-0.3,0.2-0.5,0.2h-2.4v1.9h14.2 v-1.9L355.1,185.5L355.1,185.5z"}),Object(h.jsx)("path",{d:"M231.7,185.3l-1.8-4.9c-0.4-1.6-1.3-3.2-2.6-4.4c-0.9-0.7-1.8-1.1-2.9-1.3c3.6-0.5,6.2-4.1,5.5-7.7 c-0.5-3.2-3.3-5.6-6.6-5.6h-19.8v2h3.6v22h-3.6v2H217v-2h-3.6v-10.6h3.7c0.9,0,1.6,0.1,2.4,0.4c0.7,0.1,1.3,0.3,1.9,0.7 c0.8,0.5,1.4,1.2,1.9,2c0.1,0.2,0.3,0.5,0.4,0.8c1.2,2.7,2.1,5.6,2.5,8.6h8.5v-2h-3V185.3z M219.7,172.8h-6.3v-9.5h6.3 c2.6-0.1,4.8,1.9,4.9,4.5c0.1,2.6-1.9,4.8-4.5,4.9C220,172.8,219.8,172.8,219.7,172.8"})]}),Object(h.jsxs)("g",{children:[Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(30, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(60, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(90, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(120, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(150, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(180, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(210, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(240, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(270, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(300, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"}),Object(h.jsx)("use",{className:"fillStroke",transform:"rotate(330, 280, 280) translate(272, 78)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#big-index"})]})]}),Object(h.jsxs)("g",{children:[Object(h.jsx)("use",{className:"ringColorGradient",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-ring"}),Object(h.jsxs)("g",{id:"group-index",clipPath:"url(#bezel-ring-clipPath)",children:[Object(h.jsx)("use",{transform:"rotate(0, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(6, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(12, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(18, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(24, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(30, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(36, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(42, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(48, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(54, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(60, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(66, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(72, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(78, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(84, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(90, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(96, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(102, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(108, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(114, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(120, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(126, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(132, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(138, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(144, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(150, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(156, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(162, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(168, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(174, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(180, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(186, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(192, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(198, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(204, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(210, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(216, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(222, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(228, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(234, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(240, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(246, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(252, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(258, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(264, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(270, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(276, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(282, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(288, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(294, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(300, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(306, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(312, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(318, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(324, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(330, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(336, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(342, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(348, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"}),Object(h.jsx)("use",{transform:"rotate(354, 280, 280) translate(279, 50)",xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-index-reflection"})]}),Object(h.jsxs)("g",{id:"group-facet",className:"mainColorGradient",children:[Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(0, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-200"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(0, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-200"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(6, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-166"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(6, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-160"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(12, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-184"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(12, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-120"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(18, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-184"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(18, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-130"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(24, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-184"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(24, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-140"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(30, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-184"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(30, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-150"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(36, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-184"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(36, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-160"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(42, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-144"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(42, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-60"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(48, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-142"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(48, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-4"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(54, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-140"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(54, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-8"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(60, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-156"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(60, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-12"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(66, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-140"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(66, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-72"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(72, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-142"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(72, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-90"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(78, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-144"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(78, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-106"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(84, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-46"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(84, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-96"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(90, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-16"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(90, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-90"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(96, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-10"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(96, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-90"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(102, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-10"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(102, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-82"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(108, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-10"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(108, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-72"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(114, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-10"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(114, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-62"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(120, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-10"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(120, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-56.00000000000001"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(126, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-30"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(126, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-50"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(132, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(132, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(138, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(138, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(144, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(144, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(150, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(150, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(156, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(156, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(162, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(162, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(168, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(168, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(174, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(174, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(180, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(180, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(186, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(186, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(192, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(192, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(198, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(198, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(204, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(204, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(210, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(210, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-18"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(216, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-32"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(216, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-46"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(222, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-28.000000000000004"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(222, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(228, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-32"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(228, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-14.000000000000002"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(234, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-34"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(234, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-16"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(240, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-50"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(240, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-26"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(246, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-60"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(246, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-54"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(252, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-100"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(252, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-57.99999999999999"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(258, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-100"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(258, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-52"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(264, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-96"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(264, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(270, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-86"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(270, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-20"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(276, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-86"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(276, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-14.000000000000002"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(282, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-94"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(282, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-54"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(288, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-84"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(288, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-184"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(294, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-80"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(294, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-140"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(300, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-60"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(300, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-140"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(306, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-40"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(306, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-140"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(312, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-182"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(312, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-100"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(318, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-200"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(318, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-90"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(324, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-200"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(324, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-80"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(330, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-200"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(330, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-74"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(336, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-164"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(336, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-48"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(342, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-164"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(342, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-42"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(348, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-160"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(348, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-100"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(354, 280, 280) translate(280, 9) scale(-1,1)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-184"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]}),Object(h.jsxs)("g",{id:"bezel-facet",clipPath:"url(#bezel-shape-clippath)",transform:"rotate(354, 280, 280) translate(280, 9)",children:[Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#bezel-color-rect",y:"-160"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#shape-lines"})]})]}),Object(h.jsx)("rect",{className:"bezel-color-rect color-gradient-a",width:"560",height:"560",fill:"url(#color-gradient-gold)",clipPath:"url(#group-bezel-clipPath)"}),Object(h.jsx)("rect",{className:"bezel-color-rect2 color-gradient-b",width:"560",height:"560",fill:"url(#color-gradient-gold-2)",clipPath:"url(#group-bezel-clipPath)"})]})]})]}),p=()=>Object(h.jsx)("svg",{width:"100%",height:"100%",x:"501.5",y:"139",viewBox:"0 0 560 560","aria-hidden":"true",children:Object(h.jsxs)("g",{className:"needleColor",children:[Object(h.jsx)("path",{id:"c",d:"M291.2 280c0-2.2-.7-4.2-1.7-6l-3.2-134.4h-12.6L270.6 274c-1.1 1.7-1.7 3.8-1.7 6 0 2 .6 3.9 1.5 5.5l-.8 33.1h21l-.8-33.1c.8-1.6 1.4-3.5 1.4-5.5z"}),Object(h.jsx)("path",{id:"c2",d:"M277.2 153.6L282.8 153.6 284.2 209.8 275.8 209.8z"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#c"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",fill:"#fff",xlinkHref:"#c2"})]})}),d=()=>Object(h.jsx)("svg",{width:"100%",height:"100%",x:"501.5",y:"139",viewBox:"0 0 560 560","aria-hidden":"true",children:Object(h.jsxs)("g",{className:"needleColor",children:[Object(h.jsx)("path",{id:"d",d:"M291.5 280c0-3.3-1.4-6.3-3.7-8.4l-2.2-172.3H275l-2.6 172.2c-2.3 2.1-3.8 5.1-3.8 8.5 0 3.2 1.4 6.2 3.5 8.2l-.5 29.3h16.8l-.4-29.4c2.1-2 3.5-4.9 3.5-8.1z"}),Object(h.jsx)("path",{id:"d2",d:"M277.1 107.5L282.9 107.5 283.5 190.3 276.5 190.3z"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#d"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",fill:"#fff",xlinkHref:"#d2"})]})}),b=()=>Object(h.jsx)("svg",{width:"100%",height:"100%",x:"501.5",y:"139",viewBox:"0 0 560 560","aria-hidden":"true",children:Object(h.jsxs)("g",{className:"needleColor",children:[Object(h.jsx)("path",{id:"f",d:"M287.6 280c0-1.9-.7-3.6-1.9-5l-3.4-205.7H278l-3.6 205.6c-1.2 1.3-2 3.1-2 5.1 0 1.9.7 3.5 1.8 4.8l-1 54.7h13.4l-.9-54.8c1.2-1.2 1.9-2.9 1.9-4.7z"}),Object(h.jsx)("use",{xmlnsXlink:"http://www.w3.org/1999/xlink",xlinkHref:"#f"})]})});var j=l(275);n.default.div`
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: ${e=>"compact"!=e.type?"column":"row"};
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+`;const u=n.default.div`
+  position: relative;
+  width: ${e=>"compact"!=e.type?"92px":"70px"};
+  height: ${e=>"compact"!=e.type?"92px":"70px"};
+`,m=n.default.div`
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  box-shadow: var(--shadows);
+  border-radius: 100%;
+`,k=n.default.div`
+  width: 100%;
+  height: 100%;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+`,g=Object(n.default)(j.a.div)`
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  ransform-origin: 50% 50%;
+`,O=n.default.div`
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  background-color: rgba(0, 255, 0, 0);
+`,v=Object(n.default)(j.a.div)`
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  background-color: rgba(255, 0, 0, 0);
+`,y=n.default.div`
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 100%;
+  background-color: rgba(2, 74, 2, 0);
+`;var z=l(52),H=l(58);function X(e,t,l){const n=z.DateTime.now();let r=z.DateTime.now().setZone(e);return{hour:n.toFormat("H"),minute:n.toFormat("m"),second:n.toFormat("s"),millisecond:n.millisecond,displayYourTime:"ja"!=l?n.setLocale(l).toFormat(t):n.toFormat(t),displayCityTime:"ja"!=l?r.setLocale(l).toFormat(t):r.toFormat(t)}}function S(e,t,l){const[n,r]=c.a.useState(null),[s,i]=c.a.useState(X(e,t));return c.a.useEffect(()=>(n||function(){const n=window.setInterval(()=>i(X(e,t,l)),125);r(n)}(),()=>n&&window.clearInterval(n)&&r(null)),[n]),s}function C(e){let{time:t,type:l}=e;const{watch:n}=Object(H.b)(),r=30*t.hour+6*t.minute/12,s=6*t.minute+6*t.second/60,i=6*t.second+.36*t.millisecond/60;return Object(h.jsxs)(u,{type:l,className:null===n||void 0===n?void 0:n.color,children:[Object(h.jsxs)(k,{children:[Object(h.jsx)(f,{}),Object(h.jsx)(m,{})]}),Object(h.jsx)(y,{}),Object(h.jsx)(g,{style:{transform:`rotate3d(0,0,1,${r}deg)`},children:Object(h.jsx)(p,{})}),Object(h.jsx)(O,{style:{transform:`rotate3d(0,0,1,${s}deg)`},children:Object(h.jsx)(d,{})}),Object(h.jsx)(v,{style:{transform:`rotate3d(0,0,1,${i}deg)`},children:Object(h.jsx)(b,{})})]})}const P=e=>{let{timezone:t,format:l}=e;const{lang:n}=Je(),r=S("local","ja"!=n?"t":"h:mm a",n);return Object(h.jsx)("time",{"aria-labelledby":"local-label",children:r.displayYourTime.toLowerCase()})},R=e=>{let{timezone:t,format:l}=e;const{lang:n}=Je(),r=S(t?t.timeZoneId:"Europe/Paris","ja"!=n?"t":"h:mm a",n);return Object(h.jsx)("time",{"aria-labelledby":"city-label",children:r.displayCityTime.toLowerCase()})},N=e=>{let{timezone:t,timeFormat:l,type:n,...r}=e;const s=S(t?t.timeZoneId:"Europe/Paris",l||"h:mm a");return Object(h.jsx)(C,{watch:r.watch,time:s,type:n})};var E=l(41),F=l(278),L=l(95);const $=e=>{const[t,l]=Object(o.useState)(!1);function n(t){let{key:n}=t;n===e&&l(!0)}const r=t=>{let{key:n}=t;n===e&&l(!1)};return Object(o.useEffect)(()=>(window.addEventListener("keydown",n),window.addEventListener("keyup",r),()=>{window.removeEventListener("keydown",n),window.removeEventListener("keyup",r)}),[]),t},T=Object(n.default)(j.a.div)`
+  position: absolute;
+  display: block;
+  top: 0;
+  right: 0;
+  width: calc(94% - 48px);
+  height: calc(100% - 24px);
+  background-color: var(--background);
+  background-image: ${e=>"true"===e.background?"var(--textured-background)":"none"};
+  background: var(--background-gradient);
+  z-index: 3;
+  box-shadow: var(--shadows);
+  padding: 24px 24px 0;
+  [dir="rtl"] & {
+    right: auto;
+    left: 0;
+  }
+`,I=n.default.div`
+  position: relative;
+  display: flex;
+  margin-bottom: 10px;
+  justify-content: flex-end;
+`,A=n.default.button`
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  flex-direction: row-reverse;
+  cursor: pointer;
+  user-select: none;
+
+  svg {
+    width: 11px;
+    height: 11px;
+    fill: var(--on-background);
+  }
+  @media (hover: hover) {
+    &:hover {
+      svg {
+        fill: var(--highlight-text);
+      }
+    }
+  }
+  background: transparent;
+  border: none;
+  z-index: 2;
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    border: 2px solid ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+    outline: offset 2px;
+  }
+`,_=n.default.div`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  height: calc(100% - 46px);
+  overflow: scroll;
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+`,D=Object(n.default)(j.a.ul)`
+  list-style-type: none;
+  padding: 0;
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: column;
+  align-items: baseline;
+  margin: 0px 56px 0;
+  z-index: 1;
+  width: calc(100% - 112px);
+  -webkit-appearance: none;
+  appearance: none;
+`,M=Object(n.default)(j.a.ul)`
+  list-style-type: none;
+  padding: 0;
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: column;
+  align-items: baseline;
+  z-index: 1;
+  width: calc(100% - 50px);
+  -webkit-appearance: none;
+  appearance: none;
+`,B=Object(n.default)(j.a.ul)`
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  z-index: 1;
+  width: calc(100% - 30px);
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 12px;
+  width: 94%;
+  padding-bottom: 10%;
+`,U=n.default.button`
+  display: inline-block;
+  border: none;
+  background: transparent;
+  height: 32px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--on-background);
+  margin-bottom: 5px;
+  text-align: left;
+  z-index: 2;
+  span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 260px;
+  }
+  @media (hover: hover) {
+    &:hover {
+      color: ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+      font-weight: bold;
+    }
+  }
+  &.selected {
+    color: ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+    font-weight: bold;
+    position: relative;
+    &:after {
+      content: "•";
+      position: absolute;
+      right: -10px;
+      top: 8px;
+    }
+  }
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    border: 2px solid ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+    outline: offset 2px;
+  }
+`,G=n.default.li`
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+  align-items: start;
+  margin-bottom: 5px;
+  color: var(--on-background);
+  position: relative;
+  font-weight: bold;
+  &.selected {
+    color: ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+    abbr {
+      &:after {
+        content: "•";
+        position: relative;
+        margin-inline-start: 8px;
+      }
+    }
+    span:last-of-type {
+      font-weight: bold;
+    }
+  }
+  abbr[title] {
+    text-decoration: none;
+  }
+  span:last-of-type {
+    white-space: break-spaces;
+    text-align: left;
+    line-height: 1.3em;
+    max-width: 240px;
+    font-weight: normal;
+    [lang="he"] & {
+      direction: ltr;
+    }
+    [lang="fa"] & {
+      direction: ltr;
+    }
+  }
+`,W=n.default.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  line-height: 130%;
+  color: var(--on-background);
+  font-weight: light;
+  font-size: 12px;
+  height: 15%;
+`,K=n.default.hr`
+  width: 100%;
+  border-top: transparent;
+  border-color: var(--hr-color);
+  margin-bottom: 10px;
+`,V=n.default.div`
+  position: fixed;
+  z-index: 3;
+  display: block;
+  right: 14px;
+  left: auto;
+  top: 64px;
+  height: 70%;
+  width: 20px;
+`,q=Object(n.default)(j.a.div)`
+  position: absolute;
+  width: 20px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  div {
+    display: block;
+    background-color: var(--highlight-text);
+    width: 3px;
+    height: 80px;
+  }
+`,J=n.default.div`
+  position: absolute;
+  top: 0;
+  left: 10px;
+  height: 100%;
+  width: 1px;
+  background-color: var(--hr-color);
+`,Z=Object(o.forwardRef)((e,t)=>{let{item:l,isSelected:n,onClick:r,isFocusElement:s,setIsFocusElement:i}=e;return Object(h.jsx)("li",{children:Object(h.jsx)(U,{ref:t,"aria-label":l.countrySeoName,className:n?"selected":"",tabIndex:0,id:"country-button",onClick:e=>{r(e.currentTarget)},children:l.countryName})})}),Y=Object(o.forwardRef)((e,t)=>{let{citySelect:l,countrySelect:n,countrySelected:r,previewCountry:s,previewCity:i,index:a,arrayLength:o,isFocusElement:c,setIsFocusElement:x,setIsPanelOpen:w,isPanelOpen:f,...p}=e;return Object(h.jsx)("li",{children:r?Object(h.jsx)(U,{ref:a===o-1?t:null,"aria-label":p.item.citySeoName,className:(null===i||void 0===i?void 0:i.citySeoName)===p.item.citySeoName?"selected":"",tabIndex:0,"aria-current":(null===i||void 0===i?void 0:i.citySeoName)===p.item.citySeoName?"true":"false",onClick:e=>{var n;l(r,p.item,!0),null===(n=t.current)||void 0===n||n.focus(),e.currentTarget.focus(),x(e.currentTarget)},children:p.item.cityName},p.item.citySeoName):Object(h.jsx)(U,{ref:a===o-1?t:null,"aria-label":p.item.citySeoName,className:(null===s||void 0===s?void 0:s.citySeoName)===p.item.citySeoName?"selected":"",tabIndex:0,"aria-current":(null===i||void 0===i?void 0:i.citySeoName)===p.item.citySeoName?"true":"false",onClick:e=>{n(r,p.item,!0),x&&x(e.currentTarget)},children:p.item.cityName},p.item.citySeoName)},p.item.citySeoName+a.toString()+"li")}),Q=Object(o.forwardRef)((e,t)=>{let{storeSelect:l,storeSelected:n,previewStore:r,index:s,...i}=e;return Object(h.jsx)("li",{children:Object(h.jsx)(U,{"aria-label":i.item.shortName,className:"open"+((null===r||void 0===r?void 0:r.rolexId)===i.item.rolexId?"selected":""),"aria-current":(null===r||void 0===r?void 0:r.rolexId)===i.item.rolexId?"true":"false",ref:t,onClick:()=>{l(i.item,!0)},children:Object(L.a)(i.item.shortName)},i.item.shortName)},i.item.shortName+s.toString()+"-li")}),ee=e=>{let{day:t,index:l,...n}=e;const{dayNameTranslated:r}=n,{t:s}=Object(F.a)(),i=n.hoursDayTranslated.replaceAll(" - "," \u2014 ").replaceAll(", ","<br/>");return Object(h.jsxs)(G,{"aria-current":l===t-1?"date":"",className:l===t-1?"selected":"",children:[Object(h.jsx)("abbr",{children:r}),Object(h.jsx)("span",{children:""!==i?Object(L.a)(i):s("closed")})]},s("day-"+(l+1).toString()))};var te=e=>{var t;let{isVisible:l,handleClick:n,countryList:r,cityList:s,addressList:i,countrySelect:a,countrySelected:c,citySelect:x,citySelected:w,storeSelect:f,storeSelected:p,day:d,background:b,previewCountry:j,previewCity:u,previewStore:m}=e;const{t:k}=Object(F.a)(),{lang:g}=Je(),O=$("Escape"),v=Object(o.useRef)(null),y=Object(o.useRef)(null),z=Object(o.useRef)(null),H=Object(o.useRef)(null),X=Object(o.useRef)(null),S=(Object(o.useRef)(null),Object(o.useRef)(null)),C=Object(o.useRef)(0),[P,R]=Object(o.useState)([]),[N,L]=Object(o.useState)(null),[U,G]=Object(o.useState)(null),[te,le]=Object(o.useState)(""),ne=Date.now(),re=Object(o.useRef)([]),[se,ie]=Object(o.useState)(null),[ae,oe]=Object(o.useState)(null),ce=Object(o.useRef)(null),xe=Object(o.useRef)(null),he=function(e){let t=arguments.length>1&&void 0!==arguments[1]?arguments[1]:300;const[l,n]=Object(o.useState)(!1);return Object(o.useEffect)(()=>{let l;return e?l=setTimeout(()=>{n(!0)},t):n(!1),()=>clearTimeout(l)},[e,t]),l}(l),we=e=>{ie(e),oe(!0)};Object(o.useEffect)(()=>{var e;he&&ce.current&&(null===(e=xe.current)||void 0===e||e.focus())},[he,N]),Object(o.useEffect)(()=>{!l&&N&&requestAnimationFrame(()=>{N.focus(),L(null)})},[l,N]),(e=>{let{isVisible:t,focusElement:l,onRestore:n}=e;Object(o.useEffect)(()=>{if(!t&&l){const e=setTimeout(()=>{l&&"function"===typeof l.focus&&-1!==l.tabIndex&&(l.focus(),n&&n())},30);return()=>clearTimeout(e)}},[t,l,n])})({isVisible:l,focusElement:N,onRestore:()=>L(null)}),function(e){let t=!(arguments.length>1&&void 0!==arguments[1])||arguments[1];Object(o.useEffect)(()=>{if(!t||!e.current)return;const l=e.current,n=l.querySelectorAll(["a[href]","button:not([disabled])","textarea:not([disabled])","input:not([disabled])","select:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(",")),r=n[0],s=n[n.length-1],i=e=>{"Tab"===e.key&&r&&s&&(e.shiftKey?document.activeElement===r&&(e.preventDefault(),s.focus()):document.activeElement===s&&(e.preventDefault(),r.focus()))};return l.addEventListener("keydown",i),()=>{l.removeEventListener("keydown",i)}},[e,t])}(ce,l),Object(o.useEffect)(()=>{if(p){const{hoursTranslatedDetails:e,tempHoursTranslatedDetails:t,tempOpeningsDateFrom:l,tempOpeningsDateTo:n,openingDetail:r,tempOpeningDetail:s}=p;R(t&&ne>=+new Date(l||+"8.64e+15")&&ne<=+new Date(null!==n&&void 0!==n?n:-+"8.64e+15")?t:e),le(s||r)}},[p]);const fe="ar"===g||"fa"===g||"he"===g;let[pe,de]=Object(o.useState)(),[be,je]=Object(o.useState)(),[ue,me]=Object(o.useState)(null),[ke,ge]=Object(o.useState)(null),Oe=(null===ue||void 0===ue?void 0:ue.height)-(null===ke||void 0===ke?void 0:ke.height);const[ve,ye]=Object(o.useState)(!1),ze=Object(E.a)(0),He=($("Tab"),Object(o.useRef)(null));Object(o.useEffect)(()=>{O&&n()},[O,n]),Object(o.useEffect)(()=>{y.current&&(ge(null===y||void 0===y?void 0:y.current.getBoundingClientRect()),je(null===y||void 0===y?void 0:y.current)),v.current&&(me(null===v||void 0===v?void 0:v.current.getBoundingClientRect()),de(v.current))},[y,v]),Object(o.useEffect)(()=>{(null===ue||void 0===ue?void 0:ue.height)>=(null===ke||void 0===ke?void 0:ke.height)?(ye(!0),pe&&(pe.style.padding="30px 0",pe.style.marginTop="50px")):(ye(!1),pe&&(pe.style.padding=" 0",pe.style.marginTop="0"))},[ue,pe]);Object(E.a)(0);const Xe=(e,t)=>{let l=H.current.getBoundingClientRect().height;const n=t.point.y/(l-C.current)*Oe;v.current.scrollTop=n};Object(o.useEffect)(()=>{if(ke&&ue){const e=ke.height/ue.height;C.current=253*e}},[ke,ue]);const Se=c&&w&&p?"open-hours-label":c||w||p?!c||w||p?"store-name":"city-label":"country-name";return Object(h.jsxs)(T,{role:"dialog",initial:fe?{x:"-5%",opacity:0}:{x:"5%",opacity:0},animate:{x:"0%",opacity:1},exit:fe?{x:"-100%"}:{x:"100%"},transition:{ease:"easeInOut"},autoFocus:!0,background:b,tabIndex:"1",isRtl:fe,"aria-modal":"true","aria-labelledby":Se,ref:ce,onAnimationComplete:()=>{},children:[Object(h.jsx)("div",{tabIndex:"-1"}),Object(h.jsx)(I,{children:Object(h.jsx)(A,{tabIndex:"1",ref:xe,onClick:()=>{n("close"),oe(!1),!l&&N&&(N.focus(),L(null)),N&&N.focus()},"aria-label":k("aria-label-close"),children:Object(h.jsx)("svg",{height:"15",width:"15",viewBox:"0 0 15 15",xmlns:"http://www.w3.org/2000/svg",fill:"hsl(0,0%,0%)",role:"img","aria-hidden":"true",alt:"",children:Object(h.jsx)("path",{d:"m8.9 7.5 6.1 6.1-1.4 1.4-6.1-6.1-6.1 6.1-1.4-1.4 6.1-6.1-6.1-6.1 1.4-1.4 6.1 6.1 6.1-6.1 1.4 1.4z"})})})}),Object(h.jsxs)(_,{ref:y,onScroll:e=>{let t=e.target.getElementsByTagName("ul")[0],l=(t.getBoundingClientRect(),H.current.getBoundingClientRect().height);t.style.transform="none";const n=e.target.scrollTop/Oe*(l-C.current);ze.set(n)},children:[!c&&r&&r.length>1&&Object(h.jsxs)(h.Fragment,{children:[ve&&Object(h.jsxs)(V,{children:[Object(h.jsx)(q,{drag:"y",ref:z,dragConstraints:{top:0,bottom:200},dragElastic:0,dragMomentum:!1,onDrag:Xe,style:{y:ze},children:Object(h.jsx)("div",{})}),Object(h.jsx)(J,{ref:H})]}),Object(h.jsx)(D,{ref:v,children:r.map((e,t)=>Object(h.jsx)(Z,{item:e,index:t,ref:He,isSelected:(null===j||void 0===j?void 0:j.countrySeoName)===e.countrySeoName,onClick:l=>{we(t),a(e,!0),L(l),G(l.id),setTimeout(()=>{var e;l.setAttribute("data-test","testetsts"),l.style.border="12px solid red",null===(e=He.current)||void 0===e||e.focus(),he?xe.current.focus():l.focus()},1e3)},onKeyDown:e=>{"Enter"!==e.key&&" "!==e.key||e.preventDefault()},setIsFocusElement:L,isFocusElement:N,countrySelect:a,previewCountry:j,arrayLength:r.length},e.countrySeoName))})]}),c&&!w&&s&&(s.length>1||1===s.length)&&Object(h.jsxs)(h.Fragment,{children:[ve&&Object(h.jsxs)(V,{children:[Object(h.jsx)(q,{drag:"y",ref:z,dragConstraints:{top:0,bottom:200},dragElastic:0,dragMomentum:!1,onDrag:Xe,style:{y:ze},children:Object(h.jsx)("div",{})}),Object(h.jsx)(J,{ref:H})]}),Object(h.jsx)(D,{ref:v,children:s.map((e,t)=>Object(h.jsx)(Y,{item:e,index:t,citySelect:x,countrySelected:c,previewCity:u,arrayLength:s.length,ref:e=>re.current[t]=e,onClick:e=>{we(t),L(e),he?xe.current.focus():e.currentTarget.focus()},setIsFocusElement:L,isFocusElement:N,isPanelOpen:ae,setIsPanelOpen:oe,onKeyDown:e=>{"Enter"!==e.key&&" "!==e.key||(we(t),he?xe.current.focus():e.currentTarget.focus())},children:"ok"},e.countrySeoName+t.toString()+"city"))})]}),!p&&w&&Object(h.jsx)(M,{children:null===i||void 0===i?void 0:i.map((e,t)=>Object(h.jsx)(Q,{onClick:e=>{we(t),L(e)},index:t,item:e,storeSelect:f,previewStore:m,ref:S},e.rolexId))}),p&&!(null!==(t=P[d-1])&&void 0!==t&&t.isClosed)&&Object(h.jsx)(B,{children:P.map((e,t)=>Object(h.jsx)(ee,{day:d,index:t,...e},e.dayNameTranslated))}),p&&""!==te&&Object(h.jsx)(K,{}),p&&""!==te&&Object(h.jsx)(W,{children:te}),Object(h.jsx)("div",{tabIndex:"-1","aria-hidden":"true",onFocus:()=>{X.current.focus()}})]})]})};const le=n.default.ul`
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  font-weight: bold;
+  button,
+  select {
+    font-weight: bold;
+  }
+`,ne=Object(n.default)(j.a.li)`
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(100% - 32px);
+  height: 32px;
+  font-size: 13px;
+  font-weight: normal;
+  span:last-of-type,
+  time:last-of-type {
+    margin-right: 34px;
+  }
+  [dir="rtl"] & {
+    span:last-of-type,
+    time:last-of-type {
+      margin-right: auto;
+      margin-left: 34px;
+    }
+  }
+  margin-bottom: 10px;
+`,re=Object(n.default)(j.a.button)`
+  position: relative;
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  border: 0;
+  width: 100%;
+  height: 30px;
+  cursor: pointer;
+  padding: 0px 16px;
+  color: var(--on-background);
+  background: transparent;
+  &:before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 40px;
+    left: 0;
+    border-radius: 10px;
+    box-shadow: var(--shadows);
+    z-index: -1;
+  }
+  svg {
+    margin-left: 23px;
+    fill: var(--on-background);
+    width: 11px;
+    height: 11px;
+    right: 16px;
+    position: absolute;
+  }
+  font-size: 13px;
+
+  span {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 80%;
+  }
+  time {
+    margin-right: 34px;
+  }
+
+  [dir="rtl"] & {
+    svg {
+      transform: rotate(180deg);
+      margin-left: auto;
+      margin-right: 23px;
+    }
+  }
+
+  margin-bottom: 10px;
+  z-index: 2;
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    border: 2px solid ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+    outline: offset 2px;
+  }
+`,se=Object(n.default)(j.a.button)`
+  position: relative;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 0;
+  width: 100%;
+  height: 40px;
+  cursor: pointer;
+  padding: 0px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: transparent;
+  span {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 80%;
+    /* Zoom detection media query - when zoom > 100% */
+    @media screen and (min-device-pixel-ratio: 1.25), screen and (min-resolution: 120dpi), screen and (min-resolution: 1.25dppx) {
+      text-overflow: clip;
+      white-space: normal;
+      height: fit-content;
+    }
+  }
+  &:before {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    width: 100%;
+    height: 40px;
+    left: 0;
+    border-radius: 10px;
+    z-index: -1;
+    box-shadow: var(--shadows);
+  }
+  color: ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+  svg {
+    fill: ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+    width: 11px;
+    height: 11px;
+  }
+  [dir="rtl"] & {
+    svg {
+      transform: rotate(180deg);
+    }
+  }
+  margin-bottom: 10px;
+  z-index: 2;
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    border: 2px solid ${e=>"dark"===e.theme?"#9BF9CE":"var(--highlight-text)"};
+    outline: offset 2px;
+  }
+`;var ie=e=>{var t;let{handleClick:l,storeSelected:n,countryList:r,citySelected:s,cityList:i,countrySelected:a,addressList:o,day:c}=e;const{t:x}=Object(F.a)(),w={initial:{opacity:1},visible:{opacity:1,height:"30px",transition:{duration:.3,ease:"easeOut"}},exit:{opacity:1}};function f(){var e;return null!==n&&void 0!==n&&null!==(e=n.timezone)&&void 0!==e&&e.timeZoneId?z.DateTime.now().setZone(n.timezone.timeZoneId):null}const p=f(),d=p?p.weekday-1:c-1;return Object(h.jsxs)(le,{"aria-labelledby":"timeTitle",children:[s&&Object(h.jsxs)(ne,{children:[Object(h.jsx)("span",{"aria-hidden":"true",id:"local-label",children:x("your-time")})," ",Object(h.jsx)(P,{})]}),Object(h.jsxs)(h.Fragment,{children:[a&&Object(h.jsx)(h.Fragment,{children:1===(null===r||void 0===r?void 0:r.length)||void 0===r?Object(h.jsx)(ne,{as:j.a.li,initial:{opacity:1},animate:"visible",exit:{opacity:1},variants:w,children:Object(h.jsx)("span",{children:a.countryName})},a.countryName):Object(h.jsxs)(re,{as:j.a.button,initial:{opacity:1},animate:"visible",exit:{opacity:1},variants:w,id:"select-country",onClick:()=>{l("country")},children:[Object(h.jsx)("span",{children:a.countryName})," ",Object(h.jsx)("svg",{"aria-hidden":"true",role:"img",focusable:"false",xmlns:"http://www.w3.org/2000/svg",width:"9",viewBox:"0 0 11 11",height:"9px",children:Object(h.jsx)("path",{d:"m3.3 11-1.4-1.5 4.2-4-4.2-4 1.4-1.5 5.7 5.5z"})})]},a.countryName)}),s&&Object(h.jsx)(h.Fragment,{children:1===(null===i||void 0===i?void 0:i.length)?Object(h.jsxs)(ne,{as:j.a.div,initial:{opacity:1},animate:"visible",exit:{opacity:1},variants:w,children:[Object(h.jsx)("span",{"aria-hidden":"true",id:"city-label",children:s.cityName}),n&&Object(h.jsx)(R,{timezone:n.timezone,local:n.countryCode,format:n.formatHours})]},s.cityName):Object(h.jsxs)(re,{as:j.a.button,initial:{opacity:1},animate:"visible",exit:{opacity:1},variants:w,onClick:()=>{l("city")},id:"select-city-store",children:[Object(h.jsx)("span",{"aria-hidden":"true",id:"city-label",children:s.cityName})," ",n&&Object(h.jsx)(R,{timezone:n.timezone,local:n.countryCode,format:n.formatHours}),Object(h.jsx)("svg",{"aria-hidden":"true",role:"img",focusable:"false",xmlns:"http://www.w3.org/2000/svg",width:"9",viewBox:"0 0 11 11",height:"9px",children:Object(h.jsx)("path",{d:"m3.3 11-1.4-1.5 4.2-4-4.2-4 1.4-1.5 5.7 5.5z"})})]},s.cityName)}),!n&&Object(h.jsxs)(se,{onClick:()=>{l("store")},initial:"initial",animate:"visible",exit:"exit",variants:w,children:[Object(h.jsxs)("span",{id:"store-name",children:[x(a?s?"select-store":"select-city":"select-country")," "]}),n&&Object(h.jsx)(R,{timezone:n.timezone,local:n.countryCode,format:n.formatHours}),Object(h.jsx)("span",{children:Object(h.jsx)("svg",{"aria-hidden":"true",role:"img",focusable:"false",xmlns:"http://www.w3.org/2000/svg",width:"9",viewBox:"0 0 11 11",height:"9px",children:Object(h.jsx)("path",{d:"m3.3 11-1.4-1.5 4.2-4-4.2-4 1.4-1.5 5.7 5.5z"})})})]})]}),Object(h.jsx)(h.Fragment,{children:n&&Object(h.jsxs)(h.Fragment,{children:[1!==(null===o||void 0===o?void 0:o.length)&&Object(h.jsxs)(re,{initial:"initial",animate:"visible",exit:"exit",variants:w,as:j.a.button,onClick:()=>l("store"),children:[Object(h.jsxs)("span",{id:"store-name",children:[Object(L.a)(n.shortName)," "]}),Object(h.jsx)("span",{children:Object(h.jsx)("svg",{"aria-hidden":"true",role:"img",focusable:"false",xmlns:"http://www.w3.org/2000/svg",width:"9",viewBox:"0 0 11 11",height:"9px",children:Object(h.jsx)("path",{d:"m3.3 11-1.4-1.5 4.2-4-4.2-4 1.4-1.5 5.7 5.5z"})})})]},n.streetAddress),null!==n&&void 0!==n&&null!==(t=n.hoursTranslatedDetails[d])&&void 0!==t&&t.isClosed?""!==(null===n||void 0===n?void 0:n.openingDetail)?Object(h.jsxs)(se,{initial:{opacity:1},animate:"visible",exit:{opacity:1},variants:w,onClick:()=>{l("hours")},children:[Object(h.jsx)("span",{children:x("temporarily-closed")}),Object(h.jsx)("span",{children:Object(h.jsx)("svg",{xmlns:"http://www.w3.org/2000/svg",width:"9",viewBox:"0 0 11 11",height:"9px",children:Object(h.jsx)("path",{d:"m3.3 11-1.4-1.5 4.2-4-4.2-4 1.4-1.5 5.7 5.5z"})})})]},x("open-now")):Object(h.jsx)(ne,{children:Object(h.jsx)("span",{children:x("temporarily-closed")})}):Object(h.jsxs)(se,{initial:{opacity:1},animate:"visible",exit:{opacity:1},variants:w,onClick:e=>{l("hours"),"Enter"!==e.key&&" "!==e.key||(void 0).focus()},children:[Object(h.jsx)("span",{id:"open-hours-label",children:function(){if(!n)return!1;const e=f();if(!e)return!1;const t=e.weekday-1,l=n.hoursTranslatedDetails[t];if(!l)return!1;const r=[[l.open1,l.close1],[l.open2,l.close2],[l.open3,l.close3]],s=60*e.hour+e.minute;return r.some(e=>{let[t,l]=e;if(!t||!l)return!1;const[n,r]=t.split(":").map(Number),[i,a]=l.split(":").map(Number);return s>=60*n+r&&s<60*i+a})}()?x("open-now"):x("closed-now")}),Object(h.jsx)("span",{children:Object(h.jsx)("svg",{"aria-hidden":"true",role:"img",focusable:"false",xmlns:"http://www.w3.org/2000/svg",width:"9",viewBox:"0 0 11 11",height:"9px",children:Object(h.jsx)("path",{d:"m3.3 11-1.4-1.5 4.2-4-4.2-4 1.4-1.5 5.7 5.5z"})})})]},x("open-now"))]})})]})};const ae=n.createGlobalStyle`
+  .crown{
+    fill:var(--crown);
+  }
+ .lettre {
+    fill:var(--logo-color)}
+}
+`,oe=n.default.div`
+  width: 58px;
+  margin-bottom: 2px;
+`;var ce=()=>{const{t:e}=Object(F.a)();return Object(h.jsxs)(h.Fragment,{children:[Object(h.jsxs)(oe,{children:[Object(h.jsx)(ae,{}),Object(h.jsxs)("svg",{version:"1.1",id:"LogoRolex",xmlns:"http://www.w3.org/2000/svg",x:"0px",y:"0px",viewBox:"0 0 266.7 156.1","aria-label":e("official-rolex-retailer"),alt:e("official-rolex-retailer"),children:[Object(h.jsx)("path",{className:"crown",d:"M103.1,34.2c0.4,0,0.7-0.1,1.1-0.1l12.7,43.2l0,0c1.4,4.8,8.4,8.5,16.9,8.5s15.5-3.7,16.9-8.5l0,0l12.7-43.2 c0.3,0.1,0.6,0.1,1,0.1c2.5,0,4.5-2,4.5-4.5s-2-4.5-4.5-4.5s-4.5,2-4.5,4.5c0,1.8,1,3.3,2.5,4l-14.7,31.6l2.4-42.5h0.1 c2.5,0,4.5-2,4.5-4.5s-2-4.5-4.5-4.5s-4.5,2-4.5,4.5c0,2,1.4,3.7,3.2,4.3l-9.8,41.6l-4.7-45.8c2.2-0.3,3.8-2.2,3.8-4.4 c0-2.5-2-4.5-4.5-4.5s-4.5,2-4.5,4.5c0,2.3,1.7,4.1,3.9,4.4l-4.7,45.7l-9.8-41.5c1.9-0.5,3.3-2.2,3.3-4.3c0-2.5-2-4.5-4.5-4.5 s-4.5,2-4.5,4.5s2,4.5,4.5,4.5c0,0,0,0,0.1,0l2.4,42.5l-14.7-31.6c1.4-0.7,2.4-2.2,2.4-4c0-2.5-2-4.5-4.5-4.5s-4.5,2-4.5,4.5 C98.6,32.2,100.6,34.2,103.1,34.2z M133.7,73.6c7.7,0,14,2,14,4.4s-6.3,4.4-14,4.4s-14-2-14-4.4S126,73.6,133.7,73.6z"}),Object(h.jsxs)("g",{children:[Object(h.jsx)("path",{className:"lettre",d:"M84.4,103.8c-12.8,0-23.2,10.4-23.2,22.9s10.4,22.9,23.2,22.9s23.2-10.4,23.2-22.9 C107.6,114.2,97.2,103.8,84.4,103.8z M94,139.9c-0.7,1.1-1.6,2-2.7,2.8c-1.7,1.4-3.7,2.2-5.8,2.2c-0.4,0-0.8,0.1-1.2,0.1 c-0.4,0-0.8,0-1.2-0.1c-2.1-0.1-4-0.9-5.7-2.2c-1.1-0.8-2-1.7-2.7-2.8c-2.4-3.3-3.9-8-3.9-13.2c0-4.9,1.3-9.3,3.5-12.5 c1.2-2.2,3.1-3.9,5.4-4.9c0,0,0,0,0.1,0s0.2-0.1,0.3-0.1c0.3-0.1,0.6-0.2,0.9-0.3c1.1-0.3,2.2-0.5,3.3-0.5 c1.2,0,2.3,0.2,3.3,0.5c0.3,0.1,0.6,0.2,0.9,0.3c0.1,0,0.2,0.1,0.3,0.1c0,0,0,0,0.1,0c2.3,1,4.2,2.7,5.4,4.9 c2.2,3.3,3.5,7.7,3.5,12.5C97.9,131.9,96.4,136.6,94,139.9z"}),Object(h.jsx)("path",{className:"lettre",d:"M153.5,131.5h-3.2v6.4c-0.1,3.9-3.2,7-7.1,7l0,0l0,0h-9.8h-3.7v-36.3h6.2v-3.2h-6.2l0,0H129h-15.5v3.2h6.2 v36.3h-6.2v3.2h36.9h2.7h0.3h0.2l0,0l0,0v-10.5l0,0L153.5,131.5L153.5,131.5z"}),Object(h.jsx)("path",{className:"lettre",d:"M202.5,105.5L202.5,105.5h-0.3h-9.9h-32v3.2h6.1V145h-6.1v3.2l0,0h32h7.2h2.8h0.2l0,0h0.2v-10.5v-4.8h-3.2 v5.1l0,0c0,3.9-3.2,7.1-7.1,7.1l0,0l0,0h-11.5l0,0h-4.3h-0.1v-17.4V127h3.2h0.1h1.8l0,0c2.9,0,5.2,2.4,5.2,5.3v0.1l0,0v1.7l0,0 v0.7h2.9v-0.4V127l0,0v-2.6l0,0V117v-0.1h-2.9v2.1l0,0v0.1c0,2.9-2.3,5-5.2,5l0,0h-1.9h-2h-1.2v-15.3h0.1h9.2h0.1h6.6 c3.9,0,7.1,3.2,7.1,7.1l0,0v4.4h3.2V116v-10.5l0,0H202.5z"}),Object(h.jsx)("path",{className:"lettre",d:"M257.9,145.1c-3.1-0.1-3.8-1-6.2-3.8l-14.1-17.6l9.4-11.2l0,0c2.5-2.9,3.2-3.9,6.4-3.9h2h0.4v-3.1h-0.4 h-9.2h-0.4H239h-0.4v3.1h0.4h3.4l0,0l0,0c0.8,0,1.5,0.6,1.5,1.5c0,0.3-0.1,0.6-0.3,0.9l-8.3,9.9l-6.5-8.1l-1.4-1.7 c-0.2-0.3-0.3-0.6-0.3-0.9c0-0.8,0.7-1.5,1.5-1.5h3.7v-3.1h-6.6H216h-5.3v3.1h1c2.8,0.1,3.5,1.1,5.7,3.5l12.5,15.6l-11.3,13.5 l0,0c-2.5,2.9-3.2,3.9-6.4,3.9h-2h-0.7v3.1h0.7h10.7h0.7h5.8h0.7v-3.1h-0.7h-3.9l0,0l0,0c-0.8,0-1.5-0.6-1.5-1.5 c0-0.3,0.1-0.7,0.3-0.9l10-11.9l8.3,10.4l1.3,1.6c0.2,0.3,0.3,0.6,0.3,0.9c0,0.8-0.7,1.5-1.5,1.5l0,0l0,0h-4v3.1l0,0l0,0H260 v-3.1h-2.1V145.1z"}),Object(h.jsx)("path",{className:"lettre",d:"M53.9,144.9l-2.8-8.2c-1.3-3.7-2.3-5.3-4.3-7.2c-1.4-1.2-3.3-1.8-4.7-2.2c5.3-0.8,9.3-5.4,9.3-10.9 c0-6.1-4.9-11-11-11c-0.1,0-0.1,0-0.2,0l0,0H23.5h-10h-6v3.2h6v36.3H7.4v3.2h16l0,0h6.2v-3.2h-6.1v-17.4h4.8c0.2,0,0.3,0,0.4,0h1 c1.5,0.1,2.8,0.3,4,0.6c1.1,0.3,2.3,0.7,3,1.2c1.1,0.7,2.2,1.6,3.2,3.3c0.3,0.4,0.5,0.9,0.7,1.3c1.8,3.4,2.9,8.2,4.1,14.2H52l0,0 h6.6v-3.2H53.9z M33.9,124.2H23.5v-15.6h10.4c4.5,0.2,8.1,3.3,8.1,7.8S38.4,124,33.9,124.2z"})]})]})]}),Object(h.jsx)("span",{"aria-hidden":"true",children:e("official-retailer")})]})},xe=l(277);const he=e=>{const t=e.reduce(function(e,t){return e.filter(e=>e.countrySeoName===t.countrySeoName).length||e.push({countrySeoName:t.countrySeoName,countryName:t.countryName,countryCode:t.countryCode}),e},[]);return t.sort((e,t)=>e.countrySeoName.localeCompare(t.countrySeoName)),t},we=(e,t)=>{var l=t.filter(t=>t.countrySeoName===e).reduce((e,t)=>(e.filter(e=>e.citySeoName===t.citySeoName).length||e.push({citySeoName:t.citySeoName,cityName:t.cityName}),e),[]);return l.sort((e,t)=>e.citySeoName.localeCompare(t.citySeoName)),l},fe=(e,t,l)=>{var n=l.filter(l=>l.countrySeoName===e&&l.citySeoName===t);return n.sort((e,t)=>e.rolexId.localeCompare(t.rolexId)),n};var pe=l(276),de=l(81),be=l(82);n.default.div`
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  font-weight: bold;
+  button,
+  select {
+    font-weight: bold;
+  }
+`,Object(n.default)(j.a.li)`
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(100% - 32px);
+  height: 32px;
+  span:last-of-type,
+  time:last-of-type {
+    margin-right: 34px;
+  }
+  [dir="rtl"] & {
+    span:last-of-type,
+    time:last-of-type {
+      margin-right: auto;
+      margin-left: 34px;
+    }
+  }
+  margin-bottom: 10px;
+`,Object(n.default)(j.a.button)`
+  position: relative;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 0;
+  width: 100%;
+  height: 40px;
+  cursor: pointer;
+  padding: 0px 16px;
+  border-radius: 10px;
+  &:before {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    width: 100%;
+    height: 40px;
+    left: 0;
+    border-radius: 10px;
+    box-shadow: var(--shadows);
+  }
+  color: red;
+  background-color: var(--background);
+  svg {
+    fill: var(--highlight-text);
+    width: 11px;
+    height: 11px;
+  }
+
+  [dir="rtl"] & {
+    svg {
+      transform: rotate(180deg);
+    }
+  }
+  margin-bottom: 10px;
+  z-index: 2;
+`,Object(n.default)(j.a.li)`
+  position: relative;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(100% - 32px);
+  height: 40px;
+  padding: 0px 16px;
+  border-radius: 15px;
+
+  background-color: var(--background);
+  background-color: transparent;
+  svg {
+    fill: ${e=>e.citySelected||e.storeSelected?"var(--on-background)":"#9BF9CE"};
+    width: 11px;
+    height: 11px;
+  }
+  [dir="rtl"] & {
+    svg {
+      transform: rotate(180deg);
+    }
+  }
+  margin-bottom: 10px;
+  z-index: 2;
+  &:before {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    width: 100%;
+    height: 40px;
+    left: 0;
+    border-radius: 10px;
+    box-shadow: var(--shadows);
+  }
+  span {
+    position: absolute;
+    right: 50px;
+    [dir="rtl"] & {
+      right: auto;
+      left: 50px;
+    }
+  }
+`,n.default.select`
+  width: 100%;
+  border: 0;
+  appearance: none;
+  height: 40px;
+  background-color: transparent;
+  color: ${e=>e.citySelected||e.storeSelected?"var(--on-background)":"#9BF9CE"};
+  border: 2px solid red;
+`;var je=l(67),ue=l(28);const me=Object(n.default)(j.a.section)`
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--root-px);
+  width: 375px;
+  height: 375px;
+`,ke=n.default.div`
+  position: relative;
+  width: calc(100% - 48px);
+  height: calc(100% - 48px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: column;
+  background-color: var(--background);
+  background: var(--background-gradient);
+  background-image: ${e=>"true"==e.background&&"var(--textured-background)"};
+  color: var(--on-background);
+  padding: 24px;
+  overflow: hidden;
+`,ge=n.default.div`
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+`,Oe=n.default.div`
+  width: 100%;
+`,ve=n.default.div`
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  span {
+    font-size: 6px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--on-background);
+  }
+`,ye=n.default.a`
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+   
+}`,ze=n.createGlobalStyle`
+ :focus , :focus-within {
+     outline:${e=>e.keyboardMode?"#9BF9CE solid 2px":"none"};
+   }
+`;var He=e=>{var t,l;let{establishments:n,mainCountryCode:r,...s}=e;const{t:i}=Object(F.a)(),{lang:a}=Je(),{texture:c,theme:x}=Object(H.b)(),{logolink:w}=Object(be.b)(),f=$("Tab"),[p,d]=Object(o.useState)(!1);function b(){d(!1)}Object(o.useEffect)(()=>{f&&d(!0)},[f]),Object(o.useEffect)(()=>(window.addEventListener("mousedown",b),()=>{window.removeEventListener("mousedown",b)}));const j=Object(de.b)(),[u,m]=Object(o.useState)(!1),k=z.DateTime.now(),[g]=Object(o.useState)(k.toFormat("c")),[O]=Object(o.useState)(null===(t=j.country_code)||void 0===t||null===(l=t.toLowerCase)||void 0===l?void 0:l.call(t)),[v]=Object(o.useState)(he(n)),[y,X]=Object(o.useState)(K()),[S,C]=Object(o.useState)(),[P,R]=Object(o.useState)(1===(null===S||void 0===S?void 0:S.length)?S[0]:null),[E,L]=Object(o.useState)(fe(null===y||void 0===y?void 0:y.countrySeoName,null===P||void 0===P?void 0:P.citySeoName,n)),[T,I]=Object(o.useState)(null);let[A,_]=Object(o.useState)(null),[D,M]=Object(o.useState)(null),[B,U]=Object(o.useState)(null);const[G,W]=Object(o.useState)("");function K(){let e=null;if(ue.a.trackTrace({message:"get country"}),1===(null===v||void 0===v?void 0:v.length))e=v[0];else{let t=null,l=null===v||void 0===v?void 0:v.filter(e=>e.countryCode.toLowerCase()==r)[0];null===v||void 0===v||v.map(e=>{O==e.countryCode.toLowerCase()&&(t=e)}),e=t||l}return e}const V=(e,t,l)=>{let r=K();ue.a.trackTrace({message:"country select"}),X(e);let s=fe(e.countrySeoName,e.citySeoName,n),i=we(e.countrySeoName,n);_(r),C(i),1===(null===s||void 0===s?void 0:s.length)&&(je.isIOS,J(s[0],!1)),l&&m(!u)},q=(e,t,l)=>{ue.a.trackTrace({message:"city select"}),R(t);let r=fe(e.countrySeoName,t.citySeoName,n);M(t),L(r),1===(null===r||void 0===r?void 0:r.length)&&(je.isIOS,J(r[0],!1)),l&&m(!u)},J=(e,t)=>{ue.a.trackTrace({message:"store select"}),U(e),ue.a.trackDependencyData({absoluteUrl:`https://retailers.rolex.com/app/establishment/light/aemBack?rswi=${null===e||void 0===e?void 0:e.rolexId}&langCode=${a}`,reponseCode:200,method:"GET",id:"15b36360-5165-4675-8e8e-766d41d30e90"}),pe.a.get(["https://retailers.rolex.com/app/establishment/light/aemBack?","rswi=",null===e||void 0===e?void 0:e.rolexId,"&langCode=",a].join("")).then(e=>{I(e.data)}),t&&m(!u)},Z=e=>{ue.a.trackTrace({message:"handle click"}),"close"===e&&"hours"!==G&&(A&&V(A,0,!1),D&&q(y,D,!1),B&&J(B,!1)),"country"===e&&(X(null),R(null),I(null),E.length>1&&(null===T||void 0===T?void 0:T.rolexId)!==(null===B||void 0===B?void 0:B.rolexId)&&U(null)),"city"===e&&(R(null),I(null),E.length>1&&(null===T||void 0===T?void 0:T.rolexId)!==(null===B||void 0===B?void 0:B.rolexId)&&U(null)),"store"===e&&I(null),W(e),m(!u)};return Object(o.useEffect)(()=>{1===(null===E||void 0===E?void 0:E.length)&&(je.isIOS,J(E[0],!1))},[]),Object(h.jsxs)(h.Fragment,{children:[Object(h.jsx)(ze,{keyboardMode:p}),Object(h.jsx)(me,{initial:{opacity:0},animate:{opacity:1},transition:{duration:.5},children:Object(h.jsxs)(ke,{background:c,className:x,children:[Object(h.jsx)(xe.a,{children:u&&Object(h.jsx)(te,{isVisible:u,handleClick:Z,countryList:v,cityList:S,addressList:E,citySelect:q,countrySelect:V,storeSelect:J,countrySelected:y,citySelected:P,storeSelected:T,day:g,background:c,previewCity:D,previewStore:B})}),Object(h.jsx)(ge,{children:w?Object(h.jsx)(ye,{href:w,target:"_blank","aria-label":"Go to Rolex section",children:Object(h.jsx)(N,{})}):Object(h.jsx)(N,{})}),Object(h.jsxs)(Oe,{children:[Object(h.jsx)("span",{hidden:!0,id:"timeTitle",children:"Time"}),(je.isIOS,Object(h.jsx)(ie,{handleClick:Z,countrySelected:y,countryList:v,citySelected:P,cityList:S,storeSelected:T,addressList:E,day:g}))]}),Object(h.jsx)(ve,{className:c,children:w?Object(h.jsx)(ye,{href:w,target:"_blank","aria-label":"Go to Rolex section",children:Object(h.jsx)(ce,{})}):Object(h.jsx)(h.Fragment,{children:Object(h.jsx)(ce,{})})})]})})]})};const Xe=Object(n.default)(j.a.section)`
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+`,Se=n.default.div`
+  position: relative;
+  width: 375px;
+  height: 100px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: row;
+  background-color: var(--background);
+  color: var(--on-background);
+  padding: 24px;
+`,Ce=n.default.div`
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 10px;
+  span {
+    font-size: 6px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--on-background);
+  }
+`,Pe=n.default.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-width: 50%;
+  min-width: 45%;
+`,Re=n.default.li`
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  text-transform: uppercase;
+  align-items: center;
+  height: 32px;
+  width: 100%;
+  font-size: 14px;
+  margin-bottom: 10px;
+`;var Ne=e=>{let{establishments:t,...l}=e;const{t:n}=Object(F.a)();return Object(h.jsx)(xe.a,{children:Object(h.jsx)(Xe,{initial:"initial",animate:"visible",exit:"exit",variants:{initial:{opacity:0},visible:{opacity:1},exit:{opacity:0},transition:{duration:2}},children:Object(h.jsxs)(Se,{children:[Object(h.jsx)(N,{}),Object(h.jsx)(Ce,{children:Object(h.jsx)(ce,{})}),Object(h.jsx)(Pe,{children:Object(h.jsxs)(Re,{children:[Object(h.jsx)("span",{"aria-hidden":"true",id:"local-label",children:n("your-time")})," ",Object(h.jsx)(P,{})]})})]})})})},Ee=l(71),Fe=l(97);const Le=Object(n.default)(j.a.section)`
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--root-px);
+  width: 100%;
+  @media (max-width: 769px) {
+    width: auto;
+  }
+  max-width: 1920px;
+  height: 460px;
+  box-shadow: 2px 2px 30px rgba(129, 129, 129, 0.3);
+`,$e=n.default.div`
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  flex-direction: ${e=>{let{direction:t}=e;return t}};
+`,Te=n.default.div`
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 460px;
+  img,
+  picture {
+    object-fit: cover;
+    height: 100%;
+    width: 100%;
+  }
+  @media (max-width: 769px) {
+    display: none;
+  }
+`,Ie=n.default.div`
+  position: relative;
+  height: 100%;
+  grid-column: 2;
+  width: 375px;
+  min-width: 375px;
+  background-color: var(--background);
+  background-image: ${e=>"true"===e.background?"var(--textured-background)":"none"};
+  background: var(--background-gradient);
+  color: var(--on-background);
+  overflow: hidden;
+`,Ae=n.default.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: column;
+  width: calc(100% - 48px);
+  height: calc(100% - 56px);
+  padding: 28px 24px;
+  @media (max-width: 769px) {
+    padding-top: 0;
+    width: 375px;
+    transform: translateY(-41px);
+    width: calc(100% - 48px);
+    height: calc(100% - 134px);
+  }
+`,_e=n.default.picture`
+  position: relative;
+  display: block;
+  height: 150px;
+
+  overflow: hidden;
+  @media (min-width: 770px) {
+    display: none;
+  }
+`,De=n.default.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: smooth;
+`,Me=n.default.a`
+  width: 100%;
+`,Be=n.default.div`
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+`,Ue=n.default.div`
+  width: 100%;
+`,Ge=n.default.div`
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  span {
+    font-size: 6px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--on-background);
+  }
+`,We=n.default.a`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+`,Ke=n.createGlobalStyle`
+    &:focus {outline: none;}
+    &:focus-visible {
+     outline:${e=>e.keyboardMode?"#9BF9CE solid 2px":"none"};
+   }
+`;var Ve=e=>{var t,l;let{establishments:n,mainCountryCode:r,direction:s,...i}=e;const a=Object(de.b)(),c=Object(Ee.c)(),{texture:x}=Object(H.b)(),{lang:w}=Je(),{logolink:f}=Object(be.b)(),[p,d]=Object(o.useState)(!1),b=z.DateTime.now(),[j]=Object(o.useState)(b.toFormat("c")),[u]=Object(o.useState)(null===(t=a.country_code)||void 0===t||null===(l=t.toLowerCase)||void 0===l?void 0:l.call(t)),[m]=Object(o.useState)(he(n)),[k,g]=Object(o.useState)(function(){let e=null;if(ue.a.trackTrace({message:"get country"}),1===(null===m||void 0===m?void 0:m.length))e=m[0];else{let t=null,l=null===m||void 0===m?void 0:m.filter(e=>e.countryCode.toLowerCase()==r)[0];null===m||void 0===m||m.map(e=>{u==e.countryCode.toLowerCase()&&(t=e)}),e=t||l}return e}()),[O,v]=Object(o.useState)(we(null===k||void 0===k?void 0:k.countrySeoName,n)),[y,X]=Object(o.useState)(1===(null===O||void 0===O?void 0:O.length)?O[0]:null),[S,C]=Object(o.useState)(fe(null===k||void 0===k?void 0:k.countrySeoName,null===y||void 0===y?void 0:y.citySeoName,n)),[P,R]=Object(o.useState)(null),[E,F]=Object(o.useState)();let[L,T]=Object(o.useState)(null),[I,A]=Object(o.useState)(null),[_,D]=Object(o.useState)(null);const M=$("Tab"),[B,U]=Object(o.useState)(!1);function G(){U(!1)}Object(o.useEffect)(()=>{M&&U(!0)},[M]),Object(o.useEffect)(()=>(window.addEventListener("mousedown",G),()=>{window.removeEventListener("mousedown",G)})),Object(o.useEffect)(()=>{const e=P?P.rolexId:c.defaultStoreImages,t=`/image/upload/d_retailers:a_generic:pos-banner.jpg/q_auto/f_auto/v1/retailers/${e}/POS-banner.jpg`,l=`/image/upload/d_retailers:a_generic:pos-banner.jpg/q_auto/f_auto/v1/retailers/${c.defaultStoreImages}/POS-banner.jpg`;c.establishments[0].rolexId;null===P&&""===c.defaultStoreImages?F(Object(Fe.a)(l)):F(Object(Fe.a)(t))},[P]);const W=()=>{if(localStorage.setItem("countrySelected",JSON.stringify(k)),localStorage.setItem("citySelected",JSON.stringify(y)),localStorage.setItem("storeSelected",JSON.stringify(P)),y){const e=fe(y.countrySeoName,y.citySeoName,n);localStorage.setItem(`stores_${y.citySeoName}`,JSON.stringify(e))}};Object(o.useEffect)(()=>{(()=>{const e=JSON.parse(localStorage.getItem("countrySelected")),t=JSON.parse(localStorage.getItem("citySelected")),l=JSON.parse(localStorage.getItem("storeSelected"));if(e&&(g(e),v(we(e.countrySeoName,n))),t){X(t),C(fe(t.countrySeoName,t.citySeoName,n));const e=JSON.parse(localStorage.getItem(`stores_${t.citySeoName}`));if(e)C(e);else{const e=fe(t.countrySeoName,t.citySeoName,n);C(e),localStorage.setItem(`stores_${t.citySeoName}`,JSON.stringify(e))}}l&&(R(l),C(fe(l.countrySeoName,l.citySeoName,n)))})()},[]),Object(o.useEffect)(()=>{W()},[k,y,P]);const K=e=>{try{switch(ue.a.trackTrace({message:"handle click"}),e){case"close":T(L||k),A(I||y),D(_||P),W();break;case"country":T(k),V(k,y,!0),J();break;case"city":A(y),D(P),X(null),R(null),S.length>1&&(null===P||void 0===P?void 0:P.rolexId)!==(null===_||void 0===_?void 0:_.rolexId)&&D(null),W();break;case"store":D(null),R(null),S.length>1&&(null===P||void 0===P?void 0:P.rolexId)!==(null===_||void 0===_?void 0:_.rolexId)&&D(null),W()}d(!p)}catch(t){}};const V=function(e,t){let l=arguments.length>2&&void 0!==arguments[2]&&arguments[2];try{ue.a.trackTrace({message:"country select"}),T(e),g(e);const t=we(e.countrySeoName,n);v(t),l&&d(!p)}catch(r){}},q=function(e){let t=arguments.length>1&&void 0!==arguments[1]&&arguments[1];try{ue.a.trackTrace({message:"store select"}),D(e),ue.a.trackDependencyData({absoluteUrl:`https://retailers.rolex.com/app/establishment/light/aemBack?rswi=${null===e||void 0===e?void 0:e.rolexId}&langCode=${w}`,reponseCode:200,method:"GET",id:"274a19f1-edf0-4351-aa2b-0c7e5caa16b8"}),pe.a.get(`https://retailers.rolex.com/app/establishment/light/aemBack?rswi=${null===e||void 0===e?void 0:e.rolexId}&langCode=${w}`).then(e=>{R(e.data)}),t&&d(!p)}catch(l){}},J=()=>{g(null),X(null),R(null)};Object(o.useEffect)(()=>{1===(null===S||void 0===S?void 0:S.length)&&(je.isIOS,q(S[0],!1))},[]);return Object(h.jsxs)(h.Fragment,{children:[Object(h.jsx)(Ke,{keyboardMode:B}),Object(h.jsx)(xe.a,{children:Object(h.jsx)(Le,{initial:"initial",animate:"visible",variants:{initial:{opacity:0},visible:{opacity:1},exit:{opacity:0},transition:{duration:2}},children:Object(h.jsxs)($e,{direction:s,children:[Object(h.jsxs)(Ie,{background:x,children:[Object(h.jsx)(_e,{children:f?Object(h.jsx)(Me,{href:f,target:"_parent",children:Object(h.jsx)(De,{srcSet:E,alt:""})}):Object(h.jsx)(De,{srcSet:E,alt:""})}),Object(h.jsx)(xe.a,{children:p&&Object(h.jsx)(te,{isVisible:p,handleClick:K,countryList:m,cityList:O,addressList:S,citySelect:function(e,t){let l=arguments.length>2&&void 0!==arguments[2]&&arguments[2];try{ue.a.trackTrace({message:"city select"}),A(t),T(e),X(t),g(e);const r=fe(e.countrySeoName,t.citySeoName,n);C(r),D(S),R(r[0]),1===r.length?q(r[0],!1):q(r,!1),l&&d(!p)}catch(r){}},countrySelect:V,storeSelect:q,countrySelected:k,citySelected:y,storeSelected:P,day:j,background:x,previewCity:I,previewCountry:L,previewStore:_})}),Object(h.jsxs)(Ae,{children:[Object(h.jsx)(Be,{children:f?Object(h.jsx)(We,{href:f,target:"_parent","aria-label":"Go to Rolex section",children:Object(h.jsx)(N,{})}):Object(h.jsx)(N,{})}),Object(h.jsxs)(Ue,{children:[Object(h.jsx)("span",{hidden:!0,id:"timeTitle",children:"Time"}),(je.isIOS,Object(h.jsx)(ie,{handleClick:K,countrySelected:k,countryList:m,citySelected:y,cityList:O,storeSelected:P,addressList:S,day:j}))]}),Object(h.jsx)(Ge,{children:f?Object(h.jsx)(We,{href:f,target:"_parent","aria-label":"Go to Rolex section",children:Object(h.jsx)(ce,{})}):Object(h.jsx)(ce,{})})]})]}),Object(h.jsx)(Te,{children:f?Object(h.jsx)(Me,{href:f,target:"_parent",children:Object(h.jsxs)("picture",{children:[Object(h.jsx)("source",{srcSet:E}),Object(h.jsx)("img",{alt:""})]})}):Object(h.jsxs)("picture",{children:[Object(h.jsx)("source",{srcSet:E}),Object(h.jsx)("img",{alt:""})]})})]})})})]})};const qe=Object(o.createContext)({});function Je(){return Object(o.useContext)(qe)}const Ze=n.default.div`
+  text-align: center;
+`,Ye=n.default.header`
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+`;t.a=function(e){var t,l,n,i,o,c,x,w,f,p;let{children:d,apikey:b,langs:j,defaultLang:u,forceLang:m}=e;const{params:{lang:k}={}}=null!==(t=Object(r.g)(`${null!==(l="/smart-clock")?l:""}/:lang(${j.join("|")})`))&&void 0!==t?t:{},g=k||u,{mainDealerShopCountryCode:O}=Object(Ee.c)(),v=Object(Ee.b)(),y=function(e){var t,l,n,r,s,i;let o=arguments.length>1&&void 0!==arguments[1]?arguments[1]:null;e=0===e.indexOf("/smart-clock")?e.replace("/smart-clock",""):e;const c=(null!==(t=a()(`/:lang(${j.join("|")})`,[],{end:!1}).exec(e))&&void 0!==t?t:[,j[0]])[1];return c||m?!c&&m?`${null!==(n="/smart-clock")?n:""}/${null!==o&&void 0!==o?o:j[0]}${e}`:c!==j[0]||m?c!==o?`${null!==(s="/smart-clock")?s:""}${e.replace(`/${c}`,`/${o}`)}`:`${null!==(i="/smart-clock")?i:""}${e}`:`${null!==(r="/smart-clock")?r:""}${e.replace(`/${c}`,"")}`:`${null!==(l="/smart-clock")?l:""}${e}`},z="ar"==g||"fa"==g||"he"==g;return Object(h.jsxs)(qe.Provider,{value:{langs:j,forceLang:m,lang:g,defaultLang:u,urlLang:k,generateLink:y},children:[Object(h.jsx)(s.a,{children:Object(h.jsx)("html",{lang:null!==g&&void 0!==g?g:j[0],dir:z?"rtl":"ltr"})}),Object(h.jsx)(Ze,{children:Object(h.jsxs)(r.d,{children:[Object(h.jsx)(r.b,{exact:!0,path:[`${null!==(n="/smart-clock")?n:""}/:lang/compact`,!m&&`${null!==(i="/smart-clock")?i:""}/compact`].filter(e=>!!e),children:Object(h.jsx)(Ye,{children:Object(h.jsx)(Ne,{establishments:v,mainCountryCode:O.toLowerCase()})})}),Object(h.jsx)(r.b,{exact:!0,path:[`${null!==(o="/smart-clock")?o:""}/:lang/default`,!m&&`${null!==(c="/smart-clock")?c:""}/default`].filter(e=>!!e),children:Object(h.jsx)(Ye,{children:Object(h.jsx)(He,{establishments:v,mainCountryCode:O.toLowerCase()})})}),Object(h.jsx)(r.b,{exact:!0,path:[`${null!==(x="/smart-clock")?x:""}/:lang/richleft`,!m&&`${null!==(w="/smart-clock")?w:""}/richleft`].filter(e=>!!e),children:Object(h.jsx)(Ye,{children:Object(h.jsx)(Ve,{direction:"row",establishments:v,mainCountryCode:O.toLowerCase()})})}),Object(h.jsx)(r.b,{exact:!0,path:[`${null!==(f="/smart-clock")?f:""}/:lang/richright`,!m&&`${null!==(p="/smart-clock")?p:""}/richright`].filter(e=>!!e),children:Object(h.jsx)(Ye,{children:Object(h.jsx)(Ve,{direction:"row-reverse",establishments:v,mainCountryCode:O.toLowerCase()})})}),Object(h.jsx)(r.a,{exact:!1,from:"/",to:y("/default")}),d]})})]})}},192:function(e,t,l){"use strict";l.r(t),function(e){var t=l(3),n=l.n(t),r=l(128),s=l.n(r),i=l(173),a=l(103),o=l.n(a),c=l(127),x=l(53),h=l(175),w=l(190),f=l.n(w),p=l(176),d=l(105),b=l(180),j=l(58),u=l(191),m=l(82),k=l(188),g=l(71),O=l(81),v=l(141),y=l(189),z=l(74),H=l(28),X=l(0);!async function(){var t,l,r,i,a,w,S,C,P;H.a.trackPageView();const R=document.querySelector("meta[name=hydrate]"),N=document.getElementById(R?R.getAttribute("content"):"root"),{apikey:E="08a39c5cf03b2ac2e56502f6f0bc6f49",background:F,theme:L,watch:$}=f.a.parse((null!==(t=null===(l=document)||void 0===l||null===(r=l.location)||void 0===r?void 0:r.search)&&void 0!==t?t:"").slice(1)),T=new k.a({apikey:E}),I=(null!==(i="en,en-us,fr,es,it,de,pl,ru,pt-br,tr,ar,th,id,ja,ko,zh-hans,zh-hant,nl,vi,pl,pt,bg,da,fi,el,he,hu,sr,sv,no,cs,hr,ro,sk,sl,is,ms,az,ca,uz,ua,kk,al,me,mn")?i:"en").split(","),A=null!==(a=Object({NODE_ENV:"production",PUBLIC_URL:"/smart-clock",WDS_SOCKET_HOST:void 0,WDS_SOCKET_PATH:"/smart-clock/sockjs-node",WDS_SOCKET_PORT:void 0,FAST_REFRESH:!0,REACT_APP_CLOUDINARY_CLOUD_NAME:"rolex-prod",REACT_APP_SITECORE_LOCAHOST:"false",REACT_APP_SITECORE_APIKEY:"925AC32A-4187-423A-90AD-B7F492C7FFF8",REACT_APP_WA_URL:"launch-7c805131026b-development.min.js",REACT_APP_DEFAULT_API_KEY:"08a39c5cf03b2ac2e56502f6f0bc6f49",REACT_APP_DEALER_AEMBACK:" https://retailers.rolex.com/app/dealer/light/aemBack",REACT_APP_CLOUDINARY_SECURE_DISTRIBUTION:"media.rolex.com",REACT_APP_DEALER:" https://retailers.rolex.com/app",REACT_APP_DEALER_AEMBACK_CN:" https://retailers.rolex.cn/app/dealer/light/aemBack",REACT_APP_APPINSIGHTS_KEY:"fa1c9e39-b094-4bd2-8ad9-0d2bd1c52588",REACT_APP_CLOUDINARY_SECURE_DISTRIBUTION_CN:"media.rolex.cn",REACT_APP_RETAILER_DETAILS:"https://retailers.rolex.com/app/establishment/light/aemBack?",REACT_APP_SITECORE_HOST:"https://apim-hub.rlx-prod.com/smart-clock/sc/v1/",REACT_APP_DEALER_CN:" https://retailers.rolex.cn/app",REACT_APP_SITECORE_JSS_APP_NAME:"smart-clock",REACT_APP_IMAGE_PATH:"https://content.rolex.com/"}).DEFAULT_LANG)&&void 0!==a?a:I[0],_=null!==(w=JSON.parse("false"))&&void 0!==w&&w,D=(null!==(S=o()(`/smart-clock/:lang(${I.join("|")})`,[],{end:!1}).exec(e.location.pathname))&&void 0!==S?S:[,A])[1]||A,M="uk"===D?"en":D,B=e.location.hostname.endsWith(".rolex.cn")||e.location.hostname.includes("-cn"),U={app:B?" https://retailers.rolex.cn/app":" https://retailers.rolex.com/app",aemback:B?" https://retailers.rolex.cn/app/dealer/light/aemBack":" https://retailers.rolex.com/app/dealer/light/aemBack"},[G,[W,K],V]=await Promise.all([new Promise(async e=>{try{e(await(await fetch("https://www.rolex.com/ak-getreqcontext.json")).json()),H.a.trackDependencyData({absoluteUrl:"https://www.rolex.com/ak-getreqcontext.json",reponseCode:200,method:"GET",id:"1c618f5c-8402-465d-baae-d48742dd121d"})}catch{e(await(await fetch("/smart-clock/ak-getreqcontext.json")).json()),H.a.trackDependencyData({absoluteUrl:"/smart-clock/ak-getreqcontext.json",reponseCode:200,method:"GET",id:"1c618f5c-8402-465d-baae-d48742dd121d"})}}),new Promise(async t=>{var l,n;const r=null!==(l=e.__retailer__)&&void 0!==l?l:await(await fetch(`${U.aemback}?langCode=${D}&apiKey=${E}`)).json();H.a.trackDependencyData({absoluteUrl:`${U.aemback}?langCode=${D}&apiKey=${E}`,reponseCode:200,method:"GET",id:"04b26130-11ba-446b-9e5b-e04c3c3d8997"});const s=null!==(n=e.__establishments__)&&void 0!==n?n:await(await fetch(`${U.app}/establishments?brand=RLX&langCode=${D.toUpperCase()}&dealerId=${r.id}`)).json();H.a.trackDependencyData({absoluteUrl:`${U.app}/establishments?brand=RLX&langCode=${D.toUpperCase()}&dealerId=${r.id}`,reponseCode:200,method:"GET",id:"a7d51865-b46b-4f2f-af25-d46f210ab4ce"}),t([r,s]),localStorage.removeItem("countrySelected"),localStorage.removeItem("citySelected"),localStorage.removeItem("storeSelected")}),T.infos(),function(){if(e.__i18n__)return v.a.use(z.e).init({resources:e.__i18n__,lng:M,interpolation:{escapeValue:!1}});const t=`/smart-clock/i18n/${M}.json`;return v.a.use(y.a).use(z.e).init({backend:{loadPath:t,parse:e=>JSON.parse(e).phrases},lng:M,fallbackLng:A,load:"currentOnly",useCookie:!1,interpolation:{escapeValue:!1}})}()]);if(!["https://widgets.rlx-staging.com","https://localhost","https://black-wave-086ee8d03.azurestaticapps.net","https://clock.rlx-staging.com","https://clock-ak.rlx-staging.com","https://clock-generator.rlx-staging.com","https://clock.rolex.com","https://clock.rolex.cn","https://static.rolex.com","https://www.rolex.com","https://clock-cn-qa.rlx-prod.com","https://clock-qa.rlx-prod.com","https://wa-azcn-prd-smartclock-01.chinacloudsites.cn","https://wa-azcn-prd-smartclock-01-qa.chinacloudsites.cn","https://wa-az-prd-smartclock-01-azhvg9auc8f3ffaf.westeurope-01.azurewebsites.net","https://wa-azcn-prd-smartclock-02.chinacloudsites.cn","https://clock-tc.rolex.cn",null!==(C=null===W||void 0===W?void 0:W.siteUrl)&&void 0!==C?C:"",...(null!==(P=null===W||void 0===W?void 0:W.secondarySitesUrls)&&void 0!==P?P:"").split(",")].some(e=>V.location.origin.endsWith(e)))return s.a.render(Object(X.jsxs)(x.b,{children:[Object(X.jsx)(x.a,{encodeSpecialCharacters:!1,titleTemplate:"unauthorised",defaultTitle:"unauthorised",defer:!1,children:Object(X.jsx)("script",{children:`console.error("Origin ${V.location.origin} unauthorized.");`})}),Object(X.jsx)("div",{})]}),N);s.a[R?"hydrate":"render"](Object(X.jsx)(n.a.StrictMode,{children:Object(X.jsxs)(x.b,{children:[Object(X.jsx)(p.a,{}),Object(X.jsxs)(x.a,{encodeSpecialCharacters:!1,titleTemplate:"rolex| %s",defaultTitle:"rolex| smart-clock",defer:!1,children:[Object(X.jsx)("style",{children:d.b}),Object(X.jsx)("meta",{name:"description",content:"rolex smart-clock"})]}),Object(X.jsx)(b.a,{children:Object(X.jsx)(j.a,{background:F,theme:L,watch:$,children:Object(X.jsx)(m.a,{communicator:T,context:V,children:Object(X.jsx)(c.a,{children:Object(X.jsx)(g.a,{retailer:W,establishments:K,children:Object(X.jsx)(O.a,{context:G.reqcontext,children:Object(X.jsx)(h.a,{cmpid:V.cmpid,children:Object(X.jsx)(u.a,{apikey:E,langs:I,defaultLang:A,forceLang:_})})})})})})})})]})}),N)}(),Object(i.a)()}.call(this,l(44))},21:function(e,t,l){"use strict";l.d(t,"a",function(){return n}),l.d(t,"c",function(){return r}),l.d(t,"k",function(){return s}),l.d(t,"l",function(){return i}),l.d(t,"f",function(){return a}),l.d(t,"g",function(){return o}),l.d(t,"i",function(){return c}),l.d(t,"h",function(){return x}),l.d(t,"e",function(){return h}),l.d(t,"d",function(){return w}),l.d(t,"j",function(){return f}),l.d(t,"b",function(){return p}),l.d(t,"m",function(){return d});const n=e=>`rgba(0, 0, 0, ${e})`,r=e=>`rgba(163, 126, 44, ${e})`,s=e=>`rgba(125, 86, 9, ${e})`,i=e=>`rgba(219,202,165,${e})`,a=e=>`rgba(0, 96, 57, ${e})`,o=e=>`rgba(11, 62, 39, ${e})`,c=e=>`rgba(18, 120, 74, ${e})`,x=e=>`rgba(155, 249, 206, ${e})`,h=e=>`rgba(25, 113, 73, ${e})`,w=e=>`rgba(11, 62, 39, ${e})`,f=e=>`rgba(247, 247, 247, ${e})`,p=e=>`rgba(33,33,33,${e})`,d=e=>`rgba(255, 255, 255, ${e})`},235:function(e,t){},28:function(e,t,l){"use strict";l.d(t,"a",function(){return r});var n=l(265);new(l(264).a);const r=new n.a({config:{instrumentationKey:"fa1c9e39-b094-4bd2-8ad9-0d2bd1c52588",disableExceptionTracking:!1,enableRequestHeaderTracking:!0,enableResponseHeaderTracking:!0,disablePageUnloadEvents:["unload","beforeunload"]}});r.loadAppInsights()},58:function(e,t,l){"use strict";l.d(t,"b",function(){return p}),l.d(t,"a",function(){return d});var n={};l.r(n),l.d(n,"dark",function(){return c}),l.d(n,"light",function(){return x});var r=l(3),s=l(36),i=l(274),a=l(61),o=l(21);var c={background:o.g(1),onBackground:o.m(1),backgroundGradient:`linear-gradient(90deg, ${o.e(1)} 0%, ${o.d(1)} 100%)`,logoColor:o.m(1),crown:o.m(1),highlightText:o.h(1),hrColor:o.j(.3),shadows:`0px 8px 30px -7px ${o.a(.5)}`};var x={background:o.m(1),onBackground:o.a(1),backgroundGradient:o.m(1),logoColor:o.f(1),crown:o.c(1),highlightText:o.i(1),hrColor:o.b(.3),shadows:`0px 8px 30px -5px ${o.b(.3)}`},h=l(53),w=l(0);const f=Object(r.createContext)({});function p(){return Object(r.useContext)(f)}function d(e){var t;let{children:l,theme:r,watch:o={}}=e;const c=x,p=null!==(t=null===n||void 0===n?void 0:n[r])&&void 0!==t&&t,b=Object(a.a)(()=>Object.keys(c)),j=Object(a.a)(()=>b.map(e=>`--${d.cssVarsFormat(e)}`)),u=Object(a.a)(()=>b.reduce((e,t,l)=>{var n;return e[t]=new s.a(null!==(n=null===p||void 0===p?void 0:p[t])&&void 0!==n?n:c[t]),e},{})),m=Object(a.a)(()=>b.reduce((e,t)=>{var l;return e[t]=null!==(l=null===p||void 0===p?void 0:p[t])&&void 0!==l?l:c[t],e},{}));return Object(w.jsxs)(f.Provider,{value:{watch:o,theme:m,setTheme:e=>(b.forEach((t,l)=>{var r,s,a;m[t]=null!==(r=n[e][t])&&void 0!==r?r:c[t],e[t]=null!==(s=n[e][t])&&void 0!==s?s:c[t],Object(i.a)(u[t],null!==(a=n[e][t])&&void 0!==a?a:c[t],{onUpdate:e=>{var t,n,r,s;return null===(t=document)||void 0===t||null===(n=t.documentElement)||void 0===n||null===(r=n.style)||void 0===r||null===(s=r.setProperty)||void 0===s?void 0:s.call(r,j[l],e)}})}),()=>{}),...u},children:[Object(w.jsx)(h.a,{children:Object(w.jsx)("style",{type:"text/css",children:`:root{ ${b.reduce((e,t,l)=>e+`${j[l]}:${u[t].get()}; `,"")} }`})}),l]})}d.cssVarsFormat=e=>e.replace(/([a-z])([A-Z])/g,"$1-$2").replace(/\b([A-Z]+)([A-Z])([a-z])/,"$1-$2$3").toLowerCase()},61:function(e,t,l){"use strict";(function(e){l.d(t,"a",function(){return r});var n=l(3);function r(t){let{ssr:l=!0}=arguments.length>1&&void 0!==arguments[1]?arguments[1]:{};const r=Object(n.useRef)(null);return(null===r.current&&e.browser||!e.browser&&l)&&(r.current=t()),r.current}}).call(this,l(76))},71:function(e,t,l){"use strict";l.d(t,"c",function(){return a}),l.d(t,"b",function(){return o}),l.d(t,"a",function(){return c});var n=l(3),r=l(61),s=l(0);const i=Object(n.createContext)();function a(){var e;return null!==(e=Object(n.useContext)(i).retailer)&&void 0!==e?e:{}}function o(){var e;return null!==(e=Object(n.useContext)(i).establishments)&&void 0!==e?e:{}}function c(e){let{children:t,retailer:l,establishments:n}=e;const a=Object(r.a)(()=>({retailer:l,establishments:n}));return Object(s.jsx)(i.Provider,{value:a,children:t})}},81:function(e,t,l){"use strict";l.d(t,"b",function(){return i}),l.d(t,"a",function(){return a});var n=l(3),r=l(0);const s=Object(n.createContext)({});function i(){return Object(n.useContext)(s)}function a(e){let{children:t,context:l}=e;return Object(r.jsx)(s.Provider,{value:l,children:t})}},82:function(e,t,l){"use strict";l.d(t,"b",function(){return o}),l.d(t,"a",function(){return c});var n=l(3),r=l(61),s=l(108),i=l(0);const a=Object(n.createContext)({});function o(){return Object(n.useContext)(a)}function c(e){let{children:t,apikey:l,communicator:n,context:o}=e;const c=Object(r.a)(()=>Object.assign(o,{communicator:n}||{communicator:new s.a({apikey:l})}));return Object(i.jsx)(a.Provider,{value:c,children:t})}},97:function(e,t,l){"use strict";(function(e){l.d(t,"a",function(){return r});const n=[240,320,640,800,1200,1600,1920,2440];function r(t){const l=e.location.hostname.endsWith(".rolex.cn"),r=new URL(t,`https://${l?"media.rolex.cn":"media.rolex.com"}`);return n.reduce((e,t)=>{const l=Object.assign(new URL(r),{pathname:r.pathname.replace("%w%",t)});return e.length&&(e+=", "),e+`${l.href} ${t}w`},"")}}).call(this,l(44))}},[[192,1,2]]]);

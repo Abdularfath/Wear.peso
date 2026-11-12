@@ -1,0 +1,388 @@
+/*
+ * Fastr Optimize analytics-init.js — CANONICAL REFERENCE IMPLEMENTATION.
+ *
+ * This is the clean baseline a new tenant's analytics-init.js is cloned from.
+ * Derived from the R.M. Williams deployed collector (a mainline, non-SPA-quirky
+ * tenant) with: the customer-specific Tealium adapter removed, and tenant config
+ * genericized to __PLACEHOLDER__ tokens (replace per tenant at setup).
+ *
+ * Implements the two collector standards:
+ *   - el.anc  (REQUIREMENT-ancestor-capture.md)   — per-click ancestor chain
+ *   - el.ck   (REQUIREMENT-clickability-capture.md) — per-click clickability bit
+ *
+ * NOT a faithful capture of any single tenant's prod; do not treat byte-for-byte
+ * as a deployed artifact. See reference-implementation.README.md.
+ *
+ * Also implements the consent + transport-hardening standard
+ * (REQUIREMENT-consent-and-transport.md): consent-gated init, a fail-closed
+ * consent guard on the raw /batch/ beacon, a keepalive-fetch transport fallback
+ * with a last-resort replay stash, a guarded opt-in-once, and a
+ * fastr_collector_version stamp on every emitted event.
+ */
+// Collector version — stamped on every emitted event as `fastr_collector_version`
+// so fleet drift is auditable straight from event data. Bump on any behavior change.
+var FASTR_COLLECTOR_VERSION = "1.3.2";
+var w=(u,d,e)=>new Promise((o,t)=>{var n=r=>{try{c(e.next(r))}catch(l){t(l)}},i=r=>{try{c(e.throw(r))}catch(l){t(l)}},c=r=>r.done?o(r.value):Promise.resolve(r.value).then(n,i);c((e=e.apply(u,d)).next())});(function(){if(window.FASTR_OPTIMIZE=window.FASTR_OPTIMIZE||{},window.FASTR_OPTIMIZE.analytics=window.FASTR_OPTIMIZE.analytics||{},window.FASTR_OPTIMIZE.debug=window.FASTR_OPTIMIZE.debug||{_enabled:!1,enable:function(){this._enabled=!0,console.log("[Fastr Optimize] Debug mode enabled")},disable:function(){this._enabled=!1,console.log("[Fastr Optimize] Debug mode disabled")},isEnabled:function(){return this._enabled}},window.FASTR_OPTIMIZE.analytics._loaded)return;window.FASTR_OPTIMIZE.analytics._loaded=!0;  var config = {
+    enabled: true,
+    teamId: 'd195c44f-e821-8103-8008-41a7fb2233cf',
+    consentRequired: false,
+    sessionRecording: {
+      enabled: true,
+      deferred: false
+    },
+    posthog: {
+      api_key: 'phc_BqyRM9VhHPj8wP9oUDgPVCR3qVFhA376gHSZjxa5CHtP',
+      api_host: 'https://us.i.posthog.com',
+      defaults: '2025-11-30',
+      autocapture: false,
+      capture_pageview: true,
+      capture_pageleave: false,
+      person_profiles: 'never',
+      opt_out_capturing_by_default: true,
+      persistence: 'localStorage+cookie',
+      __preview_deferred_init_extensions: true,
+      disable_session_recording: true,
+      session_recording: {
+        sampleRate: 0.05,
+        maskAllText: true,
+        maskAllInputs: true
+      }
+    },
+  };
+  config.ecommerce = {
+    enabled: true,
+    source: 'ga-gtm',
+    events: ['purchase', 'add_to_cart', 'begin_checkout', 'view_item', 'view_cart', 'remove_from_cart']
+  };
+  // Consent gate — verified live on the1916company.com (real Chrome/CDP): OneTrust CMP,
+  // analytics category C0002 "Performance Cookies". Fail-closed; analytics stays dark until C0002.
+  config.consent = { cmp: 'onetrust', analyticsCategory: 'C0002' };
+  /* ═══════════════════════════════════════════════════════════════════════════════
+   * CONSENT-GATED INIT (fire-on-consent) — DISABLED BY DEFAULT. ENABLE PER TENANT.
+   * ───────────────────────────────────────────────────────────────────────────────
+   * Standard: REQUIREMENT-consent-and-transport.md.
+   *
+   * Leave this commented out for a tenant with NO consent manager (the tag then
+   * takes the direct-init path d() at the bottom of this file). A tenant WITH a CMP
+   * in a consent-required market (GDPR/CCPA) MUST enable this block and author
+   * checkFn for their specific CMP.
+   *
+   * Note `config.posthog.opt_out_capturing_by_default: true` above is the SHIPPED
+   * default (defense-in-depth: a freshly-inited SDK captures nothing until the SDK
+   * health hook performs the guarded opt-in at hydration). Both init paths — u()
+   * (post-consent) and d() (no consent manager) — start that hook once their gate
+   * resolves; do not remove the hook wiring, or the tag goes permanently dark.
+   *
+   * When enabled, the poller u() (bottom of file) defers window.posthog.init until
+   * checkFn() returns true, then inits + fires $pageview same-page (fire-on-accept).
+   *
+   * checkFn contract — FAIL CLOSED:
+   *   return true   -> affirmative analytics consent  -> init / allow the raw beacon
+   *   return false  -> pending OR declined OR ambiguous OR error -> keep polling / suppress
+   * Never fail OPEN on a pending/unknown CMP. Fail open ONLY when NO consent manager
+   * is present at all — and only after a 2s grace window (a CMP that loads a beat
+   * after our tag must not be mistaken for "no CMP present"; RMW round-2 race fix).
+   *
+   * ENABLE (recommended — install ONE selected preset snippet). For a tenant with a CMP:
+   *   1. pick the matching __fastrSelectedConsentPreset(spec) snippet from
+   *      consent-preset-reference-library.js;
+   *   2. replace the stub in the __FASTR_SELECTED_CONSENT_PRESET region below with
+   *      that ONE snippet only;
+   *   3. uncomment the tenant descriptor here, e.g.
+   *        config.consent = { cmp: 'onetrust', analyticsCategory: 'C0002' };
+   * Detect the tenant's CMP + analytics category from its LIVE site before choosing
+   * (scripts/capture-*-consent probe). Keep the shipped tenant tag limited to the
+   * selected CMP logic it actually needs; do not paste the whole reference library into
+   * a customer runtime. A descriptor with no installed preset snippet fails CLOSED
+   * (capture suppressed) rather than leaking — a consent-required tag stays dark, not open.
+   *
+   * ESCAPE HATCH (custom logic). A provided checkFn always wins and is used verbatim, so
+   * author it fail-closed yourself (return true only on AFFIRMATIVE consent; false on
+   * pending/declined/ambiguous/throw; 2s grace before failing open on a truly-absent CMP):
+   *   config.consent = { pollIntervalMs: 200, checkFn: function () { try { return myAffirmativeConsentCheck(); } catch (e) { return false; } } };
+   * ═══════════════════════════════════════════════════════════════════════════════ */
+window.FASTR_OPTIMIZE.analytics.config=config;var se=Object.defineProperty,ae=Object.defineProperties;var ce=Object.getOwnPropertyDescriptors;var L=Object.getOwnPropertySymbols;var le=Object.prototype.hasOwnProperty,de=Object.prototype.propertyIsEnumerable;var X=(d,t,h)=>t in d?se(d,t,{enumerable:!0,configurable:!0,writable:!0,value:h}):d[t]=h,x=(d,t)=>{for(var h in t||(t={}))le.call(t,h)&&X(d,h,t[h]);if(L)for(var h of L(t))de.call(t,h)&&X(d,h,t[h]);return d},$=(d,t)=>ae(d,ce(t));
+/*
+ * Identity-creation gate — Ryan's standing rule (#solutions-engineering, ts 1783083548).
+ * POSITIVE EVIDENCE this collector cannot create identified / person profiles in PostHog:
+ *   (1) no identify() / alias() / group() calls anywhere in this file;
+ *   (2) $process_person_profile:false on EVERY capture() call AND every raw /batch/ payload
+ *       (set explicitly — never leaning on config alone; the "six-flag" lesson,
+ *       26-identity-gate-audit.md);
+ *   (3) person_profiles:'never' in config.posthog (belt to the suspenders of (2));
+ *   (4) raw /batch/ payloads carry only an anonymous get_distinct_id() + event properties;
+ *   (5) no $set / $set_once person properties.
+ * register() (publication + collector-version SUPER properties) is event-scoped, not
+ * identity, and does not create a profile — permitted.
+ */
+function createFastrEventCollector(){"use strict";const d={enabled:!1},t={events:[],clicks:[],pageMetadata:{page_url:window.location.href,viewport_width:window.innerWidth||document.documentElement.clientWidth,viewport_height:window.innerHeight||document.documentElement.clientHeight,initial_scroll_x:window.scrollX||window.pageXOffset,initial_scroll_y:window.scrollY||window.pageYOffset,current_scroll_x:window.scrollX||window.pageXOffset,current_scroll_y:window.scrollY||window.pageYOffset},experiences:{},posthog:null,initialized:!1,pageStartTime:Date.now(),maxEvents:1e3,hookInstalled:!1,observers:[],exitCollectors:{}},h=()=>{const e={};for(const[n,o]of Object.entries(t.exitCollectors))try{const i=o();i!=null&&(e[n]=i)}catch(i){d.enabled&&console.warn(`[Fastr Event Collector] Exit collector '${n}' failed:`,i)}return e},C=(e,n)=>{if(t.observers.length===0)return;const o={eventCount:t.events.length,clickCount:t.clicks.length,experienceCount:Object.keys(t.experiences).length,initialized:t.initialized,timestamp:Date.now()};t.observers.forEach(i=>{try{i(e,n,o)}catch(s){console.error("[Fastr Event Collector] Observer error:",s)}})},j=e=>{const n={},o=["testid","test-id","track","analytics","action","component"];for(const i of e.attributes)if(i.name.startsWith("data-")){const s=i.name.slice(5);o.some(a=>s.includes(a))&&(n[s]=i.value.slice(0,50))}return Object.keys(n).length>0?n:void 0},I=(e,n=5)=>{const i=Array.from(e.classList).filter(s=>!(s.length>30||/^[a-z]{1,2}[0-9a-f]{6,}$/i.test(s)||/^_[a-zA-Z0-9]+_[a-zA-Z0-9]+$/.test(s)));return i.length>0?i.slice(0,n):void 0},Z=(e,n=50)=>{if(!["BUTTON","A","INPUT","LABEL","SPAN"].includes(e.tagName))return;const i=(e.textContent||"").trim().replace(/\s+/g," ");if(i.length!==0)return i.length>n?i.slice(0,n)+"...":i},V=(e,n=50)=>{let o=1,i=e.previousElementSibling;for(;i&&o<n;)i.tagName===e.tagName&&o++,i=i.previousElementSibling;return o},F=e=>{const n=e.parentElement;if(!n)return!1;const o=n.children;let i=0;for(let s=0;s<o.length&&i<2;s++)o[s].tagName===e.tagName&&i++;return i>1},W=e=>{const n=I(e,1);return n?n[0]:null},J=(e,n=8)=>{const o=[];let i=e,s=0;for(;i&&i!==document.body&&i!==document.documentElement&&s<n;){let a=i.tagName.toLowerCase();if(i.id&&!/^[0-9]/.test(i.id)){o.unshift(a+"#"+i.id);break}const l=W(i);if(l&&(a+="."+l),F(i)){const g=V(i,50);(g>1||F(i))&&(a+=":nth("+g+")")}o.unshift(a),i=i.parentElement,s++}return o.join("/")},U=e=>{try{const n=e.getBoundingClientRect(),o=window.scrollX||window.pageXOffset,i=window.scrollY||window.pageYOffset;return[Math.round(n.left+o),Math.round(n.top+i),Math.round(n.width),Math.round(n.height)]}catch(n){return}},_anc=(t,n)=>{n=n||12;var out=[],cur=t,d=0;for(;cur&&cur!==document.body&&cur!==document.documentElement&&d<n;d++){var nd={t:cur.tagName.toLowerCase()};if(cur.id&&!/^[0-9]/.test(cur.id))nd.i=cur.id;if(cur.className&&typeof cur.className==="string"){var cs=cur.className.trim().split(/\s+/).map(function(c){return c.replace(/__[A-Za-z0-9_-]+$/,"")}).filter(function(c){return c&&c.length<=40}),sn={},uq=[];for(var k=0;k<cs.length&&uq.length<6;k++)sn[cs[k]]||(sn[cs[k]]=1,uq.push(cs[k]));uq.length&&(nd.c=uq)}if(cur.getAttribute){var r=cur.getAttribute("role");r&&(nd.r=r.slice(0,24));var al=cur.getAttribute("aria-label");al&&(nd.a=al.slice(0,40))}out.push(nd);cur=cur.parentElement}return out},_ck=(t)=>{if(!t||!t.closest)return 0;var S='a[href],button,input,select,textarea,summary,[role="button"],[role="link"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[onclick],[tabindex]:not([tabindex="-1"])',A='a[href],button,[role="button"],[role="link"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[onclick]';try{if(t.matches&&t.matches(S))return 1;if(t.closest(A))return 1;var c=window.getComputedStyle&&window.getComputedStyle(t);if(c&&c.cursor==="pointer")return 1}catch(e){}return 0},_label=(t)=>{try{var s=t&&t.closest&&t.closest('g[id^="shape-"]');if(!s)return;var c=s.cloneNode(!0),m=c.querySelectorAll("style,script");for(var z=0;z<m.length;z++)m[z].parentNode&&m[z].parentNode.removeChild(m[z]);var x=(c.textContent||"").replace(/\s+/g," ").trim();if(x&&x[0]!=="{"&&x[0]!=="[")return x.slice(0,120);var a=s.getAttribute("aria-label");if(a&&a!=="group")return a}catch(e){}},q=e=>{var n;if(!e||e===document.body||e===document.documentElement)return null;try{const o={tag:e.tagName.toLowerCase()};e.id&&!/^[0-9]/.test(e.id)&&(o.id=e.id);const i=j(e);i&&(o.data=i);const s=I(e,5);s&&(o.cls=s);const a=Z(e,50);a&&(o.txt=a),o.path=J(e,8);const l=U(e);l&&(o.rect=l);var ka=_anc(e);ka&&(o.anc=ka);var kc=_ck(e);kc&&(o.ck=kc);return o}catch(o){return{tag:((n=e.tagName)==null?void 0:n.toLowerCase())||"unknown"}}},K=()=>{const e=Math.max(document.body.scrollHeight,document.body.offsetHeight,document.documentElement.clientHeight,document.documentElement.scrollHeight,document.documentElement.offsetHeight);return{width:Math.max(document.body.scrollWidth,document.body.offsetWidth,document.documentElement.clientWidth,document.documentElement.scrollWidth,document.documentElement.offsetWidth),height:e}},D=()=>{if(t.clicks.length===0)return null;const e=K(),n=t.clicks.map(a=>{const l={x:a.x,y:a.y,t:a.t};if(a.publicationPage!==void 0&&(l.publicationPage=a.publicationPage),a.sceneIndex!==void 0&&(l.sceneIndex=a.sceneIndex,l.sceneX=a.sceneX,l.sceneY=a.sceneY,a.variantId!==void 0&&(l.variantId=a.variantId)),a.el){const g=q(a.el);g&&(l.el=g)}a.label&&l.el&&(l.el.label=a.label);return l}),o={meta:{ck:1,url:t.pageMetadata.page_url,vw:t.pageMetadata.viewport_width,vh:t.pageMetadata.viewport_height,dw:e.width,dh:e.height,n:n.length,dt_ms:Date.now()-t.initTime},clicks:n},i=JSON.stringify(o);if(i.length>64*1024){const a=(i.length/1024).toFixed(2);console.warn(`[Fastr Event Collector] Heatmap payload large: ${a} KB`)}return i},G=e=>{const n=window.FASTR_PUBLICATION;if(!n)return;const o=n.currentPages;if(!o||o.length===0)return;if(o.length===1)return o[0].index;const i=e&&e.target instanceof Element?e.target:null;if(!i||typeof e.clientX!="number"||typeof e.clientY!="number")return;const s=i.closest("[data-scene-index]");if(!s)return;const a=s.querySelector(":scope > svg");if(!a)return;const l=a.getBoundingClientRect();if(!l||l.width<=0||l.height<=0)return;const g=a.viewBox&&a.viewBox.baseVal;if(!g||g.width<=0||g.height<=0)return;const v=(e.clientX-l.left)/l.width*g.width+g.x,r=(e.clientY-l.top)/l.height*g.height+g.y;for(let u=0;u<o.length;u++){const c=o[u];if(c.width>0&&c.height>0&&v>=c.x&&v<=c.x+c.width&&r>=c.y&&r<=c.y+c.height)return c.index}},Q=e=>{const n=e&&e.target instanceof Element?e.target:null;if(!n||typeof e.clientX!="number"||typeof e.clientY!="number")return;let o=n.closest("[data-scene-index]");if(!o)return;if(isNaN(parseInt(o.getAttribute("data-scene-index"),10))){const w=o.closest("[data-variant-id]")||o.parentElement,f=w&&Array.prototype.find.call(w.querySelectorAll("[data-scene-index]"),p=>!isNaN(parseInt(p.getAttribute("data-scene-index"),10))&&getComputedStyle(p).display!=="none");if(!f)return;o=f}const i=o.querySelector(":scope > svg");if(!i)return;const s=i.getBoundingClientRect();if(!s||s.width<=0||s.height<=0)return;const a=i.viewBox&&i.viewBox.baseVal;if(!a||a.width<=0||a.height<=0)return;const l=parseInt(o.getAttribute("data-scene-index"),10);if(isNaN(l))return;const g=Math.round((e.clientX-s.left)/s.width*a.width),v=Math.round((e.clientY-s.top)/s.height*a.height),r={sceneIndex:l,sceneX:g,sceneY:v},u=o.closest("[data-variant-id]"),c=u&&u.getAttribute("data-variant-id");return c&&(r.variantId=c),r},k=e=>{if(!t.initialized)return;const n={x:Math.round(e.pageX),y:Math.round(e.pageY),t:Date.now()-t.pageStartTime,el:e.target},o=G(e);o!==void 0&&(n.publicationPage=o);const i=Q(e);const kl=_label(e.target);kl&&(n.label=kl);i!==void 0&&(n.sceneIndex=i.sceneIndex,n.sceneX=i.sceneX,n.sceneY=i.sceneY,i.variantId!==void 0&&(n.variantId=i.variantId)),t.clicks.push(n),d.enabled&&console.log("[Fastr Event Collector] Click captured:",{x:n.x,y:n.y,tag:e.target.tagName})},ee=()=>{var c;if(!t.initialized)return{error:"Event collector not initialized"};const e=Date.now()-t.pageStartTime,n=Math.floor(e/1e3),o=Math.max(document.body.scrollHeight,document.body.offsetHeight,document.documentElement.clientHeight,document.documentElement.scrollHeight,document.documentElement.offsetHeight),i=window.innerHeight||document.documentElement.clientHeight,s=window.scrollY||window.pageYOffset,a=Math.max(t.maxScrollDepth||0,s),l=o-i,g=l>0?Math.min(100,Math.round(a/l*100)):100,v=D(),r={trigger:"manual_preview",$current_url:window.location.href,$pathname:window.location.pathname,$host:window.location.host,duration_ms:e,duration_s:n,max_scroll_depth:a,max_scroll_percentage:g,exit_scroll_y:s,document_height:o,viewport_height:i,viewport_width:t.pageMetadata.viewport_width,interaction_count:t.clicks.length,click_count:t.clicks.length};v&&(r.fastr_hm=v),(c=window.FASTR_OPTIMIZE)!=null&&c.clientCollection&&Object.keys(window.FASTR_OPTIMIZE.clientCollection).length>0&&(d.enabled&&console.log("[Fastr Optimize] Merging client collection data into page leave event",{property_count:Object.keys(window.FASTR_OPTIMIZE.clientCollection).length,properties:Object.keys(window.FASTR_OPTIMIZE.clientCollection)}),Object.assign(r,window.FASTR_OPTIMIZE.clientCollection));const u=h();if(Object.keys(u).length>0&&(d.enabled&&console.log("[Fastr Optimize] Merging exit collector values into page leave event",{property_count:Object.keys(u).length,properties:Object.keys(u)}),Object.assign(r,u)),Object.keys(t.experiences).length>0){const m=JSON.parse(JSON.stringify(t.experiences));if(window.FASTR_FRONTEND&&window.FASTR_FRONTEND.experienceViewportData){const w=window.FASTR_FRONTEND.experienceViewportData,f=Object.keys(m);if(f.length>0){const p=f[0];m[p].viewport={entered_viewport:w.enteredViewport,entered_viewport_at:w.enteredViewportAt,max_bottom_seen:w.maxBottomSeen}}}r.experiences=m}return r},te=(e,n)=>{if(!t.initialized)return;t.events.length>=t.maxEvents&&t.events.shift();const o=x({event_name:e,timestamp:new Date().toISOString()},n);t.events.push(o),C(e,o)},ne=e=>{var l,g,v;if(t.initialized){console.warn("[Fastr Event Collector] Already initialized");return}if(!e){console.error("[Fastr Event Collector] analytics instance required");return}e.toString().includes("(stub)")&&d.enabled&&console.log("[Fastr Optimize] analytics SDK still loading (stub mode), events will be queued"),t.posthog=e,t.initialized=!0,t.initTime=Date.now(),t.pageStartTime=Date.now(),t.maxScrollDepth=window.scrollY||window.pageYOffset,d.enabled&&console.log("[Fastr Optimize] Event collector initialized (sparse click mode)",{page_url:window.location.href,viewport:`${t.pageMetadata.viewport_width}x${t.pageMetadata.viewport_height}`,initial_scroll:`${t.pageMetadata.initial_scroll_x},${t.pageMetadata.initial_scroll_y}`});const __CFG=(window.FASTR_OPTIMIZE&&window.FASTR_OPTIMIZE.analytics&&window.FASTR_OPTIMIZE.analytics.config)||config;
+/* Consent guards — fail closed, two arms with different blast radii:
+ * (1) __cmpConsentOk: if a CMP consent gate is wired, checkFn() must AFFIRM (===true).
+ *     A failure suppresses the ENTIRE dispatch AND every side effect — raw beacon,
+ *     keepalive, SDK capture fallback, stash, the fastr_debug_last_page_leave
+ *     localStorage write, and the observer notify (the check is hoisted before all of
+ *     them in the sender; assembling the payload in memory is the only thing that still
+ *     happens). Nothing is sent, persisted, or handed to in-page code once consent is
+ *     withdrawn: the SDK was one-way opted-in at init, so its own state cannot
+ *     re-enforce a post-init withdrawal (matches the shipped RMW semantics, where the
+ *     guard wraps the whole transport chain).
+ * (2) __sdkNotOptedOut: never bypass the SDK's opt-out state with the raw beacon. Requires
+ *     an affirmative boolean false from has_opted_out_capturing() — a non-boolean return
+ *     fails closed. Blocks only the raw /batch/ path; the event still routes through
+ *     capture(), where the SDK re-enforces its own opt-out (never a silent drop). */
+function __cmpConsentOk(){var cc=__CFG&&__CFG.consent;if(cc&&typeof cc.checkFn==="function"){try{return cc.checkFn()===!0}catch(e){return!1}}return!0}
+function __sdkNotOptedOut(ph){try{if(ph&&typeof ph.has_opted_out_capturing==="function"&&ph.has_opted_out_capturing()!==!1)return!1}catch(e){return!1}return!0}
+/* Keepalive-fetch fallback for a failed/throwing sendBeacon. Byte-accurate quota
+ * (TextEncoder -> Blob -> length) under the ~64KB browser keepalive budget. Returns
+ * true when dispatched (fire-and-forget), false when skipped (no fetch / over quota). */
+function __tryKeepalive(url,body){try{if(typeof fetch!=="function")return!1;var by;try{by=new TextEncoder().encode(body).length}catch(e1){try{by=new Blob([body]).size}catch(e2){by=body.length}}if(by>6e4){d.enabled&&console.warn("[Fastr Event Collector] keepalive over byte quota, skipping:",by);return!1}fetch(url,{method:"POST",keepalive:!0,headers:{"Content-Type":"application/json"},body:body}).catch(function(){});return!0}catch(e){return!1}}
+/* LAST-RESORT stash — only when NOTHING dispatched (protects at-most-once; there is no
+ * downstream fastr_event_id dedup yet). Bounded to 3, deduped by fastr_event_id; drained
+ * by the SDK health hook (__fastrDrainReplayQueue, bottom of file) once posthog-js is
+ * genuinely hydrated, with fastr_replayed:true and the SAME fastr_event_id. */
+function __stash(props){try{var K="fastr_replay_queue",arr=[];try{arr=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){arr=[]}if(!Array.isArray(arr))arr=[];var eid=props&&props.fastr_event_id;for(var i=0;i<arr.length;i++)if(arr[i]&&arr[i].fastr_event_id===eid)return;arr.push(props);while(arr.length>3)arr.shift();localStorage.setItem(K,JSON.stringify(arr));d.enabled&&console.log("[Fastr Event Collector] Stashed page_leave for replay (last resort):",eid)}catch(e){}}
+/* NOTE: the replay-queue drain does NOT live here. initialize() runs exactly once,
+ * synchronously, while window.posthog is still the array.js queueing stub — a drain
+ * gated on SDK health here would be skipped forever (write-only stash), and a drain
+ * that trusted the stub would erase the localStorage backup into the stub's in-memory
+ * queue. The drain runs in __fastrDrainReplayQueue via the SDK health hook (bottom of
+ * file) once posthog-js is genuinely hydrated. */
+const o=()=>{var A,N,R,H;const r=window.posthog;if(!r||!r.__loaded)return;const u=(A=r.get_session_id)==null?void 0:A.call(r);if(!u){d.enabled&&console.log("[Fastr Event Collector] No session ID available, skipping page leave event");return}const c=Date.now()-t.pageStartTime,m=Math.floor(c/1e3),w=Math.max(document.body.scrollHeight,document.body.offsetHeight,document.documentElement.clientHeight,document.documentElement.scrollHeight,document.documentElement.offsetHeight),f=window.innerHeight||document.documentElement.clientHeight,p=window.scrollY||window.pageYOffset;t.maxScrollDepth=Math.max(t.maxScrollDepth,p);const y=w-f,M=y>0?Math.min(100,Math.round(t.maxScrollDepth/y*100)):100,T=D(),b={trigger:"pagehide",$session_id:u,$current_url:window.location.href,$pathname:window.location.pathname,$host:window.location.host,duration_ms:c,duration_s:m,max_scroll_depth:t.maxScrollDepth,max_scroll_percentage:M,exit_scroll_y:p,document_height:w,viewport_height:f,viewport_width:t.pageMetadata.viewport_width,interaction_count:t.clicks.length,click_count:t.clicks.length};T&&(b.fastr_hm=T),(N=window.FASTR_OPTIMIZE)!=null&&N.clientCollection&&Object.keys(window.FASTR_OPTIMIZE.clientCollection).length>0&&Object.assign(b,window.FASTR_OPTIMIZE.clientCollection);const P=h();if(Object.keys(P).length>0&&Object.assign(b,P),(H=(R=window.FASTR_OPTIMIZE)==null?void 0:R.ecommerce)!=null&&H.getCapturedEvents){const _=window.FASTR_OPTIMIZE.ecommerce.getCapturedEvents();_.length>0&&(b.ecommerce_events=_)}if(Object.keys(t.experiences).length>0){const _=JSON.parse(JSON.stringify(t.experiences));if(window.FASTR_FRONTEND&&window.FASTR_FRONTEND.experienceViewportData){const E=window.FASTR_FRONTEND.experienceViewportData,S=Object.keys(_);if(S.length>0){const O=S[0];_[O].viewport={entered_viewport:E.enteredViewport,entered_viewport_at:E.enteredViewportAt,max_bottom_seen:E.maxBottomSeen}}}b.experiences=_}b.$process_person_profile=!1,b.fastr_collector_version=FASTR_COLLECTOR_VERSION,b.fastr_event_id=(u||"nosess")+":"+window.location.pathname+":"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(!__cmpConsentOk()){d.enabled&&console.log("[Fastr Event Collector] Consent not granted, suppressing page_leave dispatch");t.clicks=[],t.events=[],t.experiences={};return}try{localStorage.setItem("fastr_debug_last_page_leave",JSON.stringify({timestamp:Date.now(),event:"fastr_page_leave",properties:b}))}catch(_){}C("fastr_page_leave",b);(function(){var ok=__sdkNotOptedOut(r),tok=r.config&&r.config.token,did=typeof r.get_distinct_id=="function"?r.get_distinct_id.call(r):null,host=(r.config&&r.config.api_host)||"https://us.i.posthog.com",url=host+"/batch/",body=tok&&did?JSON.stringify({api_key:tok,batch:[{event:"fastr_page_leave",properties:$(x({},b),{distinct_id:did,$lib:"fastr-event-collector",$process_person_profile:!1,$raw_user_agent:navigator.userAgent}),timestamp:new Date().toISOString()}]}):null,disp=!1;if(ok&&body){var beacon=!1;try{beacon=navigator.sendBeacon(url,body)}catch(_be){beacon=!1,d.enabled&&console.warn("[Fastr Event Collector] sendBeacon threw:",_be)}beacon?disp=!0:__tryKeepalive(url,body)&&(disp=!0)}if(!disp)try{r.capture("fastr_page_leave",b,{transport:"sendBeacon"}),disp=!0}catch(_ce){ok&&__stash(b)}})(),t.clicks=[],t.events=[],t.experiences={}};let i=!1;const s=r=>{if(i){d.enabled&&console.log(`[Fastr Event Collector] Already sent page_leave, skipping (${r})`);return}d.enabled&&console.log(`[Fastr Event Collector] Sending page_leave (${r})`),i=!0,o()};window.addEventListener("pageshow",r=>{r.persisted&&(d.enabled&&console.log("[Fastr Event Collector] Page restored from BFCache, resetting state"),i&&(i=!1,d.enabled&&console.log("[Fastr Event Collector] Reset pageLeaveSent for new BFCache session")))},{capture:!0}),document.addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"?s("visibilitychange:hidden"):document.visibilityState==="visible"&&window.FASTR_PUBLICATION&&i&&(i=!1,d.enabled&&console.log("[Fastr Event Collector] Re-armed pageLeaveSent (publication, tab return)"))},{capture:!0}),window.addEventListener("pagehide",r=>{const u=r.persisted?"pagehide:bfcache":"pagehide:unload";s(u)},{capture:!0}),window.addEventListener("beforeunload",()=>{s("beforeunload")},{capture:!0}),document.addEventListener("click",r=>{const u=r.target.closest("a");if(u&&u.href&&!u.target&&!r.defaultPrevented)try{const c=new URL(u.href,window.location.href),m=c.origin===window.location.origin,w=c.pathname===window.location.pathname&&c.hash;m&&!w&&(k(r),s("click:navigation_link"))}catch(c){}},{capture:!0}),window.addEventListener("scroll",()=>{const r=window.scrollY||window.pageYOffset;t.pageMetadata.current_scroll_x=window.scrollX||window.pageXOffset,t.pageMetadata.current_scroll_y=r,t.maxScrollDepth=Math.max(t.maxScrollDepth||0,r)},{passive:!0}),window.addEventListener("resize",()=>{t.pageMetadata.viewport_width=window.innerWidth||document.documentElement.clientWidth,t.pageMetadata.viewport_height=window.innerHeight||document.documentElement.clientHeight},{passive:!0}),document.addEventListener("click",r=>{const u=r.target.closest("a");if(u&&u.href&&!u.target&&!r.defaultPrevented)try{const c=new URL(u.href,window.location.href),m=c.origin===window.location.origin,w=c.pathname===window.location.pathname&&c.hash;if(m&&!w)return}catch(c){}k(r)},{passive:!0});try{if(window.IntersectionObserver){var _vs={},_vio=new IntersectionObserver(function(en){for(var zz=0;zz<en.length;zz++){if(!en[zz].isIntersecting)continue;var vm=/^shape-[A-Za-z0-9]+_([0-9a-fA-F-]+)_/.exec(en[zz].target.id||""),vx=vm?vm[1]:null;if(!vx||_vs[vx])continue;_vs[vx]=1;try{ie(vx,{source:"viewport"})}catch(ve){}_vio.unobserve(en[zz].target)}},{threshold:.5}),_vn=0,_vscan=function(){var vg=document.querySelectorAll('g[id^="shape-"]');for(var zz=0;zz<vg.length;zz++){var vm2=/^shape-[A-Za-z0-9]+_([0-9a-fA-F-]+)_/.exec(vg[zz].id||"");if(vm2&&!_vs[vm2[1]])_vio.observe(vg[zz])}if(++_vn>15)clearInterval(_vt)},_vt=setInterval(_vscan,1e3);_vscan()}}catch(ve){}const a=(v=(g=(l=window.FASTR_OPTIMIZE)==null?void 0:l.analytics)==null?void 0:g.config)==null?void 0:v.spa;if(a&&a.enabled){let r=window.location.href;const u=()=>{var f,p,y;if(i=!1,t.events=[],t.clicks=[],t.experiences={},t.pageStartTime=Date.now(),t.maxScrollDepth=window.scrollY||window.pageYOffset,t.pageMetadata.page_url=window.location.href,t.pageMetadata.initial_scroll_x=window.scrollX||window.pageXOffset,t.pageMetadata.initial_scroll_y=window.scrollY||window.pageYOffset,t.pageMetadata.current_scroll_x=t.pageMetadata.initial_scroll_x,t.pageMetadata.current_scroll_y=t.pageMetadata.initial_scroll_y,(p=(f=window.FASTR_OPTIMIZE)==null?void 0:f.ecommerce)!=null&&p.clearCapturedEvents&&window.FASTR_OPTIMIZE.ecommerce.clearCapturedEvents(),(y=window.FASTR_OPTIMIZE)!=null&&y.clientCollection){const M=window.FASTR_OPTIMIZE.clientCollection;Object.keys(M).forEach(T=>delete M[T])}r=window.location.href,console.log(`[Fastr Event Collector] SPA navigation - reset for new page: ${r}`)},c=f=>{const p=window.location.href;p!==r&&(console.log(`[Fastr Event Collector] SPA navigation detected (${f}): ${r} -> ${p}`),s(`spa:${f}`),setTimeout(u,0))},m=history.pushState;history.pushState=function(...f){const p=m.apply(this,f);return c("pushState"),p};const w=history.replaceState;history.replaceState=function(...f){const p=w.apply(this,f);return window.location.href!==r&&c("replaceState"),p},window.addEventListener("popstate",()=>{c("popstate")}),console.log("[Fastr Event Collector] SPA navigation handling enabled")}},ie=(e,n)=>{if(!t.initialized||!e)return;t.experiences[e]||(t.experiences[e]={views:[],clicks:[]});const o=x({timestamp:new Date().toISOString()},n);t.experiences[e].views.push(o),C("experience_view",x({experienceId:e},o))},oe=(e,n)=>{if(!t.initialized||!e)return;t.experiences[e]||(t.experiences[e]={views:[],clicks:[]});const o={x:n.x,y:n.y,element:n.element||n.element_tag,widget_id:n.widgetId||n.widget_id||null,timestamp:new Date().toISOString()};t.experiences[e].clicks.push(o),C("experience_click",x({experienceId:e},o))};return{trackEvent:(e,n)=>{if(!t.initialized)return;const o=["experience_view","variant_view","scene_view"],i=["scene_click"];if(o.includes(e)){const s=n.experienceId;s&&ie(s,n)}else if(i.includes(e)){const s=n.experienceId;s&&oe(s,n)}else te(e,n)},getCollectedEvents:()=>({events:t.events.slice(),clicks:t.clicks.map(e=>{var n;return{x:e.x,y:e.y,t:e.t,tag:(n=e.el)==null?void 0:n.tagName}}),experiences:JSON.parse(JSON.stringify(t.experiences)),metadata:t.pageMetadata,stats:{initialized:t.initialized,event_count:t.events.length,click_count:t.clicks.length}}),initialize:ne,previewPageLeaveEvent:()=>{const e=ee();return console.log("[Fastr Event Collector] Page leave event preview:",e),console.log("[Fastr Event Collector] Click count:",t.clicks.length),console.log("[Fastr Event Collector] Experience count:",Object.keys(e.experiences||{}).length),e},getLastPageLeaveEvent:()=>{try{const e=localStorage.getItem("fastr_debug_last_page_leave");return e?JSON.parse(e):null}catch(e){return null}},_debug:()=>t,getClientCollection:()=>{var e;return(e=window.FASTR_OPTIMIZE)!=null&&e.clientCollection?x({},window.FASTR_OPTIMIZE.clientCollection):{}},debug:{enable:()=>{d.enabled=!0,console.log("[Fastr Optimize] Debug mode enabled")},disable:()=>{d.enabled=!1,console.log("[Fastr Optimize] Debug mode disabled")},isEnabled:()=>d.enabled},registerObserver:e=>typeof e=="function"&&!t.observers.includes(e)?(t.observers.push(e),!0):!1,unregisterObserver:e=>{const n=t.observers.indexOf(e);return n!==-1?(t.observers.splice(n,1),!0):!1},getObserverCount:()=>t.observers.length,registerExitCollector:(e,n)=>typeof e!="string"||typeof n!="function"?(console.warn("[Fastr Event Collector] registerExitCollector requires (string, function)"),!1):(t.exitCollectors[e]=n,d.enabled&&console.log(`[Fastr Event Collector] Registered exit collector: ${e}`),!0),unregisterExitCollector:e=>t.exitCollectors[e]?(delete t.exitCollectors[e],!0):!1,getExitCollectorCount:()=>Object.keys(t.exitCollectors).length}}
+
+
+  window.FASTR_OPTIMIZE.eventCollector = createFastrEventCollector();(function(e,o){var t,n,i,c;o.__SV||(window.posthog=o,o._i=[],o.init=function(r,l,g){function F(p,s){var _=s.split(".");_.length==2&&(p=p[_[0]],s=_[1]),p[s]=function(){p.push([s].concat(Array.prototype.slice.call(arguments,0)))}}(i=e.createElement("script")).type="text/javascript",i.crossOrigin="anonymous",i.async=!0,i.src=l.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(c=e.getElementsByTagName("script")[0]).parentNode.insertBefore(i,c);var a=o;for(g!==void 0?a=o[g]=[]:g="posthog",a.people=a.people||[],a.toString=function(p){var s="posthog";return g!=="posthog"&&(s+="."+g),p||(s+=" (stub)"),s},a.people.toString=function(){return a.toString(1)+".people (stub)"},t="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<t.length;n++)F(a,t[n]);o._i.push([r,l,g])},o.__SV=1)})(document,window.posthog||[]);
+  /* Super-properties (fastr_collector_version + publication) are registered by the SDK
+   * health hook (__fastrOnPosthogHealthy, bottom of file), NOT here: at this point
+   * window.posthog is the array.js snippet stub and — before init() runs — has no
+   * register() shim at all, so a register call here silently never happens. */
+  if (window.FASTR_PUBLICATION) {
+    if (window.FASTR_OPTIMIZE.eventCollector && typeof window.FASTR_OPTIMIZE.eventCollector.registerExitCollector === 'function') {
+      window.FASTR_OPTIMIZE.eventCollector.registerExitCollector('fastr_publication_id', function() {
+        return window.FASTR_PUBLICATION && window.FASTR_PUBLICATION.id;
+      });
+      window.FASTR_OPTIMIZE.eventCollector.registerExitCollector('fastr_publication_revn', function() {
+        return window.FASTR_PUBLICATION && window.FASTR_PUBLICATION.revn;
+      });
+    }
+  }
+  window.FASTR_OPTIMIZE.clientCollection = window.FASTR_OPTIMIZE.clientCollection || {};
+  
+  window.FASTR_OPTIMIZE.clientCollectionManifest = {
+    publishedAt: "2026-07-01T14:33:52.988Z",
+    sources: [
+        { lensType: "segment", lensId: "0d64fd37-c3df-3268-b5bb-e4c938a61772", lensName: "Is Fastr Employee", snippetId: "f06a0997-5bce-3619-8eb7-945ed243de1d", snippetRevision: 1 },
+        { lensType: "segment", lensId: "56d77e13-b92c-343e-aaaa-eb03c5a51f3e", lensName: "Is FF Admin", snippetId: "dc9de90b-7fc7-3e82-8c41-998a07183fac", snippetRevision: 1 },
+        { lensType: "segment", lensId: "8a2171f4-454a-3048-8de1-4188a9d3bcf9", lensName: "User Email Domain", snippetId: "41bafb9e-c82c-32f7-8d54-855ddd23952d", snippetRevision: 1 }
+      ]
+  };
+  
+  (async () => {
+    // Helper for deferred collection - waits for a condition to be truthy
+    // Supports both sync and async condition functions via Promise.resolve()
+    const waitFor = (conditionFn, options = {}) => {
+      const { maxAttempts = 50, delayMs = 100 } = options;
+      return new Promise((resolve, reject) => {
+        let attempts = 0;
+        const check = async () => {
+          try {
+            // Promise.resolve() handles both sync values and Promises transparently
+            const result = await Promise.resolve(conditionFn());
+            if (result !== undefined && result !== null) { resolve(result); return; }
+          } catch (e) { /* condition threw or promise rejected, keep trying */ }
+          if (++attempts >= maxAttempts) { reject(new Error('waitFor timeout')); return; }
+          setTimeout(check, delayMs);
+        };
+        check();
+      });
+    };
+    
+    (async function() {
+      try {
+        window.FASTR_OPTIMIZE.eventCollector.registerExitCollector('is_fastr_employee', () => {
+  const info = window.fastr_optimize?.get_user_information?.();
+  return info?.isFastrEmployee ?? false;
+});
+      } catch (e) {
+        console.error('[Fastr Optimize] Client collection error for "Is Fastr Employee":', e);
+      }
+    })();
+    (async function() {
+      try {
+        window.FASTR_OPTIMIZE.eventCollector.registerExitCollector('is_ff_admin', () => {
+  const info = window.fastr_optimize?.get_user_information?.();
+  return info?.isFfAdmin ?? false;
+});
+      } catch (e) {
+        console.error('[Fastr Optimize] Client collection error for "Is FF Admin":', e);
+      }
+    })();
+    (async function() {
+      try {
+        window.FASTR_OPTIMIZE.eventCollector.registerExitCollector('user_email_domain', () => {
+  const info = window.fastr_optimize?.get_user_information?.();
+  return info?.emailDomain;
+});
+      } catch (e) {
+        console.error('[Fastr Optimize] Client collection error for "User Email Domain":', e);
+      }
+    })();
+  })();
+
+(function(){"use strict";window.FASTR_OPTIMIZE=window.FASTR_OPTIMIZE||{},window.FASTR_OPTIMIZE.clientCollection=window.FASTR_OPTIMIZE.clientCollection||{};const u=window.FASTR_OPTIMIZE.analytics&&window.FASTR_OPTIMIZE.analytics.config,n=u&&u.ecommerce;if(!n||!n.enabled)return;const d=window.FASTR_OPTIMIZE.debug&&typeof window.FASTR_OPTIMIZE.debug.isEnabled=="function"&&window.FASTR_OPTIMIZE.debug.isEnabled();function o(...c){d&&console.log("[Fastr E-commerce]",...c)}const s=[],_=["add_payment_info","add_shipping_info","add_to_cart","add_to_wishlist","begin_checkout","generate_lead","purchase","refund","remove_from_cart","select_item","select_promotion","view_cart","view_item","view_item_list","view_promotion"];function l(c,a){const e={event:c,timestamp:new Date().toISOString()},t=a.ecommerce||a;return t.value!==void 0&&(e.value=Number(t.value)||0),t.currency&&(e.currency=String(t.currency)),t.transaction_id&&(e.transaction_id=String(t.transaction_id)),t.items&&(Array.isArray(t.items)||(t.items=[t.items]))&&(e.items=t.items,e.item_count=t.items.length,e.total_quantity=t.items.reduce((i,m)=>i+(Number(m.quantity)||1),0),!e.value&&(e.value=t.items.reduce((i,m)=>{const v=Number(m.price)||0,g=Number(m.quantity)||1;return i+v*g},0))),t.coupon&&(e.coupon=String(t.coupon)),t.shipping!==void 0&&(e.shipping=Number(t.shipping)||0),t.tax!==void 0&&(e.tax=Number(t.tax)||0),e}function p(c,a){const e=l(c,a);return o("Capturing event:",c,e),s.length>=100&&s.shift(),s.push({event:c,timestamp:e.timestamp,value:e.value,currency:e.currency,item_count:e.item_count,total_quantity:e.total_quantity,transaction_id:e.transaction_id}),e}function r(c,a){if(!n.events.includes(c)){o("Event not in configured events, skipping:",c);return}const e=p(c,a);o("Processing configured event:",c,e);const t=window.FASTR_OPTIMIZE.clientCollection;switch(c){case"purchase":t.ecommerce_purchase_value=e.value||t.ecommerce_checkout_value||t.ecommerce_add_to_cart_value,t.ecommerce_purchase_currency=e.currency,t.ecommerce_transaction_id=e.transaction_id,t.ecommerce_purchase_item_count=e.item_count,t.ecommerce_purchase_total_quantity=e.total_quantity,e.coupon&&(t.ecommerce_purchase_coupon=e.coupon),e.shipping&&(t.ecommerce_purchase_shipping=e.shipping),e.tax&&(t.ecommerce_purchase_tax=e.tax);break;case"add_to_cart":t.ecommerce_add_to_cart_value=e.value,t.ecommerce_add_to_cart_items=e.item_count;break;case"begin_checkout":t.ecommerce_checkout_value=e.value,t.ecommerce_checkout_items=e.item_count;break;case"view_item":t.ecommerce_view_item_count=(t.ecommerce_view_item_count||0)+1;break}o("Event stored for page leave batch:",c,e)}function f(){if(n.source!=="ga-gtm")return;o("Setting up dataLayer interceptor"),window.dataLayer=window.dataLayer||[];const c=window.dataLayer.push;window.dataLayer.push=function(...a){return a.forEach(e=>{try{if(e&&typeof e=="object"){const t=e.event;if(t&&_.includes(t))r(t,e);else if(e.ecommerce&&typeof e.ecommerce=="object"){const i=e.ecommerce;i.purchase?r("purchase",{ecommerce:i.purchase}):i.add_to_cart?r("add_to_cart",{ecommerce:i.add_to_cart}):i.begin_checkout?r("begin_checkout",{ecommerce:i.begin_checkout}):i.view_item?r("view_item",{ecommerce:i.view_item}):i.remove_from_cart?r("remove_from_cart",{ecommerce:i.remove_from_cart}):i.view_item_list||i.impressions?r("view_item_list",{ecommerce:i.view_item_list||i}):i.select_item||i.click?r("select_item",{ecommerce:i.select_item||i.click}):i.view_cart?r("view_cart",{ecommerce:i.view_cart}):i.add_to_wishlist?r("add_to_wishlist",{ecommerce:i.add_to_wishlist}):i.items&&(Array.isArray(i.items)||(i.items=[i.items]))&&t&&r(t,e)}}}catch(t){o("Error processing ecommerce event:",t)}}),c.apply(window.dataLayer,a)},o("dataLayer interceptor installed"),window.dataLayer.length>0&&(o("Replaying",window.dataLayer.length,"existing dataLayer entries"),window.dataLayer.forEach((a,e)=>{try{if(a&&typeof a=="object"){const t=a.event;if(t&&_.includes(t))o("Replaying entry",e,":",t),r(t,a);else if(a.ecommerce&&typeof a.ecommerce=="object"){const i=a.ecommerce;i.purchase?(o("Replaying entry",e,": purchase (UA format)"),r("purchase",{ecommerce:i.purchase})):i.add_to_cart?(o("Replaying entry",e,": add_to_cart (UA format)"),r("add_to_cart",{ecommerce:i.add_to_cart})):i.begin_checkout?(o("Replaying entry",e,": begin_checkout (UA format)"),r("begin_checkout",{ecommerce:i.begin_checkout})):i.view_item?(o("Replaying entry",e,": view_item (UA format)"),r("view_item",{ecommerce:i.view_item})):i.items&&(Array.isArray(i.items)||(i.items=[i.items]))&&t&&(o("Replaying entry",e,":",t,"(GA4 format)"),r(t,a))}}}catch(t){o("Error replaying dataLayer entry",e,":",t)}}),o("Finished replaying existing dataLayer entries"))}function h(){n.source==="custom-events"&&(o("Setting up custom event listeners"),n.events.forEach(c=>{const a="fastr:"+c;window.addEventListener(a,e=>{try{const t=e.detail||{};r(c,t)}catch(t){o("Error processing custom event:",t)}}),o("Listening for:",a)}))}function w(){window.FASTR_OPTIMIZE.ecommerce={trackPurchase(c){r("purchase",c||{})},trackAddToCart(c){r("add_to_cart",c||{})},trackBeginCheckout(c){r("begin_checkout",c||{})},trackViewItem(c){r("view_item",c||{})},trackEvent(c,a){r(c,a||{})},getConfig(){return{enabled:n.enabled,source:n.source,events:n.events.slice(),knownEvents:_.slice()}},getClientData(){const c=window.FASTR_OPTIMIZE.clientCollection;return{purchase_value:c.ecommerce_purchase_value,purchase_currency:c.ecommerce_purchase_currency,transaction_id:c.ecommerce_transaction_id,purchase_item_count:c.ecommerce_purchase_item_count,add_to_cart_value:c.ecommerce_add_to_cart_value,add_to_cart_items:c.ecommerce_add_to_cart_items,checkout_value:c.ecommerce_checkout_value,checkout_items:c.ecommerce_checkout_items,view_item_count:c.ecommerce_view_item_count}},getCapturedEvents(){return s.slice()},clearCapturedEvents(){s.length=0},status(){console.log("[Fastr E-commerce] Configuration:",this.getConfig()),console.log("[Fastr E-commerce] Client Data:",this.getClientData()),console.log("[Fastr E-commerce] Captured Events:",this.getCapturedEvents())}},o("Direct API installed: FASTR_OPTIMIZE.ecommerce")}switch(w(),n.source){case"ga-gtm":f();break;case"custom-events":h();break;case"direct-api":o("Direct API mode - use FASTR_OPTIMIZE.ecommerce.trackPurchase() etc.");break;default:o("Unknown source:",n.source)}o("E-commerce module initialized with source:",n.source,"events:",n.events)})();
+// PE-6980 fix: posthog-js (with __preview_deferred_init_extensions / defaults:'2025-11-30') does NOT
+// auto-load feature flags, so a bare `onFeatureFlags(cb)` callback never fires and session recording
+// would SILENTLY never start after the deferral. Force the flags load with reloadFeatureFlags() so
+// onFeatureFlags resolves, then start the recorder. Verified in a browser test bed: without
+// reloadFeatureFlags, no /flags request fires (on init or opt-in) and recording never begins.
+function __fastrStartRecordingViaFlags(){if(!window.posthog||typeof window.posthog.startSessionRecording!=="function"||typeof window.posthog.onFeatureFlags!=="function")return;window.posthog.onFeatureFlags(function(){window.posthog.startSessionRecording()});if(typeof window.posthog.reloadFeatureFlags==="function"){window.posthog.reloadFeatureFlags()}}
+function __fastrStartDeferredSessionRecording(){var s=function(){(window.requestIdleCallback||window.setTimeout)(function(){__fastrStartRecordingViaFlags()})};if(document.readyState==="complete"){s()}else{window.addEventListener("load",s)}}
+function __fastrMaybeStartSessionRecording(){try{var r=config.sessionRecording;if(!r||!r.enabled)return;if(r.deferred===false){__fastrStartRecordingViaFlags()}else{__fastrStartDeferredSessionRecording()}}catch(e){console.error("[Fastr Analytics] Session recording start error:",e)}}
+/* ── Deferred SDK health hook ─────────────────────────────────────────────────────
+ * Everything that must read or write REAL posthog-js state — the guarded opt-in-once,
+ * the super-property register()s, the replay-queue drain — runs HERE, once
+ * window.posthog is genuinely hydrated. At init time window.posthog is still the
+ * array.js queueing stub: its method shims return undefined, so a guard like
+ * has_opted_in_capturing() can never affirm there, and an opt_in queued at stub time
+ * would replay on EVERY page load — posthog's opt-in is not idempotent, so each replay
+ * re-emits a billable $opt_in (the Bonobos !145 spam bug).
+ *
+ * Binding choice (deliberate): config.posthog.loaded — set just before the init gate
+ * below — is the PRIMARY trigger. posthog-js invokes it at hydration BEFORE its
+ * 1ms-deferred initial $pageview, so the first-ever visit's opt-in lands ahead of that
+ * pageview and it is delivered (no dead first pageview); returning devices hit the
+ * real persisted state and emit no new $opt_in. A capped poll (100 × 100ms), started
+ * by both init paths, backs the callback up in case a tenant overrides `loaded`.
+ * The hook is idempotent. Order inside it matters: opt-in first (so the drain's
+ * replays and the initial pageview are capturable), then register(), then drain. */
+var __fastrPhBound=!1,__fastrDrainDone=!1;
+function __fastrPhHealthy(p){return!!(p&&!Array.isArray(p)&&p.config&&p.persistence&&p.sessionManager&&typeof p.capture==="function")}
+function __fastrDrainReplayQueue(ph){if(__fastrDrainDone)return;try{var rq=JSON.parse(localStorage.getItem("fastr_replay_queue")||"[]");if(!Array.isArray(rq)||!rq.length){__fastrDrainDone=!0;return}if(!__fastrPhHealthy(ph))return;__fastrDrainDone=!0;for(var i=0;i<rq.length;i++){var it=rq[i];if(!it)continue;var rp=x({},it);rp.fastr_replayed=!0,rp.$process_person_profile=!1,rp.fastr_collector_version===void 0&&(rp.fastr_collector_version=FASTR_COLLECTOR_VERSION);try{ph.capture("fastr_page_leave",rp,{transport:"sendBeacon"})}catch(e){}}localStorage.removeItem("fastr_replay_queue")}catch(e){}}
+function __fastrOnPosthogHealthy(){if(__fastrPhBound)return!0;var p=window.posthog;if(!__fastrPhHealthy(p))return!1;__fastrPhBound=!0;try{typeof p.opt_in_capturing=="function"&&p.has_opted_in_capturing?.()!==!0&&p.opt_in_capturing({captureProperties:{$process_person_profile:!1,fastr_collector_version:FASTR_COLLECTOR_VERSION}})}catch(e){}try{typeof p.register=="function"&&p.register({fastr_collector_version:FASTR_COLLECTOR_VERSION})}catch(e){}try{if(window.FASTR_PUBLICATION&&typeof p.register=="function"){var pid=window.FASTR_PUBLICATION.id,prv=window.FASTR_PUBLICATION.revn;if(pid){var pp={fastr_publication_id:pid};prv!=null&&(pp.fastr_publication_revn=prv);p.register(pp)}}}catch(e){}try{__fastrDrainReplayQueue(p)}catch(e){}return!0}
+function __fastrStartHealthPoll(){if(__fastrOnPosthogHealthy())return;var n=0,t=setInterval(function(){(__fastrOnPosthogHealthy()||++n>=100)&&clearInterval(t)},100)}
+/* __FASTR_CONSENT_RESOLVER_START__ (v1.3.2)
+ * Consent-helper primitives shared by whichever ONE CMP preset snippet a tenant installs.
+ * The full vendor catalog lives in consent-preset-reference-library.js as copy/paste-ready
+ * __fastrSelectedConsentPreset(spec) replacements. Keep tenant runtimes lean: ship the
+ * generic helpers below plus the ONE selected preset the tenant actually needs. An author who
+ * needs bespoke logic may still pass config.consent.checkFn directly; a provided function
+ * always wins and is used verbatim. checkFn contract (every preset): true = affirmative
+ * analytics consent (init / allow beacon); false = pending/declined/ambiguous/threw (keep
+ * polling / suppress). Fail OPEN only when NO consent manager is present, and only after a 2s
+ * grace window. */
+/* __FASTR_CONSENT_HELPERS_START__ */
+function __fastrConsentGrace(g){
+  // g.present === false => CMP not detected this tick. Returns true only once the CMP has
+  // been continuously absent for >= 2000ms (a CMP that loads a beat late is not "no CMP").
+  if (g.present) { g.absentSince = null; return false; }
+  var now = Date.now();
+  if (g.absentSince == null) g.absentSince = now;
+  return (now - g.absentSince) >= 2000;
+}
+function __fastrReadCookieValue(name){
+  try {
+    var re = new RegExp('(?:^|;\\s*)' + String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)');
+    var m = (document.cookie || '').match(re);
+    return m ? m[1] : null;
+  } catch (e) { return null; }
+}
+function __fastrReadJsonCookie(name){
+  try {
+    var raw = __fastrReadCookieValue(name);
+    if (raw == null || raw === '') return null;
+    try { return JSON.parse(decodeURIComponent(raw)); } catch (e) { return JSON.parse(raw); }
+  } catch (e) { return null; }
+}
+function __fastrReadLocalStorageValue(name){
+  try {
+    var ls = window && window.localStorage;
+    return ls && typeof ls.getItem === 'function' ? ls.getItem(name) : null;
+  } catch (e) { return null; }
+}
+function __fastrReadBase64JsonStorage(name){
+  try {
+    var raw = __fastrReadLocalStorageValue(name);
+    if (!raw) return null;
+    try { return JSON.parse(atob(raw)); } catch (e) { return JSON.parse(raw); }
+  } catch (e) { return null; }
+}
+function __fastrConsentTruthy(v){
+  return v === true || v === 1 || v === '1' || v === 'true' || v === 'yes';
+}
+/* __FASTR_CONSENT_HELPERS_END__ */
+/* __FASTR_SELECTED_CONSENT_PRESET_START__
+ * Install exactly ONE copy/paste-ready __fastrSelectedConsentPreset(spec) snippet from
+ * consent-preset-reference-library.js when this tenant uses config.consent = { cmp, ... }.
+ * Leave this stub in place for no-CMP tenants (omit config.consent entirely) or tenants that
+ * provide config.consent.checkFn directly.
+ */
+function __fastrSelectedConsentPreset(spec){
+  if (!spec || spec.cmp !== 'onetrust') {
+    return function(){
+      try {
+        if (!__fastrSelectedConsentPreset.__warned) {
+          __fastrSelectedConsentPreset.__warned = 1;
+          console.error('[Fastr Analytics] Installed OneTrust preset received cmp:', spec && spec.cmp, '- failing closed (capture suppressed).');
+        }
+      } catch (e) {}
+      return false;
+    };
+  }
+  var g = { absentSince: null, present: false };
+  var cat = spec.analyticsCategory || 'C0002';
+  function __fastrOptanonReadConsent(currentCat){
+    try {
+      var m = (document.cookie || '').match(/(?:^|;\s*)OptanonConsent=([^;]+)/);
+      if (!m) return null;
+      var gm = m[1].match(/groups=([^&]*)/);
+      if (!gm || !gm[1]) return null;
+      var pairs = decodeURIComponent(gm[1]).split(',');
+      for (var i = 0; i < pairs.length; i++) {
+        var kv = pairs[i].split(':');
+        if (kv[0] && kv[0].trim() === currentCat) return kv[1] != null && kv[1].trim() === '1';
+      }
+      return false;
+    } catch (e) { return null; }
+  }
+  return function(){
+    try {
+      var groups = window.OnetrustActiveGroups || window.OptanonActiveGroups;
+      var hasGroups = groups != null && groups !== '';
+      var cookie = __fastrOptanonReadConsent(cat);
+      var scriptPresent = !!(document.querySelector && document.querySelector('script[src*="cdn.cookielaw.org"]'));
+      g.present = !!(window.OneTrust || window.Optanon || hasGroups || cookie !== null || scriptPresent);
+      if (!g.present) return __fastrConsentGrace(g);
+      if (hasGroups) return String(groups).split(',').some(function(t){ return t.trim() === cat; });
+      if (cookie !== null) return cookie === true;
+      return false;
+    } catch (e) { return false; }
+  };
+}
+/* __FASTR_SELECTED_CONSENT_PRESET_END__ */
+function __fastrNormalizeConsent(cfg){
+  var c = cfg && cfg.consent;
+  if (!c) return;                                     // no consent object -> direct init d() (no-CMP tenant)
+  if (typeof c.checkFn === 'function') return;        // explicit checkFn wins, used verbatim
+  if (c.cmp) {
+    c.checkFn = __fastrSelectedConsentPreset(c);      // descriptor -> selected preset checkFn (missing preset fails closed)
+  } else {
+    // config.consent present but carries neither cmp nor checkFn: a half-authored descriptor,
+    // NOT a no-CMP tenant (that omits config.consent entirely). Fail CLOSED so the fleet source
+    // never leaks on a misconfigured/empty consent object.
+    c.checkFn = function(){
+      try {
+        if (!__fastrNormalizeConsent.__warned){
+          __fastrNormalizeConsent.__warned = 1;
+          console.error('[Fastr Analytics] config.consent present but has no cmp/checkFn - failing closed (capture suppressed).');
+        }
+      } catch (e) {}
+      return false;
+    };
+  }
+  if (c.pollIntervalMs == null) c.pollIntervalMs = 200;
+}
+/* __FASTR_CONSENT_RESOLVER_END__ */
+function u(){return w(this,null,function*(){const e=config.consent.checkFn;if(typeof e!="function"){console.error("[Fastr Analytics] Consent checkFn is not a function");return}const o=config.consent.pollIntervalMs||10;try{yield new Promise(t=>{const n=()=>{try{e()?t(!0):setTimeout(n,o)}catch(i){console.error("[Fastr Analytics] Consent check error:",i),setTimeout(n,o)}};n()}),window.posthog.init(config.posthog.api_key,config.posthog),window.posthog.__loaded=!0,window.FASTR_OPTIMIZE.eventCollector&&window.FASTR_OPTIMIZE.eventCollector.initialize(window.posthog),__fastrStartHealthPoll(),__fastrMaybeStartSessionRecording()}catch(t){console.error("[Fastr Analytics] Consent check failed:",t)}})}function d(){try{window.posthog.init(config.posthog.api_key,config.posthog),window.posthog.__loaded=!0,window.FASTR_OPTIMIZE.eventCollector&&window.FASTR_OPTIMIZE.eventCollector.initialize(window.posthog),__fastrStartHealthPoll(),__fastrMaybeStartSessionRecording()}catch(e){console.error("[Fastr Analytics] Failed to initialize:",e),console.error("[Fastr Analytics] Stack trace:",e.stack)}}
+/* posthog-js invokes config.loaded at hydration, before the 1ms-deferred initial
+ * $pageview — the deterministic trigger for the health hook. If a tenant needs its own
+ * loaded callback, chain it: call __fastrOnPosthogHealthy() first inside it. */
+config.posthog.loaded=function(){try{__fastrOnPosthogHealthy()}catch(e){}};__fastrNormalizeConsent(config);config.consent&&config.consent.checkFn?u():d()})();
