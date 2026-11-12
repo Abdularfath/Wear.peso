@@ -188,6 +188,61 @@ export const formatButtonText = (text, textTransform) => {
 };
 
 export const THEME_PRESETS = {
+  the_1916_luxury: {
+    id: "the_1916_luxury",
+    name: "The 1916 Company Horology Luxury",
+    description: "Deep midnight black, elevated slate charcoal, champagne gold (#C5A880) accents, architectural lines, and haute horology aesthetics.",
+    universalArchetype: {
+      heroStyle: "modern_minimal",
+      navbarStyle: "minimal_clean",
+      cardStyle: "clean_minimal"
+    },
+    colors: {
+      primary: "#C5A880",
+      primaryHover: "#B38E5D",
+      secondary: "#16171B",
+      accent: "#C5A880",
+      accentLight: "#E2CCA7",
+      accentGold: "#C5A880",
+      background: "#0B0C10",
+      surface: "#16171B",
+      surfaceAlt: "#1C1D22",
+      cardBg: "#16171B",
+      headerBg: "#0B0C10",
+      headerTickerBg: "#000000",
+      headerText: "#FFFFFF",
+      headerTextMuted: "#C5A880",
+      footerBg: "#060709",
+      textPrimary: "#FFFFFF",
+      textMuted: "#8E8E93",
+      border: "rgba(255, 255, 255, 0.12)"
+    },
+    typography: {
+      fontHeadline: "Playfair Display",
+      fontBody: "Inter"
+    },
+    buttons: {
+      borderRadius: "0px",
+      borderWidth: "1px",
+      borderStyle: "solid",
+      borderColor: "#C5A880",
+      spacing: "standard",
+      textTransform: "uppercase",
+      shadow: "none"
+    },
+    cards: {
+      borderRadius: "0px",
+      borderWidth: "1px",
+      borderStyle: "solid",
+      borderColor: "rgba(255, 255, 255, 0.1)",
+      shadow: "none",
+      padding: "comfortable"
+    },
+    layout: {
+      sectionRhythm: "balanced"
+    }
+  },
+
   royal_luxury: {
     id: "royal_luxury",
     name: "Al Sultan Royal Luxury",
@@ -521,30 +576,30 @@ export const THEME_PRESETS = {
 
 export const DEFAULT_STORE_CONFIG = {
   identity: {
-    name: "ZSW_Watches",
-    legalName: "ZSW Watches LLC",
-    tagline: "Luxury Timepieces & Curated Horology",
-    establishedYear: "2024",
-    originCity: "Dubai",
-    region: "UAE & Global",
+    name: "THE 1916 COMPANY",
+    legalName: "The 1916 Company & ZSW Watches LLC",
+    tagline: "The Global Destination for Luxury Watches & Fine Jewelry",
+    establishedYear: "1916",
+    originCity: "New York • Geneva • Dubai",
+    region: "Global & UAE",
     logoUrl: "/logo.png",
     faviconUrl: "/favicon.png",
-    defaultCurrency: "AED",
-    contactEmail: "concierge@zsw_watches.dev",
-    contactPhone: "+971 4 800 WATCHES",
+    defaultCurrency: "USD",
+    contactEmail: "clientadvisor@the1916company.com",
+    contactPhone: "+1 (866) 853-5388",
     whatsappNumber: "+971 50 123 4567",
-    physicalAddress: "Boulevard Plaza Tower 1, Downtown Dubai, UAE",
-    physicalAddressArabic: "برج بوليفارد بلازا 1، وسط مدينة دبي، الإمارات العربية المتحدة",
+    physicalAddress: "Madison Avenue, New York | DIFC Gate Village, Dubai | Rue du Rhône, Geneva",
+    physicalAddressArabic: "جادة ماديسون، نيويورك | قرية البوابة، مركز دبي المالي | شارع الرون، جنيف",
     socialLinks: {
-      instagram: "https://instagram.com/zsw_watches",
-      facebook: "https://facebook.com/zsw_watches",
-      twitter: "https://x.com/zsw_watches",
-      tiktok: ""
+      instagram: "https://instagram.com/the1916company",
+      facebook: "https://facebook.com/the1916company",
+      twitter: "https://x.com/the1916company",
+      tiktok: "https://tiktok.com/@the1916company"
     }
   },
   theme: {
-    activePreset: "royal_luxury",
-    ...THEME_PRESETS.royal_luxury
+    activePreset: "the_1916_luxury",
+    ...THEME_PRESETS.the_1916_luxury
   },
   features: {
     enableColdChainShipping: false,

@@ -213,7 +213,7 @@ const Checkout = () => {
 
   const isChilledTransitActive = settings?.isChilledTransitActive ?? true;
   const chilledTransitBaseFee = Number(settings?.chilledTransitFee !== undefined ? settings.chilledTransitFee : 35);
-  const FREE_SHIPPING_THRESHOLD = Number(settings?.freeShippingThreshold) || 500;
+  const FREE_SHIPPING_THRESHOLD = Number(settings?.freeShippingThreshold) || 1000;
   const effectiveSubtotal = Math.max(0, itemsSubtotal - effectiveDiscount);
 
   const qualifiesForFreeChilled = effectiveSubtotal >= FREE_SHIPPING_THRESHOLD;
@@ -226,10 +226,10 @@ const Checkout = () => {
   const totalPayable = effectiveSubtotal + shippingCost + vat;
 
   const isGiftActive = settings?.isComplimentaryGiftActive ?? true;
-  const giftThreshold = Number(settings?.complimentaryGiftThreshold) || 500;
+  const giftThreshold = Number(settings?.complimentaryGiftThreshold) || 1000;
   const giftName = isRTL
-    ? (settings?.complimentaryGiftNameArabic || settings?.complimentaryGiftName || 'هدية مميزة من المتجر')
-    : (settings?.complimentaryGiftName || "Sidr Honey Tasting Flacon (50g)");
+    ? (settings?.complimentaryGiftNameArabic || settings?.complimentaryGiftName || 'طقم العناية بالساعات الفاخرة ومحفظة جلدية للسفر')
+    : (settings?.complimentaryGiftName || "1916 Horology Care Kit & Travel Pouch");
   const isGiftUnlocked = isGiftActive && effectiveSubtotal >= giftThreshold;
 
   // Total savings calculation
@@ -1106,12 +1106,12 @@ const Checkout = () => {
                   </div>
                 )}
 
-                {/* Chilled Transit Fee */}
+                {/* Insured Transit Fee */}
                 {isChilledTransitActive && (
                   <div className="flex justify-between items-center text-gray-700">
                     <span className="flex items-center gap-1">
-                      <span>{isRTL ? 'الشحن المبرد' : 'Express Delivery'}</span>
-                      <span className="material-symbols-outlined text-[13px] text-blue-600">ac_unit</span>
+                      <span>{isRTL ? 'الشحن المصفح والمؤمن' : 'Insured Armored Courier'}</span>
+                      <span className="material-symbols-outlined text-[13px] text-[#C5A880]">security</span>
                     </span>
                     {effectiveChilledTransitCost === 0 ? (
                       <span className="text-emerald-700 font-bold uppercase">

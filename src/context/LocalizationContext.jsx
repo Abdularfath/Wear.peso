@@ -4,12 +4,13 @@ const LocalizationContext = createContext();
 
 export const useLocalization = () => useContext(LocalizationContext);
 
-// Exchange rates relative to AED (base currency)
+// Exchange rates relative to USD (The 1916 Company master horology currency)
 const CURRENCY_RATES = {
-  AED: { rate: 1.0, symbolEn: 'AED', symbolAr: 'د.إ', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي' },
-  USD: { rate: 0.272, symbolEn: '$', symbolAr: '$', nameEn: 'US Dollar', nameAr: 'دولار أمريكي' },
-  EUR: { rate: 0.251, symbolEn: '€', symbolAr: '€', nameEn: 'Euro', nameAr: 'يورو' },
-  SAR: { rate: 1.021, symbolEn: 'SAR', symbolAr: 'ر.س', nameEn: 'Saudi Riyal', nameAr: 'ريال سعودي' },
+  USD: { rate: 1.0, symbolEn: '$', symbolAr: '$', nameEn: 'US Dollar', nameAr: 'دولار أمريكي' },
+  AED: { rate: 3.6725, symbolEn: 'AED', symbolAr: 'د.إ', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي' },
+  EUR: { rate: 0.92, symbolEn: '€', symbolAr: '€', nameEn: 'Euro', nameAr: 'يورو' },
+  GBP: { rate: 0.79, symbolEn: '£', symbolAr: '£', nameEn: 'British Pound', nameAr: 'جنيه إسترليني' },
+  SAR: { rate: 3.75, symbolEn: 'SAR', symbolAr: 'ر.س', nameEn: 'Saudi Riyal', nameAr: 'ريال سعودي' },
 };
 
 // Comprehensive English / Arabic dictionary
@@ -452,7 +453,8 @@ export const LocalizationProvider = ({ children }) => {
   });
 
   const [currency, setCurrencyState] = useState(() => {
-    return localStorage.getItem('al_sultan_currency') || 'AED';
+    const saved = localStorage.getItem('al_sultan_currency');
+    return (saved && CURRENCY_RATES[saved]) ? saved : 'USD';
   });
 
   // Apply direction and language attributes to <html>

@@ -16,6 +16,7 @@
     "init:store": "node scripts/init_store.js",
     "setup:firebase": "node scripts/switch_firebase.js",
     "setup:cloudinary": "node scripts/switch_cloudinary.js",
+    "test:math": "node scripts/test_mathematics_and_ui.js",
     "backup": "node scripts/daily_backup.js",
     "backup:local": "node scripts/daily_backup.js --local-only"
   },

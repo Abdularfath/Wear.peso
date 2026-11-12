@@ -1,255 +1,184 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { useLocalization } from '../context/LocalizationContext';
-import { useStorefrontSettings } from '../hooks/useStorefrontSettings';
-import { useStoreConfig } from '../context/StoreConfigContext';
 
-// Fallback curated boutique salons matching screenshot
-const DEFAULT_SALONS = [
-  {
-    id: 'salon-1',
-    nameEn: 'The Dubai Mall Flagship',
-    nameAr: 'متجر دبي مول الرئيسي',
-    locationEn: 'Fashion Avenue, Ground Level',
-    locationAr: 'جناح الأزياء (فاشن أفينيو)، الطابق الأرضي',
-    hoursEn: 'Daily: 10:00 AM – 12:00 AM',
-    hoursAr: 'يومياً: 10:00 صباحاً – 12:00 منتصف الليل',
-    phone: '+971 4 362 7500',
-    isActive: true
-  },
-  {
-    id: 'salon-2',
-    nameEn: 'Mall of the Emirates Salon',
-    nameAr: 'صالون مول الإمارات',
-    locationEn: 'VIP Grand Hall, Level 1',
-    locationAr: 'القاعة الكبرى للشخصيات الهامة، الطابق الأول',
-    hoursEn: 'Daily: 10:00 AM – 11:00 PM',
-    hoursAr: 'يومياً: 10:00 صباحاً – 11:00 مساءً',
-    phone: '+971 4 409 9000',
-    isActive: true
-  },
-  {
-    id: 'salon-3',
-    nameEn: 'The LULU Mall Flagship',
-    nameAr: 'متجر لولو مول الرئيسي',
-    locationEn: 'Food floor, first floor',
-    locationAr: 'طابق المأكولات، الطابق الأول',
-    hoursEn: 'Daily: 10:00 AM – 11:00 PM',
-    hoursAr: 'يومياً: 10:00 صباحاً – 11:00 مساءً',
-    phone: '+971 4 000 0000',
-    isActive: true
-  }
+const GLOBAL_LOUNGES = [
+  { city: 'New York City', address: 'Madison Avenue Penthouse, New York, NY 10022', phone: '+1 (212) 465-2255' },
+  { city: 'Philadelphia', address: 'Rittenhouse Square, Philadelphia, PA 19103', phone: '+1 (866) 853-5388' },
+  { city: 'Geneva', address: 'Rue du Rhône 42, 1204 Genève, Switzerland', phone: '+41 22 819 94 00' },
+  { city: 'Zurich', address: 'Bahnhofstrasse 28, 8001 Zürich, Switzerland', phone: '+41 44 214 60 00' },
+  { city: 'Dubai (DIFC)', address: 'Gate Village, Building 3, Podium Level, DIFC, UAE', phone: '+971 4 800 92824' },
+  { city: 'Hong Kong', address: 'Two International Finance Centre, Central, HK', phone: '+852 3018 3045' },
+  { city: 'Singapore', address: 'Marina Bay Financial Centre Tower 1, Singapore', phone: '+65 6817 8390' }
 ];
 
 const Footer = () => {
   const { language, isRTL } = useLocalization();
-  const { settings } = useStorefrontSettings();
-  const { storeConfig } = useStoreConfig();
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
 
-  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
-  const originCity = storeConfig?.identity?.originCity || 'DUBAI';
-  const supportEmail = storeConfig?.identity?.contactEmail || settings?.conciergeEmail || 'concierge@zsw_watches.dev';
-  const supportPhone = storeConfig?.identity?.contactPhone || settings?.vipHotline || '+971 4 800 WATCHES';
-  const whatsappNum = storeConfig?.identity?.whatsappNumber || settings?.whatsappNumber || '+971 50 123 4567';
-  const flagshipAddr = storeConfig?.identity?.physicalAddress || settings?.flagshipAddress || 'Boulevard Plaza Tower 1, Downtown Dubai';
-
-  const salons = (settings?.boutiqueSalons && settings.boutiqueSalons.length > 0)
-    ? settings.boutiqueSalons.filter(s => s.isActive !== false)
-    : DEFAULT_SALONS;
-
-  const cleanPhone = (phone) => (phone || '').replace(/[^0-9+]/g, '');
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!email || !email.includes('@')) {
+      toast.error('Please enter a valid email address.');
+      return;
+    }
+    setSubscribed(true);
+    toast.success('Welcome to The 1916 Collector Circle. Confirmation sent.');
+    setEmail('');
+  };
 
   return (
-    <footer 
-      className="w-full text-cream-alabaster border-t border-gold-border/20 pt-14 pb-8 px-6 sm:px-8 lg:px-12 transition-colors"
-      style={{ backgroundColor: 'var(--theme-footer-bg, #151214)' }}
-    >
-      <div className="max-w-7xl mx-auto flex flex-col gap-12">
-        {/* Main 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
-          {/* ============================================================== */}
-          {/* COLUMN 1: Brand Biography, Contacts & Socials (4 Cols)        */}
-          {/* ============================================================== */}
-          <div className="lg:col-span-4 flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <span className="font-headline-sm text-lg sm:text-xl font-bold tracking-tight text-gold-burnished font-theme-headline">
-                {storeName}
-              </span>
-              <span className="text-gold-burnished/60 text-xs font-serif">• {originCity}</span>
-            </div>
-
-            <p className="text-xs text-charcoal-muted leading-relaxed font-body-sm max-w-sm">
-              {language === 'AR'
-                ? 'قيمون على عسل السدر الدوعني الملكي النادر، والتمور المحشوة المصنوعة يدوياً، والعطور الإمبراطورية الفاخرة. تقدم من دبي عبر توصيل مبرد بمعايير القصور الملكية.'
-                : 'Curators of royal Yemeni Sidr Do\'ani honey, artisanal stuffed Medjool dates, and imperial perfumes. Handcrafted in Dubai and delivered across the UAE with temperature-controlled white-glove transit.'}
+    <footer className="w-full bg-[#060709] text-white border-t border-white/10 pt-16 pb-12 px-4 sm:px-8 lg:px-12">
+      <div className="max-w-[1440px] mx-auto flex flex-col gap-14">
+        {/* ============================================================== */}
+        {/* TOP TIER: PRIVATE COLLECTOR CIRCLE NEWSLETTER                  */}
+        {/* ============================================================== */}
+        <div className="bg-[#111215] border border-white/10 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 flex flex-col gap-2">
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#C5A880] font-bold">
+              THE 1916 COLLECTOR CIRCLE
+            </span>
+            <h3 className="font-serif text-2xl sm:text-3xl text-white font-medium">
+              Private Drops, Market Insights & Salon Invitations
+            </h3>
+            <p className="text-xs sm:text-sm text-[#A1A1A6] max-w-xl leading-relaxed">
+              Gain exclusive first-look access to newly authenticated vault arrivals, editorial analyses from Jack Forster and Tim Mosso, and private invitations to our global collector lounges.
             </p>
+          </div>
 
-            {/* Dynamic Contacts */}
-            <div className="flex flex-col gap-2 text-xs text-charcoal-muted mt-2">
-              <div className="flex items-start gap-2.5">
-                <span className="text-rose-400 text-sm">📍</span>
-                <span>
-                  {language === 'AR' && settings?.flagshipAddressArabic
-                    ? settings.flagshipAddressArabic
-                    : flagshipAddr}
+          <div className="lg:col-span-5">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address..."
+                className="flex-1 bg-[#16171B] border border-white/20 px-4 py-3 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#C5A880] font-mono"
+              />
+              <button
+                type="submit"
+                className="py-3 px-6 bg-[#C5A880] hover:bg-[#B38E5D] text-black text-xs font-mono font-bold uppercase tracking-widest transition-colors cursor-pointer whitespace-nowrap"
+              >
+                JOIN CIRCLE
+              </button>
+            </form>
+            <span className="text-[10px] text-[#636366] mt-2 block font-mono">
+              By subscribing, you agree to The 1916 Company Terms & Privacy Policy. Unsubscribe at any time.
+            </span>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* MIDDLE TIER: 4-COLUMN LUXURY DIRECTORY                         */}
+        {/* ============================================================== */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-xs font-mono">
+          {/* Column 1: Watches & Maisons */}
+          <div className="flex flex-col gap-3">
+            <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase border-b border-white/10 pb-2">
+              WATCHES & MAISONS
+            </h4>
+            <ul className="flex flex-col gap-2.5 text-[#A1A1A6]">
+              <li><Link to="/collections" className="hover:text-white transition-colors">Certified Pre-Owned Watches</Link></li>
+              <li><Link to="/collections?search=Rolex" className="hover:text-white transition-colors">Rolex Certified Pre-Owned (CPO)</Link></li>
+              <li><Link to="/collections?search=Patek" className="hover:text-white transition-colors">Patek Philippe Timepieces</Link></li>
+              <li><Link to="/collections?search=Audemars" className="hover:text-white transition-colors">Audemars Piguet Royal Oak</Link></li>
+              <li><Link to="/collections?category=Chronographs" className="hover:text-white transition-colors">Motorsport & Aviation Chronographs</Link></li>
+              <li><Link to="/collections?category=Grand%20Complications" className="hover:text-white transition-colors">Grand Complications & Tourbillons</Link></li>
+              <li><Link to="/collections?category=Modern%20Independents" className="hover:text-white transition-colors">Modern Independent Watchmakers</Link></li>
+              <li><Link to="/collections?category=Accessories" className="hover:text-white transition-colors">Precision Watch Winders & Cases</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 2: Services & Valuation */}
+          <div className="flex flex-col gap-3">
+            <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase border-b border-white/10 pb-2">
+              COLLECTOR SERVICES
+            </h4>
+            <ul className="flex flex-col gap-2.5 text-[#A1A1A6]">
+              <li><Link to="/concierge" className="hover:text-white transition-colors">Sell Your Watch (Instant Quote)</Link></li>
+              <li><Link to="/concierge" className="hover:text-white transition-colors">Trade-In & Portfolio Equity</Link></li>
+              <li><Link to="/concierge" className="hover:text-white transition-colors">Consignment Advisory</Link></li>
+              <li><Link to="/concierge" className="hover:text-white transition-colors">Master Horologist Servicing</Link></li>
+              <li><Link to="/concierge" className="hover:text-white transition-colors">30-Point Authentication Process</Link></li>
+              <li><Link to="/concierge" className="hover:text-white transition-colors">Affirm 0% APR Financing Options</Link></li>
+              <li><Link to="/concierge" className="hover:text-white transition-colors">Corporate & Executive Gifting</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 3: The 1916 Company */}
+          <div className="flex flex-col gap-3">
+            <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase border-b border-white/10 pb-2">
+              ABOUT THE HOUSE
+            </h4>
+            <ul className="flex flex-col gap-2.5 text-[#A1A1A6]">
+              <li><Link to="/collections" className="hover:text-white transition-colors">The 1916 Heritage & Story</Link></li>
+              <li><Link to="/concierge" className="hover:text-white transition-colors">Global Collector Lounges</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">WatchBox Studios Video Reviews</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">The 1916 Magazine & Journal</Link></li>
+              <li><Link to="/account" className="hover:text-white transition-colors">Client Lounge Portal</Link></li>
+              <li><Link to="/admin" className="hover:text-white transition-colors">Store Admin Management</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 4: Client Advisory & Guarantee */}
+          <div className="flex flex-col gap-3">
+            <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase border-b border-white/10 pb-2">
+              CLIENT ADVISORY
+            </h4>
+            <div className="flex flex-col gap-2 text-[#A1A1A6]">
+              <p className="text-white font-bold">Client Concierge Hotline:</p>
+              <p className="text-[#C5A880] text-sm font-bold">+1 (866) 853-5388</p>
+              <p className="text-white/60 text-[11px]">Direct WhatsApp: +971 50 123 4567</p>
+              <p className="text-white/60 text-[11px]">Email: clientadvisor@the1916company.com</p>
+              <div className="mt-3 p-3 bg-[#111215] border border-white/5 flex flex-col gap-1">
+                <span className="text-[#C5A880] font-bold">2-YEAR GLOBAL WARRANTY</span>
+                <span className="text-[10px] text-[#8E8E93] leading-normal">
+                  Every pre-owned timepiece is backed by our master watchmaker 24-month mechanical guarantee.
                 </span>
               </div>
-              <div className="flex items-center gap-2.5">
-                <span className="text-rose-400 text-sm">📞</span>
-                <a href={`tel:${cleanPhone(supportPhone)}`} className="hover:text-gold-radiant transition-colors">
-                  {supportPhone}
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="text-charcoal-muted text-sm">✉️</span>
-                <a href={`mailto:${supportEmail}`} className="hover:text-gold-radiant transition-colors">
-                  {supportEmail}
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="text-emerald-400 text-sm">💬</span>
-                <a href={`https://wa.me/${cleanPhone(whatsappNum)}`} target="_blank" rel="noopener noreferrer" className="hover:text-gold-radiant transition-colors">
-                  {whatsappNum}
-                </a>
-              </div>
-            </div>
-
-            {/* Circular Social Icons */}
-            <div className="flex items-center gap-2.5 mt-3">
-              <a
-                href={settings?.instagramUrl || 'https://instagram.com/alsultan_luxury'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#201a1e] border border-gold-border/30 flex items-center justify-center text-gold-burnished hover:text-white hover:border-gold-burnished transition-all"
-                aria-label="Instagram"
-              >
-                <span className="material-symbols-outlined text-[16px]">photo_camera</span>
-              </a>
-              <a
-                href={settings?.facebookUrl || 'https://facebook.com/alsultan.webstore'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#201a1e] border border-gold-border/30 flex items-center justify-center text-gold-burnished hover:text-white hover:border-gold-burnished transition-all"
-                aria-label="Website"
-              >
-                <span className="material-symbols-outlined text-[16px]">language</span>
-              </a>
-              <a
-                href={settings?.twitterUrl || 'https://x.com/alsultan_ae'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#201a1e] border border-gold-border/30 flex items-center justify-center text-gold-burnished hover:text-white hover:border-gold-burnished transition-all"
-                aria-label="Twitter / X"
-              >
-                <span className="material-symbols-outlined text-[16px]">alternate_email</span>
-              </a>
-              <a
-                href={`https://wa.me/${cleanPhone(settings?.whatsappNumber || '+971 50 123 4567')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#201a1e] border border-gold-border/30 flex items-center justify-center text-emerald-400 hover:text-white hover:border-emerald-400 transition-all"
-                aria-label="WhatsApp"
-              >
-                <span className="material-symbols-outlined text-[16px]">chat</span>
-              </a>
-            </div>
-          </div>
-
-          {/* ============================================================== */}
-          {/* COLUMN 2: Royal Portfolios (2.5 Cols)                         */}
-          {/* ============================================================== */}
-          <div className="lg:col-span-2.5 flex flex-col gap-3">
-            <span className="text-xs font-bold text-gold-burnished uppercase tracking-widest mb-1">
-              {language === 'AR' ? 'المجموعات الملكية' : 'ROYAL PORTFOLIOS'}
-            </span>
-            <Link to="/collections?category=Honey" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'عسل السدر الملكي' : 'Royal Honey'}
-            </Link>
-            <Link to={`/collections?category=${encodeURIComponent('Dates & Sweets')}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'تمور وحلويات فاخرة' : 'Gourmet Dates & Sweets'}
-            </Link>
-            <Link to="/gift-box" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'صناديق الهدايا المخملية' : 'Monogrammed Velvet Coffrets'}
-            </Link>
-            <Link to="/collections?category=Spices" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'العود ودهن العنبر التراثي' : 'Imperial Oud & Heritage Attars'}
-            </Link>
-            <Link to="/collections" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'كامل التشكيلات' : 'All Royal Reserves'}
-            </Link>
-          </div>
-
-          {/* ============================================================== */}
-          {/* COLUMN 3: Client Services (2.5 Cols)                          */}
-          {/* ============================================================== */}
-          <div className="lg:col-span-2.5 flex flex-col gap-3">
-            <span className="text-xs font-bold text-gold-burnished uppercase tracking-widest mb-1">
-              {language === 'AR' ? 'خدمات العملاء' : 'CLIENT SERVICES'}
-            </span>
-            <Link to="/concierge" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'الكونسيرج الخاص' : 'VIP Concierge'}
-            </Link>
-            <Link to="/account/orders" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'سجل الطلبات' : 'My Orders'}
-            </Link>
-            <Link to="/account" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'حسابي الملكي' : 'My Account'}
-            </Link>
-            <Link to="/wishlist" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'قائمة الأمنيات الملكية' : 'Personal Vault / Wishlist'}
-            </Link>
-            <Link to="/cart" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-xs text-charcoal-muted hover:text-gold-radiant transition-colors font-body-sm">
-              {language === 'AR' ? 'حقيبة المشتريات' : 'Shopping Bag'}
-            </Link>
-          </div>
-
-          {/* ============================================================== */}
-          {/* COLUMN 4: Boutique Salons (3 Cols)                            */}
-          {/* ============================================================== */}
-          <div className="lg:col-span-3 flex flex-col gap-3">
-            <span className="text-xs font-bold text-gold-burnished uppercase tracking-widest mb-1">
-              {language === 'AR' ? 'صالات العرض والصالونات' : 'BOUTIQUE SALONS'}
-            </span>
-
-            {/* Dynamic Salon Cards */}
-            <div className="flex flex-col gap-3">
-              {salons.map((salon) => (
-                <div
-                  key={salon.id}
-                  className="bg-[#201a1e] border border-gold-border/25 rounded-xl p-3 flex flex-col gap-1 shadow-xs hover:border-gold-burnished/50 transition-colors"
-                >
-                  <strong className="text-xs font-bold text-white block">
-                    {language === 'AR' && salon.nameAr ? salon.nameAr : salon.nameEn}
-                  </strong>
-                  <span className="text-[11px] text-charcoal-muted block">
-                    {language === 'AR' && salon.locationAr ? salon.locationAr : salon.locationEn}
-                  </span>
-                  <span className="text-[10px] text-gold-radiant block font-medium">
-                    {language === 'AR' && salon.hoursAr ? salon.hoursAr : salon.hoursEn}
-                  </span>
-                  {salon.phone && (
-                    <a
-                      href={`tel:${cleanPhone(salon.phone)}`}
-                      className="text-[11px] text-charcoal-muted hover:text-gold-radiant transition-colors flex items-center gap-1 mt-0.5"
-                    >
-                      <span>☎</span>
-                      <span>{salon.phone}</span>
-                    </a>
-                  )}
-                </div>
-              ))}
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & City Tags */}
-        <div className="border-t border-gold-border/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-charcoal-muted">
-          <span>
-            © 2026 {storeName}. {language === 'AR' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+        {/* ============================================================== */}
+        {/* GLOBAL COLLECTOR LOUNGES STRIP                                 */}
+        {/* ============================================================== */}
+        <div className="border-t border-white/10 pt-8 flex flex-col gap-4">
+          <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-[#C5A880] uppercase">
+            GLOBAL COLLECTOR LOUNGE NETWORK
           </span>
-          <span className="font-label-caps text-gold-burnished/80 tracking-widest uppercase">
-            DUBAI • ABU DHABI • RIYADH • DOHA
-          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 text-[11px] font-mono text-[#8E8E93]">
+            {GLOBAL_LOUNGES.map(l => (
+              <div key={l.city} className="flex flex-col">
+                <span className="text-white font-semibold">{l.city}</span>
+                <span className="text-[10px] text-[#A1A1A6] truncate">{l.address}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* BOTTOM TIER: COPYRIGHT, LEGAL & CERTIFICATIONS                */}
+        {/* ============================================================== */}
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] font-mono text-[#636366]">
+          <div className="flex flex-col gap-1">
+            <p>
+              © 2026 THE 1916 COMPANY &amp; ZSW_WATCHES. ALL RIGHTS RESERVED.
+            </p>
+            <p className="text-[9px] text-[#48484A]">
+              The 1916 Company is an independent luxury watch retailer and is not affiliated with Rolex S.A., Patek Philippe, Audemars Piguet, or any manufacturer mentioned.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-6 text-[#A1A1A6]">
+            <span>100% CERTIFIED AUTHENTIC</span>
+            <span>•</span>
+            <span>FEDEX INSURED TRANSIT</span>
+            <span>•</span>
+            <span>2-YEAR WARRANTY</span>
+          </div>
         </div>
       </div>
     </footer>

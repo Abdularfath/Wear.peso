@@ -8,122 +8,85 @@ import { useStorefrontSettings } from '../hooks/useStorefrontSettings';
 import { useCategories } from '../hooks/useCategories';
 import { useStoreConfig } from '../context/StoreConfigContext';
 
-// Fallback curated quick-nav categories matching screenshot
-const DEFAULT_NAV_ITEMS = [
-  {
-    id: 'nav-1',
-    titleEn: 'Royal Sidr',
-    titleAr: 'عسل سدر دوعني',
-    subtitleEn: "Do'ani",
-    subtitleAr: 'دوعني ملكي',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAvpEqUrl0sHaa3alVAavez7_loYkF7PE7NRWOkKYFjKocAHGrYytSVRFgF7F23teZymrIn9XO4fB7T3wLjjbJIREh6Tg5InaBIRl1mNVF-aUSmXj0deQ8VMg0n3wtF1PPMYRdlfYQYB_tovjngn0hWf_QOp-YoZK8Bz5IAjCWMvYB29mNMmPdW48M6z6cnzxTAxLYqEyjZT4fAFN-6giV9ZELxl40uh5bNJQd6PHN8IScQBczkjjeNOg',
-    link: '/collections?category=Honey',
-    badge: '',
-    isActive: true
-  },
-  {
-    id: 'nav-2',
-    titleEn: 'Stuffed Dates',
-    titleAr: 'تمور محشوة فاخرة',
-    subtitleEn: 'Medjool Reserve',
-    subtitleAr: 'مجدول ملكي',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAREnQImJsNdn-dkjD4m22pYjPo7axdIEcK3mwCFD1leXrqZCMdxgC11CEZpa2GjNfEsG3JgxfM8k_CPZJBkx8mhRFUQu0D7iDB59qfCGBdJI_aH8WQc813J8dEEOI7tAtek8wy7H2iSZKfRnF6OmqDwFRnoA8aPvw8I0fFJdoxegIP87TQmjrAzN3uN68IL5CwfTJ_h52a8Z7YQVLVjs8BcEKryXEglKSmelwsCoMi6A59iA-_1Dq5yw',
-    link: '/collections?category=Dates%20%26%20Sweets',
-    badge: '',
-    isActive: true
-  },
-  {
-    id: 'nav-3',
-    titleEn: 'Baklava',
-    titleAr: 'بقلاوة تركية',
-    subtitleEn: 'Hand-Rolled',
-    subtitleAr: 'صناعة يدوية',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAvj-01afO3kMEBeghwc2tmn8iKS7VCc3RTTZ54i0BkGb5Y0niN3S4sR4tPXF7ZRLC09HfjXVbOBba4VKsgr6uZStwHxxAeVyDk0TNhzlZuKefPcyiZ42mj80aqXP6PfnkMkz4FeAzasf3OBMQ3d9eJfIkWTHMF406otNP7vsbPTpEjk_y9fHG9u5g8b8dxQ6H91mad6GcuGPz5dLgvkisKJw13SLso-xGuNO0bUE0kHl42QVSEW1d5MQ',
-    link: '/collections?category=Dates%20%26%20Sweets',
-    badge: '',
-    isActive: true
-  },
-  {
-    id: 'nav-4',
-    titleEn: 'Prestige Box',
-    titleAr: 'صندوق الهدايا الملكي',
-    subtitleEn: 'Atelier Gifting',
-    subtitleAr: 'أتيليه الإهداء',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCIJ-xkHU13iTXAL7EmS_a58SsLjws2xFav1QXQaS2YWu_STlAzuGmytrKOTuTZPXMLwdIGC-RyGgoOo_y8QM5Ge00owAF_JRCU89fXwem0ROyIg7pBXvATvWBogj8syPYY9x1JOW0f41kNB1fiiIHu2vgqVbpu9crhvDtNun4StFpZFaN_cmXzS_4CkSV-A7tu72GPJrYO0uNjTc21qZ4bc-fyIhCyF9f72EeJ93SDqNb1sTYe3573Ug',
-    link: '/gift-box',
-    badge: 'HOT',
-    isActive: true
-  },
-  {
-    id: 'nav-5',
-    titleEn: 'VIP Concierge',
-    titleAr: 'الكونسيرج الخاص',
-    subtitleEn: 'Royal Protocol',
-    subtitleAr: 'بروتوكول دبلوماسي',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB3KBRbT2oUkXELwSwY9YjJZ-fIUizNBnTSIRaK3k6DB7K-BXZwwSKdyTkfrsfQ52g4NsAUun33HP9bEwRV21LdL1zwPbk69NoftCiPRyehhH4I-5aZQLFOI3DO2wQzLbBysK581ZDcWDbQMu5FVLp3l_SDsBsgotKQkXGUxROL0GIMUagCvfnWTl1qsP2nKdv4uMkVNrl0yd3eehEux9H-OvWNMWvTXzJ9OTnC1RQ6FOslS_0UHsP1Ww',
-    link: '/concierge',
-    badge: '',
-    isActive: true
-  },
-  {
-    id: 'nav-6',
-    titleEn: 'Limited Reserve',
-    titleAr: 'محصول ملكي نادر',
-    subtitleEn: 'Imperial Cellar',
-    subtitleAr: 'مستودع الملوك',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAvpEqUrl0sHaa3alVAavez7_loYkF7PE7NRWOkKYFjKocAHGrYytSVRFgF7F23teZymrIn9XO4fB7T3wLjjbJIREh6Tg5InaBIRl1mNVF-aUSmXj0deQ8VMg0n3wtF1PPMYRdlfYQYB_tovjngn0hWf_QOp-YoZK8Bz5IAjCWMvYB29mNMmPdW48M6z6cnzxTAxLYqEyjZT4fAFN-6giV9ZELxl40uh5bNJQd6PHN8IScQBczkjjeNOg',
-    link: '/collections?category=Honey',
-    badge: 'SALE',
-    isActive: true
-  }
+const CURRENCY_LIST = [
+  { code: 'USD', flag: '🇺🇸', label: 'USD ($)' },
+  { code: 'AED', flag: '🇦🇪', label: 'AED (د.إ)' },
+  { code: 'EUR', flag: '🇪🇺', label: 'EUR (€)' },
+  { code: 'GBP', flag: '🇬🇧', label: 'GBP (£)' },
+  { code: 'SAR', flag: '🇸🇦', label: 'SAR (ر.س)' }
 ];
 
-const CURRENCY_LIST = [
-  { code: 'AED', flag: '🇦🇪', label: 'AED' },
-  { code: 'USD', flag: '🇺🇸', label: 'USD' },
-  { code: 'SAR', flag: '🇸🇦', label: 'SAR' },
-  { code: 'EUR', flag: '🇪🇺', label: 'EUR' }
+const FEATURED_BRANDS = [
+  { name: 'Rolex', link: '/collections?search=Rolex', badge: 'Certified Pre-Owned' },
+  { name: 'Patek Philippe', link: '/collections?search=Patek', badge: 'Grand Complications' },
+  { name: 'Audemars Piguet', link: '/collections?search=Audemars', badge: 'Royal Oak' },
+  { name: 'A. Lange & Söhne', link: '/collections?search=Lange', badge: 'Saxon Horology' },
+  { name: 'F.P. Journe', link: '/collections?search=Journe', badge: 'Independent Master' },
+  { name: 'Vacheron Constantin', link: '/collections?search=Vacheron', badge: 'Geneva Seal' },
+  { name: 'Cartier', link: '/collections?search=Cartier', badge: 'Iconic Shapes' },
+  { name: 'Omega', link: '/collections?search=Omega', badge: 'Speedmaster & Seamaster' },
+  { name: 'De Bethune', link: '/collections?search=De%20Bethune', badge: 'High Horology' },
+  { name: 'H. Moser & Cie', link: '/collections?search=Moser', badge: 'Very Rare' },
+  { name: 'Tudor', link: '/collections?search=Tudor', badge: 'Born to Dare' },
+  { name: 'IWC Schaffhausen', link: '/collections?search=IWC', badge: 'Pilot & Portugieser' }
+];
+
+const FEATURED_CATEGORIES = [
+  { name: 'Chronographs', link: '/collections?category=Chronographs', count: '14 Models' },
+  { name: 'Grand Complications', link: '/collections?category=Grand%20Complications', count: '8 Models' },
+  { name: 'Tourbillons & Skeleton', link: '/collections?category=Tourbillons', count: '6 Models' },
+  { name: 'Automatic & Mechanical', link: '/collections?category=Automatic', count: '18 Models' },
+  { name: 'Modern Independents', link: '/collections?category=Modern%20Independents', count: '10 Models' },
+  { name: 'Watch Winders & Cases', link: '/collections?category=Accessories', count: '5 Models' }
+];
+
+const GLOBAL_LOUNGES = [
+  { city: 'New York', address: 'Madison Avenue Penthouse, NYC', phone: '+1 (212) 465-2255' },
+  { city: 'Geneva', address: 'Rue du Rhône 42, 1204 Genève', phone: '+41 22 819 94 00' },
+  { city: 'Dubai', address: 'Gate Village, Building 3, DIFC', phone: '+971 4 800 92824' },
+  { city: 'Zurich', address: 'Bahnhofstrasse 28, 8001 Zürich', phone: '+41 44 214 60 00' },
+  { city: 'Hong Kong', address: 'Two International Finance Centre, Central', phone: '+852 3018 3045' },
+  { city: 'Singapore', address: 'Marina Bay Financial Centre Tower 1', phone: '+65 6817 8390' }
 ];
 
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const isHomePage = location.pathname === '/';
-  const { cartCount, cartTotal } = useCart();
+  const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { currentUser, userProfile, signOut } = useAuth();
-  const { language, setLanguage, currency, setCurrency, formatPrice, isRTL, t } = useLocalization();
-  const { settings: storefrontSettings } = useStorefrontSettings();
-  const { categories: firestoreCategories } = useCategories();
+  const { language, setLanguage, currency, setCurrency, isRTL } = useLocalization();
   const { storeConfig } = useStoreConfig();
-
-  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
-  const storeTagline = storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES & HOROLOGY • DUBAI';
-  const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSearchCategory, setSelectedSearchCategory] = useState('All');
-  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
-  const [isMobileCategoryDropdownOpen, setIsMobileCategoryDropdownOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [activeMegaMenu, setActiveMegaMenu] = useState(null); // 'preowned' | 'brands' | 'lounges'
   const [isCurrencyDropdownOpen, setIsCurrencyDropdownOpen] = useState(false);
   const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const searchDropdownRef = useRef(null);
-  const mobileSearchDropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
   const currencyDropdownRef = useRef(null);
   const accountDropdownRef = useRef(null);
 
-  // Close popovers on click outside
+  // Focus search input when open
+  useEffect(() => {
+    if (isSearchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isSearchOpen]);
+
+  // Close menus on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setActiveMegaMenu(null);
+    setIsSearchOpen(false);
+  }, [location.pathname]);
+
+  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (searchDropdownRef.current && !searchDropdownRef.current.contains(e.target)) {
-        setIsCategoryDropdownOpen(false);
-      }
-      if (mobileSearchDropdownRef.current && !mobileSearchDropdownRef.current.contains(e.target)) {
-        setIsMobileCategoryDropdownOpen(false);
-      }
       if (currencyDropdownRef.current && !currencyDropdownRef.current.contains(e.target)) {
         setIsCurrencyDropdownOpen(false);
       }
@@ -137,163 +100,60 @@ const Header = () => {
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    const params = new URLSearchParams();
     if (searchQuery.trim()) {
-      params.set('search', searchQuery.trim());
+      navigate(`/collections?search=${encodeURIComponent(searchQuery.trim())}`);
+      setIsSearchOpen(false);
+      setSearchQuery('');
     }
-    if (selectedSearchCategory && selectedSearchCategory !== 'All') {
-      params.set('category', selectedSearchCategory);
-    }
-    navigate(`/collections?${params.toString()}`);
   };
 
-  // Nav items from admin settings or fallback
-  const navItems = (storefrontSettings?.navigationBarItems && storefrontSettings.navigationBarItems.length > 0)
-    ? storefrontSettings.navigationBarItems.filter(item => item.isActive !== false)
-    : DEFAULT_NAV_ITEMS;
-
-  // Active user display name
   const displayName = currentUser?.displayName || userProfile?.name || currentUser?.email?.split('@')[0] || 'Patron';
 
-  // Dynamic category options for dropdown loaded directly from Firestore
-  const dynamicCategories = firestoreCategories && firestoreCategories.length > 0
-    ? [...new Set(firestoreCategories.map(c => (c.name || c.title || c.titleEn || '').trim()).filter(Boolean))]
-    : [];
-  const categoryOptions = ['All', ...dynamicCategories];
-
-  const navbarStyle = storeConfig?.theme?.universalArchetype?.navbarStyle || 'classic_luxury';
-  const themeColors = storeConfig?.theme?.colors || {};
-
-  // Alternate Archetype: Floating Glass Island Navbar
-  if (navbarStyle === 'floating_glass') {
-    return (
-      <header className="sticky top-2 w-full z-50 px-4 sm:px-6 pointer-events-none" data-testid="storefront-navbar" data-navbar-style={navbarStyle}>
-        <div className="max-w-6xl mx-auto rounded-full px-5 py-2.5 shadow-2xl backdrop-blur-md border flex items-center justify-between gap-4 pointer-events-auto transition-all"
-             style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)', borderColor: themeColors.border || 'rgba(0,0,0,0.1)' }}>
-          {/* Logo & Brand */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            {storeLogo ? (
-              <img src={storeLogo} alt={storeName} className="h-7 w-auto object-contain" />
-            ) : null}
-            <span className="font-bold text-sm tracking-wider uppercase font-theme-headline" style={{ color: themeColors.primary || '#0A3B2C' }}>
-              {storeName}
-            </span>
-          </Link>
-
-          {/* Nav links */}
-          <div className="hidden md:flex items-center gap-6 text-xs font-semibold" style={{ color: themeColors.textPrimary || '#1A1414' }}>
-            <Link to="/collections?category=Honey" className="hover:opacity-75 transition-opacity">Honey Reserve</Link>
-            <Link to="/collections?category=Dates%20%26%20Sweets" className="hover:opacity-75 transition-opacity">Dates & Sweets</Link>
-            <Link to="/gift-box" className="hover:opacity-75 transition-opacity">Bespoke Atelier</Link>
-            <Link to="/concierge" className="hover:opacity-75 transition-opacity">VIP Concierge</Link>
-          </div>
-
-          {/* Right Action Icons */}
-          <div className="flex items-center gap-2.5">
-            <button type="button" onClick={() => setLanguage(language === 'EN' ? 'AR' : 'EN')} className="px-2 py-0.5 rounded-full text-[10px] font-bold border">
-              {language}
-            </button>
-            <Link to="/account" className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 hover:text-black">
-              <span className="material-symbols-outlined text-sm">person</span>
-            </Link>
-            <Link to="/cart" className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white shadow-sm" style={{ backgroundColor: themeColors.primary || '#0A3B2C' }}>
-              <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
-              <span>{cartCount}</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-    );
-  }
-
-  // Alternate Archetype: Minimal Clean Edge-to-Edge
-  if (navbarStyle === 'minimal_clean') {
-    return (
-      <header className="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-sm border-b transition-colors"
-              style={{ borderColor: themeColors.border || '#E5E5E5', color: themeColors.textPrimary || '#111111' }}
-              data-testid="storefront-navbar" data-navbar-style={navbarStyle}>
-        <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-6">
-          <Link to="/" className="flex items-center gap-3">
-            {storeLogo && <img src={storeLogo} alt={storeName} className="h-6 w-auto object-contain" />}
-            <span className="font-bold text-sm sm:text-base tracking-widest uppercase font-theme-headline">
-              {storeName}
-            </span>
-          </Link>
-
-          <div className="hidden md:flex items-center gap-8 text-xs font-medium uppercase tracking-wider">
-            <Link to="/collections?category=Honey" className="hover:underline">Collection</Link>
-            <Link to="/collections?category=Dates%20%26%20Sweets" className="hover:underline">Confectionery</Link>
-            <Link to="/gift-box" className="hover:underline">Gifting</Link>
-            <Link to="/concierge" className="hover:underline">Services</Link>
-          </div>
-
-          <div className="flex items-center gap-4 text-xs font-semibold">
-            <button type="button" onClick={() => setLanguage(language === 'EN' ? 'AR' : 'EN')} className="hover:underline">
-              {language}
-            </button>
-            <Link to="/cart" className="flex items-center gap-1 hover:underline">
-              <span>BAG ({cartCount})</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-    );
-  }
-
   return (
-    <header className="sticky top-0 w-full max-w-full z-50 shadow-md overflow-x-hidden sm:overflow-visible" data-testid="storefront-navbar" data-navbar-style={navbarStyle}>
+    <header className="sticky top-0 w-full z-50 bg-[#0B0C10] text-white shadow-xl transition-all" data-testid="storefront-navbar">
       {/* ============================================================== */}
-      {/* TIER 1: TOP UTILITY TICKER BAR                                */}
+      {/* TIER 1: TOP 1916 ANNOUNCEMENT & CLIENT ADVISORY BAR           */}
       {/* ============================================================== */}
-      <div 
-        className="border-b border-black/20 text-cream-alabaster text-xs py-1.5 sm:py-2 px-3 sm:px-8 transition-colors w-full overflow-hidden"
-        style={{ backgroundColor: 'var(--theme-header-ticker-bg, #420b17)' }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 w-full">
-          {/* Left: Language Toggle & Currency Dropdown */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            {/* Language Switcher Pill */}
-            <div className="flex items-center bg-[#2d0710] rounded-full p-0.5 border border-[#6b1e2e]">
-              <button
-                type="button"
-                onClick={() => setLanguage('EN')}
-                className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer ${
-                  language === 'EN'
-                    ? 'bg-[#d4af37] text-charcoal-noir shadow-xs'
-                    : 'text-cream-alabaster/70 hover:text-white'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage('AR')}
-                className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer ${
-                  language === 'AR'
-                    ? 'bg-[#d4af37] text-charcoal-noir shadow-xs'
-                    : 'text-cream-alabaster/70 hover:text-white'
-                }`}
-              >
-                العربية
-              </button>
-            </div>
+      <div className="bg-[#000000] border-b border-white/10 text-xs py-2 px-4 sm:px-8 text-[#A1A1A6]">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+          {/* Left: Global Lounges Hotline */}
+          <div className="hidden lg:flex items-center gap-3 text-[11px] font-mono tracking-wider">
+            <span className="text-[#C5A880] flex items-center gap-1">
+              <span className="material-symbols-outlined text-[14px]">call</span>
+              <span>+1 (866) 853-5388</span>
+            </span>
+            <span className="text-white/20">•</span>
+            <span>DUBAI</span>
+            <span className="text-white/20">•</span>
+            <span>GENEVA</span>
+            <span className="text-white/20">•</span>
+            <span>NEW YORK</span>
+            <span className="text-white/20">•</span>
+            <span>ZURICH</span>
+          </div>
 
-            <span className="text-[#6b1e2e] hidden sm:inline">•</span>
+          {/* Center: Trust Guarantee Ticker */}
+          <div className="flex-1 text-center font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-white/90 truncate">
+            <span className="text-[#C5A880]">100% CERTIFIED AUTHENTIC</span> &nbsp;|&nbsp; 
+            <span>COMPLIMENTARY INSURED OVERNIGHT SHIPPING & 2-YEAR WARRANTY</span>
+          </div>
 
-            {/* Currency Selector Dropdown */}
+          {/* Right: Currency & Language Controls */}
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Currency Dropdown */}
             <div className="relative" ref={currencyDropdownRef}>
               <button
                 type="button"
                 onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-                className="flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-[#2d0710] border border-[#6b1e2e] text-[10px] sm:text-[11px] font-semibold text-cream-alabaster hover:border-[#d4af37] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-none bg-[#16171B] border border-white/15 text-[11px] font-mono font-semibold text-white hover:border-[#C5A880] transition-colors cursor-pointer"
               >
-                <span>{CURRENCY_LIST.find(c => c.code === currency)?.flag || '🇦🇪'}</span>
+                <span>{CURRENCY_LIST.find(c => c.code === currency)?.flag || '🇺🇸'}</span>
                 <span>{currency}</span>
-                <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-gold-radiant">expand_more</span>
+                <span className="material-symbols-outlined text-[13px] text-[#C5A880]">expand_more</span>
               </button>
 
               {isCurrencyDropdownOpen && (
-                <div className="absolute left-0 mt-1.5 w-28 bg-[#2d0710] border border-[#6b1e2e] rounded-xl shadow-xl z-50 py-1 overflow-hidden">
+                <div className="absolute right-0 mt-1 w-32 bg-[#16171B] border border-white/15 shadow-2xl z-50 py-1">
                   {CURRENCY_LIST.map((curr) => (
                     <button
                       key={curr.code}
@@ -302,399 +162,350 @@ const Header = () => {
                         setCurrency(curr.code);
                         setIsCurrencyDropdownOpen(false);
                       }}
-                      className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between transition-colors ${
-                        currency === curr.code
-                          ? 'bg-[#d4af37] text-charcoal-noir font-bold'
-                          : 'text-cream-alabaster hover:bg-[#480d19]'
+                      className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left hover:bg-[#25262C] cursor-pointer transition-colors ${
+                        currency === curr.code ? 'text-[#C5A880] font-bold bg-white/5' : 'text-white/80'
                       }`}
                     >
-                      <span className="flex items-center gap-1.5">
-                        <span>{curr.flag}</span>
-                        <span>{curr.code}</span>
-                      </span>
+                      <span>{curr.flag}</span>
+                      <span>{curr.label}</span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Center: Live Dynamic Announcement Ticker */}
-          {storefrontSettings?.isTickerActive !== false && (
-            <div className="hidden md:flex items-center justify-center gap-2 text-center text-xs text-gold-radiant font-medium tracking-wide flex-1 truncate px-2">
-              <span className="text-amber-300">✨</span>
-              <span className="truncate">
-                {language === 'AR' && storefrontSettings?.tickerAnnouncementArabic
-                  ? storefrontSettings.tickerAnnouncementArabic
-                  : (storefrontSettings?.tickerAnnouncement || 'FREE REFRIGERATED COLD-CHAIN DELIVERY ACROSS DUBAI & ABU DHABI ON ORDERS ABOVE AED 500')}
-              </span>
-            </div>
-          )}
-
-          {/* Right: Quick Action [ MY ORDERS ] */}
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to="/account/orders"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full border border-gold-burnished/60 text-gold-radiant hover:bg-gold-burnished/15 text-xs font-semibold uppercase tracking-wider transition-all"
+            {/* Language Switcher */}
+            <button
+              type="button"
+              onClick={() => setLanguage(language === 'EN' ? 'AR' : 'EN')}
+              className="text-[11px] font-mono font-bold px-2 py-0.5 border border-white/15 hover:border-[#C5A880] text-[#C5A880] transition-colors"
             >
-              <span className="material-symbols-outlined text-[15px]">inventory_2</span>
-              <span>{language === 'AR' ? 'طلباتي' : 'MY ORDERS'}</span>
-            </Link>
+              {language === 'EN' ? 'عربي' : 'EN'}
+            </button>
           </div>
         </div>
       </div>
 
       {/* ============================================================== */}
-      {/* TIER 2: MAIN BRAND NAVIGATION & SEARCH BAR                     */}
+      {/* TIER 2: MAIN BRAND NAVBAR                                     */}
       {/* ============================================================== */}
-      <div 
-        className="py-2 sm:py-3.5 px-3 sm:px-8 border-b border-black/20 transition-colors relative z-30 w-full"
-        style={{ backgroundColor: 'var(--theme-header-bg, #4a0d1a)' }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 w-full">
-          {/* Left: Brand Emblem & Title */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            {/* Mobile Hamburger Button */}
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-gold-radiant hover:text-white shrink-0 cursor-pointer"
-              aria-label="Open Navigation Menu"
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-6">
+        {/* Left: Mobile Menu Trigger + Brand Emblem */}
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="lg:hidden p-2 text-white hover:text-[#C5A880] transition-colors"
+            aria-label="Toggle menu"
+          >
+            <span className="material-symbols-outlined text-[26px]">
+              {isMobileMenuOpen ? 'close' : 'menu'}
+            </span>
+          </button>
+
+          {/* THE 1916 COMPANY LOGO */}
+          <Link to="/" className="flex flex-col items-start leading-none group">
+            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[0.18em] uppercase text-white group-hover:text-[#C5A880] transition-colors">
+              THE 1916 COMPANY
+            </span>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-[8px] font-mono tracking-[0.25em] text-[#C5A880] uppercase">
+                EST. 1916 • SWISS HOROLOGY
+              </span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]"></span>
+              <span className="text-[8px] font-mono tracking-[0.2em] text-[#8E8E93] uppercase">
+                ZSW WATCHES
+              </span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Center: Desktop Navigation Links with Mega Menus */}
+        <nav className="hidden lg:flex items-center gap-7 h-full text-[13px] font-mono uppercase tracking-[0.14em]">
+          {/* Pre-Owned Watches */}
+          <div
+            className="relative h-full flex items-center"
+            onMouseEnter={() => setActiveMegaMenu('preowned')}
+            onMouseLeave={() => setActiveMegaMenu(null)}
+          >
+            <Link 
+              to="/collections" 
+              className="hover:text-[#C5A880] transition-colors py-4 flex items-center gap-1"
             >
-              <span className="material-symbols-outlined text-[24px] sm:text-[28px]">menu</span>
-            </button>
-
-            <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
-              {/* Crest Logo Box */}
-              <div className="w-9 h-9 sm:w-12 sm:h-12 border border-gold-border/60 rounded-lg p-0.5 sm:p-1 flex items-center justify-center bg-black/20 shadow-inner group-hover:border-gold-radiant transition-colors overflow-hidden shrink-0">
-                <img
-                  src={storeLogo}
-                  alt={storeName}
-                  className="w-full h-full object-contain filter drop-shadow-sm"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'block';
-                  }}
-                />
-                <span className="material-symbols-outlined text-gold-radiant text-xl sm:text-2xl hidden">storefront</span>
-              </div>
-
-              {/* Text Typography */}
-              <div className="flex flex-col min-w-0">
-                <span className="font-headline-sm text-base sm:text-2xl font-bold tracking-tight text-white group-hover:text-gold-radiant transition-colors leading-none font-theme-headline truncate">
-                  {storeName}
-                </span>
-                <span className="text-[7.5px] sm:text-[10px] font-label-caps text-gold-burnished uppercase tracking-wider sm:tracking-widest mt-0.5 sm:mt-1 leading-tight truncate">
-                  {storeTagline}
-                </span>
-              </div>
+              <span>PRE-OWNED</span>
+              <span className="material-symbols-outlined text-[14px] text-[#C5A880]">expand_more</span>
             </Link>
+
+            {/* Pre-Owned Mega Menu */}
+            {activeMegaMenu === 'preowned' && (
+              <div className="absolute top-full left-0 w-[800px] bg-[#16171B] border border-white/10 shadow-2xl p-6 grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div>
+                  <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase mb-3 border-b border-white/10 pb-2">
+                    POPULAR CATEGORIES
+                  </h4>
+                  <ul className="space-y-2 text-[12px] text-white/80">
+                    {FEATURED_CATEGORIES.map(cat => (
+                      <li key={cat.name}>
+                        <Link to={cat.link} className="hover:text-[#C5A880] transition-colors flex justify-between">
+                          <span>{cat.name}</span>
+                          <span className="text-white/40 text-[10px]">{cat.count}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase mb-3 border-b border-white/10 pb-2">
+                    FEATURED MAISONS
+                  </h4>
+                  <ul className="space-y-2 text-[12px] text-white/80">
+                    <li><Link to="/collections?search=Rolex" className="hover:text-[#C5A880] transition-colors">Rolex Certified Pre-Owned</Link></li>
+                    <li><Link to="/collections?search=Patek" className="hover:text-[#C5A880] transition-colors">Patek Philippe</Link></li>
+                    <li><Link to="/collections?search=Audemars" className="hover:text-[#C5A880] transition-colors">Audemars Piguet</Link></li>
+                    <li><Link to="/collections?search=Lange" className="hover:text-[#C5A880] transition-colors">A. Lange & Söhne</Link></li>
+                    <li><Link to="/collections?search=Journe" className="hover:text-[#C5A880] transition-colors">F.P. Journe</Link></li>
+                    <li><Link to="/collections?search=Vacheron" className="hover:text-[#C5A880] transition-colors">Vacheron Constantin</Link></li>
+                  </ul>
+                </div>
+
+                <div className="bg-[#0B0C10] p-4 border border-white/5 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[9px] font-mono text-[#C5A880] uppercase tracking-widest block mb-1">
+                      1916 VAULT CURATION
+                    </span>
+                    <h5 className="font-serif text-sm font-semibold text-white mb-2">
+                      Rolex Daytona & Patek Nautilus
+                    </h5>
+                    <p className="text-[11px] text-[#A1A1A6] leading-relaxed">
+                      Hand-inspected, serialized timepieces backed by our comprehensive 2-Year Global Warranty.
+                    </p>
+                  </div>
+                  <Link
+                    to="/collections"
+                    className="mt-4 inline-block text-center py-2 bg-[#C5A880] text-black text-[10px] font-bold uppercase tracking-widest hover:bg-[#B38E5D] transition-colors"
+                  >
+                    EXPLORE FULL VAULT
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Center: Search Suite (Dropdown + Input + Gold Button) */}
-          <div className="hidden lg:flex items-center flex-1 max-w-xl mx-4 relative z-30">
-            <form onSubmit={handleSearchSubmit} className="w-full relative flex items-center bg-white rounded-full shadow-inner border border-gold-border/40 focus-within:border-gold-burnished transition-colors">
-              {/* Category Dropdown */}
-              <div className="relative shrink-0 border-r border-gray-200" ref={searchDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsCategoryDropdownOpen(!isCategoryDropdownOpen)}
-                  aria-expanded={isCategoryDropdownOpen}
-                  className="px-3.5 py-2.5 bg-gray-50 hover:bg-gray-100 text-charcoal-noir text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer rounded-l-full rtl:rounded-l-none rtl:rounded-r-full select-none"
-                >
-                  <span className="max-w-[120px] truncate">
-                    {selectedSearchCategory === 'All' ? (language === 'AR' ? 'جميع الفئات' : 'ALL CATEGORIES') : selectedSearchCategory}
-                  </span>
-                  <span 
-                    className="material-symbols-outlined text-[16px] text-gray-500 transition-transform duration-200"
-                    style={{ transform: isCategoryDropdownOpen ? 'rotate(180deg)' : 'none' }}
-                  >
-                    expand_more
-                  </span>
-                </button>
+          {/* Brands */}
+          <div
+            className="relative h-full flex items-center"
+            onMouseEnter={() => setActiveMegaMenu('brands')}
+            onMouseLeave={() => setActiveMegaMenu(null)}
+          >
+            <Link 
+              to="/collections" 
+              className="hover:text-[#C5A880] transition-colors py-4 flex items-center gap-1"
+            >
+              <span>BRANDS</span>
+              <span className="material-symbols-outlined text-[14px] text-[#C5A880]">expand_more</span>
+            </Link>
 
-                {isCategoryDropdownOpen && (
-                  <div className="absolute left-0 rtl:left-auto rtl:right-0 top-full mt-2 min-w-[200px] max-h-72 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-2xl py-1 z-50">
-                    {categoryOptions.map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => {
-                          setSelectedSearchCategory(cat);
-                          setIsCategoryDropdownOpen(false);
-                        }}
-                        className={`w-full px-3.5 py-2.5 text-left rtl:text-right text-xs font-medium hover:bg-amber-50/50 transition-colors flex items-center justify-between ${
-                          selectedSearchCategory === cat ? 'text-burgundy-royal font-bold bg-amber-50' : 'text-gray-700'
-                        }`}
-                      >
-                        <span className="truncate">{cat === 'All' ? (language === 'AR' ? 'جميع الفئات' : 'All Categories') : cat}</span>
-                        {selectedSearchCategory === cat && (
-                          <span className="material-symbols-outlined text-[16px] text-burgundy-royal">check</span>
-                        )}
-                      </button>
-                    ))}
-                    {dynamicCategories.length === 0 && (
-                      <div className="px-3.5 py-2 text-[11px] text-gray-400 italic border-t border-gray-100">
-                        {language === 'AR' ? 'لا توجد تصنيفات أخرى حالياً' : 'No extra categories configured'}
-                      </div>
-                    )}
+            {/* Brands Mega Menu */}
+            {activeMegaMenu === 'brands' && (
+              <div className="absolute top-full -left-20 w-[840px] bg-[#16171B] border border-white/10 shadow-2xl p-6 grid grid-cols-4 gap-4 animate-in fade-in slide-in-from-top-2 duration-150">
+                {FEATURED_BRANDS.map(brand => (
+                  <Link
+                    key={brand.name}
+                    to={brand.link}
+                    className="p-3 bg-[#111215] border border-white/5 hover:border-[#C5A880]/60 transition-all flex flex-col group"
+                  >
+                    <span className="font-serif text-sm font-semibold text-white group-hover:text-[#C5A880] transition-colors">
+                      {brand.name}
+                    </span>
+                    <span className="text-[10px] font-mono text-[#8E8E93] uppercase tracking-wider mt-0.5">
+                      {brand.badge}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Sell & Trade */}
+          <Link to="/concierge" className="hover:text-[#C5A880] transition-colors py-4">
+            SELL & TRADE
+          </Link>
+
+          {/* Collector Lounges */}
+          <div
+            className="relative h-full flex items-center"
+            onMouseEnter={() => setActiveMegaMenu('lounges')}
+            onMouseLeave={() => setActiveMegaMenu(null)}
+          >
+            <Link to="/concierge" className="hover:text-[#C5A880] transition-colors py-4 flex items-center gap-1">
+              <span>LOUNGES</span>
+              <span className="material-symbols-outlined text-[14px] text-[#C5A880]">expand_more</span>
+            </Link>
+
+            {/* Lounges Mega Menu */}
+            {activeMegaMenu === 'lounges' && (
+              <div className="absolute top-full -left-40 w-[720px] bg-[#16171B] border border-white/10 shadow-2xl p-6 grid grid-cols-3 gap-4 animate-in fade-in slide-in-from-top-2 duration-150">
+                {GLOBAL_LOUNGES.map(lounge => (
+                  <div key={lounge.city} className="p-3 bg-[#111215] border border-white/5">
+                    <span className="text-[11px] font-mono text-[#C5A880] uppercase tracking-widest block font-bold">
+                      {lounge.city}
+                    </span>
+                    <p className="text-[11px] text-white/80 mt-1 line-clamp-1">{lounge.address}</p>
+                    <p className="text-[10px] text-[#8E8E93] font-mono mt-1">{lounge.phone}</p>
                   </div>
+                ))}
+                <div className="col-span-3 pt-2 border-t border-white/10 flex justify-between items-center text-[11px]">
+                  <span className="text-[#A1A1A6]">Schedule a private 1-on-1 viewing at any salon worldwide</span>
+                  <Link to="/concierge" className="text-[#C5A880] font-bold hover:underline">
+                    BOOK APPOINTMENT →
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* The 1916 Journal */}
+          <Link to="/collections?category=Limited%20Edition" className="hover:text-[#C5A880] transition-colors py-4">
+            JOURNAL
+          </Link>
+        </nav>
+
+        {/* Right: Search, Wishlist, User, Bag */}
+        <div className="flex items-center gap-3 sm:gap-4">
+          {/* Search Trigger Button */}
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen(!isSearchOpen)}
+            className="p-2 text-white hover:text-[#C5A880] transition-colors cursor-pointer"
+            aria-label="Search watches"
+          >
+            <span className="material-symbols-outlined text-[22px]">search</span>
+          </button>
+
+          {/* Wishlist Link with Badge */}
+          <Link
+            to="/wishlist"
+            className="relative p-2 text-white hover:text-[#C5A880] transition-colors"
+            aria-label="Wishlist"
+          >
+            <span className="material-symbols-outlined text-[22px]">favorite_border</span>
+            {wishlistCount > 0 && (
+              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#C5A880] text-black text-[9px] font-mono font-bold flex items-center justify-center">
+                {wishlistCount}
+              </span>
+            )}
+          </Link>
+
+          {/* Account Profile / VIP Portal */}
+          <div className="relative" ref={accountDropdownRef}>
+            <button
+              type="button"
+              onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
+              className="p-2 text-white hover:text-[#C5A880] transition-colors cursor-pointer flex items-center"
+              aria-label="Client Account"
+            >
+              <span className="material-symbols-outlined text-[22px]">person</span>
+            </button>
+
+            {isAccountDropdownOpen && (
+              <div className="absolute right-0 mt-2 w-56 bg-[#16171B] border border-white/15 shadow-2xl z-50 py-2">
+                {currentUser ? (
+                  <>
+                    <div className="px-4 py-2 border-b border-white/10">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#C5A880] block">
+                        AUTHENTICATED PATRON
+                      </span>
+                      <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+                    </div>
+                    <Link to="/account" className="block px-4 py-2 text-xs text-white/80 hover:bg-[#25262C] hover:text-[#C5A880]">
+                      Client Lounge / Dashboard
+                    </Link>
+                    <Link to="/admin" className="block px-4 py-2 text-xs text-white/80 hover:bg-[#25262C] hover:text-[#C5A880]">
+                      Store Admin Portal
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => { signOut(); setIsAccountDropdownOpen(false); }}
+                      className="w-full text-left px-4 py-2 text-xs text-rose-400 hover:bg-rose-950/20"
+                    >
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="px-4 py-2 border-b border-white/10">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#C5A880] block">
+                        THE 1916 COMPANY
+                      </span>
+                      <p className="text-xs text-white/70">Client Sign In / Register</p>
+                    </div>
+                    <Link to="/login" className="block px-4 py-2 text-xs text-white/80 hover:bg-[#25262C] hover:text-[#C5A880]">
+                      Sign In to Account
+                    </Link>
+                    <Link to="/signup" className="block px-4 py-2 text-xs text-[#C5A880] font-semibold hover:bg-[#25262C]">
+                      Create Collector Profile
+                    </Link>
+                    <Link to="/admin" className="block px-4 py-2 text-xs text-white/50 hover:bg-[#25262C] hover:text-white border-t border-white/5">
+                      Admin Portal
+                    </Link>
+                  </>
                 )}
               </div>
+            )}
+          </div>
 
-              {/* Input */}
+          {/* Cart Bag Pill */}
+          <Link
+            to="/cart"
+            className="flex items-center gap-2 py-1.5 px-3 bg-[#C5A880] hover:bg-[#B38E5D] text-black font-mono font-bold text-[12px] tracking-wider transition-all"
+            aria-label="Shopping Bag"
+          >
+            <span className="material-symbols-outlined text-[17px]">shopping_bag</span>
+            <span>{cartCount}</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* ============================================================== */}
+      {/* EXPANDABLE SEARCH OVERLAY                                      */}
+      {/* ============================================================== */}
+      {isSearchOpen && (
+        <div className="bg-[#111215] border-t border-b border-white/10 px-4 sm:px-8 py-5 animate-in fade-in duration-200">
+          <div className="max-w-4xl mx-auto">
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+              <span className="material-symbols-outlined absolute left-4 text-[#C5A880] text-[24px]">search</span>
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={language === 'AR' ? 'ابحث في المتجر...' : 'Search products, collections, categories...'}
-                className="flex-1 px-4 py-2 text-xs sm:text-sm text-charcoal-noir focus:outline-none placeholder:text-gray-400 bg-transparent"
+                placeholder="Search by brand, reference number, model, or complication (e.g. Rolex Daytona, 5711, Chronograph)..."
+                className="w-full bg-[#16171B] border border-white/20 pl-13 pr-24 py-3.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#C5A880] font-mono"
               />
-
-              {/* Gold Magnifying Glass Search Button */}
               <button
                 type="submit"
-                aria-label="Submit Search"
-                className="w-12 h-10 bg-[#e0b74c] hover:bg-[#eac45f] text-charcoal-noir flex items-center justify-center transition-colors cursor-pointer shrink-0 rounded-r-full rtl:rounded-r-none rtl:rounded-l-full"
+                className="absolute right-2 px-4 py-2 bg-[#C5A880] text-black text-xs font-mono font-bold tracking-widest hover:bg-[#B38E5D] cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px] font-bold">search</span>
+                SEARCH
               </button>
             </form>
-          </div>
 
-          {/* Right: User Greeting + Wishlist + Prominent Gold Bag Pill */}
-          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
-            {/* User Profile Greeting & Popover */}
-            <div className="relative hidden md:block" ref={accountDropdownRef}>
-              <button
-                type="button"
-                onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
-                className="flex items-center gap-2 text-left text-cream-alabaster hover:text-gold-radiant transition-colors cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-full bg-[#350812] border border-[#6b1e2e] flex items-center justify-center text-gold-radiant">
-                  <span className="material-symbols-outlined text-[20px]">person</span>
-                </div>
-                <div className="flex flex-col leading-tight">
-                  <span className="text-[10px] text-gold-burnished font-label-caps uppercase">Welcome</span>
-                  <span className="text-xs font-semibold text-white max-w-[110px] truncate flex items-center gap-0.5">
-                    {currentUser ? displayName : 'Sign In'}
-                    <span className="material-symbols-outlined text-[14px]">expand_more</span>
-                  </span>
-                </div>
-              </button>
-
-              {isAccountDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-[#2d0710] border border-[#6b1e2e] rounded-xl shadow-2xl py-2 z-50 text-xs">
-                  {currentUser ? (
-                    <>
-                      <div className="px-4 py-2 border-b border-[#5e1927]">
-                        <span className="text-[10px] uppercase text-gold-burnished font-bold block">Signed In As</span>
-                        <span className="text-white font-semibold truncate block">{currentUser.email}</span>
-                      </div>
-                      <Link
-                        to="/account"
-                        onClick={() => setIsAccountDropdownOpen(false)}
-                        className="block px-4 py-2 text-cream-alabaster hover:bg-[#480d19] hover:text-gold-radiant"
-                      >
-                        {language === 'AR' ? 'حسابي الملكي' : 'My Account'}
-                      </Link>
-                      <Link
-                        to="/account/orders"
-                        onClick={() => setIsAccountDropdownOpen(false)}
-                        className="block px-4 py-2 text-cream-alabaster hover:bg-[#480d19] hover:text-gold-radiant"
-                      >
-                        {language === 'AR' ? 'سجل الطلبات' : 'Order History'}
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          signOut();
-                          setIsAccountDropdownOpen(false);
-                        }}
-                        className="w-full text-left px-4 py-2 text-rose-300 hover:bg-[#480d19] border-t border-[#5e1927] mt-1"
-                      >
-                        {language === 'AR' ? 'تسجيل الخروج' : 'Sign Out'}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <Link
-                        to="/login"
-                        onClick={() => setIsAccountDropdownOpen(false)}
-                        className="block px-4 py-2 text-white hover:bg-[#480d19] font-bold"
-                      >
-                        {language === 'AR' ? 'تسجيل الدخول' : 'Sign In'}
-                      </Link>
-                      <Link
-                        to="/signup"
-                        onClick={() => setIsAccountDropdownOpen(false)}
-                        className="block px-4 py-2 text-gold-radiant hover:bg-[#480d19]"
-                      >
-                        {language === 'AR' ? 'إنشاء حساب جديد' : 'Create an Account'}
-                      </Link>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Wishlist Heart Icon with Counter Badge */}
-            <Link
-              to="/wishlist"
-              className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-cream-alabaster hover:text-gold-radiant transition-colors shrink-0"
-              aria-label="Wishlist"
-            >
-              <span className="material-symbols-outlined text-[22px] sm:text-[24px]">favorite</span>
-              {wishlistCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#d4af37] text-charcoal-noir text-[10px] font-bold flex items-center justify-center shadow-xs">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-
-            {/* Prominent Gold Shopping Bag Pill Button */}
-            <Link
-              to="/cart"
-              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#e0b74c] hover:bg-[#eac45f] text-charcoal-noir shadow-md active:scale-98 transition-all cursor-pointer shrink-0"
-              aria-label="View Shopping Bag"
-            >
-              <div className="relative flex items-center justify-center">
-                <span className="material-symbols-outlined text-[20px] sm:text-[24px] text-charcoal-noir">shopping_bag</span>
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-burgundy-royal text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
-                    {cartCount}
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-col text-left leading-tight hidden sm:flex">
-                <span className="text-[9px] font-label-caps uppercase font-bold tracking-wider text-charcoal-noir/80">
-                  {language === 'AR' ? 'الحقيبة' : 'SHOPPING BAG'}
-                </span>
-                <span className="text-xs sm:text-sm font-bold text-charcoal-noir">
-                  {formatPrice(cartTotal)}
-                </span>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Mobile Search Input Bar (Fully Synchronized with Category Filter) */}
-        <div className="lg:hidden mt-2 relative z-30 w-full">
-          <form onSubmit={handleSearchSubmit} className="w-full max-w-full relative flex items-center bg-white rounded-full shadow-inner border border-gold-border/40 focus-within:border-gold-burnished transition-colors">
-            {/* Mobile Category Dropdown Selector */}
-            <div className="relative shrink-0 border-r border-gray-200" ref={mobileSearchDropdownRef}>
-              <button
-                type="button"
-                onClick={() => setIsMobileCategoryDropdownOpen(!isMobileCategoryDropdownOpen)}
-                aria-expanded={isMobileCategoryDropdownOpen}
-                className="px-2.5 py-2 bg-gray-50 hover:bg-gray-100 text-charcoal-noir text-[11px] font-bold uppercase tracking-wider flex items-center gap-0.5 transition-colors cursor-pointer rounded-l-full rtl:rounded-l-none rtl:rounded-r-full select-none"
-              >
-                <span className="max-w-[72px] truncate">
-                  {selectedSearchCategory === 'All' ? (language === 'AR' ? 'الفئات' : 'ALL') : selectedSearchCategory}
-                </span>
-                <span 
-                  className="material-symbols-outlined text-[15px] text-gray-500 transition-transform duration-200"
-                  style={{ transform: isMobileCategoryDropdownOpen ? 'rotate(180deg)' : 'none' }}
+            {/* Quick Keyword Pills */}
+            <div className="flex flex-wrap items-center gap-2 mt-3 text-[11px] font-mono">
+              <span className="text-[#8E8E93]">POPULAR:</span>
+              {['Rolex Daytona', 'Nautilus', 'Royal Oak', 'Moonwatch', 'Santos', 'F.P. Journe'].map(term => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => {
+                    navigate(`/collections?search=${encodeURIComponent(term)}`);
+                    setIsSearchOpen(false);
+                  }}
+                  className="px-2.5 py-1 bg-[#16171B] border border-white/10 text-white/80 hover:border-[#C5A880] hover:text-[#C5A880] transition-colors"
                 >
-                  expand_more
-                </span>
-              </button>
-
-              {isMobileCategoryDropdownOpen && (
-                <div className="absolute left-0 rtl:left-auto rtl:right-0 top-full mt-2 min-w-[190px] max-h-60 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-2xl py-1 z-50">
-                  {categoryOptions.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => {
-                        setSelectedSearchCategory(cat);
-                        setIsMobileCategoryDropdownOpen(false);
-                      }}
-                      className={`w-full px-3 py-2 text-left rtl:text-right text-xs font-medium hover:bg-amber-50/50 transition-colors flex items-center justify-between ${
-                        selectedSearchCategory === cat ? 'text-burgundy-royal font-bold bg-amber-50' : 'text-gray-700'
-                      }`}
-                    >
-                      <span className="truncate">{cat === 'All' ? (language === 'AR' ? 'جميع الفئات' : 'All Categories') : cat}</span>
-                      {selectedSearchCategory === cat && (
-                        <span className="material-symbols-outlined text-[14px] text-burgundy-royal">check</span>
-                      )}
-                    </button>
-                  ))}
-                  {dynamicCategories.length === 0 && (
-                    <div className="px-3 py-2 text-[10px] text-gray-400 italic border-t border-gray-100">
-                      {language === 'AR' ? 'لا توجد تصنيفات إضافية' : 'No extra categories configured'}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Input */}
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={language === 'AR' ? 'ابحث في المتجر...' : 'Search in store...'}
-              className="flex-1 px-3 py-2 text-xs text-charcoal-noir focus:outline-none placeholder:text-gray-400 bg-transparent min-w-0"
-            />
-
-            {/* Gold Search Button */}
-            <button
-              type="submit"
-              aria-label="Submit Search"
-              className="w-10 h-8 bg-[#e0b74c] hover:bg-[#eac45f] text-charcoal-noir flex items-center justify-center transition-colors cursor-pointer shrink-0 rounded-r-full rtl:rounded-r-none rtl:rounded-l-full mr-0.5"
-            >
-              <span className="material-symbols-outlined text-[18px] font-bold">search</span>
-            </button>
-          </form>
-        </div>
-      </div>
-
-      {/* ============================================================== */}
-      {/* TIER 3: VISUAL CATEGORY QUICK-NAV BAR (Strict Home-Only)       */}
-      {/* ============================================================== */}
-      {isHomePage && (
-        <div 
-          className="border-b border-black/20 py-3 px-4 sm:px-8 overflow-hidden transition-colors"
-          style={{ backgroundColor: 'var(--theme-header-ticker-bg, #420b17)' }}
-        >
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto scrollbar-none touch-pan-x justify-start lg:justify-center py-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.id}
-                  to={item.link || '/collections'}
-                  className="group flex flex-col items-center text-center shrink-0 min-w-[70px] sm:min-w-[80px]"
-                >
-                  {/* Thumbnail Container */}
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl border border-gold-border/40 overflow-hidden bg-[#2d0710] shadow-sm group-hover:border-gold-radiant group-hover:scale-105 transition-all duration-300 p-0.5">
-                    <img
-                      src={item.image}
-                      alt={item.titleEn}
-                      className="w-full h-full object-cover rounded-lg"
-                    />
-                    {/* Badge */}
-                    {item.badge && (
-                      <span className={`absolute top-0.5 right-0.5 text-[8px] font-bold px-1 py-0.2 rounded-full uppercase leading-none shadow-xs ${
-                        item.badge.toUpperCase() === 'HOT'
-                          ? 'bg-[#d97706] text-white'
-                          : item.badge.toUpperCase() === 'SALE'
-                          ? 'bg-[#059669] text-white'
-                          : 'bg-burgundy-royal text-gold-radiant border border-gold-border/40'
-                      }`}>
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Title & Subtitle */}
-                  <span className="text-[11px] sm:text-xs font-bold text-white group-hover:text-gold-radiant transition-colors mt-1.5 leading-tight line-clamp-1">
-                    {language === 'AR' && item.titleAr ? item.titleAr : item.titleEn}
-                  </span>
-                  <span className="text-[9px] text-gold-burnished font-serif tracking-tight line-clamp-1">
-                    {language === 'AR' && item.subtitleAr ? item.subtitleAr : item.subtitleEn}
-                  </span>
-                </Link>
+                  {term}
+                </button>
               ))}
             </div>
           </div>
@@ -702,172 +513,36 @@ const Header = () => {
       )}
 
       {/* ============================================================== */}
-      {/* MOBILE FULL-DRAWER OVERLAY                                     */}
+      {/* MOBILE NAVIGATION DRAWER                                      */}
       {/* ============================================================== */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-          <aside className="relative w-4/5 max-w-sm h-full bg-[#350812] text-cream-alabaster flex flex-col justify-between p-6 shadow-2xl z-10 overflow-y-auto">
-            <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#5e1927]">
-                <div className="flex flex-col">
-                  <span className="font-headline-sm text-lg font-bold text-white font-theme-headline">{storeName}</span>
-                  <span className="text-[9px] font-label-caps text-gold-burnished uppercase">{storeTagline}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-8 h-8 flex items-center justify-center text-gold-radiant"
-                >
-                  <span className="material-symbols-outlined">close</span>
-                </button>
-              </div>
-
-              {/* Mobile Navigation Links */}
-              <div className="flex flex-col gap-1 py-3 text-sm font-medium">
-                <Link
-                  to="/"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="py-2.5 px-3 rounded-lg hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-[18px] text-gold-radiant">home</span>
-                    <span>{language === 'AR' ? 'الرئيسية' : 'Home'}</span>
-                  </span>
-                  <span className="material-symbols-outlined text-[16px] text-gold-burnished/60">
-                    {language === 'AR' ? 'chevron_left' : 'chevron_right'}
-                  </span>
-                </Link>
-
-                <Link
-                  to="/collections"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="py-2.5 px-3 rounded-lg hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-[18px] text-gold-radiant">category</span>
-                    <span>{language === 'AR' ? 'جميع المنتجات والتشكيلات' : 'All Collections'}</span>
-                  </span>
-                  <span className="material-symbols-outlined text-[16px] text-gold-burnished/60">
-                    {language === 'AR' ? 'chevron_left' : 'chevron_right'}
-                  </span>
-                </Link>
-
-                {/* Dynamic Category Links from Firestore */}
-                {dynamicCategories.length > 0 && (
-                  <div className="my-2 pt-2 border-t border-[#5e1927]/60">
-                    <span className="px-3 text-[10px] uppercase font-bold tracking-wider text-gold-burnished/80 block mb-1">
-                      {language === 'AR' ? 'التصنيفات' : 'Categories'}
-                    </span>
-                    {dynamicCategories.map((catName) => (
-                      <Link
-                        key={catName}
-                        to={`/collections?category=${encodeURIComponent(catName)}`}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="py-2 px-3 rounded-lg text-xs text-cream-alabaster/90 hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center justify-between"
-                      >
-                        <span>{catName}</span>
-                        <span className="material-symbols-outlined text-[14px] text-gold-burnished/50">
-                          {language === 'AR' ? 'chevron_left' : 'chevron_right'}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-
-                {/* Bespoke Services */}
-                <div className="my-2 pt-2 border-t border-[#5e1927]/60">
-                  <span className="px-3 text-[10px] uppercase font-bold tracking-wider text-gold-burnished/80 block mb-1">
-                    {language === 'AR' ? 'الخدمات الخاصة' : 'Services'}
-                  </span>
-                  <Link
-                    to="/gift-box"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-2 px-3 rounded-lg text-xs hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center gap-2.5"
-                  >
-                    <span className="material-symbols-outlined text-[16px] text-gold-radiant">featured_seasonal_and_gifts</span>
-                    <span>{language === 'AR' ? 'صناديق الهدايا الملكية' : 'Bespoke Gift Boxes'}</span>
-                  </Link>
-                  <Link
-                    to="/concierge"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-2 px-3 rounded-lg text-xs hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center gap-2.5"
-                  >
-                    <span className="material-symbols-outlined text-[16px] text-gold-radiant">room_service</span>
-                    <span>{language === 'AR' ? 'المساعد الخاص والكونسيرج' : 'VIP Concierge Service'}</span>
-                  </Link>
-                </div>
-
-                {/* Account & Orders Section */}
-                <div className="my-2 pt-2 border-t border-[#5e1927]/60">
-                  <Link
-                    to="/cart"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-2.5 px-3 rounded-lg hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center justify-between"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <span className="material-symbols-outlined text-[18px] text-gold-radiant">shopping_bag</span>
-                      <span>{language === 'AR' ? 'حقيبة المشتريات' : 'Shopping Bag'}</span>
-                    </span>
-                    {cartCount > 0 && (
-                      <span className="bg-[#e0b74c] text-charcoal-noir text-xs font-bold px-2 py-0.5 rounded-full">
-                        {cartCount}
-                      </span>
-                    )}
-                  </Link>
-
-                  <Link
-                    to="/account/orders"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-2.5 px-3 rounded-lg hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center gap-2.5"
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-gold-radiant">inventory_2</span>
-                    <span>{language === 'AR' ? 'سجل الطلبات' : 'My Orders'}</span>
-                  </Link>
-
-                  <Link
-                    to="/account"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-2.5 px-3 rounded-lg hover:bg-[#480d19] hover:text-gold-radiant transition-colors flex items-center gap-2.5"
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-gold-radiant">person</span>
-                    <span>{currentUser ? displayName : (language === 'AR' ? 'تسجيل الدخول / حسابي' : 'Sign In / Account')}</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile Footer with Currency & Language Switchers */}
-            <div className="pt-4 border-t border-[#5e1927] flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-gold-burnished uppercase font-bold">Language</span>
-                <button
-                  type="button"
-                  onClick={() => setLanguage(language === 'EN' ? 'AR' : 'EN')}
-                  className="px-3 py-1 bg-[#d4af37] text-charcoal-noir rounded-full text-xs font-bold uppercase"
-                >
-                  {language === 'EN' ? 'العربية' : 'English'}
-                </button>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-gold-burnished uppercase font-bold">Currency</span>
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="bg-[#2d0710] border border-[#6b1e2e] text-white text-xs font-bold rounded-lg px-2.5 py-1"
-                >
-                  {CURRENCY_LIST.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.flag} {c.code}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </aside>
+        <div className="lg:hidden bg-[#111215] border-t border-white/10 p-6 flex flex-col gap-4 font-mono uppercase tracking-wider text-sm max-h-[80vh] overflow-y-auto">
+          <Link to="/collections" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
+            Pre-Owned Watches
+          </Link>
+          <Link to="/collections?category=Chronographs" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
+            Chronographs & Complications
+          </Link>
+          <Link to="/collections?search=Rolex" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
+            Rolex Certified Pre-Owned
+          </Link>
+          <Link to="/collections?search=Patek" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
+            Patek Philippe
+          </Link>
+          <Link to="/collections?search=Audemars" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
+            Audemars Piguet
+          </Link>
+          <Link to="/concierge" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
+            Sell & Trade Your Watch
+          </Link>
+          <Link to="/concierge" className="py-2.5 border-b border-white/10 hover:text-[#C5A880]">
+            Global Collector Lounges
+          </Link>
+          <div className="pt-4 flex flex-col gap-2 text-xs">
+            <span className="text-[#C5A880]">CLIENT CONCIERGE HOTLINE</span>
+            <span className="text-white font-mono text-sm">+1 (866) 853-5388</span>
+            <span className="text-[#8E8E93] text-[11px]">Dubai • New York • Geneva • Zurich</span>
+          </div>
         </div>
       )}
     </header>

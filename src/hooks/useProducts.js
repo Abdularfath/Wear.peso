@@ -13,6 +13,7 @@ import {
     orderBy
 } from 'firebase/firestore';
 import { uploadImageToCloudinary } from '../services/cloudinary';
+import { THE_1916_PRODUCTS } from '../data/the1916Products';
 import toast from 'react-hot-toast';
 
 export const isProductOutOfStock = (product) => {
@@ -27,49 +28,61 @@ export const isProductOutOfStock = (product) => {
 };
 
 export const useProducts = () => {
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [products, setProducts] = useState(THE_1916_PRODUCTS);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
     const fetchProducts = async (category = null) => {
-        setLoading(true);
         try {
             let q = collection(db, 'products');
             if (category) {
                 q = query(q, where("category", "==", category));
             }
-            // Add ordering later if needed: q = query(q, orderBy("createdAt", "desc"));
 
             const querySnapshot = await getDocs(q);
-            const productsList = querySnapshot.docs.map(doc => ({
+            const fetched = querySnapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data()
             }));
-            setProducts(productsList);
+
+            if (fetched && fetched.length > 0) {
+                // If category was specified, filter defaults as well
+                const relevantDefaults = category 
+                    ? THE_1916_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase())
+                    : THE_1916_PRODUCTS;
+                
+                // Merge without duplicate IDs
+                const existingIds = new Set(fetched.map(p => p.id));
+                const merged = [...fetched, ...relevantDefaults.filter(p => !existingIds.has(p.id))];
+                setProducts(merged);
+            } else {
+                setProducts(category ? THE_1916_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : THE_1916_PRODUCTS);
+            }
             setError(null);
         } catch (err) {
-            console.error("Error fetching products: ", err);
-            setError(err.message);
-            toast.error(`Error fetching products: ${err.message}`);
+            console.warn("Notice: Operating with 1916 local catalog cache:", err.message);
+            // Fallback cleanly to our curated 1916 collection
+            setProducts(category ? THE_1916_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : THE_1916_PRODUCTS);
         } finally {
             setLoading(false);
         }
     };
 
     const getProductById = async (id) => {
-
         try {
             const docRef = doc(db, 'products', id);
             const docSnap = await getDoc(docRef);
             if (docSnap.exists()) {
                 return { id: docSnap.id, ...docSnap.data() };
             }
-            return null;
         } catch (err) {
-            console.error("Error fetching product: ", err);
-            toast.error(`Error fetching product: ${err.message}`);
-            throw err;
+            console.warn("Falling back to 1916 catalog for ID:", id);
         }
+        
+        // Search in master curated collection
+        const localMatch = THE_1916_PRODUCTS.find(p => p.id === id || p.sku === id);
+        if (localMatch) return localMatch;
+        return null;
     };
 
     const checkSkuUnique = async (rawSku, currentProductId = null) => {

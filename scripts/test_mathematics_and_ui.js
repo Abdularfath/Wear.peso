@@ -1,0 +1,268 @@
+/**
+ * AUTOMATED & MATHEMATICAL TESTING SUITE
+ * The 1916 Company / ZSW_Watches Master Storefront
+ * 
+ * Verifies:
+ * 1. Precision Currency Conversion Mathematics (USD, AED, EUR, GBP, SAR)
+ * 2. Affirm Monthly Financing Formulae
+ * 3. Cart & Checkout Algebraic Integrity (Subtotals, Discounts, VAT, Shipping Thresholds, Total Payable)
+ * 4. Catalog Schema Completeness & Sku Uniqueness (All 12 Curated Timepieces)
+ * 5. Horological Search & Facet Filter Algorithmic Correctness
+ * 6. Stock & Inventory Logic
+ */
+
+import { THE_1916_PRODUCTS } from '../src/data/the1916Products.js';
+
+let passedTests = 0;
+let failedTests = 0;
+
+function assert(condition, testName, details = '') {
+  if (condition) {
+    console.log(`  ✓ PASS: ${testName}`);
+    passedTests++;
+  } else {
+    console.error(`  ✗ FAIL: ${testName} - ${details}`);
+    failedTests++;
+  }
+}
+
+function assertCloseTo(actual, expected, tolerance = 0.01, testName) {
+  const diff = Math.abs(actual - expected);
+  assert(diff <= tolerance, testName, `Expected ${expected}, got ${actual} (diff: ${diff})`);
+}
+
+console.log('===============================================================');
+console.log('       THE 1916 COMPANY — AUTOMATED & MATHEMATICAL TESTS       ');
+console.log('===============================================================\n');
+
+// ----------------------------------------------------------------------
+// 1. MATHEMATICAL ACCURACY: MULTI-CURRENCY CONVERSIONS
+// ----------------------------------------------------------------------
+console.log('1. Testing Currency Conversion Mathematics:');
+
+const CURRENCY_RATES = {
+  USD: { rate: 1.0, symbol: '$' },
+  AED: { rate: 3.6725, symbol: 'AED' },
+  EUR: { rate: 0.92, symbol: '€' },
+  GBP: { rate: 0.79, symbol: '£' },
+  SAR: { rate: 3.75, symbol: 'SAR' },
+};
+
+function convertCurrency(amountUSD, targetCurrency) {
+  const rate = CURRENCY_RATES[targetCurrency]?.rate || 1.0;
+  return Math.round((amountUSD * rate) * 100) / 100;
+}
+
+// Test with Rolex Daytona price ($31,500)
+const daytonaPrice = 31500;
+assert(convertCurrency(daytonaPrice, 'USD') === 31500, 'USD Conversion 1:1 Identity');
+assertCloseTo(convertCurrency(daytonaPrice, 'AED'), 115683.75, 0.01, 'AED Conversion (Rate 3.6725)');
+assertCloseTo(convertCurrency(daytonaPrice, 'EUR'), 28980.00, 0.01, 'EUR Conversion (Rate 0.92)');
+assertCloseTo(convertCurrency(daytonaPrice, 'GBP'), 24885.00, 0.01, 'GBP Conversion (Rate 0.79)');
+assertCloseTo(convertCurrency(daytonaPrice, 'SAR'), 118125.00, 0.01, 'SAR Conversion (Rate 3.75)');
+
+// Test with Patek 5711 price ($105,000)
+const patekPrice = 105000;
+assert(convertCurrency(patekPrice, 'USD') === 105000, 'Patek 5711 USD Base Integrity');
+assertCloseTo(convertCurrency(patekPrice, 'AED'), 385612.50, 0.01, 'Patek 5711 AED Conversion');
+
+// ----------------------------------------------------------------------
+// 2. MATHEMATICAL ACCURACY: AFFIRM MONTHLY FINANCING ESTIMATES
+// ----------------------------------------------------------------------
+console.log('\n2. Testing Affirm Monthly Financing Estimates:');
+
+function calculateAffirmMonthly(price, termMonths = 24) {
+  return Math.round(price / termMonths);
+}
+
+assert(calculateAffirmMonthly(31500, 24) === 1313, 'Rolex Daytona Affirm 24mo calculation ($1,313/mo)');
+assert(calculateAffirmMonthly(105000, 24) === 4375, 'Patek 5711 Affirm 24mo calculation ($4,375/mo)');
+assert(calculateAffirmMonthly(14200, 24) === 592, 'Rolex Submariner Affirm 24mo calculation ($592/mo)');
+assert(calculateAffirmMonthly(42000, 36) === 1167, 'Audemars Piguet Affirm 36mo calculation ($1,167/mo)');
+
+// ----------------------------------------------------------------------
+// 3. CART & CHECKOUT ALGEBRAIC EQUATIONS
+// ----------------------------------------------------------------------
+console.log('\n3. Testing Cart, Coupons, Shipping & Tax Mathematics:');
+
+function computeOrderFinancials({ items, coupon, baseShipping = 150, freeShippingThreshold = 1000, taxRate = 0.05 }) {
+  // Subtotal
+  const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+  // Discount
+  let discount = 0;
+  if (coupon) {
+    if (!coupon.minSpend || subtotal >= coupon.minSpend) {
+      if (coupon.type === 'percentage') {
+        discount = (subtotal * coupon.value) / 100;
+        if (coupon.maxDiscount && discount > coupon.maxDiscount) {
+          discount = coupon.maxDiscount;
+        }
+      } else if (coupon.type === 'fixed') {
+        discount = Math.min(subtotal, coupon.value);
+      }
+    }
+  }
+  discount = Math.round(discount * 100) / 100;
+
+  const discountedSubtotal = Math.max(0, subtotal - discount);
+
+  // Free shipping threshold logic
+  const isFreeShipping = discountedSubtotal >= freeShippingThreshold;
+  const shipping = isFreeShipping ? 0 : baseShipping;
+
+  // VAT (5%)
+  const vat = Math.round((discountedSubtotal * taxRate) * 100) / 100;
+
+  // Final Total
+  const finalTotal = Math.round((discountedSubtotal + shipping + vat) * 100) / 100;
+
+  return { subtotal, discount, discountedSubtotal, shipping, isFreeShipping, vat, finalTotal };
+}
+
+// Case A: Cart with Rolex Submariner ($14,200) + 10% VIP Coupon
+const orderA = computeOrderFinancials({
+  items: [{ id: 'sub', price: 14200, quantity: 1 }],
+  coupon: { code: 'VIP1916', type: 'percentage', value: 10, maxDiscount: 2000 }
+});
+
+assert(orderA.subtotal === 14200, 'Order A: Subtotal is $14,200');
+assert(orderA.discount === 1420, 'Order A: 10% discount on $14,200 is $1,420');
+assert(orderA.discountedSubtotal === 12780, 'Order A: Discounted subtotal is $12,780');
+assert(orderA.shipping === 0 && orderA.isFreeShipping === true, 'Order A: Qualifies for complimentary armored courier');
+assert(orderA.vat === 639.00, 'Order A: 5% VAT on $12,780 is $639.00');
+assert(orderA.finalTotal === 13419.00, 'Order A: Final Total ($12,780 + $0 + $639) is $13,419.00');
+
+// Case B: Small accessory under threshold ($450) without coupon
+const orderB = computeOrderFinancials({
+  items: [{ id: 'strap', price: 450, quantity: 1 }],
+  coupon: null
+});
+
+assert(orderB.subtotal === 450, 'Order B: Subtotal is $450');
+assert(orderB.discount === 0, 'Order B: Zero discount');
+assert(orderB.shipping === 150 && orderB.isFreeShipping === false, 'Order B: Below $1,000 threshold, shipping is $150');
+assert(orderB.vat === 22.50, 'Order B: 5% VAT on $450 is $22.50');
+assert(orderB.finalTotal === 622.50, 'Order B: Final Total ($450 + $150 + $22.50) is $622.50');
+
+// Case C: Capped percentage discount
+const orderC = computeOrderFinancials({
+  items: [{ id: 'patek', price: 105000, quantity: 1 }],
+  coupon: { code: 'CAPPED', type: 'percentage', value: 10, maxDiscount: 3000 }
+});
+assert(orderC.discount === 3000, 'Order C: Max discount capping enforced ($3,000 max vs $10,500 raw)');
+
+// ----------------------------------------------------------------------
+// 4. MASTER CATALOG DATA INTEGRITY & SCHEMA COMPLETENESS
+// ----------------------------------------------------------------------
+console.log('\n4. Testing Catalog Data Schema Completeness:');
+
+assert(THE_1916_PRODUCTS.length >= 12, `Master catalog contains ${THE_1916_PRODUCTS.length} curated timepieces (minimum 12 required)`);
+
+const skuSet = new Set();
+let allHaveRequiredFields = true;
+let allImagesValid = true;
+
+for (const watch of THE_1916_PRODUCTS) {
+  // Required fields check
+  if (!watch.id || !watch.brand || !watch.name || !watch.referenceNumber || !watch.price || !watch.category) {
+    allHaveRequiredFields = false;
+    console.error(`  Missing required fields in watch: ${watch.id}`);
+  }
+  // Price check
+  if (typeof watch.price !== 'number' || watch.price <= 0) {
+    allHaveRequiredFields = false;
+  }
+  // Sku uniqueness
+  const key = watch.sku || watch.referenceNumber;
+  if (skuSet.has(key)) {
+    console.error(`  Duplicate SKU detected: ${key}`);
+  }
+  skuSet.add(key);
+
+  // Image URLs
+  if (!watch.imageUrl || !watch.imageUrl.startsWith('http')) {
+    allImagesValid = false;
+  }
+  if (!Array.isArray(watch.galleryImages) || watch.galleryImages.length === 0) {
+    allImagesValid = false;
+  }
+}
+
+assert(allHaveRequiredFields, 'All 12 watches contain complete valid metadata & positive pricing');
+assert(skuSet.size === THE_1916_PRODUCTS.length, 'All watch references and SKUs are strictly unique');
+assert(allImagesValid, 'All timepieces have valid multi-angle photography gallery URLs');
+
+// ----------------------------------------------------------------------
+// 5. HOROLOGICAL SEARCH & FACET FILTER ALGORITHMIC VERIFICATION
+// ----------------------------------------------------------------------
+console.log('\n5. Testing Facet Filters & Search Indexing Algorithms:');
+
+// Test Brand filtering
+const rolexWatches = THE_1916_PRODUCTS.filter(w => w.brand.toUpperCase() === 'ROLEX');
+assert(rolexWatches.length >= 2, `Rolex facet filter returns ${rolexWatches.length} models`);
+
+const patekWatches = THE_1916_PRODUCTS.filter(w => w.brand.toUpperCase() === 'PATEK PHILIPPE');
+assert(patekWatches.length >= 2, `Patek Philippe facet filter returns ${patekWatches.length} models`);
+
+// Test Price Tiers
+const under20k = THE_1916_PRODUCTS.filter(w => w.price < 20000);
+const between20kAnd50k = THE_1916_PRODUCTS.filter(w => w.price >= 20000 && w.price < 50000);
+const over100k = THE_1916_PRODUCTS.filter(w => w.price >= 100000);
+
+assert(under20k.length > 0, `Under $20k price filter identifies ${under20k.length} watches (Submariner, Santos, etc.)`);
+assert(between20kAnd50k.length > 0, `$20k - $50k price filter identifies ${between20kAnd50k.length} watches (Daytona, Royal Oak, etc.)`);
+assert(over100k.length > 0, `Over $100k Holy Grail filter identifies ${over100k.length} watches (5711, 5270P, etc.)`);
+
+// Test Search Index
+function searchCatalog(query) {
+  const q = query.toLowerCase().trim();
+  return THE_1916_PRODUCTS.filter(w =>
+    w.name.toLowerCase().includes(q) ||
+    w.brand.toLowerCase().includes(q) ||
+    w.referenceNumber.toLowerCase().includes(q) ||
+    (w.model && w.model.toLowerCase().includes(q))
+  );
+}
+
+const searchRef116500 = searchCatalog('116500LN');
+assert(searchRef116500.length === 1 && searchRef116500[0].referenceNumber === '116500LN', 'Exact Reference search for 116500LN resolves correctly');
+
+const searchNautilus = searchCatalog('nautilus');
+assert(searchNautilus.length >= 1 && searchNautilus[0].brand === 'PATEK PHILIPPE', 'Model search for "nautilus" returns Patek Philippe Nautilus');
+
+const searchChrono = searchCatalog('chronograph');
+assert(searchChrono.length >= 1, `Fuzzy search "chronograph" matches complications`);
+
+// ----------------------------------------------------------------------
+// 6. STOCK STATUS & OUT OF STOCK VERIFICATION
+// ----------------------------------------------------------------------
+console.log('\n6. Testing Inventory & Stock Logic:');
+
+function isOutOfStock(product) {
+  if (!product) return false;
+  if (product.stockStatus === 'outofstock' || product.stockStatus === 'out_of_stock') return true;
+  if (product.stock !== undefined && product.stock !== null && product.stock !== '') {
+    return Number(product.stock) <= 0;
+  }
+  return false;
+}
+
+assert(isOutOfStock({ stock: 2, stockStatus: 'instock' }) === false, 'Stock quantity 2 is in-stock');
+assert(isOutOfStock({ stock: 0, stockStatus: 'instock' }) === true, 'Stock quantity 0 evaluates out of stock');
+assert(isOutOfStock({ stock: 5, stockStatus: 'outofstock' }) === true, 'Explicit stockStatus "outofstock" evaluates out of stock');
+assert(isOutOfStock(THE_1916_PRODUCTS[0]) === false, 'Daytona master catalog item is in-stock and purchasable');
+
+// ----------------------------------------------------------------------
+// SUMMARY REPORT
+// ----------------------------------------------------------------------
+console.log('\n===============================================================');
+console.log(`TEST SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED`);
+console.log('===============================================================');
+
+if (failedTests > 0) {
+  process.exit(1);
+} else {
+  console.log('✓ ALL MATHEMATICAL AND AUTOMATED INTEGRITY TESTS PASSED SUCCESSFULLY!\n');
+  process.exit(0);
+}

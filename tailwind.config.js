@@ -8,6 +8,16 @@ export default {
   theme: {
     extend: {
       colors: {
+        // The 1916 Company Dedicated Theme Tokens
+        "the1916-dark": "#0B0C10",
+        "the1916-surface": "#16171B",
+        "the1916-elevated": "#1C1D22",
+        "the1916-gold": "#C5A880",
+        "the1916-gold-hover": "#B38E5D",
+        "the1916-gold-glow": "rgba(197, 168, 128, 0.15)",
+        "the1916-muted": "#8E8E93",
+        "the1916-border": "rgba(255, 255, 255, 0.1)",
+
         // Universal Theme Dynamic Tokens
         "theme-primary": "var(--theme-primary, #58111A)",
         "theme-primary-hover": "var(--theme-primary-hover, #420A11)",
