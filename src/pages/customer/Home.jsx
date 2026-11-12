@@ -47,30 +47,6 @@ const EDITORIAL_STORIES = [
   }
 ];
 
-const GLOBAL_LOUNGES = [
-  {
-    city: 'New York City',
-    district: 'Madison Avenue Flagship',
-    address: '535 Madison Avenue, 11th Floor, NYC',
-    hours: 'Monday – Saturday: 10:00 AM – 6:00 PM',
-    image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=1200&auto=format&fit=crop'
-  },
-  {
-    city: 'Geneva',
-    district: 'Rue du Rhône Private Salon',
-    address: '42 Rue du Rhône, 1204 Genève',
-    hours: 'Monday – Friday: 09:30 AM – 6:30 PM',
-    image: 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?q=80&w=1200&auto=format&fit=crop'
-  },
-  {
-    city: 'Dubai (DIFC)',
-    district: 'Gate Precinct Collector Lounge',
-    address: 'Gate Precinct 4, Level 5, DIFC, Dubai',
-    hours: 'Sunday – Thursday: 10:00 AM – 7:00 PM',
-    image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop'
-  }
-];
-
 const Home = () => {
   const { products } = useProducts();
   const { formatPrice, language } = useLocalization();
@@ -320,60 +296,7 @@ const Home = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 5. GLOBAL COLLECTOR LOUNGES                                    */}
-      {/* ============================================================== */}
-      <section className="w-full py-16 px-4 sm:px-8 max-w-[1440px] mx-auto bg-white">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-[#EAEAEA]">
-          <div>
-            <span className="text-xs font-sans uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
-              EXCLUSIVE HOROLOGICAL DESTINATIONS
-            </span>
-            <h2 className="font-caslon text-2xl sm:text-4xl font-normal text-[#111111]">
-              Global Collector Lounges
-            </h2>
-          </div>
-          <Link to="/concierge" className="text-xs font-sans text-[#111111] hover:text-[#006039] font-semibold hover:underline">
-            SCHEDULE A PRIVATE APPOINTMENT →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {GLOBAL_LOUNGES.map(lounge => (
-            <div key={lounge.city} className="bg-white border border-[#EAEAEA] hover:border-[#111111] flex flex-col group overflow-hidden transition-all shadow-2xs hover:shadow-lg">
-              <div className="aspect-[16/10] overflow-hidden relative">
-                <img
-                  src={lounge.image}
-                  alt={lounge.city}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <div className="p-6 flex flex-col gap-2">
-                <span className="text-[10px] font-sans text-[#006039] uppercase tracking-wider font-bold">
-                  {lounge.district}
-                </span>
-                <h3 className="font-caslon text-xl font-bold text-[#111111]">
-                  {lounge.city} Lounge
-                </h3>
-                <p className="text-xs text-[#666666]">{lounge.address}</p>
-                <p className="text-[11px] text-[#888888]">{lounge.hours}</p>
-
-                <div className="pt-3 mt-1 border-t border-[#EAEAEA]">
-                  <Link
-                    to="/concierge"
-                    className="inline-flex items-center gap-1.5 text-xs font-sans font-bold text-[#111111] hover:text-[#006039] transition-colors"
-                  >
-                    <span>BOOK PRIVATE SALON</span>
-                    <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 6. COOKIE CONSENT BANNER (Exact Match from Reference OneTrust) */}
+      {/* 5. COOKIE CONSENT BANNER (Exact Match from Reference OneTrust) */}
       {/* ============================================================== */}
       {!cookieConsentDismissed && (
         <div className="fixed bottom-0 left-0 w-full bg-[#dfddd2] border-t border-[#d5d3ce] py-3.5 px-4 sm:px-8 z-50 shadow-2xl animate-in slide-in-from-bottom duration-300">
