@@ -9,18 +9,23 @@ export default {
     extend: {
       colors: {
         // The 1916 Company Dedicated Theme Tokens (Light Editorial Luxury)
-        "the1916-dark": "#111111",
+        "the1916-dark": "#000000",
         "the1916-bg": "#FFFFFF",
         "the1916-surface": "#F8F8F7",
         "the1916-elevated": "#F4F2EE",
+        "the1916-stone": "#dfddd2",
+        "the1916-stone-active": "#9c9a90",
+        "the1916-sale": "#b93535",
+        "the1916-nav": "#262626",
+        "the1916-subnav-heading": "#555555",
         "the1916-card": "#FFFFFF",
         "the1916-rolex": "#006039",
         "the1916-rolex-hover": "#00482B",
         "the1916-gold": "#B89D6A",
         "the1916-gold-hover": "#A3834C",
         "the1916-gold-glow": "rgba(184, 157, 106, 0.15)",
-        "the1916-muted": "#666666",
-        "the1916-border": "#E5E5E5",
+        "the1916-muted": "#555555",
+        "the1916-border": "#e9e9e9",
 
         // Universal Theme Dynamic Tokens
         "theme-primary": "var(--theme-primary, #58111A)",
@@ -97,8 +102,13 @@ export default {
         "gutter-mobile": "1rem"
       },
       fontFamily: {
-        "theme-headline": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
-        "theme-body": ["var(--theme-font-body, 'Manrope')", "sans-serif"],
+        "caslon": ["'Caslon Text Regular Condensed'", "'Caslon Fallback'", "serif"],
+        "blanka": ["Blanka", "'Blanka Fallback'", "sans-serif"],
+        "blanka-expanded": ["'Blanka Expanded'", "'Blanka Fallback'", "sans-serif"],
+        "serif": ["'Caslon Text Regular Condensed'", "Playfair Display", "serif"],
+        "sans": ["Blanka", "Inter", "sans-serif"],
+        "theme-headline": ["var(--theme-font-headline, 'Caslon Text Regular Condensed')", "serif"],
+        "theme-body": ["var(--theme-font-body, 'Blanka')", "sans-serif"],
         "headline-sm": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
         "headline-md": ["var(--theme-font-headline, 'EB Garamond')", "serif"],
         "headline-lg": ["var(--theme-font-headline, 'EB Garamond')", "serif"],

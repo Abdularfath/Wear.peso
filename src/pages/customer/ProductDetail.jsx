@@ -151,7 +151,7 @@ const ProductDetail = () => {
     return (
       <div className="min-h-[70vh] bg-white flex flex-col items-center justify-center p-8 text-center text-[#111111]">
         <span className="material-symbols-outlined text-[54px] text-gray-400 mb-3">watch</span>
-        <h2 className="font-['Playfair_Display',serif] text-2xl mb-2">{isRTL ? 'الساعة غير متوفرة' : 'Timepiece Not Found'}</h2>
+        <h2 className="font-caslon text-2xl mb-2">{isRTL ? 'الساعة غير متوفرة' : 'Timepiece Not Found'}</h2>
         <p className="text-[#666666] text-sm max-w-md mb-6">{error || 'This reference is no longer available in our active certified vault.'}</p>
         <Link to="/collections" className="px-8 py-3 bg-[#111111] text-white font-semibold text-xs uppercase tracking-widest hover:bg-[#333333] transition-colors rounded-[2px]">
           {isRTL ? 'تصفح المجموعة المعتمدة' : 'Explore Certified Vault'}
@@ -277,7 +277,7 @@ const ProductDetail = () => {
             </div>
 
             {/* Timepiece Title */}
-            <h1 className="font-['Playfair_Display',serif] text-2xl sm:text-3xl font-normal text-[#111111] mt-2 leading-snug">
+            <h1 className="font-caslon text-2xl sm:text-3xl font-normal text-[#111111] mt-2 leading-snug">
               {primaryTitle}
             </h1>
 

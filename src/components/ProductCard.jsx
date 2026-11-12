@@ -145,10 +145,10 @@ const ProductCard = ({ product }) => {
 
         {/* Watch Information */}
         <div className="p-4 flex flex-col gap-1">
-          <span className="font-sans text-[11px] uppercase tracking-[0.16em] font-bold text-[#111111]">
+          <span className="font-blanka text-[11px] uppercase tracking-[0.16em] font-medium text-[#111111]">
             {brandName}
           </span>
-          <h3 className="font-['Playfair_Display',serif] text-[15px] sm:text-[16px] font-normal leading-snug text-[#111111] line-clamp-1 group-hover:text-[#006039] transition-colors">
+          <h3 className="font-caslon text-[16px] sm:text-[17px] font-normal leading-snug text-[#111111] line-clamp-1 group-hover:text-[#006039] transition-colors">
             {product.name}
           </h3>
           

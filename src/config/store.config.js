@@ -205,6 +205,8 @@ export const THEME_PRESETS = {
       accentLight: "#EFE8DC",
       accentGold: "#B89D6A",
       rolexGreen: "#006039",
+      stone: "#dfddd2",
+      sale: "#b93535",
       background: "#FFFFFF",
       surface: "#F8F8F7",
       surfaceAlt: "#F4F2EE",
@@ -220,8 +222,8 @@ export const THEME_PRESETS = {
       border: "#E5E5E5"
     },
     typography: {
-      fontHeadline: "Playfair Display",
-      fontBody: "Inter"
+      fontHeadline: "Caslon Text Regular Condensed",
+      fontBody: "Blanka"
     },
     buttons: {
       borderRadius: "3px",

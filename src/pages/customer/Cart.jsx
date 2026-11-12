@@ -79,7 +79,7 @@ const Cart = () => {
           <span className="text-xs uppercase tracking-[0.2em] font-bold text-[#006039] block mb-1">
             THE 1916 COMPANY
           </span>
-          <h1 className="font-['Playfair_Display',serif] text-3xl sm:text-4xl text-[#111111] font-normal">
+          <h1 className="font-caslon text-3xl sm:text-4xl text-[#111111] font-normal">
             {isRTL ? 'حقيبة المقتنيات المعتمدة' : 'Your Vault Bag'}
           </h1>
           <p className="text-[#666666] text-xs sm:text-sm mt-1">
@@ -144,7 +144,7 @@ const Cart = () => {
                         </span>
                         <Link
                           to={`/products/${item.baseProductId || item.id}`}
-                          className="font-['Playfair_Display',serif] text-sm sm:text-base text-[#111111] hover:text-[#006039] transition-colors truncate block font-medium"
+                          className="font-caslon text-base text-[#111111] hover:text-[#006039] transition-colors truncate block font-medium"
                         >
                           {isRTL && item.arabicName ? item.arabicName : item.name}
                         </Link>
@@ -267,7 +267,7 @@ const Cart = () => {
 
             {/* Right 4 Cols: Order Summary & Checkout Call-to-Action */}
             <div className="lg:col-span-4 bg-[#F8F8F7] border border-[#EAEAEA] p-6 space-y-5 lg:sticky lg:top-28 rounded-[2px]">
-              <h3 className="font-['Playfair_Display',serif] text-base text-[#111111] uppercase tracking-wider border-b border-[#E5E5E5] pb-3">
+              <h3 className="font-caslon text-base text-[#111111] uppercase tracking-wider border-b border-[#E5E5E5] pb-3">
                 Order Summary
               </h3>
 
@@ -339,7 +339,7 @@ const Cart = () => {
         ) : (
           <div className="text-center py-20 max-w-md mx-auto">
             <span className="material-symbols-outlined text-[64px] text-gray-400 mb-3">watch</span>
-            <h2 className="font-['Playfair_Display',serif] text-2xl text-[#111111] mb-2">Your Vault Bag is Empty</h2>
+            <h2 className="font-caslon text-2xl text-[#111111] mb-2">Your Vault Bag is Empty</h2>
             <p className="text-xs text-[#666666] mb-6 leading-relaxed">
               Explore our master collection of certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and F.P. Journe.
             </p>

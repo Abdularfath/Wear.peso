@@ -123,7 +123,7 @@ const Concierge = () => {
             <span className="w-10 h-px bg-[#006039]/40"></span>
           </div>
 
-          <h1 className="font-['Playfair_Display',serif] text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-3">
+          <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-3">
             {isRTL ? 'خدمات الكونسيرج ومكاتب كبار المقتنين' : 'Private Client Concierge & Lounges'}
           </h1>
           <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
@@ -195,7 +195,7 @@ const Concierge = () => {
             {successNotice ? (
               <div className="p-6 bg-white border border-[#006039] text-center space-y-3 rounded-[2px] shadow-sm">
                 <span className="material-symbols-outlined text-[48px] text-[#006039]">task_alt</span>
-                <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111]">Consultation Request Confirmed</h3>
+                <h3 className="font-caslon text-xl text-[#111111]">Consultation Request Confirmed</h3>
                 <p className="text-xs text-[#666666] max-w-md mx-auto leading-relaxed">{successNotice}</p>
                 <button
                   type="button"
@@ -208,7 +208,7 @@ const Concierge = () => {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                 <div>
-                  <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-1">
+                  <h3 className="font-caslon text-xl text-[#111111] mb-1">
                     {activeTab === 'lounge' && 'Schedule a Private Lounge Viewing'}
                     {activeTab === 'trade' && 'Request Watch Trade-In / Outright Sale Valuation'}
                     {activeTab === 'source' && 'Request Rare Timepiece Allocation & Sourcing'}
@@ -326,7 +326,7 @@ const Concierge = () => {
           {/* Right Column: Global Lounge Directory */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#EAEAEA]">
-              <span className="font-['Playfair_Display',serif] text-sm uppercase tracking-wider text-[#111111] font-bold">
+              <span className="font-caslon text-sm uppercase tracking-wider text-[#111111] font-bold">
                 Global Collector Lounges
               </span>
               <span className="text-xs text-[#006039] font-bold">6 Flagships</span>
@@ -345,7 +345,7 @@ const Concierge = () => {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-['Playfair_Display',serif] text-sm text-[#111111] font-bold">{lounge.city}</h4>
+                      <h4 className="font-caslon text-sm text-[#111111] font-bold">{lounge.city}</h4>
                       <span className="text-[10px] text-[#006039] uppercase font-bold">{lounge.name}</span>
                     </div>
                     <p className="text-[11px] text-[#666666] truncate mt-0.5">{lounge.address}</p>
@@ -365,7 +365,7 @@ const Concierge = () => {
               <span className="text-[#006039] text-xs uppercase tracking-wider block font-bold">
                 IMMEDIATE ASSISTANCE
               </span>
-              <h4 className="font-['Playfair_Display',serif] text-[#111111] text-base font-bold">Speak with a Watch Advisor</h4>
+              <h4 className="font-caslon text-[#111111] text-base font-bold">Speak with a Watch Advisor</h4>
               <p className="text-xs text-[#666666]">Available Monday through Saturday, 9am - 8pm EST</p>
               <a
                 href="tel:8444852929"

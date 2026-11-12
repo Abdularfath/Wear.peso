@@ -107,49 +107,46 @@ const Home = () => {
     <div className="flex flex-col w-full bg-white text-[#111111] overflow-hidden font-sans" data-testid="storefront-home-page">
       
       {/* ============================================================== */}
-      {/* 1. EDITORIAL HERO SECTION (Exact 1-to-1 Match of Image 1)      */}
+      {/* 1. EDITORIAL HERO SECTION (Exact 1-to-1 Match from Reference)  */}
       {/* ============================================================== */}
-      <section className="relative w-full min-h-[75vh] lg:min-h-[82vh] flex items-center bg-[#F4F2EE] border-b border-[#E5E5E5] overflow-hidden">
+      <section className="relative w-full min-h-[75vh] lg:min-h-[82vh] flex items-center bg-[#F4F2EE] border-b border-[#e9e9e9] overflow-hidden">
         
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 sm:py-16 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Left Column: Text & CTA Button */}
           <div className="lg:col-span-5 flex flex-col items-start z-10 pl-2 sm:pl-8">
-            <span className="font-['Playfair_Display',serif] text-2xl sm:text-3xl text-[#111111] leading-none mb-1">
+            <span className="font-['Caslon_Text_Regular_Condensed','Caslon_Fallback',serif] text-2xl sm:text-3xl text-[#000000] leading-none mb-1">
               Rolex
             </span>
-            <h1 className="font-['Playfair_Display',serif] font-bold text-4xl sm:text-5xl lg:text-6xl text-[#111111] leading-[1.08] tracking-tight mb-8">
+            <h1 className="font-['Caslon_Text_Regular_Condensed','Caslon_Fallback',serif] font-normal text-4xl sm:text-5xl lg:text-6xl text-[#000000] leading-[1.04] tracking-tight mb-8">
               Certified <br />
               Pre-Owned
             </h1>
 
             <Link
               to="/collections?category=Rolex%20CPO"
-              className="py-3.5 px-8 bg-[#006039] hover:bg-[#00482B] text-white font-sans font-bold text-xs uppercase tracking-[0.16em] transition-all rounded-[3px] shadow-sm hover:shadow-md cursor-pointer"
+              className="py-3.5 px-8 bg-[#006039] hover:bg-[#00482B] text-white font-['Blanka','Blanka_Fallback',sans-serif] font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[4px] shadow-sm hover:shadow-md cursor-pointer"
             >
               EXPLORE THE COLLECTION
             </Link>
           </div>
 
-          {/* Right Column: Hero Watch Studio Photography with Rolex CPO Tag */}
+          {/* Right Column: Hero Watch Studio Photography with Rolex CPO Tag (Official 1916 Asset) */}
           <div className="lg:col-span-7 relative flex items-center justify-center">
-            <div className="relative w-full max-w-[650px] aspect-[4/3] flex items-center justify-center">
-              {/* High-res Rolex with Jubilee Bracelet & CPO Seal */}
-              <img
-                src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1600&auto=format&fit=crop"
-                alt="Rolex Certified Pre-Owned with Official Guarantee Wax Seal"
-                className="w-full h-full object-contain filter drop-shadow-2xl"
-              />
-              
-              {/* Realistic Green & Gold Wax Seal Tag simulation overlay */}
-              <div className="absolute right-4 sm:right-12 bottom-6 sm:bottom-12 flex items-center gap-2 bg-white/90 backdrop-blur-md px-3.5 py-1.5 border border-[#006039]/30 rounded-[4px] shadow-lg pointer-events-none">
-                <span className="w-3.5 h-3.5 rounded-full bg-[#006039] border border-[#B89D6A] flex items-center justify-center text-[8px] text-white font-bold">
-                  ✓
-                </span>
-                <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-[#006039]">
-                  Certified Pre-Owned Rolex
-                </span>
-              </div>
+            <div className="relative w-full max-w-[700px] aspect-[4/3] flex items-center justify-center">
+              <picture className="w-full h-full flex items-center justify-center">
+                <source
+                  media="(max-width: 640px)"
+                  srcSet="https://strapi-five.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?dpr=2&w=640&auto=format%2Ccompress"
+                />
+                <img
+                  src="https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=1546&auto=format%2Ccompress"
+                  alt="Rolex Certified Pre-Owned with Official Wax Seal"
+                  className="w-full h-full object-contain filter drop-shadow-xl"
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              </picture>
             </div>
           </div>
 
@@ -177,7 +174,7 @@ const Home = () => {
                 to={`/collections?search=${encodeURIComponent(brand.query)}`}
                 className="p-4 bg-[#F8F8F7] hover:bg-white border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col justify-between group h-24 shadow-2xs"
               >
-                <span className="font-['Playfair_Display',serif] text-sm sm:text-base font-bold tracking-wider text-[#111111] group-hover:text-[#006039] transition-colors">
+                <span className="font-caslon text-sm sm:text-base font-semibold tracking-wider text-[#111111] group-hover:text-[#006039] transition-colors">
                   {brand.name}
                 </span>
                 <span className="text-[10px] font-sans text-[#777777] uppercase tracking-wider">
@@ -198,7 +195,7 @@ const Home = () => {
             <span className="text-xs font-sans uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
               THE 1916 COMPANY INVENTORY
             </span>
-            <h2 className="font-['Playfair_Display',serif] text-2xl sm:text-4xl font-normal text-[#111111]">
+            <h2 className="font-caslon text-2xl sm:text-4xl font-normal text-[#111111]">
               Curated Vault Arrivals
             </h2>
           </div>
@@ -254,7 +251,7 @@ const Home = () => {
             <span className="text-xs font-sans uppercase tracking-[0.2em] text-[#006039] font-bold">
               PORTFOLIO VALUATION &amp; TRADE-IN
             </span>
-            <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-normal text-[#111111] leading-tight">
+            <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-[#111111] leading-tight">
               Unlock the Maximum Value of Your Timepiece.
             </h2>
             <p className="text-sm text-[#555555] leading-relaxed max-w-xl">
@@ -309,7 +306,7 @@ const Home = () => {
                 <span className="text-[10px] font-sans text-[#006039] uppercase tracking-wider block font-bold">
                   PRECISION STANDARDS
                 </span>
-                <h4 className="font-['Playfair_Display',serif] text-base font-semibold text-[#111111] mt-0.5">
+                <h4 className="font-caslon text-base font-semibold text-[#111111] mt-0.5">
                   30-Point Master Watchmaker Inspection
                 </h4>
                 <p className="text-[11px] text-[#666666] mt-1">
@@ -331,7 +328,7 @@ const Home = () => {
             <span className="text-xs font-sans uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
               EXCLUSIVE HOROLOGICAL DESTINATIONS
             </span>
-            <h2 className="font-['Playfair_Display',serif] text-2xl sm:text-4xl font-normal text-[#111111]">
+            <h2 className="font-caslon text-2xl sm:text-4xl font-normal text-[#111111]">
               Global Collector Lounges
             </h2>
           </div>
@@ -354,7 +351,7 @@ const Home = () => {
                 <span className="text-[10px] font-sans text-[#006039] uppercase tracking-wider font-bold">
                   {lounge.district}
                 </span>
-                <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-[#111111]">
+                <h3 className="font-caslon text-xl font-bold text-[#111111]">
                   {lounge.city} Lounge
                 </h3>
                 <p className="text-xs text-[#666666]">{lounge.address}</p>
@@ -376,26 +373,26 @@ const Home = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 6. COOKIE CONSENT BANNER (Exact Match from Bottom of Image 1)  */}
+      {/* 6. COOKIE CONSENT BANNER (Exact Match from Reference OneTrust) */}
       {/* ============================================================== */}
       {!cookieConsentDismissed && (
-        <div className="fixed bottom-0 left-0 w-full bg-[#EAE8E3] border-t border-[#D5D3CE] py-3.5 px-4 sm:px-8 z-50 shadow-2xl animate-in slide-in-from-bottom duration-300">
-          <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#333333]">
-            <p className="text-center sm:text-left leading-relaxed max-w-4xl">
+        <div className="fixed bottom-0 left-0 w-full bg-[#dfddd2] border-t border-[#d5d3ce] py-3.5 px-4 sm:px-8 z-50 shadow-2xl animate-in slide-in-from-bottom duration-300">
+          <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#000000] font-['Blanka','Blanka_Fallback',sans-serif]">
+            <p className="text-center sm:text-left leading-relaxed max-w-4xl font-light">
               By clicking "Accept All Cookies", you agree to the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts.
             </p>
             <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={handleAcceptCookies}
-                className="px-4 py-2 bg-white border border-[#111111] text-[#111111] font-sans font-semibold text-xs rounded-[2px] hover:bg-[#F0EEEA] transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-white border border-[#000000] text-[#000000] font-medium text-xs rounded-[4px] hover:bg-[#eae8e3] transition-colors cursor-pointer"
               >
                 Cookie Settings
               </button>
               <button
                 type="button"
                 onClick={handleAcceptCookies}
-                className="px-5 py-2 bg-[#111111] hover:bg-[#333333] text-white font-sans font-semibold text-xs rounded-[2px] transition-colors cursor-pointer"
+                className="px-6 py-2.5 bg-[#000000] hover:bg-[#262626] text-white font-medium text-xs rounded-[4px] transition-colors cursor-pointer"
               >
                 Accept Cookies
               </button>

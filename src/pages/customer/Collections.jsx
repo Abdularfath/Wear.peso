@@ -150,7 +150,7 @@ const Collections = () => {
             <span className="w-10 h-px bg-[#006039]/40"></span>
           </div>
 
-          <h1 className="font-['Playfair_Display',serif] text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
+          <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
             {isRTL ? 'خزينة الساعات المعتمدة' : 'Certified Pre-Owned Watches'}
           </h1>
           <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">

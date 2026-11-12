@@ -268,13 +268,13 @@ const Header = () => {
 
         {/* Center: THE 1916 COMPANY ICONIC LOGO (Exact as in Image 1 & 2) */}
         <Link to="/" className="flex flex-col items-center text-center group">
-          <span className="font-['Playfair_Display',serif] italic text-base sm:text-lg text-[#111111] leading-none">
+          <span className="font-caslon italic text-base sm:text-lg text-[#111111] leading-none">
             The
           </span>
-          <span className="font-['Playfair_Display',serif] font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#006039] transition-colors">
+          <span className="font-caslon font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#006039] transition-colors">
             1916
           </span>
-          <span className="font-['Playfair_Display',serif] italic text-sm sm:text-base text-[#111111] leading-none">
+          <span className="font-caslon italic text-sm sm:text-base text-[#111111] leading-none">
             Company
           </span>
         </Link>
@@ -286,8 +286,12 @@ const Header = () => {
             className="border border-[#D4D4D4] bg-white px-3.5 py-1.5 flex items-center gap-3 shadow-xs hover:border-[#006039] transition-colors"
           >
             {/* Watch Dial Graphic / Rolex Crown */}
-            <div className="w-8 h-8 rounded-full border border-[#C5A880] bg-[#FAF8F5] flex items-center justify-center p-0.5 shrink-0 shadow-xs">
-              <span className="material-symbols-outlined text-[18px] text-[#A3834C]">watch</span>
+            <div className="w-8 h-8 rounded-full border border-[#D4D4D4] bg-[#FAF8F5] overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+              <img
+                src="https://strapi-five.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=80&auto=format%2Ccompress"
+                alt="Rolex Datejust Fluted Bezel"
+                className="w-full h-full object-cover scale-150"
+              />
             </div>
             <div className="flex flex-col items-start leading-tight">
               <span className="text-[#006039] font-sans font-bold text-[12px] tracking-[0.16em] uppercase flex items-center gap-1">
@@ -405,7 +409,7 @@ const Header = () => {
               
               {/* Column 1: By Collection (Col 1-2) */}
               <div className="col-span-2">
-                <h4 className="text-[12px] font-sans font-medium text-[#777777] uppercase tracking-wider mb-3">
+                <h4 className="text-[13px] font-blanka font-normal text-[#555555] mb-3">
                   By Collection
                 </h4>
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
@@ -414,7 +418,7 @@ const Header = () => {
                   <li><Link to="/collections?filter=womens" className="hover:text-[#006039] transition-colors block">Women's Watches</Link></li>
                   <li><Link to="/collections?category=Jewelry" className="hover:text-[#006039] transition-colors block">Pre-Owned Jewelry</Link></li>
                   <li><Link to="/collections?category=Handbags" className="hover:text-[#006039] transition-colors block">Pre-Owned Handbags</Link></li>
-                  <li><Link to="/collections?filter=sale" className="text-[#C53030] hover:text-[#991B1B] font-medium transition-colors block">Sale</Link></li>
+                  <li><Link to="/collections?filter=sale" className="text-[#b93535] hover:opacity-80 font-normal transition-colors block">Sale</Link></li>
                   <li className="pt-3">
                     <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#006039] transition-colors block">
                       Shop All
@@ -425,7 +429,7 @@ const Header = () => {
 
               {/* Column 2: Popular Brands - Col A (Col 3-4) */}
               <div className="col-span-2">
-                <h4 className="text-[12px] font-sans font-medium text-[#777777] uppercase tracking-wider mb-3">
+                <h4 className="text-[13px] font-blanka font-normal text-[#555555] mb-3">
                   Popular Brands
                 </h4>
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
@@ -476,14 +480,14 @@ const Header = () => {
                     alt="Gold Watches for the Holidays"
                     className="w-full h-full object-cover filter brightness-90 group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col justify-end p-6 text-white">
-                    <h3 className="font-['Playfair_Display',serif] text-2xl font-normal leading-tight">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-6 text-white">
+                    <h3 className="font-caslon text-2xl font-normal leading-tight text-white">
                       Gold Watches
                     </h3>
-                    <p className="font-['Playfair_Display',serif] italic text-xl text-amber-200 leading-tight mb-3">
+                    <p className="font-caslon italic text-2xl text-[#EFE8DC] leading-tight mb-3">
                       for the Holidays
                     </p>
-                    <span className="text-xs uppercase font-sans font-semibold tracking-wider underline underline-offset-4">
+                    <span className="text-xs uppercase font-blanka font-semibold tracking-wider underline underline-offset-4 text-white">
                       SHOP NOW
                     </span>
                   </div>

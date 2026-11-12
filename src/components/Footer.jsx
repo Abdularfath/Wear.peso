@@ -37,13 +37,13 @@ const Footer = () => {
         {/* ============================================================== */}
         <div className="bg-[#111215] border border-white/10 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-2">
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#C5A880] font-bold">
+            <span className="font-blanka text-xs uppercase tracking-[0.25em] text-[#C5A880] font-bold">
               THE 1916 COLLECTOR CIRCLE
             </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-white font-medium">
+            <h3 className="font-caslon text-2xl sm:text-3xl text-white font-medium">
               Private Drops, Market Insights & Salon Invitations
             </h3>
-            <p className="text-xs sm:text-sm text-[#A1A1A6] max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#A1A1A6] max-w-xl leading-relaxed font-blanka">
               Gain exclusive first-look access to newly authenticated vault arrivals, editorial analyses from Jack Forster and Tim Mosso, and private invitations to our global collector lounges.
             </p>
           </div>
@@ -55,16 +55,16 @@ const Footer = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address..."
-                className="flex-1 bg-[#16171B] border border-white/20 px-4 py-3 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#C5A880] font-mono"
+                className="flex-1 bg-[#16171B] border border-white/20 px-4 py-3 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#C5A880] font-blanka"
               />
               <button
                 type="submit"
-                className="py-3 px-6 bg-[#C5A880] hover:bg-[#B38E5D] text-black text-xs font-mono font-bold uppercase tracking-widest transition-colors cursor-pointer whitespace-nowrap"
+                className="py-3 px-6 bg-[#C5A880] hover:bg-[#B38E5D] text-black text-xs font-blanka font-bold uppercase tracking-widest transition-colors cursor-pointer whitespace-nowrap"
               >
                 JOIN CIRCLE
               </button>
             </form>
-            <span className="text-[10px] text-[#636366] mt-2 block font-mono">
+            <span className="text-[10px] text-[#636366] mt-2 block font-blanka">
               By subscribing, you agree to The 1916 Company Terms & Privacy Policy. Unsubscribe at any time.
             </span>
           </div>
@@ -73,7 +73,7 @@ const Footer = () => {
         {/* ============================================================== */}
         {/* MIDDLE TIER: 4-COLUMN LUXURY DIRECTORY                         */}
         {/* ============================================================== */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-xs font-mono">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-xs font-blanka">
           {/* Column 1: Watches & Maisons */}
           <div className="flex flex-col gap-3">
             <h4 className="text-[11px] font-bold tracking-[0.2em] text-[#C5A880] uppercase border-b border-white/10 pb-2">
@@ -146,10 +146,10 @@ const Footer = () => {
         {/* GLOBAL COLLECTOR LOUNGES STRIP                                 */}
         {/* ============================================================== */}
         <div className="border-t border-white/10 pt-8 flex flex-col gap-4">
-          <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-[#C5A880] uppercase">
+          <span className="text-[11px] font-blanka font-bold tracking-[0.2em] text-[#C5A880] uppercase">
             GLOBAL COLLECTOR LOUNGE NETWORK
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 text-[11px] font-mono text-[#8E8E93]">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 text-[11px] font-blanka text-[#8E8E93]">
             {GLOBAL_LOUNGES.map(l => (
               <div key={l.city} className="flex flex-col">
                 <span className="text-white font-semibold">{l.city}</span>
@@ -162,7 +162,7 @@ const Footer = () => {
         {/* ============================================================== */}
         {/* BOTTOM TIER: COPYRIGHT, LEGAL & CERTIFICATIONS                */}
         {/* ============================================================== */}
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] font-mono text-[#636366]">
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] font-blanka text-[#636366]">
           <div className="flex flex-col gap-1">
             <p>
               © 2026 THE 1916 COMPANY &amp; ZSW_WATCHES. ALL RIGHTS RESERVED.
