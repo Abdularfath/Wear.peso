@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "zsw-watches-dev"
+    "default": "zsw-watches-dev1",
+    "dev": "zsw-watches-dev",
+    "dev1": "zsw-watches-dev1"
   }
 }

@@ -17,12 +17,12 @@ import {
 } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: process.env.VITE_FIREBASE_API_KEY || "AIzaSyDtFeXRIuC5zmnLUxaB3Msa50KB2_eykBM",
-  authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || "zsw-watches-dev.firebaseapp.com",
-  projectId: process.env.VITE_FIREBASE_PROJECT_ID || "zsw-watches-dev",
-  storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET || "zsw-watches-dev.firebasestorage.app",
-  messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "498392039490",
-  appId: process.env.VITE_FIREBASE_APP_ID || "1:498392039490:web:b892c34b3864d98b7f6ddb"
+  apiKey: process.env.VITE_FIREBASE_API_KEY || "AIzaSyCtj70YhaFHl_YXkFfLdn6VAe9WYc9Kp98",
+  authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || "zsw-watches-dev1.firebaseapp.com",
+  projectId: process.env.VITE_FIREBASE_PROJECT_ID || "zsw-watches-dev1",
+  storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET || "zsw-watches-dev1.firebasestorage.app",
+  messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "377650639908",
+  appId: process.env.VITE_FIREBASE_APP_ID || "1:377650639908:web:a903d6efca6c89ab9c14b1"
 };
 
 const app = initializeApp(firebaseConfig);
