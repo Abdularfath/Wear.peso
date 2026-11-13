@@ -413,6 +413,12 @@ const Header = () => {
                   By Collection
                 </h4>
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
+                  <li>
+                    <Link to="/collections?category=Available%20Now" className="hover:text-[#006039] transition-colors flex items-center gap-1.5 font-medium text-[#006039]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
+                      Available Now
+                    </Link>
+                  </li>
                   <li><Link to="/collections?filter=new" className="hover:text-[#006039] transition-colors block">New Arrivals</Link></li>
                   <li><Link to="/collections?filter=mens" className="hover:text-[#006039] transition-colors block">Men's Watches</Link></li>
                   <li><Link to="/collections?filter=womens" className="hover:text-[#006039] transition-colors block">Women's Watches</Link></li>
@@ -537,6 +543,7 @@ const Header = () => {
               <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Navigation</h4>
               <ul className="space-y-3 text-sm font-medium">
                 <li><Link to="/collections?search=Rolex" className="block text-black">Rolex</Link></li>
+                <li><Link to="/collections?category=Available%20Now" className="block text-[#006039] font-semibold flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Available Now</Link></li>
                 <li><Link to="/collections?category=Rolex%20CPO" className="block text-[#006039]">Rolex Certified Pre-Owned</Link></li>
                 <li><Link to="/collections?search=Patek" className="block text-black">Patek Philippe</Link></li>
                 <li><Link to="/collections" className="block text-black">Watches</Link></li>

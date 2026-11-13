@@ -13,6 +13,12 @@ const slugify = (text) => {
 };
 
 const defaultCategoryMeta = {
+  'Available Now': { 
+    arabicName: 'متوفر الآن', 
+    icon: 'bolt', 
+    subtitle: 'Curated In-Stock Timepieces Ready for Immediate Dispatch',
+    isPermanent: true 
+  },
   'Rolex CPO': { arabicName: 'رولكس المستعملة المعتمدة', icon: 'verified', subtitle: 'Official Rolex Certified Pre-Owned Guarantee' },
   'Grand Complications': { arabicName: 'التعقيدات الكبرى الفاخرة', icon: 'timelapse', subtitle: 'Perpetual Calendars, Minute Repeaters & Celestial' },
   'Tourbillons': { arabicName: 'ساعات التوربيون الملكية', icon: 'timelapse', subtitle: 'Flying & Multi-Axis Escapements' },
@@ -23,6 +29,7 @@ const defaultCategoryMeta = {
 };
 
 const HOROLOGY_ICONS = [
+  { value: 'bolt', label: '⚡ Available Now / Immediate Dispatch (bolt)' },
   { value: 'watch', label: '⌚ Mechanical Watch (watch)' },
   { value: 'timelapse', label: '⚙️ Tourbillon / Movement (timelapse)' },
   { value: 'timer', label: '⏱️ Chronograph (timer)' },
@@ -31,6 +38,12 @@ const HOROLOGY_ICONS = [
   { value: 'diamond', label: '💎 High Jewelry & Gemset (diamond)' },
   { value: 'category', label: '📦 Curated Collection (category)' }
 ];
+
+const isPermanentCollection = (cat) => {
+  if (!cat) return false;
+  const s = slugify(typeof cat === 'string' ? cat : (cat.slug || cat.name || ''));
+  return s === 'available-now' || (cat.name || '').trim().toLowerCase() === 'available now' || Boolean(cat.isPermanent);
+};
 
 const Categories = () => {
   const { products, loading: productsLoading } = useProducts();
@@ -82,16 +95,28 @@ const Categories = () => {
       .filter(c => !c.isDeleted)
       .map(c => {
         const meta = defaultCategoryMeta[c.name] || {};
+        const isPerm = isPermanentCollection({ slug: c.slug, name: c.name, isPermanent: meta.isPermanent });
+        
+        // For Available Now, compute active stock count if not explicitly tagged
+        let count = productStats[c.name]?.count || 0;
+        let stock = productStats[c.name]?.stock || 0;
+        if (isPerm && count === 0) {
+          const inStock = products.filter(p => !p.stockStatus || p.stockStatus === 'instock');
+          count = inStock.length;
+          stock = inStock.reduce((acc, p) => acc + (p.stock || 1), 0);
+        }
+
         return {
           id: c.id,
           name: c.name,
           arabicName: c.arabicName || meta.arabicName || '',
-          icon: c.icon || meta.icon || 'watch',
+          icon: c.icon || meta.icon || (isPerm ? 'bolt' : 'watch'),
           subtitle: c.subtitle || meta.subtitle || '',
           image: c.image || '',
           slug: slugify(c.slug || c.name),
-          count: productStats[c.name]?.count || 0,
-          stock: productStats[c.name]?.stock || 0,
+          isPermanent: isPerm,
+          count,
+          stock,
         };
       });
     
@@ -103,16 +128,27 @@ const Categories = () => {
       const cleanS = slugify(cName);
       if (!existingCatSlugs.has(cleanS) && !deletedSlugs.has(cleanS)) {
         const meta = defaultCategoryMeta[cName] || {};
+        const isPerm = isPermanentCollection({ slug: cleanS, name: cName, isPermanent: meta.isPermanent });
+        
+        let count = productStats[cName]?.count || 0;
+        let stock = productStats[cName]?.stock || 0;
+        if (isPerm && count === 0) {
+          const inStock = products.filter(p => !p.stockStatus || p.stockStatus === 'instock');
+          count = inStock.length;
+          stock = inStock.reduce((acc, p) => acc + (p.stock || 1), 0);
+        }
+
         allCats.push({
           id: `default-${cleanS}`,
           name: cName,
           arabicName: meta.arabicName || '',
-          icon: meta.icon || 'watch',
+          icon: meta.icon || (isPerm ? 'bolt' : 'watch'),
           subtitle: meta.subtitle || '',
           image: '',
           slug: cleanS,
-          count: productStats[cName]?.count || 0,
-          stock: productStats[cName]?.stock || 0
+          isPermanent: isPerm,
+          count,
+          stock
         });
         existingCatSlugs.add(cleanS);
       }
@@ -123,6 +159,7 @@ const Categories = () => {
       const cleanS = slugify(name);
       if (!existingCatSlugs.has(cleanS) && !deletedSlugs.has(cleanS) && name !== 'Uncategorized') {
         const meta = defaultCategoryMeta[name] || {};
+        const isPerm = isPermanentCollection({ slug: cleanS, name, isPermanent: meta.isPermanent });
         allCats.push({
           id: `product-${cleanS}`,
           name,
@@ -131,13 +168,18 @@ const Categories = () => {
           subtitle: meta.subtitle || '',
           image: '',
           slug: cleanS,
+          isPermanent: isPerm,
           ...data
         });
         existingCatSlugs.add(cleanS);
       }
     });
 
-    return allCats.sort((a, b) => b.count - a.count);
+    return allCats.sort((a, b) => {
+      if (a.isPermanent && !b.isPermanent) return -1;
+      if (!a.isPermanent && b.isPermanent) return 1;
+      return b.count - a.count;
+    });
   }, [products, firestoreCategories]);
 
   const cleanCurrentSlug = slugify(catSlug);
@@ -186,6 +228,10 @@ const Categories = () => {
   };
 
   const handleOpenDeleteModal = (cat) => {
+    if (isPermanentCollection(cat)) {
+      toast.error(`The "${cat.name}" collection is permanent and protected. It cannot be deleted.`);
+      return;
+    }
     setCatToDelete(cat);
     setIsDeleteModalOpen(true);
   };
@@ -251,6 +297,11 @@ const Categories = () => {
 
   const handleConfirmDelete = async () => {
     if (!catToDelete) return;
+    if (isPermanentCollection(catToDelete)) {
+      toast.error(`The "${catToDelete.name}" collection is permanent and protected. It cannot be deleted.`);
+      handleCloseDeleteModal();
+      return;
+    }
     setIsDeleting(true);
     try {
       await deleteCategory(catToDelete.id, catToDelete.name);
@@ -297,10 +348,18 @@ const Categories = () => {
               key={cat.slug} 
               className="bg-white border border-[#EAEAEA] hover:border-[#111111] rounded-[6px] p-5 shadow-xs hover:shadow-md flex flex-col justify-between transition-all group relative overflow-hidden"
             >
-              {/* Card Top Row: Icon + Count */}
+              {/* Card Top Row: Icon + Permanent Badge + Count */}
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-[6px] bg-[#F8F8F7] border border-[#EAEAEA] flex items-center justify-center text-[#006039] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                  <span className="material-symbols-outlined text-[24px]">{cat.icon || 'watch'}</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-12 h-12 rounded-[6px] bg-[#F8F8F7] border border-[#EAEAEA] flex items-center justify-center text-[#006039] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <span className="material-symbols-outlined text-[24px]">{cat.icon || 'watch'}</span>
+                  </div>
+                  {isPermanentCollection(cat) && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-[#111111] text-white font-blanka text-[9px] uppercase tracking-wider font-semibold shadow-2xs">
+                      <span className="material-symbols-outlined text-[12px] text-emerald-400">lock</span>
+                      PERMANENT
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-col items-end">
                   <span className="text-[10px] font-semibold text-[#777777] uppercase tracking-wider font-blanka">Timepieces</span>
@@ -352,16 +411,28 @@ const Categories = () => {
                     <span className="material-symbols-outlined text-[17px]">edit</span>
                   </button>
 
-                  {/* DELETE BUTTON */}
-                  <button
-                    type="button"
-                    onClick={() => handleOpenDeleteModal(cat)}
-                    className="w-8 h-8 rounded-[4px] bg-red-50 hover:bg-red-100 text-red-700 flex items-center justify-center transition-colors active:scale-90 cursor-pointer"
-                    title={`Delete ${cat.name}`}
-                    aria-label={`Delete ${cat.name}`}
-                  >
-                    <span className="material-symbols-outlined text-[17px]">delete</span>
-                  </button>
+                  {/* DELETE OR LOCKED BUTTON */}
+                  {isPermanentCollection(cat) ? (
+                    <button
+                      type="button"
+                      disabled
+                      className="w-8 h-8 rounded-[4px] bg-[#F1F1F0] text-[#888888] border border-[#E5E5E5] flex items-center justify-center cursor-not-allowed opacity-60"
+                      title="Permanent Collection: Protected from Deletion"
+                      aria-label="Permanent collection cannot be deleted"
+                    >
+                      <span className="material-symbols-outlined text-[17px] text-[#777777]">lock</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenDeleteModal(cat)}
+                      className="w-8 h-8 rounded-[4px] bg-red-50 hover:bg-red-100 text-red-700 flex items-center justify-center transition-colors active:scale-90 cursor-pointer"
+                      title={`Delete ${cat.name}`}
+                      aria-label={`Delete ${cat.name}`}
+                    >
+                      <span className="material-symbols-outlined text-[17px]">delete</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -392,6 +463,12 @@ const Categories = () => {
             </div>
             
             <form onSubmit={handleSubmitCategory} className="p-5 flex flex-col gap-4 flex-1 min-h-0 overflow-y-auto">
+              {modalMode === 'edit' && isPermanentCollection({ slug: editingOldSlug, name: editingOldName }) && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-[4px] flex items-center gap-2.5 text-emerald-900 text-xs font-blanka">
+                  <span className="material-symbols-outlined text-[18px] text-emerald-700">lock</span>
+                  <span><strong>Permanent Collection:</strong> Core identifier is protected and deletion is permanently disabled.</span>
+                </div>
+              )}
               <div className="flex flex-col gap-1">
                 <label className="font-blanka text-[11px] font-semibold text-[#111111] uppercase tracking-wider">
                   Collection Name (English) *

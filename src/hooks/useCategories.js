@@ -22,6 +22,11 @@ const slugify = (text) => {
         .replace(/(^-|-$)+/g, '');
 };
 
+const isPermanentCollection = (nameOrSlug) => {
+    const s = slugify(nameOrSlug || '');
+    return s === 'available-now' || (nameOrSlug || '').trim().toLowerCase() === 'available now';
+};
+
 export const useCategories = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -57,7 +62,7 @@ export const useCategories = () => {
             }
 
             // 1. Check default system categories
-            const defaultCats = ['Rolex CPO', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
+            const defaultCats = ['Available Now', 'Rolex CPO', 'Grand Complications', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
             const isDefaultDuplicate = defaultCats.some(cat => slugify(cat) === cleanSlug);
             if (isDefaultDuplicate) {
                 // If it was previously marked as deleted, un-delete it
@@ -176,6 +181,14 @@ export const useCategories = () => {
     const deleteCategory = async (catIdOrName, catName) => {
         try {
             const nameToMatch = catName || catIdOrName;
+            
+            // Permanent collection protection
+            if (isPermanentCollection(catIdOrName) || isPermanentCollection(catName)) {
+                const permErr = new Error('The "Available Now" collection is permanent and protected. It cannot be deleted.');
+                toast.error(permErr.message);
+                throw permErr;
+            }
+
             let targetDocId = null;
 
             if (catIdOrName && catIdOrName.length > 5 && !catIdOrName.startsWith('default-') && !catIdOrName.startsWith('product-')) {
@@ -206,7 +219,7 @@ export const useCategories = () => {
 
             // If this was a default system category (or to prevent revival from static array),
             // record a tombstone doc with isDeleted: true
-            const defaultCats = ['Rolex CPO', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
+            const defaultCats = ['Rolex CPO', 'Grand Complications', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
             if (defaultCats.some(c => c.toLowerCase() === nameToMatch.toLowerCase())) {
                 const tombstoneRef = doc(db, 'categories', `deleted_${slugify(nameToMatch)}`);
                 await setDoc(tombstoneRef, {

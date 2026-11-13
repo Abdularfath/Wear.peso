@@ -63,7 +63,16 @@ const ProductEdit = () => {
   }, []);
 
   const availableCategories = useMemo(() => {
-    const defaultCats = ['Honey', 'Granola', 'Dates & Sweets', 'Gift Coffrets', 'Spices'];
+    const defaultCats = [
+      'Available Now',
+      'Rolex CPO',
+      'Grand Complications',
+      'Tourbillons',
+      'Chronographs',
+      'Automatic',
+      'Limited Edition',
+      'Watch Accessories'
+    ];
     const deletedSlugs = new Set(
       (categories || [])
         .filter(c => c.isDeleted)

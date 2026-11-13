@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useLocalization } from '../../context/LocalizationContext';
@@ -240,6 +240,27 @@ const Home = () => {
     setCartierIndex((prev) => (prev - 1 + CARTIER_WATCHES.length) % CARTIER_WATCHES.length);
   };
 
+  // Curated series of available timepieces for the 50/50 section
+  const availableSeries = useMemo(() => {
+    if (!products || products.length === 0) return [];
+    // Prioritize pieces explicitly tagged in Available Now, or top-tier in-stock timepieces
+    const tagged = products.filter(p => p.category?.toLowerCase() === 'available now');
+    const inStock = products.filter(p => !p.stockStatus || p.stockStatus === 'instock' || (Number(p.stock) > 0));
+    const combined = [...tagged, ...inStock.filter(p => !tagged.some(t => t.id === p.id))];
+    return combined.slice(0, 4);
+  }, [products]);
+
+  // Deep-link smooth scroll support for #section-available-now
+  useEffect(() => {
+    if (window.location.hash) {
+      const targetId = window.location.hash.replace('#', '');
+      const el = document.getElementById(targetId);
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 150);
+      }
+    }
+  }, []);
+
   const getFilteredProducts = () => {
     if (!products || products.length === 0) return [];
     switch (activeTab) {
@@ -382,7 +403,190 @@ const Home = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 3. PATEK PHILIPPE BRAND SPOTLIGHT                              */}
+      {/* 3. 50/50 SHOWCASE: PERMANENT "AVAILABLE NOW" COLLECTION SECTION */}
+      {/* ============================================================== */}
+      <section
+        id="section-available-now"
+        data-section-id="section-available-now"
+        data-collection-id="available-now"
+        data-section-type="collection-split-showcase"
+        aria-labelledby="available-now-heading"
+        className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-16 sm:py-20 px-4 sm:px-8"
+      >
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          
+          {/* Left Half (50% Column / Half Card): Collection Banner */}
+          <div className="lg:col-span-6 flex">
+            <div className="relative w-full min-h-[580px] lg:min-h-[640px] rounded-[4px] overflow-hidden border border-[#EAEAEA] bg-[#111111] flex flex-col justify-between p-8 sm:p-12 text-white group shadow-sm hover:shadow-lg transition-all">
+              
+              {/* Authentic 1916 Collection Banner Image Background */}
+              <img
+                src="/1916_files/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg"
+                onError={(e) => {
+                  e.currentTarget.src = '/1916_files/hero_B02_B09_Breitling-scaled.jpg';
+                }}
+                alt="Available Now Permanent Collection"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/35"></div>
+
+              {/* Banner Top Row: Category Meta + System Identifier */}
+              <div className="relative z-10 flex items-center justify-between w-full">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-black/70 backdrop-blur-md rounded-[2px] border border-white/20">
+                  <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+                  <span className="font-blanka text-[10px] uppercase tracking-[0.2em] font-semibold text-white">
+                    PERMANENT LUXURY COLLECTION
+                  </span>
+                </div>
+                <div className="px-2.5 py-1 bg-white/10 backdrop-blur-md rounded-[2px] border border-white/20 text-[10px] font-blanka uppercase tracking-wider text-[#EAEAEA]">
+                  COLLECTION ID: AVAILABLE-NOW
+                </div>
+              </div>
+
+              {/* Banner Bottom Content: Title, Tagline, Guarantees & CTA */}
+              <div className="relative z-10 flex flex-col items-start gap-4 mt-auto pt-16">
+                <div className="flex items-center gap-2">
+                  <span className="text-[#D4AF37] text-lg leading-none">✦</span>
+                  <span className="font-blanka text-xs uppercase tracking-[0.24em] text-[#E5E5E5] font-semibold">
+                    THE 1916 COMPANY VAULT
+                  </span>
+                </div>
+
+                <h2 
+                  id="available-now-heading" 
+                  className="font-caslon text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.05] tracking-tight"
+                >
+                  Available Now
+                </h2>
+
+                <p className="font-blanka text-xs sm:text-sm text-[#DDDDDD] leading-relaxed max-w-xl">
+                  Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary armored overnight delivery. Every timepiece is backed by our 2-Year Global Mechanical Warranty and complete documentation.
+                </p>
+
+                {/* Provenance Key Points */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 w-full border-t border-b border-white/15 my-1">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[#10B981] text-base">verified</span>
+                    <span className="font-blanka text-[11px] text-white uppercase tracking-wider">100% Certified</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[#10B981] text-base">local_shipping</span>
+                    <span className="font-blanka text-[11px] text-white uppercase tracking-wider">Overnight Dispatch</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[#10B981] text-base">shield</span>
+                    <span className="font-blanka text-[11px] text-white uppercase tracking-wider">2-Year Warranty</span>
+                  </div>
+                </div>
+
+                <Link
+                  to="/collections?category=Available%20Now"
+                  className="mt-2 py-3.5 px-8 bg-[#006039] hover:bg-[#00482B] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
+                >
+                  <span>EXPLORE AVAILABLE NOW COLLECTION</span>
+                  <span className="material-symbols-outlined text-[16px] group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
+                </Link>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Right Half (50% Column): Available Now Products in Series with Description */}
+          <div className="lg:col-span-6 flex flex-col justify-between">
+            
+            {/* Series Header */}
+            <div className="flex items-end justify-between pb-4 border-b border-[#EAEAEA] mb-6">
+              <div>
+                <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
+                  COLLECTION SERIES • IMMEDIATE ACQUISITION
+                </span>
+                <h3 className="font-caslon text-2xl sm:text-3xl font-normal text-[#111111] leading-tight">
+                  Available Timepieces in Series
+                </h3>
+              </div>
+              <span className="font-blanka text-[11px] text-[#777777] hidden sm:block uppercase tracking-wider">
+                {availableSeries.length} Curated Models
+              </span>
+            </div>
+
+            {/* Series Products List */}
+            <div className="space-y-4">
+              {availableSeries.map((watch, idx) => (
+                <Link
+                  key={watch.id || idx}
+                  to={`/product/${watch.id}`}
+                  className="group flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-[4px] border border-[#EAEAEA] hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#FDFDFD] transition-all shadow-2xs hover:shadow-md cursor-pointer"
+                >
+                  {/* Watch Image Box */}
+                  <div className="w-full sm:w-28 sm:h-28 aspect-square rounded-[2px] bg-[#F8F8F7] border border-[#EEEEEE] shrink-0 p-2 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={watch.imageUrl}
+                      alt={watch.name}
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  </div>
+
+                  {/* Watch Information & Horological Description */}
+                  <div className="flex flex-col justify-between flex-1 min-w-0 pr-2">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-blanka uppercase tracking-widest text-[#888888] font-semibold">
+                          {watch.brand}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[9px] font-blanka font-semibold text-[#006039] bg-[#006039]/10 px-2 py-0.5 rounded-[2px]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#006039] animate-pulse"></span>
+                          READY TO SHIP
+                        </span>
+                      </div>
+                      
+                      <h4 className="font-caslon text-base sm:text-lg font-normal text-[#111111] group-hover:text-[#006039] transition-colors line-clamp-1 mt-0.5">
+                        {watch.name}
+                      </h4>
+                      
+                      <div className="flex items-center gap-2 text-[11px] font-blanka text-[#777777] mt-0.5">
+                        <span>Ref. {watch.referenceNumber}</span>
+                        {watch.caseMaterial && <span>• {watch.caseMaterial}</span>}
+                        {watch.caseSize && <span>• {watch.caseSize}</span>}
+                      </div>
+                      
+                      {/* Horological Description Snippet */}
+                      <p className="font-blanka text-[11px] text-[#555555] line-clamp-2 mt-1.5 leading-relaxed">
+                        {watch.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[#F0F0F0]">
+                      <span className="font-blanka text-sm sm:text-base font-semibold text-[#111111]">
+                        {formatPrice(watch.price)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-blanka text-[11px] font-semibold text-[#111111] group-hover:text-[#006039] uppercase tracking-wider group-hover:translate-x-0.5 transition-all">
+                        <span>VIEW TIMEPIECE</span>
+                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* Series Footer CTA */}
+            <div className="mt-6 pt-4 border-t border-[#EAEAEA]">
+              <Link
+                to="/collections?category=Available%20Now"
+                className="w-full py-3.5 px-6 text-center block bg-[#F8F8F7] hover:bg-[#111111] hover:text-white border border-[#DCDCDC] hover:border-black text-[#111111] font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-xs cursor-pointer"
+              >
+                VIEW ALL {products?.length || 'AVAILABLE'} TIMEPIECES IN AVAILABLE NOW COLLECTION →
+              </Link>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* 4. PATEK PHILIPPE BRAND SPOTLIGHT                              */}
       {/* ============================================================== */}
       <section className="w-full bg-[#F4F2EE] border-b border-[#E5E5E5] py-16 sm:py-20 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">

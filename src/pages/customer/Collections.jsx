@@ -19,6 +19,7 @@ const MAISONS = [
 
 const WATCH_CATEGORIES = [
   'All',
+  'Available Now',
   'Rolex CPO',
   'Grand Complications',
   'Tourbillons',
@@ -115,9 +116,13 @@ const Collections = () => {
         (p.name && p.name.toLowerCase().includes(selectedBrand.toLowerCase()));
 
       // Category match
+      const isAvailableNow = selectedCategory.toLowerCase() === 'available now' || selectedCategory.toLowerCase() === 'available-now';
       const categoryMatches = selectedCategory === 'All' ||
-        (p.category && p.category.toLowerCase() === selectedCategory.toLowerCase()) ||
-        (p.name && p.name.toLowerCase().includes(selectedCategory.toLowerCase()));
+        (isAvailableNow 
+          ? (p.category?.toLowerCase() === 'available now' || !p.stockStatus || p.stockStatus === 'instock' || (Number(p.stock) > 0))
+          : ((p.category && p.category.toLowerCase() === selectedCategory.toLowerCase()) ||
+             (p.name && p.name.toLowerCase().includes(selectedCategory.toLowerCase())))
+        );
 
       // Condition match
       const conditionMatches = selectedCondition === 'All' ||
