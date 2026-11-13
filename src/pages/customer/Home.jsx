@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useLocalization } from '../../context/LocalizationContext';
 import ProductCard from '../../components/ProductCard';
+import { get1916Asset } from '../../data/cloudinaryAssets';
 
 // =========================================================================
-// 1. HERO SLIDES (From 1916 Reference HTML & Authentic Assets)
+// 1. HERO SLIDES (From 1916 Reference HTML & Authentic Assets via Cloudinary)
 // =========================================================================
 const HERO_SLIDES = [
   {
@@ -15,7 +16,7 @@ const HERO_SLIDES = [
     subtitle: 'The Quintessential Cosmopolitan Watch',
     ctaText: 'DISCOVER',
     link: '/collections?search=Rolex',
-    image: '/1916_files/202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png',
+    image: get1916Asset('202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png'),
     fallbackCdn: 'https://strapi-five.imgix.net/page-maker/202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png?dpr=2&w=1546&auto=format%2Ccompress'
   },
   {
@@ -25,7 +26,7 @@ const HERO_SLIDES = [
     subtitle: 'Authenticated by Rolex. Guaranteed for two years.',
     ctaText: 'EXPLORE THE COLLECTION',
     link: '/collections?category=Rolex%20CPO',
-    image: '/1916_files/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png',
+    image: get1916Asset('202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png'),
     fallbackCdn: 'https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=1546&auto=format%2Ccompress'
   },
   {
@@ -35,123 +36,123 @@ const HERO_SLIDES = [
     subtitle: 'From the Roadster to the Santos, explore iconic shapes.',
     ctaText: 'EXPLORE CARTIER',
     link: '/collections?search=Cartier',
-    image: '/1916_files/202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png',
+    image: get1916Asset('202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png'),
     fallbackCdn: 'https://strapi-five.imgix.net/page-maker/202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png?dpr=2&w=1546&auto=format%2Ccompress'
   }
 ];
 
 // =========================================================================
-// 2. CURATED CATEGORY TILES (From Section 3 in Reference HTML)
+// 2. CURATED CATEGORY TILES (From Section 3 in Reference HTML via Cloudinary)
 // =========================================================================
 const CATEGORY_TILES = [
   {
     id: 'watches',
     title: 'Watches',
     subtitle: 'Authorized & Curated',
-    image: '/1916_files/Category_Tiles_New_Watches_1fa8a377b9.jpg',
+    image: get1916Asset('Category_Tiles_New_Watches_1fa8a377b9.jpg'),
     link: '/collections?category=Watches'
   },
   {
     id: 'preowned',
     title: 'Pre-Owned Watches',
     subtitle: 'Certified & Inspected',
-    image: '/1916_files/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg',
+    image: get1916Asset('Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg'),
     link: '/collections?filter=preowned'
   },
   {
     id: 'jewelry',
     title: 'Jewelry',
     subtitle: 'Roberto Coin & Maisons',
-    image: '/1916_files/Category_Tiles_Jewelry_d8297b961c.jpg',
+    image: get1916Asset('Category_Tiles_Jewelry_d8297b961c.jpg'),
     link: '/collections?category=Jewelry'
   },
   {
     id: 'handbags',
     title: 'Pre-Owned Handbags',
     subtitle: 'Chanel & Hermès',
-    image: '/1916_files/Category_Tiles_Handbags_61fe17cf4c.jpg',
+    image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg'),
     link: '/collections?category=Handbags'
   }
 ];
 
 // =========================================================================
-// 3. CARTIER SHOWCASE CAROUSEL (From Section 8 in Reference HTML)
+// 3. CARTIER SHOWCASE CAROUSEL (From Section 8 in Reference HTML via Cloudinary)
 // =========================================================================
 const CARTIER_WATCHES = [
   {
     name: 'Baignoire Mini Model',
     ref: 'WGBA0080',
     price: 17800,
-    image: '/1916_files/20260213_010858_457_PM_WGBA0080.png',
+    image: get1916Asset('20260213_010858_457_PM_WGBA0080.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wgba0080/20260213_010858_457_PM_WGBA0080.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Roadster Large Model',
     ref: 'WGRD0012',
     price: 57000,
-    image: '/1916_files/20260616_105910_755_AM_WGRD0012_-01.png',
+    image: get1916Asset('20260616_105910_755_AM_WGRD0012_-01.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wgrd0012/20260616_105910_755_AM_WGRD0012_-01.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Roadster Medium Model',
     ref: 'W2RD0009',
     price: 18300,
-    image: '/1916_files/20260416_120028_552_PM_W2RD0009.png',
+    image: get1916Asset('20260416_120028_552_PM_W2RD0009.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/w2rd0009/20260416_120028_552_PM_W2RD0009.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Panthère Small Model',
     ref: 'WSPN0013',
     price: 5300,
-    image: '/1916_files/20251120_112404_983_AM_WSPN0013.png',
+    image: get1916Asset('20251120_112404_983_AM_WSPN0013.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wspn0013/20251120_112404_983_AM_WSPN0013.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Tank Americaine Small Model',
     ref: 'WSTA0117',
     price: 4600,
-    image: '/1916_files/20251208_051153_834_PM_WSTA0117.png',
+    image: get1916Asset('20251208_051153_834_PM_WSTA0117.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wsta0117/20251208_051153_834_PM_WSTA0117.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Ballon Bleu',
     ref: 'WJBB0069',
     price: 39900,
-    image: '/1916_files/CRWJBB0069_2.jpg',
+    image: get1916Asset('CRWJBB0069_2.jpg'),
     cdn: 'https://watchbox-product-cdn.imgix.net/new-goods/CRWJBB0069_2.jpg?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Santos-Dumont Extra Large Model',
     ref: 'W2SA0034',
     price: 10700,
-    image: '/1916_files/20251112_051250_296_PM_W2SA0034.png',
+    image: get1916Asset('20251112_051250_296_PM_W2SA0034.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/w2sa0034/20251112_051250_296_PM_W2SA0034.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Santos Large Model',
     ref: 'WSSA0096',
     price: 9200,
-    image: '/1916_files/20251119_044306_000_PM_WSSA0096.png',
+    image: get1916Asset('20251119_044306_000_PM_WSSA0096.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wssa0096/20251119_044306_000_PM_WSSA0096.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Panthère Medium Model',
     ref: 'W3PN0015',
     price: 17000,
-    image: '/1916_files/20251120_010044_957_PM_W3PN0015.png',
+    image: get1916Asset('20251120_010044_957_PM_W3PN0015.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/w3pn0015/20251120_010044_957_PM_W3PN0015.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   },
   {
     name: 'Tank Louis Small Model',
     ref: 'WGTA0342',
     price: 12400,
-    image: '/1916_files/20251121_095058_357_AM_WGTA0342.png',
+    image: get1916Asset('20251121_095058_357_AM_WGTA0342.png'),
     cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wgta0342/20251121_095058_357_AM_WGTA0342.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
   }
 ];
 
 // =========================================================================
-// 4. SEASONAL EDITORIAL STORIES (Sections 9, 10, 11 in Reference HTML)
+// 4. SEASONAL EDITORIAL STORIES (Sections 9, 10, 11 in Reference HTML via Cloudinary)
 // =========================================================================
 const SEASONAL_SHOWCASES = [
   {
@@ -159,7 +160,7 @@ const SEASONAL_SHOWCASES = [
     tag: 'CURATED HOROLOGY',
     title: 'Wrapped in Gold',
     description: 'Rich in color and warm in a way only gold can be. Discover pre-owned gold watches from the most coveted names in watchmaking.',
-    image: '/1916_files/Featured_Collection_Images_Gold_9131d48492.jpg',
+    image: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg'),
     ctaText: 'SHOP NOW',
     link: '/collections?filter=gold',
     items: [
@@ -173,7 +174,7 @@ const SEASONAL_SHOWCASES = [
     tag: 'HAUTE JOAILLERIE',
     title: 'Roberto Coin for the Holidays',
     description: 'Italian craftsmanship with a secret: a ruby tucked inside every piece. Discover Roberto Coin for gifts worth unwrapping.',
-    image: '/1916_files/Featured_Collection_Images_Roberto_Coin_e7682c9f7f.jpg',
+    image: get1916Asset('Featured_Collection_Images_Roberto_Coin_e7682c9f7f.jpg'),
     ctaText: 'SHOP NOW',
     link: '/collections?category=Jewelry',
     items: [
@@ -187,7 +188,7 @@ const SEASONAL_SHOWCASES = [
     tag: 'PRE-OWNED LUXURY',
     title: 'Chanel for the Season',
     description: 'A gift that never goes out of style. Discover pre-owned Chanel handbags in timeless silhouettes and rare finds.',
-    image: '/1916_files/Featured_Collection_Images_Handbags_84cac033dc.jpg',
+    image: get1916Asset('Featured_Collection_Images_Handbags_84cac033dc.jpg'),
     ctaText: 'SHOP NOW',
     link: '/collections?category=Handbags',
     items: [
@@ -419,11 +420,11 @@ const Home = () => {
           <div className="lg:col-span-6 flex">
             <div className="relative w-full min-h-[580px] lg:min-h-[640px] rounded-[4px] overflow-hidden border border-[#EAEAEA] bg-[#111111] flex flex-col justify-between p-8 sm:p-12 text-white group shadow-sm hover:shadow-lg transition-all">
               
-              {/* Authentic 1916 Collection Banner Image Background */}
+              {/* Authentic 1916 Collection Banner Image Background via Cloudinary */}
               <img
-                src="/1916_files/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg"
+                src={get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg')}
                 onError={(e) => {
-                  e.currentTarget.src = '/1916_files/hero_B02_B09_Breitling-scaled.jpg';
+                  e.currentTarget.src = get1916Asset('hero_B02_B09_Breitling-scaled.jpg');
                 }}
                 alt="Available Now Permanent Collection"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
@@ -620,13 +621,13 @@ const Home = () => {
           <div className="lg:col-span-6 relative flex items-center justify-center">
             <div className="relative aspect-[16/11] w-full overflow-hidden bg-white border border-[#E5E5E5] shadow-md group">
               <img
-                src="/1916_files/Calatrava-Blog-Header-Image.jpg"
+                src={get1916Asset('Calatrava-Blog-Header-Image.jpg')}
                 alt="Patek Philippe Masterpiece"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-4 py-2 border border-[#EAEAEA] shadow-sm flex items-center gap-3">
                 <img
-                  src="/1916_files/PatekPhilippe_authorized_retailer_Large_500pxl.webp"
+                  src={get1916Asset('PatekPhilippe_authorized_retailer_Large_500pxl.webp')}
                   alt="Patek Authorized Retailer"
                   className="h-7 w-auto object-contain"
                 />
@@ -732,7 +733,7 @@ const Home = () => {
           <div className="w-full flex items-center justify-center">
             <div className="w-full max-w-[620px] overflow-hidden">
               <img
-                src="/1916_files/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png"
+                src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
                 onError={(e) => {
                   e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
                 }}
@@ -996,7 +997,7 @@ const Home = () => {
             <div className="lg:col-span-7 flex flex-col group">
               <div className="aspect-[16/10] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] mb-4">
                 <img
-                  src="/1916_files/Calatrava-Blog-Header-Image.jpg"
+                  src={get1916Asset('Calatrava-Blog-Header-Image.jpg')}
                   alt="The Strange History of the Word Calatrava"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
@@ -1094,7 +1095,7 @@ const Home = () => {
           <div className="lg:col-span-6 relative">
             <div className="aspect-[16/10] overflow-hidden bg-white border border-[#EAEAEA] shadow-md rounded-[2px]">
               <img
-                src="/1916_files/202506_Walnut_5_3d4ebfef5a.png"
+                src={get1916Asset('202506_Walnut_5_3d4ebfef5a.png')}
                 alt="The 1916 Company Luxury Boutique"
                 className="w-full h-full object-cover"
               />

@@ -44,17 +44,29 @@ const ProtectedRoute = ({ requiredRole, requireMasterKey = false }) => {
         const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
         
         const normalizedEmail = (currentUser.email || '').toLowerCase().trim();
-        const isAdminEmail = 
+        const isMasterAdminEmail = 
             normalizedEmail === 'devadmin@example.com' ||
             normalizedEmail === 'dev.beeyen@gmail.com' ||
+            normalizedEmail.startsWith('devadmin');
+
+        const isStoreAdminEmail = 
+            normalizedEmail === 'storeadmin@example.com' ||
             normalizedEmail === 'admin@the1916company.com' ||
-            normalizedEmail.startsWith('devadmin') ||
+            normalizedEmail.startsWith('storeadmin') ||
             normalizedEmail.startsWith('admin@');
 
-        const isAuthorized = 
-            allowedRoles.includes(userRole) || 
-            (userRole === 'master_admin' && !allowedRoles.includes('customer')) ||
-            (isAdminEmail && allowedRoles.some(r => ['admin', 'store_admin', 'master_admin'].includes(r)));
+        let isAuthorized = false;
+
+        // Dedicated check for Master Studio
+        if (requireMasterKey || allowedRoles.includes('master_admin') && allowedRoles.length === 1) {
+            isAuthorized = (userRole === 'master_admin' || isMasterAdminEmail) && isMasterKeyVerified;
+        } else {
+            // General Store Admin and Customer routes
+            isAuthorized = 
+                allowedRoles.includes(userRole) || 
+                (userRole === 'master_admin' && !allowedRoles.includes('customer')) ||
+                ((isMasterAdminEmail || isStoreAdminEmail) && allowedRoles.some(r => ['admin', 'store_admin', 'master_admin'].includes(r)));
+        }
 
         if (!isAuthorized) {
             return <AccessDeniedRedirect userRole={userRole} />;

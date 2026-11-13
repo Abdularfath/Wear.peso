@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -17,7 +17,7 @@ const Login = () => {
   // If already logged in and role is verified, redirect immediately
   useEffect(() => {
     if (!authLoading && currentUser) {
-      if (userRole === 'admin') {
+      if (['admin', 'store_admin', 'master_admin'].includes(userRole)) {
         navigate('/admin', { replace: true });
       } else {
         navigate('/', { replace: true });
@@ -33,12 +33,47 @@ const Login = () => {
     try {
       const userCredential = await login(email, password);
       const user = userCredential.user;
+      const normalizedEmail = (user.email || '').toLowerCase().trim();
 
-      // Direct Firestore check to fail fast for non-admins
+      const isStoreAdminEmail = 
+        normalizedEmail === 'storeadmin@example.com' ||
+        normalizedEmail === 'admin@the1916company.com' ||
+        normalizedEmail.startsWith('storeadmin') ||
+        normalizedEmail.startsWith('admin@');
+
+      const isMasterAdminEmail = 
+        normalizedEmail === 'devadmin@example.com' ||
+        normalizedEmail === 'dev.beeyen@gmail.com' ||
+        normalizedEmail.startsWith('devadmin');
+
+      // Direct Firestore check to verify or provision administrative roles
       const userDocRef = doc(db, 'users', user.uid);
-      const userDocSnap = await getDoc(userDocRef);
+      let userDocSnap = await getDoc(userDocRef);
+      let role = userDocSnap.exists() ? userDocSnap.data().role : null;
 
-      if (userDocSnap.exists() && userDocSnap.data().role === 'admin') {
+      if (!role) {
+        if (isStoreAdminEmail) {
+          role = 'store_admin';
+          await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName || 'Store Operations Admin',
+            role: 'store_admin',
+            createdAt: new Date().toISOString()
+          }, { merge: true });
+        } else if (isMasterAdminEmail) {
+          role = 'master_admin';
+          await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName || 'Master Architect',
+            role: 'master_admin',
+            createdAt: new Date().toISOString()
+          }, { merge: true });
+        }
+      }
+
+      if (['admin', 'store_admin', 'master_admin'].includes(role) || isStoreAdminEmail || isMasterAdminEmail) {
         navigate('/admin', { replace: true });
       } else {
         setError('Restricted Access: This administrative terminal requires verified executive credentials.');

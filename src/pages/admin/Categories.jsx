@@ -549,7 +549,7 @@ const Categories = () => {
                   onChange={(e) => setCatImage(e.target.value)}
                   disabled={isSaving}
                   className="px-3 py-2.5 text-xs font-mono border border-[#D4D4D4] rounded-[4px] focus:outline-none focus:border-black"
-                  placeholder="https://images.unsplash.com/... or /1916_files/..."
+                  placeholder="https://images.unsplash.com/... or https://res.cloudinary.com/..."
                 />
               </div>
               

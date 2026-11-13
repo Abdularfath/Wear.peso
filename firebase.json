@@ -7,7 +7,9 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "1916_files/**",
+      "**/1916_files/**"
     ],
     "rewrites": [
       {

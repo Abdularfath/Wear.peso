@@ -83,30 +83,46 @@ export const AuthProvider = ({ children }) => {
 
                     // 3. Known Admin/Developer Email Whitelist Fallback
                     const normalizedEmail = (user.email || '').toLowerCase().trim();
-                    const isAdminEmail = 
+                    const isMasterAdminEmail = 
                         normalizedEmail === 'devadmin@example.com' ||
                         normalizedEmail === 'dev.beeyen@gmail.com' ||
+                        normalizedEmail.startsWith('devadmin');
+
+                    const isStoreAdminEmail =
+                        normalizedEmail === 'storeadmin@example.com' ||
                         normalizedEmail === 'admin@the1916company.com' ||
-                        normalizedEmail.startsWith('devadmin') ||
+                        normalizedEmail.startsWith('storeadmin') ||
                         normalizedEmail.startsWith('admin@');
 
                     if (!role) {
-                        role = isAdminEmail ? 'admin' : 'customer';
+                        if (isMasterAdminEmail) {
+                            role = 'master_admin';
+                        } else if (isStoreAdminEmail) {
+                            role = 'store_admin';
+                        } else {
+                            role = 'customer';
+                        }
                         profileData = {
                             uid: user.uid,
                             email: user.email,
-                            displayName: user.displayName || (isAdminEmail ? 'Dev Admin' : 'Customer'),
+                            displayName: user.displayName || (isMasterAdminEmail ? 'Master Architect' : (isStoreAdminEmail ? 'Store Admin' : 'Customer')),
                             role: role,
                             createdAt: new Date().toISOString()
                         };
                         try {
                             await setDoc(docRef, profileData, { merge: true });
                         } catch (e) {}
-                    } else if (isAdminEmail && role === 'customer') {
-                        role = 'admin';
-                        profileData = { ...profileData, role: 'admin' };
+                    } else if (isMasterAdminEmail && role !== 'master_admin') {
+                        role = 'master_admin';
+                        profileData = { ...profileData, role: 'master_admin' };
                         try {
-                            await setDoc(docRef, { role: 'admin' }, { merge: true });
+                            await setDoc(docRef, { role: 'master_admin' }, { merge: true });
+                        } catch (e) {}
+                    } else if (isStoreAdminEmail && role === 'customer') {
+                        role = 'store_admin';
+                        profileData = { ...profileData, role: 'store_admin' };
+                        try {
+                            await setDoc(docRef, { role: 'store_admin' }, { merge: true });
                         } catch (e) {}
                     }
 
@@ -115,11 +131,16 @@ export const AuthProvider = ({ children }) => {
                 } catch (error) {
                     console.error("Error fetching user role:", error.message || error);
                     const normalizedEmail = (user.email || '').toLowerCase().trim();
-                    const isAdminEmail = 
+                    const isMasterAdminEmail = 
                         normalizedEmail === 'devadmin@example.com' || 
                         normalizedEmail === 'dev.beeyen@gmail.com' || 
                         normalizedEmail.startsWith('devadmin');
-                    const fallbackRole = isAdminEmail ? 'admin' : 'customer';
+                    const isStoreAdminEmail = 
+                        normalizedEmail === 'storeadmin@example.com' || 
+                        normalizedEmail.startsWith('storeadmin') ||
+                        normalizedEmail.startsWith('admin@');
+
+                    const fallbackRole = isMasterAdminEmail ? 'master_admin' : (isStoreAdminEmail ? 'store_admin' : 'customer');
                     setUserRole(fallbackRole);
                     setUserProfile({ uid: user.uid, email: user.email, role: fallbackRole });
                 }
@@ -149,10 +170,37 @@ export const AuthProvider = ({ children }) => {
 
         // 2. Authenticate user
         const cred = await signInWithEmailAndPassword(auth, email, password);
-        
+        const normalizedEmail = (cred.user.email || '').toLowerCase().trim();
+        const isMasterAdminEmail = 
+            normalizedEmail === 'devadmin@example.com' || 
+            normalizedEmail === 'dev.beeyen@gmail.com' || 
+            normalizedEmail.startsWith('devadmin');
+
         // 3. Verify user has master_admin role in Firestore
-        const userDoc = await getDoc(doc(db, 'users', cred.user.uid));
-        const role = userDoc.exists() ? userDoc.data().role : null;
+        let userDocSnap = await getDoc(doc(db, 'users', cred.user.uid));
+        let role = userDocSnap.exists() ? userDocSnap.data().role : null;
+
+        if (!role && isMasterAdminEmail) {
+            role = 'master_admin';
+            try {
+                await setDoc(doc(db, 'users', cred.user.uid), {
+                    uid: cred.user.uid,
+                    email: cred.user.email,
+                    displayName: cred.user.displayName || 'Master Architect',
+                    role: 'master_admin',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (e) {
+                console.warn("Could not upsert master_admin profile:", e);
+            }
+        } else if (role !== 'master_admin' && isMasterAdminEmail) {
+            role = 'master_admin';
+            try {
+                await setDoc(doc(db, 'users', cred.user.uid), { role: 'master_admin' }, { merge: true });
+            } catch (e) {
+                console.warn("Could not sync master_admin role in Firestore:", e);
+            }
+        }
 
         if (role !== 'master_admin') {
             await signOut(auth);
