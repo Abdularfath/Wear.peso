@@ -18,7 +18,7 @@ const Header = () => {
   const location = useLocation();
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
-  const { currentUser, userProfile, signOut } = useAuth();
+  const { currentUser, userProfile, userRole, isStoreAdmin, signOut, logout } = useAuth();
   const { language, setLanguage, currency, setCurrency, isRTL } = useLocalization();
 
   // Search state
@@ -175,17 +175,17 @@ const Header = () => {
                   <div className="px-3 py-1 text-gray-500 border-b border-gray-100">
                     Signed in as <strong className="text-black block truncate">{currentUser.email}</strong>
                   </div>
-                  {userProfile?.role === 'admin' && (
+                  {(userProfile?.role === 'admin' || userRole === 'admin' || isStoreAdmin) && (
                     <Link to="/admin" className="block px-3 py-1.5 text-black hover:bg-gray-100 font-medium">
                       Admin Dashboard
                     </Link>
                   )}
-                  <Link to="/profile" className="block px-3 py-1.5 text-gray-700 hover:bg-gray-100">
+                  <Link to="/account" className="block px-3 py-1.5 text-gray-700 hover:bg-gray-100">
                     My Account
                   </Link>
                   <button
                     type="button"
-                    onClick={() => signOut()}
+                    onClick={() => (logout ? logout() : (signOut ? signOut() : null))}
                     className="w-full text-left px-3 py-1.5 text-red-600 hover:bg-gray-100 border-t border-gray-100 cursor-pointer"
                   >
                     Sign Out

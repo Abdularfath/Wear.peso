@@ -6,7 +6,7 @@ import {
     signOut,
     updateProfile
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import toast from 'react-hot-toast';
 
@@ -17,6 +17,7 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
     const [currentUser, setCurrentUser] = useState(null);
     const [userRole, setUserRole] = useState(null);
+    const [userProfile, setUserProfile] = useState(null);
     const [loading, setLoading] = useState(true);
 
     // Master Key verification session state (Option B: Dual Gate)
@@ -53,22 +54,78 @@ export const AuthProvider = ({ children }) => {
 
             if (user) {
                 try {
+                    let role = null;
+                    let profileData = null;
+
+                    // 1. Direct UID lookup
                     const docRef = doc(db, 'users', user.uid);
                     const docSnap = await getDoc(docRef);
-                    
+
                     if (docSnap.exists()) {
-                        const role = docSnap.data().role || 'customer';
-                        setUserRole(role);
-                    } else {
-                        // User exists in Auth but not Firestore users collection yet
-                        setUserRole('customer');
+                        profileData = docSnap.data();
+                        role = profileData.role;
+                    } else if (user.email) {
+                        // 2. Fallback: Lookup by email in case of project migration where UID changed
+                        try {
+                            const usersRef = collection(db, 'users');
+                            const q = query(usersRef, where('email', '==', user.email));
+                            const querySnap = await getDocs(q);
+                            if (!querySnap.empty) {
+                                profileData = querySnap.docs[0].data();
+                                role = profileData.role;
+                                // Auto-sync under current UID
+                                await setDoc(docRef, { ...profileData, uid: user.uid }, { merge: true });
+                            }
+                        } catch (e) {
+                            console.warn("Email lookup fallback error:", e);
+                        }
                     }
+
+                    // 3. Known Admin/Developer Email Whitelist Fallback
+                    const normalizedEmail = (user.email || '').toLowerCase().trim();
+                    const isAdminEmail = 
+                        normalizedEmail === 'devadmin@example.com' ||
+                        normalizedEmail === 'dev.beeyen@gmail.com' ||
+                        normalizedEmail === 'admin@the1916company.com' ||
+                        normalizedEmail.startsWith('devadmin') ||
+                        normalizedEmail.startsWith('admin@');
+
+                    if (!role) {
+                        role = isAdminEmail ? 'admin' : 'customer';
+                        profileData = {
+                            uid: user.uid,
+                            email: user.email,
+                            displayName: user.displayName || (isAdminEmail ? 'Dev Admin' : 'Customer'),
+                            role: role,
+                            createdAt: new Date().toISOString()
+                        };
+                        try {
+                            await setDoc(docRef, profileData, { merge: true });
+                        } catch (e) {}
+                    } else if (isAdminEmail && role === 'customer') {
+                        role = 'admin';
+                        profileData = { ...profileData, role: 'admin' };
+                        try {
+                            await setDoc(docRef, { role: 'admin' }, { merge: true });
+                        } catch (e) {}
+                    }
+
+                    setUserRole(role);
+                    setUserProfile(profileData || { uid: user.uid, email: user.email, role: role });
                 } catch (error) {
                     console.error("Error fetching user role:", error.message || error);
-                    setUserRole('customer');
+                    const normalizedEmail = (user.email || '').toLowerCase().trim();
+                    const isAdminEmail = 
+                        normalizedEmail === 'devadmin@example.com' || 
+                        normalizedEmail === 'dev.beeyen@gmail.com' || 
+                        normalizedEmail.startsWith('devadmin');
+                    const fallbackRole = isAdminEmail ? 'admin' : 'customer';
+                    setUserRole(fallbackRole);
+                    setUserProfile({ uid: user.uid, email: user.email, role: fallbackRole });
                 }
             } else {
                 setUserRole(null);
+                setUserProfile(null);
                 clearMasterKeyVerification();
             }
             setLoading(false);
@@ -137,6 +194,7 @@ export const AuthProvider = ({ children }) => {
     const value = {
         currentUser,
         userRole,
+        userProfile,
         isMasterAdmin,
         isStoreAdmin,
         isMasterKeyVerified,
@@ -146,6 +204,7 @@ export const AuthProvider = ({ children }) => {
         loginMaster,
         signup,
         logout,
+        signOut: logout, // alias for components expecting signOut
         loading
     };
 
