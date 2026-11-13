@@ -34,3 +34,4 @@ Before committing and pushing changes:
   ```bash
   npm run build
   ```
+
