@@ -138,27 +138,27 @@ const AdminLayout = () => {
   };
 
   return (
-    <div className="bg-[#FCF9F4] text-[#1c1c19] font-body text-sm min-h-screen flex flex-col antialiased">
+    <div className="bg-[#F8F8F7] text-[#111111] font-sans text-sm min-h-screen flex flex-col antialiased">
       {/* TOP HEADER */}
-      <header className="fixed top-0 inset-x-0 z-50 pt-safe bg-[#FAF7F2]/95 backdrop-blur-xl border-b border-[#D4AF37]/25 shadow-[0_1px_8px_rgba(45,36,36,0.04)] px-4 sm:px-6 lg:px-8">
+      <header className="fixed top-0 inset-x-0 z-50 pt-safe bg-white/95 backdrop-blur-xl border-b border-[#EAEAEA] shadow-[0_1px_6px_rgba(0,0,0,0.04)] px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {/* Menu Button (Mobile & Tablet) */}
             <button 
               onClick={() => setIsMenuOpen(true)}
               aria-label="Open Menu" 
-              className="lg:hidden w-10 h-10 flex items-center justify-center text-[#1A1414] active:scale-95 transition-transform cursor-pointer" 
+              className="lg:hidden w-10 h-10 flex items-center justify-center text-[#111111] active:scale-95 transition-transform cursor-pointer" 
               type="button"
             >
               <span className="material-symbols-outlined text-[24px]">menu</span>
             </button>
             
-            {/* Royal Logo Crest */}
+            {/* Logo Crest matching Storefront */}
             <Link to="/admin" className="flex items-center gap-2.5">
-              <img alt={`${storeName} Logo`} className="h-9 w-auto object-contain rounded shadow-sm" src={storeLogo} onError={(e) => { e.target.src = '/logo.png'; }} />
+              <img alt={`${storeName} Logo`} className="h-9 w-auto object-contain rounded shadow-xs" src={storeLogo} onError={(e) => { e.target.src = '/logo.png'; }} />
               <div className="flex flex-col text-left">
-                <span className="font-headline text-[1.25rem] leading-none font-bold text-[#58111A] tracking-tight">{storeName}</span>
-                <span className="text-[9px] font-bold text-[#C5A059] tracking-widest uppercase mt-0.5 font-label">Admin • {originCity}</span>
+                <span className="font-caslon text-[1.35rem] leading-none font-normal text-[#111111] tracking-tight">{storeName}</span>
+                <span className="text-[9px] font-bold text-[#006039] tracking-[0.16em] uppercase mt-0.5 font-blanka">ADMINISTRATION • {originCity}</span>
               </div>
             </Link>
           </div>
@@ -167,10 +167,10 @@ const AdminLayout = () => {
           <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
             <Link 
               to="/admin" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath === '/admin' 
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#006039] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
               <span className="material-symbols-outlined text-[17px]">dashboard</span>
@@ -179,10 +179,10 @@ const AdminLayout = () => {
 
             <Link 
               to="/admin/products" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/products') 
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#006039] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
               <span className="material-symbols-outlined text-[17px]">inventory_2</span>
@@ -191,22 +191,22 @@ const AdminLayout = () => {
 
             <Link 
               to="/admin/categories" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/categories') 
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#006039] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
               <span className="material-symbols-outlined text-[17px]">category</span>
-              <span>Categories</span>
+              <span>Collections</span>
             </Link>
 
             <Link 
               to="/admin/orders" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/orders') 
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#006039] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
               <span className="material-symbols-outlined text-[17px]">receipt_long</span>
@@ -215,10 +215,10 @@ const AdminLayout = () => {
 
             <Link 
               to="/admin/customers" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/customers') 
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#006039] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
               <span className="material-symbols-outlined text-[17px]">person_pin</span>
@@ -227,10 +227,10 @@ const AdminLayout = () => {
 
             <Link 
               to="/admin/promotions" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/promotions') || currentPath.includes('/admin/storefront-settings')
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#006039] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
               <span className="material-symbols-outlined text-[17px]">campaign</span>
@@ -239,10 +239,10 @@ const AdminLayout = () => {
 
             <Link 
               to="/admin/reviews" 
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/reviews') 
-                  ? 'bg-[#58111A] text-white shadow-xs' 
-                  : 'text-[#6B5E5E] hover:text-[#58111A] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#006039] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
               <span className="material-symbols-outlined text-[17px]">reviews</span>
@@ -255,10 +255,10 @@ const AdminLayout = () => {
             {/* View User Storefront Quick Button (Desktop & Mobile) */}
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-white hover:bg-[#FAF7F2] text-[#58111A] border border-[#D4AF37]/40 shadow-2xs hover:border-[#58111A] hover:shadow-xs transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider bg-white hover:bg-[#F4F2EE] text-[#111111] border border-[#D4D4D4] shadow-2xs hover:border-black hover:shadow-xs transition-all active:scale-95 cursor-pointer"
               title="Go to customer storefront (User side)"
             >
-              <span className="material-symbols-outlined text-[17px] text-[#C5A059]">storefront</span>
+              <span className="material-symbols-outlined text-[17px] text-[#006039]">storefront</span>
               <span className="hidden sm:inline">View Store</span>
               <span className="material-symbols-outlined text-[13px] text-gray-400">arrow_outward</span>
             </Link>
@@ -271,12 +271,12 @@ const AdminLayout = () => {
                   setIsProfileOpen(false);
                 }}
                 aria-label="Notifications" 
-                className="w-10 h-10 relative flex items-center justify-center text-[#1A1414] hover:text-[#58111A] transition-colors rounded-full hover:bg-[#FAF7F2] active:scale-95 cursor-pointer" 
+                className="w-10 h-10 relative flex items-center justify-center text-[#111111] hover:text-[#006039] transition-colors rounded-full hover:bg-[#F4F2EE] active:scale-95 cursor-pointer" 
                 type="button"
               >
                 <span className="material-symbols-outlined text-[23px]">notifications</span>
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#58111A] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm animate-in zoom-in-75 duration-200">
+                  <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#006039] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm animate-in zoom-in-75 duration-200">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
@@ -284,13 +284,13 @@ const AdminLayout = () => {
               
               {/* Notifications Dropdown Tray */}
               {isNotificationsOpen && (
-                <div className="absolute top-12 right-0 sm:-right-4 w-80 sm:w-96 bg-white border border-[#D4AF37]/35 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute top-12 right-0 sm:-right-4 w-80 sm:w-96 bg-white border border-[#EAEAEA] rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                   {/* Tray Header */}
-                  <div className="px-4 py-3 bg-[#FAF7F2] border-b border-[#F4EFEB] flex items-center justify-between">
+                  <div className="px-4 py-3 bg-[#F8F8F7] border-b border-[#EAEAEA] flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="font-headline text-sm font-bold text-[#58111A]">Operations Center</span>
+                      <span className="font-caslon text-base font-normal text-[#111111]">Operations Center</span>
                       {unreadCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#58111A]/10 text-[#58111A] text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-[#006039]/10 text-[#006039] text-[10px] font-blanka font-semibold">
                           {unreadCount} new
                         </span>
                       )}
@@ -299,7 +299,7 @@ const AdminLayout = () => {
                       {unreadCount > 0 && (
                         <button 
                           onClick={handleMarkAllRead} 
-                          className="text-[11px] font-semibold text-[#58111A] hover:text-[#C5A059] transition-colors flex items-center gap-0.5 cursor-pointer"
+                          className="text-[11px] font-blanka font-semibold text-[#006039] hover:text-[#00482B] transition-colors flex items-center gap-0.5 cursor-pointer"
                           title="Mark all as read"
                         >
                           <span className="material-symbols-outlined text-[15px]">done_all</span>
@@ -309,7 +309,7 @@ const AdminLayout = () => {
                       {activeAlerts.length > 0 && (
                         <button 
                           onClick={handleClearAll} 
-                          className="text-[11px] font-semibold text-gray-500 hover:text-rose-700 transition-colors flex items-center gap-0.5 cursor-pointer"
+                          className="text-[11px] font-blanka font-semibold text-gray-500 hover:text-rose-700 transition-colors flex items-center gap-0.5 cursor-pointer"
                           title="Dismiss all alerts"
                         >
                           <span className="material-symbols-outlined text-[15px]">delete_sweep</span>
@@ -320,14 +320,14 @@ const AdminLayout = () => {
                   </div>
 
                   {/* Filter Tabs */}
-                  <div className="px-3 py-2 bg-white border-b border-[#F4EFEB] flex items-center gap-2">
+                  <div className="px-3 py-2 bg-white border-b border-[#EAEAEA] flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setFilterTab('unread')}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded-full text-xs font-blanka font-semibold transition-all cursor-pointer ${
                         filterTab === 'unread'
-                          ? 'bg-[#58111A] text-white shadow-xs'
-                          : 'bg-[#FAF7F2] text-gray-600 hover:text-[#58111A]'
+                          ? 'bg-[#111111] text-white shadow-xs'
+                          : 'bg-[#F4F2EE] text-gray-600 hover:text-[#111111]'
                       }`}
                     >
                       Unread ({unreadCount})
@@ -335,10 +335,10 @@ const AdminLayout = () => {
                     <button
                       type="button"
                       onClick={() => setFilterTab('all')}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded-full text-xs font-blanka font-semibold transition-all cursor-pointer ${
                         filterTab === 'all'
-                          ? 'bg-[#58111A] text-white shadow-xs'
-                          : 'bg-[#FAF7F2] text-gray-600 hover:text-[#58111A]'
+                          ? 'bg-[#111111] text-white shadow-xs'
+                          : 'bg-[#F4F2EE] text-gray-600 hover:text-[#111111]'
                       }`}
                     >
                       All ({activeAlerts.length})
@@ -346,19 +346,19 @@ const AdminLayout = () => {
                   </div>
 
                   {/* Notification Items List */}
-                  <div className="flex flex-col max-h-80 overflow-y-auto divide-y divide-[#F4EFEB]">
+                  <div className="flex flex-col max-h-80 overflow-y-auto divide-y divide-[#EAEAEA]">
                     {displayedAlerts.length === 0 ? (
                       <div className="py-8 px-4 text-center flex flex-col items-center justify-center">
                         <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mb-2">
                           <span className="material-symbols-outlined text-xl">check_circle</span>
                         </div>
-                        <p className="text-xs font-bold text-[#1A1414]">
+                        <p className="text-xs font-blanka font-bold text-[#111111]">
                           {filterTab === 'unread' ? 'All caught up!' : 'No operational alerts'}
                         </p>
-                        <p className="text-[11px] text-[#6B5E5E] mt-0.5">
+                        <p className="text-[11px] font-blanka text-[#666666] mt-0.5">
                           {filterTab === 'unread' 
                             ? 'No unread notifications requiring immediate attention.' 
-                            : 'Your royal storefront is running smoothly.'}
+                            : 'Your storefront is running smoothly.'}
                         </p>
                       </div>
                     ) : (
@@ -370,14 +370,14 @@ const AdminLayout = () => {
                             onClick={() => handleNotificationClick(n)}
                             className={`px-4 py-3 transition-colors flex items-start gap-3 cursor-pointer group ${
                               isUnread 
-                                ? 'bg-[#FAF7F2]/80 hover:bg-[#FAF7F2]' 
-                                : 'bg-white hover:bg-[#FAF7F2]/40 opacity-80'
+                                ? 'bg-[#F8F8F7] hover:bg-[#F0EFEA]' 
+                                : 'bg-white hover:bg-[#F8F8F7] opacity-80'
                             }`}
                           >
                             {/* Type Icon Badge */}
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                               n.type === 'order' 
-                                ? 'bg-[#58111A]/10 text-[#58111A]' 
+                                ? 'bg-[#006039]/10 text-[#006039]' 
                                 : 'bg-amber-100 text-amber-900'
                             }`}>
                               <span className="material-symbols-outlined text-[17px]">
@@ -390,17 +390,17 @@ const AdminLayout = () => {
                               <div className="flex items-center justify-between gap-1 mb-0.5">
                                 <div className="flex items-center gap-1.5 truncate">
                                   {isUnread && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#58111A] shrink-0" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#006039] shrink-0" />
                                   )}
-                                  <span className={`font-headline text-xs truncate ${
-                                    isUnread ? 'font-bold text-[#1A1414]' : 'font-medium text-gray-700'
+                                  <span className={`font-blanka text-xs truncate ${
+                                    isUnread ? 'font-bold text-[#111111]' : 'font-medium text-gray-700'
                                   }`}>
                                     {n.title}
                                   </span>
                                 </div>
-                                <span className="text-[10px] text-[#C5A059] font-semibold shrink-0">{n.time}</span>
+                                <span className="text-[10px] font-blanka text-[#006039] font-semibold shrink-0">{n.time}</span>
                               </div>
-                              <p className="font-body text-[11px] text-[#6B5E5E] leading-relaxed line-clamp-2">{n.message}</p>
+                              <p className="font-blanka text-[11px] text-[#555555] leading-relaxed line-clamp-2">{n.message}</p>
                             </div>
 
                             {/* Dismiss Button */}
@@ -420,12 +420,12 @@ const AdminLayout = () => {
                   </div>
 
                   {/* Tray Footer */}
-                  <div className="px-4 py-2.5 bg-[#FAF7F2]/60 border-t border-[#F4EFEB] flex items-center justify-between text-[11px] text-[#6B5E5E]">
+                  <div className="px-4 py-2.5 bg-[#F8F8F7] border-t border-[#EAEAEA] flex items-center justify-between text-[11px] text-[#555555]">
                     <span>Orders & Stock Watcher</span>
                     <Link
                       to="/admin/orders"
                       onClick={() => setIsNotificationsOpen(false)}
-                      className="text-[#58111A] hover:text-[#C5A059] font-bold transition-colors"
+                      className="text-[#006039] hover:text-[#00482B] font-blanka font-bold transition-colors"
                     >
                       View All Orders →
                     </Link>
@@ -441,7 +441,7 @@ const AdminLayout = () => {
                   setIsProfileOpen(prev => !prev);
                   setIsNotificationsOpen(false);
                 }}
-                className="w-8 h-8 rounded-full bg-[#58111A] border border-[#D4AF37]/50 flex items-center justify-center text-[#D4AF37] shadow-sm ml-0.5 active:scale-95 transition-transform cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#111111] border border-[#333333] flex items-center justify-center text-white shadow-sm ml-0.5 active:scale-95 transition-transform cursor-pointer"
                 aria-label="Admin Profile"
               >
                 <span className="material-symbols-outlined text-[17px]">person</span>
@@ -449,25 +449,25 @@ const AdminLayout = () => {
 
               {/* Profile Dropdown */}
               {isProfileOpen && (
-                <div className="absolute top-12 right-0 w-52 bg-white border border-[#D4AF37]/30 rounded-xl shadow-lg py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="px-4 py-2 border-b border-[#F4EFEB]">
-                    <span className="font-headline text-sm font-bold text-[#58111A]">Admin</span>
-                    <span className="block text-[10px] text-gray-400 font-medium">Store Operations</span>
+                <div className="absolute top-12 right-0 w-52 bg-white border border-[#EAEAEA] rounded-xl shadow-lg py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="px-4 py-2 border-b border-[#EAEAEA]">
+                    <span className="font-caslon text-base font-normal text-[#111111]">Admin</span>
+                    <span className="block text-[10px] font-blanka text-gray-400 font-medium">Store Operations</span>
                   </div>
                   <Link
                     to="/"
                     onClick={() => setIsProfileOpen(false)}
-                    className="w-full text-left px-4 py-2.5 text-xs font-bold text-[#58111A] hover:bg-[#FAF7F2] flex items-center justify-between transition-colors border-b border-[#F4EFEB]"
+                    className="w-full text-left px-4 py-2.5 text-xs font-blanka font-bold text-[#111111] hover:bg-[#F8F8F7] flex items-center justify-between transition-colors border-b border-[#EAEAEA]"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[18px] text-[#C5A059]">storefront</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#006039]">storefront</span>
                       <span>View Storefront</span>
                     </div>
                     <span className="material-symbols-outlined text-[14px] text-gray-400">arrow_outward</span>
                   </Link>
                   <button 
                     onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 text-sm text-[#ba1a1a] hover:bg-[#FFDAD6]/30 flex items-center gap-2 transition-colors mt-1 cursor-pointer"
+                    className="w-full text-left px-4 py-2 text-sm text-[#ba1a1a] hover:bg-red-50 flex items-center gap-2 transition-colors mt-1 cursor-pointer font-blanka"
                   >
                     <span className="material-symbols-outlined text-[18px]">logout</span>
                     Secure Logout
@@ -483,54 +483,54 @@ const AdminLayout = () => {
       {isMenuOpen && (
         <>
           <div 
-            className="fixed inset-0 bg-[#1A1414]/40 backdrop-blur-sm z-[60] transition-opacity"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] transition-opacity"
             onClick={() => setIsMenuOpen(false)}
           ></div>
-          <div className="fixed top-0 left-0 bottom-0 w-3/4 max-w-sm bg-[#FAF7F2] z-[70] shadow-2xl flex flex-col transform transition-transform duration-300">
-            <div className="h-20 px-4 flex items-center justify-between border-b border-[#D4AF37]/20">
-              <span className="font-headline text-lg font-bold text-[#58111A]">Menu</span>
-              <button onClick={() => setIsMenuOpen(false)} className="w-10 h-10 flex items-center justify-center text-[#6B5E5E]">
+          <div className="fixed top-0 left-0 bottom-0 w-3/4 max-w-sm bg-white z-[70] shadow-2xl flex flex-col transform transition-transform duration-300">
+            <div className="h-20 px-4 flex items-center justify-between border-b border-[#EAEAEA]">
+              <span className="font-caslon text-xl font-normal text-[#111111]">Menu</span>
+              <button onClick={() => setIsMenuOpen(false)} className="w-10 h-10 flex items-center justify-center text-[#555555]">
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
             <div className="flex-1 overflow-y-auto py-4 px-2 flex flex-col gap-1">
-              <Link to="/admin" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">dashboard</span>
-                <span className="font-bold">Dashboard</span>
+              <Link to="/admin" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">dashboard</span>
+                <span className="font-semibold">Dashboard</span>
               </Link>
-              <Link to="/admin/products" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">inventory_2</span>
-                <span className="font-bold">Products</span>
+              <Link to="/admin/products" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">inventory_2</span>
+                <span className="font-semibold">Products</span>
               </Link>
-              <Link to="/admin/categories" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">category</span>
-                <span className="font-bold">Categories</span>
+              <Link to="/admin/categories" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">category</span>
+                <span className="font-semibold">Collections</span>
               </Link>
-              <Link to="/admin/promotions" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">campaign</span>
-                <span className="font-bold">Banners & Promotions</span>
+              <Link to="/admin/promotions" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">campaign</span>
+                <span className="font-semibold">Banners & Promotions</span>
               </Link>
-              <Link to="/admin/reviews" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">reviews</span>
-                <span className="font-bold">Customer Reviews</span>
+              <Link to="/admin/reviews" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">reviews</span>
+                <span className="font-semibold">Customer Reviews</span>
               </Link>
-              <Link to="/admin/orders" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">receipt_long</span>
-                <span className="font-bold">Orders</span>
+              <Link to="/admin/orders" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">receipt_long</span>
+                <span className="font-semibold">Orders</span>
               </Link>
-              <Link to="/admin/customers" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">person_pin</span>
-                <span className="font-bold">Customers</span>
+              <Link to="/admin/customers" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">person_pin</span>
+                <span className="font-semibold">Customers</span>
               </Link>
-              <div className="h-px bg-[#D4AF37]/20 my-2 mx-4"></div>
-              <Link to="/" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#1A1414] hover:bg-[#EBE8E3] transition-colors">
-                <span className="material-symbols-outlined text-[#C5A059]">storefront</span>
-                <span className="font-bold">View Storefront</span>
+              <div className="h-px bg-[#EAEAEA] my-2 mx-4"></div>
+              <Link to="/" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#006039]">storefront</span>
+                <span className="font-semibold">View Storefront</span>
               </Link>
-              <div className="h-px bg-[#D4AF37]/20 my-2 mx-4"></div>
-              <button onClick={handleLogout} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#ba1a1a] hover:bg-[#FFDAD6]/30 transition-colors text-left cursor-pointer">
+              <div className="h-px bg-[#EAEAEA] my-2 mx-4"></div>
+              <button onClick={handleLogout} className="px-4 py-3 rounded-lg flex items-center gap-3 text-red-600 hover:bg-red-50 transition-colors text-left cursor-pointer font-blanka">
                 <span className="material-symbols-outlined">logout</span>
-                <span className="font-bold">Logout</span>
+                <span className="font-semibold">Logout</span>
               </button>
             </div>
           </div>
@@ -538,48 +538,43 @@ const AdminLayout = () => {
       )}
 
       {/* MAIN SCROLLABLE CONTENT */}
-      <main className="flex-1 flex flex-col relative w-full pt-20 pb-24 lg:pb-12 bg-[#FCF9F4] px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 flex flex-col relative w-full pt-20 pb-24 lg:pb-12 bg-[#F8F8F7] px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col">
           <Outlet />
         </div>
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#FAF7F2]/95 backdrop-blur-xl border-t border-[#D4AF37]/25 shadow-[0_-2px_12px_rgba(45,36,36,0.06)]">
-        <div className="flex items-center justify-around h-16 px-1">
-          <Link to="/admin" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath === '/admin' ? 'text-[#58111A] font-semibold' : 'text-[#6B5E5E] hover:text-[#58111A]'}`}>
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 pb-safe bg-white/95 backdrop-blur-xl border-t border-[#EAEAEA] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
+        <div className="flex items-center justify-around h-16 px-1 font-blanka">
+          <Link to="/admin" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath === '/admin' ? 'text-[#006039] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[21px]">dashboard</span>
-            <span className="text-[9px] uppercase font-bold tracking-wider font-label">Dashboard</span>
-            <span className="text-[8px] font-headline text-[#C5A059] -mt-0.5 leading-none">الرئيسية</span>
-            {currentPath === '/admin' && <span className="w-1 h-1 rounded-full bg-[#58111A] mt-0.5"></span>}
+            <span className="text-[9px] uppercase font-bold tracking-wider">Dashboard</span>
+            {currentPath === '/admin' && <span className="w-1 h-1 rounded-full bg-[#006039] mt-0.5"></span>}
           </Link>
           
-          <Link to="/admin/products" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/products') ? 'text-[#58111A] font-semibold' : 'text-[#6B5E5E] hover:text-[#58111A]'}`}>
+          <Link to="/admin/products" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/products') ? 'text-[#006039] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[21px]">inventory_2</span>
-            <span className="text-[9px] uppercase font-bold tracking-wider font-label">Products</span>
-            <span className="text-[8px] font-headline text-[#6B5E5E] -mt-0.5 leading-none">المنتجات</span>
-            {currentPath.includes('/admin/products') && <span className="w-1 h-1 rounded-full bg-[#58111A] mt-0.5"></span>}
+            <span className="text-[9px] uppercase font-bold tracking-wider">Products</span>
+            {currentPath.includes('/admin/products') && <span className="w-1 h-1 rounded-full bg-[#006039] mt-0.5"></span>}
           </Link>
 
-          <Link to="/admin/categories" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/categories') ? 'text-[#58111A] font-semibold' : 'text-[#6B5E5E] hover:text-[#58111A]'}`}>
+          <Link to="/admin/categories" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/categories') ? 'text-[#006039] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[21px]">category</span>
-            <span className="text-[9px] uppercase font-bold tracking-wider font-label">Categories</span>
-            <span className="text-[8px] font-headline text-[#6B5E5E] -mt-0.5 leading-none">الأقسام</span>
-            {currentPath.includes('/admin/categories') && <span className="w-1 h-1 rounded-full bg-[#58111A] mt-0.5"></span>}
+            <span className="text-[9px] uppercase font-bold tracking-wider">Collections</span>
+            {currentPath.includes('/admin/categories') && <span className="w-1 h-1 rounded-full bg-[#006039] mt-0.5"></span>}
           </Link>
 
-          <Link to="/admin/orders" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/orders') ? 'text-[#58111A] font-semibold' : 'text-[#6B5E5E] hover:text-[#58111A]'}`}>
+          <Link to="/admin/orders" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/orders') ? 'text-[#006039] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[21px]">receipt_long</span>
-            <span className="text-[9px] uppercase font-bold tracking-wider font-label">Orders</span>
-            <span className="text-[8px] font-headline text-[#6B5E5E] -mt-0.5 leading-none">الطلبات</span>
-            {currentPath.includes('/admin/orders') && <span className="w-1 h-1 rounded-full bg-[#58111A] mt-0.5"></span>}
+            <span className="text-[9px] uppercase font-bold tracking-wider">Orders</span>
+            {currentPath.includes('/admin/orders') && <span className="w-1 h-1 rounded-full bg-[#006039] mt-0.5"></span>}
           </Link>
 
-          <Link to="/admin/customers" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/customers') ? 'text-[#58111A] font-semibold' : 'text-[#6B5E5E] hover:text-[#58111A]'}`}>
+          <Link to="/admin/customers" className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] min-h-[44px] transition-colors ${currentPath.includes('/admin/customers') ? 'text-[#006039] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[21px]">person_pin</span>
-            <span className="text-[9px] uppercase font-bold tracking-wider font-label">Customers</span>
-            <span className="text-[8px] font-headline text-[#6B5E5E] -mt-0.5 leading-none">العملاء</span>
-            {currentPath.includes('/admin/customers') && <span className="w-1 h-1 rounded-full bg-[#58111A] mt-0.5"></span>}
+            <span className="text-[9px] uppercase font-bold tracking-wider">Customers</span>
+            {currentPath.includes('/admin/customers') && <span className="w-1 h-1 rounded-full bg-[#006039] mt-0.5"></span>}
           </Link>
         </div>
       </nav>

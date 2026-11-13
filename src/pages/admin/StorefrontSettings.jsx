@@ -766,11 +766,11 @@ const StorefrontSettings = () => {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col w-full py-4 space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/30 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/30 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#58111A] text-2xl">campaign</span>
-            <h1 className="font-serif text-2xl text-[#58111A] font-bold">Storefront &amp; Concierge Command Center</h1>
+            <span className="material-symbols-outlined text-[#006039] text-2xl">campaign</span>
+            <h1 className="font-serif text-2xl text-[#006039] font-bold">Storefront &amp; Concierge Command Center</h1>
           </div>
           <p className="text-xs text-[#6B5E5E] mt-0.5">
             Manage urgency countdowns, cold-chain perks, Sommelier concierge packages, reservations inbox, gift box atelier, and physical salons.
@@ -780,7 +780,7 @@ const StorefrontSettings = () => {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-white bg-[#58111A] hover:bg-[#4a0e16] shadow-sm font-semibold active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-white bg-[#006039] hover:bg-[#00482B] shadow-sm font-semibold active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
           >
             <span className="material-symbols-outlined text-lg">save</span>
             <span>{saving ? 'Saving...' : 'Publish Changes'}</span>
@@ -789,22 +789,22 @@ const StorefrontSettings = () => {
       </div>
 
       {/* Sticky Quick-Navigation Bar */}
-      <div className="sticky top-[84px] z-30 bg-[#FAF7F2]/95 backdrop-blur-md p-2 rounded-xl border border-[#D4AF37]/40 shadow-sm flex items-center gap-1.5 overflow-x-auto text-xs whitespace-nowrap">
-        <button type="button" onClick={() => jumpTo('sec-ticker')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20 flex items-center gap-1">
+      <div className="sticky top-[84px] z-30 bg-[#F8F8F7]/95 backdrop-blur-md p-2 rounded-xl border border-[#D4AF37]/40 shadow-sm flex items-center gap-1.5 overflow-x-auto text-xs whitespace-nowrap">
+        <button type="button" onClick={() => jumpTo('sec-ticker')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20 flex items-center gap-1">
           <span className="material-symbols-outlined text-xs">campaign</span>
           <span>Announcement Ticker</span>
         </button>
-        <button type="button" onClick={() => jumpTo('sec-urgency')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-urgency')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
           Urgency Deal
         </button>
-        <button type="button" onClick={() => jumpTo('sec-perks')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-perks')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
           Chilled Transit &amp; Perks
         </button>
-        <button type="button" onClick={() => jumpTo('sec-wishlist-pairings')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 flex items-center gap-1 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-wishlist-pairings')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 flex items-center gap-1 shadow-2xs border border-[#D4AF37]/20">
           <span className="material-symbols-outlined text-xs">local_bar</span>
           <span>Wishlist Sommelier Pairings</span>
         </button>
-        <button type="button" onClick={() => jumpTo('sec-concierge')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 flex items-center gap-1 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-concierge')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 flex items-center gap-1 shadow-2xs border border-[#D4AF37]/20">
           <span>Concierge Atelier</span>
           {inquiries.filter(i => (i.status || 'new') === 'new').length > 0 && (
             <span className="px-1.5 py-0.2 bg-rose-600 text-white rounded-full text-[10px]">
@@ -812,24 +812,24 @@ const StorefrontSettings = () => {
             </span>
           )}
         </button>
-        <button type="button" onClick={() => jumpTo('sec-giftbox')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-giftbox')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
           Gift Box Atelier
         </button>
-        <button type="button" onClick={() => jumpTo('sec-navigation')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20 flex items-center gap-1">
+        <button type="button" onClick={() => jumpTo('sec-navigation')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20 flex items-center gap-1">
           <span className="material-symbols-outlined text-xs">view_carousel</span>
           <span>Top Navigation Bar</span>
         </button>
-        <button type="button" onClick={() => jumpTo('sec-categories')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-categories')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
           Homepage Category Tiles
         </button>
-        <button type="button" onClick={() => jumpTo('sec-contacts')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20 flex items-center gap-1">
+        <button type="button" onClick={() => jumpTo('sec-contacts')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20 flex items-center gap-1">
           <span className="material-symbols-outlined text-xs">contact_support</span>
           <span>Contacts &amp; Socials</span>
         </button>
-        <button type="button" onClick={() => jumpTo('sec-coupons')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-coupons')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
           Coupons
         </button>
-        <button type="button" onClick={() => jumpTo('sec-salons')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#58111A] hover:text-white text-[#58111A] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
+        <button type="button" onClick={() => jumpTo('sec-salons')} className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#006039] hover:text-white text-[#006039] font-bold uppercase transition-colors shrink-0 shadow-2xs border border-[#D4AF37]/20">
           Boutique Salons
         </button>
       </div>
@@ -840,26 +840,26 @@ const StorefrontSettings = () => {
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[#D4AF37] text-2xl">campaign</span>
             <div>
-              <span className="font-bold text-sm uppercase tracking-wider text-[#58111A]">Top Header Announcement Ticker</span>
+              <span className="font-bold text-sm uppercase tracking-wider text-[#006039]">Top Header Announcement Ticker</span>
               <p className="text-xs text-gray-500">Live marquee announcement text displayed in the topmost header bar across desktop and mobile storefront.</p>
             </div>
           </div>
-          <label className="flex items-center gap-2 cursor-pointer bg-[#FAF7F2] px-3 py-1.5 rounded-lg border border-[#D4AF37]/30 self-start sm:self-auto">
+          <label className="flex items-center gap-2 cursor-pointer bg-[#F8F8F7] px-3 py-1.5 rounded-lg border border-[#D4AF37]/30 self-start sm:self-auto">
             <input
               type="checkbox"
               name="isTickerActive"
               checked={formData.isTickerActive ?? true}
               onChange={handleChange}
-              className="w-4 h-4 text-[#58111A] rounded focus:ring-[#58111A]"
+              className="w-4 h-4 text-[#006039] rounded focus:ring-[#006039]"
             />
-            <span className="text-xs font-bold text-[#58111A]">Display Announcement in Top Bar</span>
+            <span className="text-xs font-bold text-[#006039]">Display Announcement in Top Bar</span>
           </label>
         </div>
 
         {/* Live Preview Bar */}
         <div className="space-y-1">
           <span className="text-[10px] font-bold uppercase text-gray-500">Live Top Bar Preview:</span>
-          <div className="bg-[#2D0B10] text-[#FAF7F2] px-4 py-2.5 rounded-[14px] border border-[#D4AF37]/40 text-xs flex items-center justify-center gap-2 shadow-inner">
+          <div className="bg-[#2D0B10] text-[#F8F8F7] px-4 py-2.5 rounded-[14px] border border-[#D4AF37]/40 text-xs flex items-center justify-center gap-2 shadow-inner">
             <span className="material-symbols-outlined text-xs text-[#E5C158] animate-pulse">auto_awesome</span>
             <span className="font-semibold tracking-wide truncate">
               {formData.tickerAnnouncement || 'FREE REFRIGERATED COLD-CHAIN DELIVERY ACROSS DUBAI & ABU DHABI ON ORDERS ABOVE AED 500'}
@@ -876,7 +876,7 @@ const StorefrontSettings = () => {
               value={formData.tickerAnnouncement || ''}
               onChange={handleChange}
               placeholder="e.g. FREE REFRIGERATED COLD-CHAIN DELIVERY ACROSS DUBAI & ABU DHABI ON ORDERS ABOVE AED 500"
-              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white font-medium"
+              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white font-medium"
             />
           </div>
           <div className="space-y-1">
@@ -887,7 +887,7 @@ const StorefrontSettings = () => {
               value={formData.tickerAnnouncementArabic || ''}
               onChange={handleChange}
               placeholder="مثال: توصيل مبرد مجاني في مركبات مخصصة لجميع مناطق دبي وأبوظبي للطلبات فوق 500 درهم"
-              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white font-medium text-right"
+              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white font-medium text-right"
               dir="rtl"
             />
           </div>
@@ -901,7 +901,7 @@ const StorefrontSettings = () => {
             <div className="flex items-center justify-between border-b border-[#F4EFEB] pb-3">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#D4AF37]">timer</span>
-                <span className="font-bold text-xs uppercase tracking-wider text-[#58111A]">Urgency Countdown Banner</span>
+                <span className="font-bold text-xs uppercase tracking-wider text-[#006039]">Urgency Countdown Banner</span>
               </div>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -909,18 +909,18 @@ const StorefrontSettings = () => {
                   name="isBannerActive"
                   checked={formData.isBannerActive}
                   onChange={handleChange}
-                  className="w-4 h-4 text-[#58111A] rounded focus:ring-[#58111A]"
+                  className="w-4 h-4 text-[#006039] rounded focus:ring-[#006039]"
                 />
                 <span className="text-xs font-semibold text-gray-700">Display on Home</span>
               </label>
             </div>
 
             {/* Linked Catalog Product Selector */}
-            <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/40 space-y-3">
+            <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/40 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[#58111A] text-base">shopping_bag</span>
-                  <label className="text-xs font-bold text-[#58111A] uppercase tracking-wider">
+                  <span className="material-symbols-outlined text-[#006039] text-base">shopping_bag</span>
+                  <label className="text-xs font-bold text-[#006039] uppercase tracking-wider">
                     Linked Deal Product (for 1-Click Reserve) *
                   </label>
                 </div>
@@ -928,7 +928,7 @@ const StorefrontSettings = () => {
                   <button
                     type="button"
                     onClick={handleSyncFromProduct}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#58111A] bg-white border border-[#D4AF37]/40 px-2.5 py-1 rounded hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 text-[11px] font-bold text-[#006039] bg-white border border-[#D4AF37]/40 px-2.5 py-1 rounded hover:bg-[#F8F8F7] transition-colors cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm">sync</span>
                     <span>Sync Product Info</span>
@@ -940,7 +940,7 @@ const StorefrontSettings = () => {
                 name="dealProductId"
                 value={formData.dealProductId || ''}
                 onChange={handleChange}
-                className="w-full px-3 py-2 text-xs font-semibold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#58111A]"
+                className="w-full px-3 py-2 text-xs font-semibold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#006039]"
               >
                 <option value="">-- Choose a Product from Vault --</option>
                 {products?.map(p => (
@@ -960,7 +960,7 @@ const StorefrontSettings = () => {
                   name="bannerTitle"
                   value={formData.bannerTitle || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A]"
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039]"
                 />
               </div>
               <div className="space-y-1">
@@ -971,7 +971,7 @@ const StorefrontSettings = () => {
                   name="bannerTitleArabic"
                   value={formData.bannerTitleArabic || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A]"
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039]"
                 />
               </div>
             </div>
@@ -987,7 +987,7 @@ const StorefrontSettings = () => {
                   name="bannerDescription"
                   value={formData.bannerDescription || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A]"
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039]"
                 />
               </div>
               <div className="space-y-1">
@@ -998,7 +998,7 @@ const StorefrontSettings = () => {
                   name="bannerDescriptionArabic"
                   value={formData.bannerDescriptionArabic || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A]"
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039]"
                 />
               </div>
             </div>
@@ -1012,7 +1012,7 @@ const StorefrontSettings = () => {
           <div className="bg-white p-6 rounded-xl border border-[#e8e2d8] shadow-xs space-y-4">
             <div className="flex items-center gap-2 border-b border-[#F4EFEB] pb-3">
               <span className="material-symbols-outlined text-[#D4AF37]">payments</span>
-              <span className="font-bold text-xs uppercase tracking-wider text-[#58111A]">Deal Valuation &amp; Stock</span>
+              <span className="font-bold text-xs uppercase tracking-wider text-[#006039]">Deal Valuation &amp; Stock</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -1023,7 +1023,7 @@ const StorefrontSettings = () => {
                   name="dealPrice"
                   value={formData.dealPrice || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs font-mono font-bold border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A]"
+                  className="w-full px-3 py-2 text-xs font-mono font-bold border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039]"
                 />
               </div>
               <div className="space-y-1">
@@ -1033,7 +1033,7 @@ const StorefrontSettings = () => {
                   name="originalPrice"
                   value={formData.originalPrice || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs font-mono border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A]"
+                  className="w-full px-3 py-2 text-xs font-mono border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039]"
                 />
               </div>
             </div>
@@ -1041,11 +1041,11 @@ const StorefrontSettings = () => {
 
 
             {/* Chilled Transit Protocol */}
-            <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/30 space-y-3">
+            <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/30 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-sm text-[#D4AF37]">ac_unit</span>
-                  <span className="text-xs font-bold uppercase text-[#58111A]">Chilled Transit Protocol</span>
+                  <span className="text-xs font-bold uppercase text-[#006039]">Chilled Transit Protocol</span>
                 </div>
                 <button
                   type="button"
@@ -1085,10 +1085,10 @@ const StorefrontSettings = () => {
             </div>
 
             {/* Product Detail Flexible Delivery Notice */}
-            <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/30 space-y-2">
+            <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/30 space-y-2">
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[#58111A] text-base">local_shipping</span>
-                <span className="text-xs font-bold uppercase text-[#58111A]">Product Detail Delivery Promise Notice</span>
+                <span className="material-symbols-outlined text-[#006039] text-base">local_shipping</span>
+                <span className="text-xs font-bold uppercase text-[#006039]">Product Detail Delivery Promise Notice</span>
               </div>
               <p className="text-[11px] text-gray-500">Custom message displayed directly beneath the 'Buy Now Direct' button on product pages.</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -1100,7 +1100,7 @@ const StorefrontSettings = () => {
                     value={formData.productShippingNotice || ''}
                     onChange={handleChange}
                     placeholder="e.g. Dubai: Same-day chilled courier | UAE: Next morning delivery."
-                    className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white font-medium"
+                    className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white font-medium"
                   />
                 </div>
                 <div>
@@ -1111,7 +1111,7 @@ const StorefrontSettings = () => {
                     value={formData.productShippingNoticeArabic || ''}
                     onChange={handleChange}
                     placeholder="مثال: دبي: توصيل مبرد في نفس اليوم | الإمارات: توصيل خلال 24 ساعة."
-                    className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white font-medium text-right"
+                    className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white font-medium text-right"
                     dir="rtl"
                   />
                 </div>
@@ -1119,13 +1119,13 @@ const StorefrontSettings = () => {
             </div>
 
             {/* Curated Royal Pairings ("You May Also Like") Picker */}
-            <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/30 space-y-2">
+            <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/30 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[#58111A] text-base">stars</span>
-                  <span className="text-xs font-bold uppercase text-[#58111A]">Default Fallback Pairings ("You May Also Like")</span>
+                  <span className="material-symbols-outlined text-[#006039] text-base">stars</span>
+                  <span className="text-xs font-bold uppercase text-[#006039]">Default Fallback Pairings ("You May Also Like")</span>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#58111A] border border-[#D4AF37]/30">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#006039] border border-[#D4AF37]/30">
                   {(formData.curatedPairingProductIds || []).length} / 4 Selected
                 </span>
               </div>
@@ -1149,7 +1149,7 @@ const StorefrontSettings = () => {
                       }}
                       className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center gap-2 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#58111A] text-white border-[#58111A] shadow-xs font-semibold'
+                          ? 'bg-[#006039] text-white border-[#006039] shadow-xs font-semibold'
                           : 'bg-white text-gray-700 border-gray-200 hover:border-[#D4AF37]'
                       }`}
                     >
@@ -1162,13 +1162,13 @@ const StorefrontSettings = () => {
             </div>
 
             {/* Wishlist Sommelier Curations ("Curated by Sommelier" Quick Add Carousel) */}
-            <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/30 space-y-3" id="sec-wishlist-pairings">
+            <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/30 space-y-3" id="sec-wishlist-pairings">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#58111A] text-lg">local_bar</span>
+                  <span className="material-symbols-outlined text-[#006039] text-lg">local_bar</span>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase text-[#58111A]">Wishlist Pairing Suggestions ("Curated by Sommelier")</span>
+                      <span className="text-xs font-bold uppercase text-[#006039]">Wishlist Pairing Suggestions ("Curated by Sommelier")</span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                         Wishlist Page Quick Add
                       </span>
@@ -1179,7 +1179,7 @@ const StorefrontSettings = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white text-[#58111A] border border-[#D4AF37]/30 shadow-2xs">
+                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white text-[#006039] border border-[#D4AF37]/30 shadow-2xs">
                     {(formData.wishlistPairingProductIds || []).length} Selected (3–6 Recommended)
                   </span>
                   {(formData.wishlistPairingProductIds || []).length > 0 && (
@@ -1207,9 +1207,9 @@ const StorefrontSettings = () => {
                       return (
                         <div
                           key={id}
-                          className="flex items-center gap-1.5 bg-[#FAF7F2] border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-xs text-[#58111A] shadow-2xs"
+                          className="flex items-center gap-1.5 bg-[#F8F8F7] border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-xs text-[#006039] shadow-2xs"
                         >
-                          <span className="w-4 h-4 rounded-full bg-[#58111A] text-white text-[9px] font-bold flex items-center justify-center shrink-0">
+                          <span className="w-4 h-4 rounded-full bg-[#006039] text-white text-[9px] font-bold flex items-center justify-center shrink-0">
                             {index + 1}
                           </span>
                           {prod.imageUrl ? (
@@ -1248,7 +1248,7 @@ const StorefrontSettings = () => {
                     value={wishlistPairingSearch}
                     onChange={(e) => setWishlistPairingSearch(e.target.value)}
                     placeholder="Search products by title, category, or SKU..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white text-xs border border-gray-300 focus:outline-none focus:border-[#58111A]"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white text-xs border border-gray-300 focus:outline-none focus:border-[#006039]"
                   />
                   {wishlistPairingSearch && (
                     <button
@@ -1263,7 +1263,7 @@ const StorefrontSettings = () => {
                 <select
                   value={wishlistPairingCategory}
                   onChange={(e) => setWishlistPairingCategory(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white text-xs border border-gray-300 focus:outline-none focus:border-[#58111A] cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-white text-xs border border-gray-300 focus:outline-none focus:border-[#006039] cursor-pointer"
                 >
                   <option value="all">All Categories ({products?.length || 0})</option>
                   {(categories || []).map(cat => (
@@ -1294,7 +1294,7 @@ const StorefrontSettings = () => {
                         }}
                         className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center gap-2 cursor-pointer ${
                           isSelected
-                            ? 'bg-[#58111A] text-white border-[#58111A] shadow-xs font-semibold'
+                            ? 'bg-[#006039] text-white border-[#006039] shadow-xs font-semibold'
                             : 'bg-white text-gray-700 border-gray-200 hover:border-[#D4AF37]'
                         }`}
                       >
@@ -1330,12 +1330,12 @@ const StorefrontSettings = () => {
       <div className="bg-white p-6 rounded-xl border border-[#e8e2d8] shadow-xs space-y-6 scroll-mt-36" id="sec-concierge">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4EFEB] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#58111A] text-[#E5C158] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#006039] text-[#E5C158] flex items-center justify-center shadow-xs">
               <span className="material-symbols-outlined text-2xl">support_agent</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-serif text-xl font-bold text-[#58111A]">VIP Concierge, Sommelier &amp; Experiences</h2>
+                <h2 className="font-serif text-xl font-bold text-[#006039]">VIP Concierge, Sommelier &amp; Experiences</h2>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                   Full Customer Loop
                 </span>
@@ -1348,7 +1348,7 @@ const StorefrontSettings = () => {
           <button
             type="button"
             onClick={handleAddConciergePackage}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#FAF7F2] hover:bg-[#F4EFEB] text-[#58111A] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#F8F8F7] hover:bg-[#F4EFEB] text-[#006039] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
           >
             <span className="material-symbols-outlined text-base">add</span>
             <span>+ Add Concierge Package</span>
@@ -1356,10 +1356,10 @@ const StorefrontSettings = () => {
         </div>
 
         {/* Sommelier & Direct Channels Grid */}
-        <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/30 space-y-4">
+        <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/30 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#D4AF37]/20 pb-4">
             <div className="flex items-center gap-3.5">
-              <div className="relative w-16 h-16 rounded-full overflow-hidden shrink-0 border-2 border-[#58111A] bg-white shadow-sm flex items-center justify-center">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden shrink-0 border-2 border-[#006039] bg-white shadow-sm flex items-center justify-center">
                 <img
                   className="w-full h-full object-cover"
                   src={formData.sommelierAvatarUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuAfaHQI-1Yz5VYL6KvdHASYYnprHQJwiStZ_u1dLQehV_UqJAGIhw9NZr-h5CA3s5Y7zMpL0Zo_jxPJ7tUWDHi4C2sifNDPJyOx-z279lUT60LJZOATC10yEjULmNR_4RmsiBj3V-MXVrtiR6tGfi7tSEj4ETtboeWn5ezAKJNZrZiSpebyZwsxXmkNIFl_CqqU9eb9WsRnCEKHduz7JHutpaGbAhCmhQ6wDhg4VZqT1aYiFuJ7oI3z2A'}
@@ -1372,7 +1372,7 @@ const StorefrontSettings = () => {
                 )}
               </div>
               <div>
-                <span className="text-xs font-bold uppercase text-[#58111A] block">
+                <span className="text-xs font-bold uppercase text-[#006039] block">
                   Sommelier Officer Avatar Photo
                 </span>
                 <p className="text-[11px] text-[#6B5E5E] mt-0.5">
@@ -1396,7 +1396,7 @@ const StorefrontSettings = () => {
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
                 disabled={avatarUploading}
-                className="px-4 py-2 bg-[#58111A] hover:bg-[#4a0e16] text-[#E5C158] rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 active:scale-95 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-[#006039] hover:bg-[#00482B] text-[#E5C158] rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 active:scale-95 cursor-pointer disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-base">cloud_upload</span>
                 <span>{avatarUploading ? 'Uploading...' : 'Upload Photo from PC'}</span>
@@ -1413,7 +1413,7 @@ const StorefrontSettings = () => {
                 value={formData.sommelierName || ''}
                 onChange={handleChange}
                 placeholder="H.E. Tareq Al-Husseini"
-                className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
               />
             </div>
             <div className="space-y-1">
@@ -1424,7 +1424,7 @@ const StorefrontSettings = () => {
                 value={formData.sommelierTitle || ''}
                 onChange={handleChange}
                 placeholder="Grand Master Sommelier • Dubai Flagship"
-                className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
               />
             </div>
             <div className="space-y-1">
@@ -1435,7 +1435,7 @@ const StorefrontSettings = () => {
                 value={formData.whatsappNumber || ''}
                 onChange={handleChange}
                 placeholder="+971 50 123 4567"
-                className="w-full px-3 py-2 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                className="w-full px-3 py-2 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
               />
             </div>
           </div>
@@ -1452,7 +1452,7 @@ const StorefrontSettings = () => {
               value={formData.sommelierAvatarUrl || ''}
               onChange={handleChange}
               placeholder="https://..."
-              className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#58111A] bg-white text-gray-600"
+              className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#006039] bg-white text-gray-600"
             />
           </div>
         </div>
@@ -1462,10 +1462,10 @@ const StorefrontSettings = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D4AF37]/20 pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-xs uppercase tracking-wider text-[#58111A]">
+                <span className="font-bold text-xs uppercase tracking-wider text-[#006039]">
                   Live Experience Packages (Shown on /concierge)
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#58111A] text-[10px] font-bold border border-[#D4AF37]/30">
+                <span className="px-2 py-0.5 rounded-full bg-[#F8F8F7] text-[#006039] text-[10px] font-bold border border-[#D4AF37]/30">
                   {(formData.conciergePackages || []).length} Configured
                 </span>
               </div>
@@ -1477,7 +1477,7 @@ const StorefrontSettings = () => {
               <button
                 type="button"
                 onClick={handleAddConciergePackage}
-                className="px-3.5 py-1.5 bg-[#58111A] hover:bg-[#430c13] text-[#FAF7F2] rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#006039] hover:bg-[#430c13] text-[#F8F8F7] rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-sm">add_circle</span>
                 <span>+ Add Experience Package</span>
@@ -1486,8 +1486,8 @@ const StorefrontSettings = () => {
           </div>
 
           {/* 1-Click Catalog Import Bar */}
-          <div className="bg-[#FAF7F2] p-2.5 rounded-lg border border-[#D4AF37]/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="flex items-center gap-1.5 text-[#58111A] text-xs font-bold shrink-0">
+          <div className="bg-[#F8F8F7] p-2.5 rounded-lg border border-[#D4AF37]/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="flex items-center gap-1.5 text-[#006039] text-xs font-bold shrink-0">
               <span className="material-symbols-outlined text-base">auto_awesome</span>
               <span>1-Click Catalog Import:</span>
             </div>
@@ -1509,7 +1509,7 @@ const StorefrontSettings = () => {
               type="button"
               onClick={handleImportProductToConciergePackage}
               disabled={!selectedPackageProductId}
-              className="px-3 py-1 bg-[#58111A] text-white hover:bg-[#430c13] disabled:opacity-50 text-xs font-bold rounded flex items-center justify-center gap-1 transition-all cursor-pointer"
+              className="px-3 py-1 bg-[#006039] text-white hover:bg-[#430c13] disabled:opacity-50 text-xs font-bold rounded flex items-center justify-center gap-1 transition-all cursor-pointer"
             >
               <span className="material-symbols-outlined text-xs">download</span>
               <span>Import Package</span>
@@ -1521,12 +1521,12 @@ const StorefrontSettings = () => {
               <div
                 key={pkg.id || idx}
                 className={`p-4 rounded-xl border flex flex-col justify-between gap-3 transition-all ${
-                  pkg.isActive ? 'bg-[#FAF7F2]/50 border-[#D4AF37]/40 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
+                  pkg.isActive ? 'bg-[#F8F8F7]/50 border-[#D4AF37]/40 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
                 }`}
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-[#58111A] font-mono">
+                    <span className="font-bold text-xs text-[#006039] font-mono">
                       #{idx + 1} {pkg.id}
                     </span>
                     <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
@@ -1534,7 +1534,7 @@ const StorefrontSettings = () => {
                         type="checkbox"
                         checked={pkg.isActive}
                         onChange={() => handleToggleConciergePackageActive(idx)}
-                        className="w-3.5 h-3.5 text-[#58111A] rounded"
+                        className="w-3.5 h-3.5 text-[#006039] rounded"
                       />
                       <span className={pkg.isActive ? 'text-emerald-700' : 'text-gray-400'}>
                         {pkg.isActive ? 'Active' : 'Disabled'}
@@ -1583,7 +1583,7 @@ const StorefrontSettings = () => {
                         min="0"
                         value={pkg.price || 0}
                         onChange={(e) => handleConciergePackageChange(idx, 'price', Number(e.target.value))}
-                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#58111A]"
+                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#006039]"
                       />
                     </div>
                     <div>
@@ -1614,7 +1614,7 @@ const StorefrontSettings = () => {
                       <label className="block text-[10px] font-bold text-gray-600 uppercase">Package Photo</label>
                       <label
                         htmlFor={`pkg-file-${idx}`}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#58111A] bg-[#FAF7F2] border border-[#D4AF37]/50 hover:bg-[#F3EFE6] px-2 py-0.5 rounded cursor-pointer transition-colors shadow-2xs"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#006039] bg-[#F8F8F7] border border-[#D4AF37]/50 hover:bg-[#F3EFE6] px-2 py-0.5 rounded cursor-pointer transition-colors shadow-2xs"
                       >
                         <input
                           id={`pkg-file-${idx}`}
@@ -1626,7 +1626,7 @@ const StorefrontSettings = () => {
                         />
                         {packageUploadingIdx === idx ? (
                           <>
-                            <svg className="animate-spin h-3 w-3 text-[#58111A]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg className="animate-spin h-3 w-3 text-[#006039]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
@@ -1691,8 +1691,8 @@ const StorefrontSettings = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[#C5A059] text-xl">event_available</span>
-              <h3 className="font-serif text-lg font-bold text-[#58111A]">VIP Tasting &amp; Consultation Inquiries</h3>
-              <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#58111A] text-xs font-bold border border-[#D4AF37]/30">
+              <h3 className="font-serif text-lg font-bold text-[#006039]">VIP Tasting &amp; Consultation Inquiries</h3>
+              <span className="px-2 py-0.5 rounded-full bg-[#F8F8F7] text-[#006039] text-xs font-bold border border-[#D4AF37]/30">
                 {inquiries.length} Total Submissions
               </span>
             </div>
@@ -1704,7 +1704,7 @@ const StorefrontSettings = () => {
                   type="button"
                   onClick={() => setInquiryFilter(f)}
                   className={`px-2.5 py-1 rounded-lg uppercase font-bold text-[10px] transition-all cursor-pointer ${
-                    inquiryFilter === f ? 'bg-[#58111A] text-white shadow-2xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    inquiryFilter === f ? 'bg-[#006039] text-white shadow-2xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   {f}
@@ -1714,7 +1714,7 @@ const StorefrontSettings = () => {
           </div>
 
           {filteredInquiries.length === 0 ? (
-            <div className="p-8 text-center bg-[#FAF7F2] rounded-xl border border-dashed border-[#D4AF37]/40">
+            <div className="p-8 text-center bg-[#F8F8F7] rounded-xl border border-dashed border-[#D4AF37]/40">
               <span className="material-symbols-outlined text-3xl text-[#C5A059] mb-1">mark_email_read</span>
               <p className="text-xs text-gray-600">No {inquiryFilter !== 'all' ? inquiryFilter : ''} concierge reservation requests found.</p>
             </div>
@@ -1724,7 +1724,7 @@ const StorefrontSettings = () => {
                 <div key={inq.id} className="p-4 rounded-xl bg-white border border-[#D4AF37]/30 shadow-xs flex flex-col justify-between gap-3">
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-[#58111A]">{inq.fullName}</span>
+                      <span className="font-bold text-xs text-[#006039]">{inq.fullName}</span>
                       <select
                         value={inq.status || 'new'}
                         onChange={(e) => updateInquiryStatus(inq.id, e.target.value)}
@@ -1787,12 +1787,12 @@ const StorefrontSettings = () => {
       <div className="bg-white p-6 rounded-xl border border-[#e8e2d8] shadow-xs space-y-6 scroll-mt-36" id="sec-giftbox">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4EFEB] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#58111A] text-[#E5C158] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#006039] text-[#E5C158] flex items-center justify-center shadow-xs">
               <span className="material-symbols-outlined text-2xl">featured_seasonal_and_gifts</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-serif text-xl font-bold text-[#58111A]">Bespoke Gift Box Atelier Configuration</h2>
+                <h2 className="font-serif text-xl font-bold text-[#006039]">Bespoke Gift Box Atelier Configuration</h2>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                   Full Customer Loop
                 </span>
@@ -1805,9 +1805,9 @@ const StorefrontSettings = () => {
         </div>
 
         {/* Wax Seal Fee */}
-        <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span className="text-xs font-bold uppercase text-[#58111A]">Personalized Hand Wax-Seal Fee (AED)</span>
+            <span className="text-xs font-bold uppercase text-[#006039]">Personalized Hand Wax-Seal Fee (AED)</span>
             <p className="text-[11px] text-[#6B5E5E]">Surcharge applied when client upgrades to hand-sealed Diwani stationery.</p>
           </div>
           <input
@@ -1816,7 +1816,7 @@ const StorefrontSettings = () => {
             name="giftBoxWaxSealPrice"
             value={formData.giftBoxWaxSealPrice !== undefined ? formData.giftBoxWaxSealPrice : 40}
             onChange={handleChange}
-            className="w-24 px-3 py-1.5 text-xs font-mono font-bold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#58111A] text-[#58111A]"
+            className="w-24 px-3 py-1.5 text-xs font-mono font-bold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#006039] text-[#006039]"
           />
         </div>
 
@@ -1824,7 +1824,7 @@ const StorefrontSettings = () => {
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F4EFEB] pb-2">
             <div>
-              <span className="font-bold text-xs uppercase tracking-wider text-[#58111A]">
+              <span className="font-bold text-xs uppercase tracking-wider text-[#006039]">
                 Coffret Box Options (Stage 01 on /gift-box)
               </span>
               <p className="text-[11px] text-[#6B5E5E]">Client chooses 1 luxury keepsake coffret base style ({formData.giftBoxCoffrets?.length || 0} styles).</p>
@@ -1832,7 +1832,7 @@ const StorefrontSettings = () => {
             <button
               type="button"
               onClick={handleAddGiftBoxCoffret}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#58111A] hover:text-white text-[#58111A] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F8F8F7] hover:bg-[#006039] hover:text-white text-[#006039] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
             >
               <span className="material-symbols-outlined text-sm">add_box</span>
               <span>+ Add Coffret Box Style</span>
@@ -1844,18 +1844,18 @@ const StorefrontSettings = () => {
               <div
                 key={coffret.id || idx}
                 className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
-                  coffret.isActive ? 'bg-[#FAF7F2]/50 border-[#D4AF37]/40 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
+                  coffret.isActive ? 'bg-[#F8F8F7]/50 border-[#D4AF37]/40 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
                 }`}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-[#58111A] font-mono">{coffret.id}</span>
+                    <span className="font-bold text-xs text-[#006039] font-mono">{coffret.id}</span>
                     <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
                       <input
                         type="checkbox"
                         checked={coffret.isActive}
                         onChange={() => handleToggleGiftBoxCoffretActive(idx)}
-                        className="w-3.5 h-3.5 text-[#58111A] rounded"
+                        className="w-3.5 h-3.5 text-[#006039] rounded"
                       />
                       <span className={coffret.isActive ? 'text-emerald-700' : 'text-gray-400'}>
                         {coffret.isActive ? 'Active' : 'Disabled'}
@@ -1867,7 +1867,7 @@ const StorefrontSettings = () => {
                   <div className="w-full aspect-[4/3] rounded-lg bg-white overflow-hidden border border-[#D4AF37]/20 relative flex items-center justify-center p-2 group">
                     <img className="w-full h-full object-contain" src={coffret.img} alt={coffret.name} />
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2 text-center backdrop-blur-xs">
-                      <label className="cursor-pointer bg-[#FAF7F2] hover:bg-white text-[#58111A] px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                      <label className="cursor-pointer bg-[#F8F8F7] hover:bg-white text-[#006039] px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
                         <span className="material-symbols-outlined text-sm">upload</span>
                         <span>{coffretUploadingIdx === idx ? 'Uploading...' : 'Upload PC Photo'}</span>
                         <input
@@ -1905,7 +1905,7 @@ const StorefrontSettings = () => {
                         type="number"
                         value={coffret.price || 0}
                         onChange={(e) => handleGiftBoxCoffretChange(idx, 'price', Number(e.target.value))}
-                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#58111A]"
+                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#006039]"
                       />
                     </div>
                     <div>
@@ -1916,7 +1916,7 @@ const StorefrontSettings = () => {
                         value={coffret.shippingCharge !== undefined ? coffret.shippingCharge : 0}
                         onChange={(e) => handleGiftBoxCoffretChange(idx, 'shippingCharge', Number(e.target.value))}
                         placeholder="0 = Complimentary"
-                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#58111A]"
+                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#006039]"
                       />
                     </div>
                   </div>
@@ -1925,7 +1925,7 @@ const StorefrontSettings = () => {
                   <div className="space-y-1 bg-white p-2 rounded-lg border border-[#dfd7ca]/80">
                     <div className="flex items-center justify-between">
                       <label className="text-[10px] font-bold text-gray-700 uppercase">Compartment Capacity</label>
-                      <span className="text-[10px] font-mono text-[#58111A] font-bold">
+                      <span className="text-[10px] font-mono text-[#006039] font-bold">
                         {coffret.capacity !== undefined ? coffret.capacity : 4} Berths
                       </span>
                     </div>
@@ -1936,7 +1936,7 @@ const StorefrontSettings = () => {
                         max="16"
                         value={coffret.capacity !== undefined ? coffret.capacity : 4}
                         onChange={(e) => handleGiftBoxCoffretChange(idx, 'capacity', Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-14 px-1.5 py-0.5 font-mono font-bold border rounded bg-white text-[#58111A] text-xs text-center"
+                        className="w-14 px-1.5 py-0.5 font-mono font-bold border rounded bg-white text-[#006039] text-xs text-center"
                       />
                       <div className="flex flex-wrap gap-1 text-[9px]">
                         {[3, 4, 5, 6, 9].map((slots) => (
@@ -1946,8 +1946,8 @@ const StorefrontSettings = () => {
                             onClick={() => handleGiftBoxCoffretChange(idx, 'capacity', slots)}
                             className={`px-1.5 py-0.5 rounded border font-bold transition-all cursor-pointer ${
                               (coffret.capacity !== undefined ? coffret.capacity : 4) === slots
-                                ? 'bg-[#58111A] text-white border-[#58111A]'
-                                : 'bg-[#FAF7F2] hover:bg-[#58111A]/10 text-[#58111A] border-[#D4AF37]/30'
+                                ? 'bg-[#006039] text-white border-[#006039]'
+                                : 'bg-[#F8F8F7] hover:bg-[#006039]/10 text-[#006039] border-[#D4AF37]/30'
                             }`}
                           >
                             {slots} Slots
@@ -1960,7 +1960,7 @@ const StorefrontSettings = () => {
                   <div>
                     <div className="flex items-center justify-between mb-0.5">
                       <label className="text-[9px] font-bold text-gray-500 uppercase">Image URL or PC Upload</label>
-                      <label className="cursor-pointer text-[10px] font-bold text-[#58111A] hover:underline flex items-center gap-0.5">
+                      <label className="cursor-pointer text-[10px] font-bold text-[#006039] hover:underline flex items-center gap-0.5">
                         <span className="material-symbols-outlined text-xs">file_upload</span>
                         <span>{coffretUploadingIdx === idx ? 'Uploading...' : 'Browse PC'}</span>
                         <input
@@ -2000,7 +2000,7 @@ const StorefrontSettings = () => {
         <div className="space-y-4 pt-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F4EFEB] pb-2">
             <div>
-              <span className="font-bold text-xs uppercase tracking-wider text-[#58111A]">
+              <span className="font-bold text-xs uppercase tracking-wider text-[#006039]">
                 Compartment Delicacies &amp; Nectars (Stage 02 Offerings)
               </span>
               <p className="text-[11px] text-[#6B5E5E]">Shown in user gift box Compartment Allocation tray ({formData.giftBoxConfections?.length || 0} offerings).</p>
@@ -2008,7 +2008,7 @@ const StorefrontSettings = () => {
             <button
               type="button"
               onClick={handleAddGiftBoxConfection}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#58111A] hover:text-white text-[#58111A] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F8F8F7] hover:bg-[#006039] hover:text-white text-[#006039] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
             >
               <span className="material-symbols-outlined text-sm">add_circle</span>
               <span>+ Add Custom Item</span>
@@ -2016,11 +2016,11 @@ const StorefrontSettings = () => {
           </div>
 
           {/* Smart Collection Import Panel (Gifts, Nectars, Dates, etc.) */}
-          <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#D4AF37]/40 space-y-3 shadow-xs">
+          <div className="bg-[#F8F8F7] p-4 rounded-xl border border-[#D4AF37]/40 space-y-3 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-[#D4AF37]/20 pb-2">
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[#58111A] text-base">storefront</span>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#58111A]">
+                <span className="material-symbols-outlined text-[#006039] text-base">storefront</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#006039]">
                   1-Click Import from Store Catalog Collections
                 </span>
               </div>
@@ -2039,7 +2039,7 @@ const StorefrontSettings = () => {
                     setDelicacyCollectionFilter(e.target.value);
                     setSelectedDelicacyProductId('');
                   }}
-                  className="w-full px-2.5 py-1.5 font-semibold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#58111A] text-xs"
+                  className="w-full px-2.5 py-1.5 font-semibold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#006039] text-xs"
                 >
                   <option value="all">🌟 All Store Products ({products?.length || 0})</option>
                   <option value="Honey">🍯 Rare Nectars &amp; Honeys Only</option>
@@ -2055,7 +2055,7 @@ const StorefrontSettings = () => {
                 <select
                   value={selectedDelicacyProductId}
                   onChange={(e) => setSelectedDelicacyProductId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 font-semibold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#58111A] text-xs truncate"
+                  className="w-full px-2.5 py-1.5 font-semibold bg-white border border-[#dfd7ca] rounded-lg focus:outline-none focus:border-[#006039] text-xs truncate"
                 >
                   <option value="">-- Choose Product ({filteredCatalogProducts.length} in Collection) --</option>
                   {filteredCatalogProducts.map(p => (
@@ -2072,7 +2072,7 @@ const StorefrontSettings = () => {
                   type="button"
                   disabled={!selectedDelicacyProductId}
                   onClick={handleImportProductToOfferings}
-                  className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#58111A] hover:bg-[#4a0e16] disabled:opacity-40 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95"
+                  className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#006039] hover:bg-[#00482B] disabled:opacity-40 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95"
                 >
                   <span className="material-symbols-outlined text-sm">download</span>
                   <span>+ Import to Offerings</span>
@@ -2088,18 +2088,18 @@ const StorefrontSettings = () => {
               <div
                 key={conf.id || idx}
                 className={`p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 ${
-                  conf.isActive ? 'bg-[#FAF7F2]/40 border-[#D4AF37]/30 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
+                  conf.isActive ? 'bg-[#F8F8F7]/40 border-[#D4AF37]/30 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
                 }`}
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[11px] text-[#58111A] font-mono">{conf.id}</span>
+                    <span className="font-bold text-[11px] text-[#006039] font-mono">{conf.id}</span>
                     <label className="flex items-center gap-1 cursor-pointer text-[10px] font-bold">
                       <input
                         type="checkbox"
                         checked={conf.isActive}
                         onChange={() => handleToggleGiftBoxConfectionActive(idx)}
-                        className="w-3 h-3 text-[#58111A] rounded"
+                        className="w-3 h-3 text-[#006039] rounded"
                       />
                       <span>{conf.isActive ? 'Active' : 'Hidden'}</span>
                     </label>
@@ -2109,7 +2109,7 @@ const StorefrontSettings = () => {
                   <div className="w-full aspect-square rounded-lg bg-white overflow-hidden border border-[#D4AF37]/20 relative flex items-center justify-center p-1.5 group">
                     <img className="w-full h-full object-contain" src={conf.img} alt={conf.name} />
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2 text-center backdrop-blur-xs">
-                      <label className="cursor-pointer bg-[#FAF7F2] hover:bg-white text-[#58111A] px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 shadow-sm transition-all active:scale-95">
+                      <label className="cursor-pointer bg-[#F8F8F7] hover:bg-white text-[#006039] px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 shadow-sm transition-all active:scale-95">
                         <span className="material-symbols-outlined text-xs">upload</span>
                         <span>{confectionUploadingIdx === idx ? 'Uploading...' : 'Upload PC Photo'}</span>
                         <input
@@ -2139,7 +2139,7 @@ const StorefrontSettings = () => {
                         type="number"
                         value={conf.price || 0}
                         onChange={(e) => handleGiftBoxConfectionChange(idx, 'price', Number(e.target.value))}
-                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#58111A]"
+                        className="w-full px-2 py-1 font-mono font-bold border rounded bg-white text-[#006039]"
                       />
                     </div>
                     <div>
@@ -2149,7 +2149,7 @@ const StorefrontSettings = () => {
                         value={conf.portionSize || ''}
                         onChange={(e) => handleGiftBoxConfectionChange(idx, 'portionSize', e.target.value)}
                         placeholder="250g Jar / 12 pcs"
-                        className="w-full px-2 py-1 text-[10px] border rounded bg-white text-[#58111A] font-semibold"
+                        className="w-full px-2 py-1 text-[10px] border rounded bg-white text-[#006039] font-semibold"
                       />
                     </div>
                   </div>
@@ -2168,7 +2168,7 @@ const StorefrontSettings = () => {
                   <div>
                     <div className="flex items-center justify-between mb-0.5">
                       <label className="text-[9px] font-bold text-gray-500 uppercase">Image URL or PC Upload</label>
-                      <label className="cursor-pointer text-[9px] font-bold text-[#58111A] hover:underline flex items-center gap-0.5">
+                      <label className="cursor-pointer text-[9px] font-bold text-[#006039] hover:underline flex items-center gap-0.5">
                         <span className="material-symbols-outlined text-xs">file_upload</span>
                         <span>{confectionUploadingIdx === idx ? 'Uploading...' : 'Browse PC'}</span>
                         <input
@@ -2209,19 +2209,19 @@ const StorefrontSettings = () => {
       <div className="bg-white p-6 rounded-xl border border-[#e8e2d8] shadow-xs space-y-6 scroll-mt-36" id="sec-navigation">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4EFEB] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#58111A] text-[#E5C158] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#006039] text-[#E5C158] flex items-center justify-center shadow-xs">
               <span className="material-symbols-outlined text-2xl">view_carousel</span>
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-serif text-xl font-bold text-[#58111A]">Top Navigation Bar Architecture</h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#58111A] text-[#FAF7F2] border border-[#D4AF37]/40">
+                <h2 className="font-serif text-xl font-bold text-[#006039]">Top Navigation Bar Architecture</h2>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#006039] text-[#F8F8F7] border border-[#D4AF37]/40">
                   Option A: Royal Burgundy
                 </span>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
                   Max 3 MB • 1 MB Rec.
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#58111A] text-[10px] font-bold border border-[#D4AF37]/30">
+                <span className="px-2 py-0.5 rounded-full bg-[#F8F8F7] text-[#006039] text-[10px] font-bold border border-[#D4AF37]/30">
                   {(formData.navigationBarItems || []).length} Items Configured
                 </span>
               </div>
@@ -2234,7 +2234,7 @@ const StorefrontSettings = () => {
             <button
               type="button"
               onClick={handleAddNavItem}
-              className="px-3.5 py-1.5 bg-[#58111A] hover:bg-[#430c13] text-[#FAF7F2] rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 bg-[#006039] hover:bg-[#430c13] text-[#F8F8F7] rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               <span className="material-symbols-outlined text-sm">add_circle</span>
               <span>+ Add Nav Item</span>
@@ -2245,13 +2245,13 @@ const StorefrontSettings = () => {
         {/* Live Storefront Preview (Option B: Warm Cream Alabaster + Burgundy Crown) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#58111A] uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-bold text-[#006039] uppercase tracking-wider flex items-center gap-1.5">
               <span className="material-symbols-outlined text-sm text-[#D4AF37]">visibility</span>
               <span>Live Navigation Bar Preview (Option B: Cream Bar &amp; Half-Radius)</span>
             </span>
             <span className="text-[11px] text-gray-500 italic">Square Icons • Unified Radius (14px) • Burgundy Serif Titles</span>
           </div>
-          <div className="bg-[#FAF7F2] p-3 rounded-[14px] border border-[#D4AF37]/40 shadow-sm overflow-x-auto flex items-center min-h-[95px]">
+          <div className="bg-[#F8F8F7] p-3 rounded-[14px] border border-[#D4AF37]/40 shadow-sm overflow-x-auto flex items-center min-h-[95px]">
             <div className="flex items-center gap-4 sm:gap-6 mx-auto min-w-max px-3">
               {(formData.navigationBarItems || [])
                 .filter(item => item.isActive !== false)
@@ -2274,7 +2274,7 @@ const StorefrontSettings = () => {
                       )}
                     </div>
                     <div className="mt-1 text-center flex flex-col items-center w-full min-h-[32px]">
-                      <span className="font-serif text-xs font-semibold text-[#58111A] w-full text-center leading-tight line-clamp-2 px-0.5">
+                      <span className="font-serif text-xs font-semibold text-[#006039] w-full text-center leading-tight line-clamp-2 px-0.5">
                         {item.titleEn || 'Title'}
                       </span>
                       <span className="text-[10px] text-[#6B5E5E] w-full text-center mt-0.5 leading-none line-clamp-1 px-0.5">
@@ -2294,14 +2294,14 @@ const StorefrontSettings = () => {
               key={item.id || idx}
               className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
                 item.isActive !== false
-                  ? 'border-[#D4AF37]/40 bg-[#FAF7F2] shadow-xs'
+                  ? 'border-[#D4AF37]/40 bg-[#F8F8F7] shadow-xs'
                   : 'border-gray-200 bg-gray-50 opacity-70'
               }`}
             >
               {/* Card Header: Reorder, Active Toggle, and Delete */}
               <div className="flex items-center justify-between border-b border-[#D4AF37]/20 pb-2.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded bg-[#58111A] text-white text-[11px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#006039] text-white text-[11px] font-bold">
                     #{idx + 1}
                   </span>
                   <div className="flex items-center">
@@ -2310,7 +2310,7 @@ const StorefrontSettings = () => {
                       disabled={idx === 0}
                       onClick={() => handleMoveNavItem(idx, 'up')}
                       title="Move Left / Earlier"
-                      className="p-1 text-gray-500 hover:text-[#58111A] disabled:opacity-30 cursor-pointer"
+                      className="p-1 text-gray-500 hover:text-[#006039] disabled:opacity-30 cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-sm">arrow_back</span>
                     </button>
@@ -2319,7 +2319,7 @@ const StorefrontSettings = () => {
                       disabled={idx === (formData.navigationBarItems || []).length - 1}
                       onClick={() => handleMoveNavItem(idx, 'down')}
                       title="Move Right / Later"
-                      className="p-1 text-gray-500 hover:text-[#58111A] disabled:opacity-30 cursor-pointer"
+                      className="p-1 text-gray-500 hover:text-[#006039] disabled:opacity-30 cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-sm">arrow_forward</span>
                     </button>
@@ -2332,7 +2332,7 @@ const StorefrontSettings = () => {
                       type="checkbox"
                       checked={item.isActive !== false}
                       onChange={() => handleToggleNavItemActive(idx)}
-                      className="w-3.5 h-3.5 text-[#58111A] rounded focus:ring-[#58111A]"
+                      className="w-3.5 h-3.5 text-[#006039] rounded focus:ring-[#006039]"
                     />
                     <span>{item.isActive !== false ? 'Active' : 'Hidden'}</span>
                   </label>
@@ -2377,7 +2377,7 @@ const StorefrontSettings = () => {
                     <span className="text-[10px] font-bold text-gray-700 uppercase">Square Image Icon</span>
                     <label
                       htmlFor={`nav-icon-file-${idx}`}
-                      className="text-[10px] font-bold text-[#58111A] hover:underline cursor-pointer flex items-center gap-0.5"
+                      className="text-[10px] font-bold text-[#006039] hover:underline cursor-pointer flex items-center gap-0.5"
                     >
                       <span className="material-symbols-outlined text-xs">file_upload</span>
                       <span>Browse PC</span>
@@ -2398,14 +2398,14 @@ const StorefrontSettings = () => {
               </div>
 
               {/* Exact Font Format Live Preview Box */}
-              <div className="bg-[#58111A] p-2.5 rounded-lg text-center border border-[#D4AF37]/30 shadow-2xs">
+              <div className="bg-[#006039] p-2.5 rounded-lg text-center border border-[#D4AF37]/30 shadow-2xs">
                 <span className="text-[9px] uppercase tracking-wider text-[#E5C158] font-bold block mb-0.5">
                   Live Font Format Appearance
                 </span>
-                <div className="font-serif text-sm font-semibold text-[#FAF7F2] truncate">
+                <div className="font-serif text-sm font-semibold text-[#F8F8F7] truncate">
                   {item.titleEn || 'Collection Title'}
                 </div>
-                <div className="text-[10px] text-[#FAF7F2]/75 truncate">
+                <div className="text-[10px] text-[#F8F8F7]/75 truncate">
                   {item.subtitleEn || 'Collection Subtitle'}
                 </div>
               </div>
@@ -2507,16 +2507,16 @@ const StorefrontSettings = () => {
       <div className="bg-white p-6 rounded-xl border border-[#e8e2d8] shadow-xs space-y-6 scroll-mt-36" id="sec-categories">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4EFEB] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#58111A] text-[#E5C158] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#006039] text-[#E5C158] flex items-center justify-center shadow-xs">
               <span className="material-symbols-outlined text-2xl">category</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-serif text-xl font-bold text-[#58111A]">Homepage Editorial Category Showcase</h2>
+                <h2 className="font-serif text-xl font-bold text-[#006039]">Homepage Editorial Category Showcase</h2>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                   Full Customer Loop
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#58111A] text-[10px] font-bold border border-[#D4AF37]/30">
+                <span className="px-2 py-0.5 rounded-full bg-[#F8F8F7] text-[#006039] text-[10px] font-bold border border-[#D4AF37]/30">
                   {(formData.homepageCategoryTiles || []).length} Configured
                 </span>
               </div>
@@ -2529,7 +2529,7 @@ const StorefrontSettings = () => {
             <button
               type="button"
               onClick={handleAddCategoryTile}
-              className="px-3.5 py-1.5 bg-[#58111A] hover:bg-[#430c13] text-[#FAF7F2] rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 bg-[#006039] hover:bg-[#430c13] text-[#F8F8F7] rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               <span className="material-symbols-outlined text-sm">add_circle</span>
               <span>+ Add Showcase Tile</span>
@@ -2538,8 +2538,8 @@ const StorefrontSettings = () => {
         </div>
 
         {/* 1-Click Create from Store Category bar */}
-        <div className="bg-[#FAF7F2] p-2.5 rounded-lg border border-[#D4AF37]/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <div className="flex items-center gap-1.5 text-[#58111A] text-xs font-bold shrink-0">
+        <div className="bg-[#F8F8F7] p-2.5 rounded-lg border border-[#D4AF37]/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="flex items-center gap-1.5 text-[#006039] text-xs font-bold shrink-0">
             <span className="material-symbols-outlined text-base">auto_awesome</span>
             <span>1-Click Create from Store Category:</span>
           </div>
@@ -2561,7 +2561,7 @@ const StorefrontSettings = () => {
             type="button"
             onClick={handleImportCategoryToTile}
             disabled={!selectedTileCategoryId}
-            className="px-3 py-1 bg-[#58111A] text-white hover:bg-[#430c13] disabled:opacity-50 text-xs font-bold rounded flex items-center justify-center gap-1 transition-all cursor-pointer"
+            className="px-3 py-1 bg-[#006039] text-white hover:bg-[#430c13] disabled:opacity-50 text-xs font-bold rounded flex items-center justify-center gap-1 transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined text-xs">add_photo_alternate</span>
             <span>Create Showcase Tile</span>
@@ -2573,19 +2573,19 @@ const StorefrontSettings = () => {
             <div
               key={tile.id || idx}
               className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
-                tile.isActive ? 'bg-[#FAF7F2]/50 border-[#D4AF37]/40 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
+                tile.isActive ? 'bg-[#F8F8F7]/50 border-[#D4AF37]/40 shadow-xs' : 'bg-gray-50 border-gray-200 opacity-60'
               }`}
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs text-[#58111A]">Tile #{idx + 1}</span>
+                  <span className="font-bold text-xs text-[#006039]">Tile #{idx + 1}</span>
                   <div className="flex items-center gap-2">
                     <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
                       <input
                         type="checkbox"
                         checked={tile.isActive}
                         onChange={() => handleToggleCategoryTileActive(idx)}
-                        className="w-3.5 h-3.5 text-[#58111A] rounded"
+                        className="w-3.5 h-3.5 text-[#006039] rounded"
                       />
                       <span className={tile.isActive ? 'text-emerald-700' : 'text-gray-400'}>
                         {tile.isActive ? 'Active' : 'Hidden'}
@@ -2609,7 +2609,7 @@ const StorefrontSettings = () => {
                     {tile.badgeEn}
                   </span>
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2 text-center backdrop-blur-xs">
-                    <label className="cursor-pointer bg-[#FAF7F2] hover:bg-white text-[#58111A] px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm transition-all active:scale-95">
+                    <label className="cursor-pointer bg-[#F8F8F7] hover:bg-white text-[#006039] px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm transition-all active:scale-95">
                       <span className="material-symbols-outlined text-sm">upload</span>
                       <span>{categoryTileUploadingIdx === idx ? 'Uploading...' : 'Upload PC Photo'}</span>
                       <input
@@ -2675,7 +2675,7 @@ const StorefrontSettings = () => {
                         const fullUrl = tile.link.startsWith('http') ? tile.link : `${window.location.origin}${tile.link}`;
                         window.open(fullUrl, '_blank');
                       }}
-                      className="text-[9px] font-bold text-[#58111A] hover:underline flex items-center gap-0.5 cursor-pointer"
+                      className="text-[9px] font-bold text-[#006039] hover:underline flex items-center gap-0.5 cursor-pointer"
                       title="Test destination link in a new browser tab"
                     >
                       <span className="material-symbols-outlined text-xs">open_in_new</span>
@@ -2699,7 +2699,7 @@ const StorefrontSettings = () => {
                           toast.success('Destination link updated!');
                         }
                       }}
-                      className="w-full px-2 py-1 text-[11px] font-medium border border-[#D4AF37]/40 rounded bg-white text-[#58111A]"
+                      className="w-full px-2 py-1 text-[11px] font-medium border border-[#D4AF37]/40 rounded bg-white text-[#006039]"
                     >
                       <option value="">⚡ Select Store Destination...</option>
                       
@@ -2755,7 +2755,7 @@ const StorefrontSettings = () => {
                         }}
                         className={`px-1.5 py-0.5 rounded text-[9px] font-semibold border transition-all cursor-pointer ${
                           tile.link === chip.link
-                            ? 'bg-[#58111A] text-white border-[#58111A]'
+                            ? 'bg-[#006039] text-white border-[#006039]'
                             : 'bg-white text-gray-700 border-gray-200 hover:border-[#D4AF37]'
                         }`}
                       >
@@ -2797,7 +2797,7 @@ const StorefrontSettings = () => {
                 <div>
                   <div className="flex items-center justify-between mb-0.5">
                     <label className="text-[10px] font-bold text-gray-600 uppercase">Image URL or PC Upload</label>
-                    <label className="cursor-pointer text-[10px] font-bold text-[#58111A] hover:underline flex items-center gap-0.5">
+                    <label className="cursor-pointer text-[10px] font-bold text-[#006039] hover:underline flex items-center gap-0.5">
                       <span className="material-symbols-outlined text-xs">file_upload</span>
                       <span>{categoryTileUploadingIdx === idx ? 'Uploading...' : 'Browse PC'}</span>
                       <input
@@ -2839,13 +2839,13 @@ const StorefrontSettings = () => {
       <div className="bg-white p-6 rounded-xl border border-[#e8e2d8] shadow-xs space-y-6 scroll-mt-36" id="sec-coupons">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4EFEB] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#58111A] text-[#E5C158] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#006039] text-[#E5C158] flex items-center justify-center shadow-xs">
               <span className="material-symbols-outlined text-2xl">loyalty</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-serif text-xl font-bold text-[#58111A]">Promotional Coupons &amp; Privileges</h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#C5A059] border border-[#D4AF37]/30">
+                <h2 className="font-serif text-xl font-bold text-[#006039]">Promotional Coupons &amp; Privileges</h2>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F8F8F7] text-[#C5A059] border border-[#D4AF37]/30">
                   {coupons.length} Active Vouchers
                 </span>
               </div>
@@ -2857,7 +2857,7 @@ const StorefrontSettings = () => {
           <button
             type="button"
             onClick={handleOpenAddCoupon}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#FAF7F2] hover:bg-[#F4EFEB] text-[#58111A] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 self-start sm:self-auto"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#F8F8F7] hover:bg-[#F4EFEB] text-[#006039] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 self-start sm:self-auto"
           >
             <span className="material-symbols-outlined text-base">add</span>
             <span>+ Create Promo Coupon</span>
@@ -2871,13 +2871,13 @@ const StorefrontSettings = () => {
               key={coupon.id}
               className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 relative ${
                 coupon.isActive
-                  ? 'bg-[#FAF7F2]/60 border-[#D4AF37]/40 shadow-xs'
+                  ? 'bg-[#F8F8F7]/60 border-[#D4AF37]/40 shadow-xs'
                   : 'bg-gray-50 border-gray-200 opacity-60'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="px-2.5 py-1 rounded bg-[#58111A] text-[#E5C158] font-mono text-xs font-bold tracking-wider">
+                  <span className="px-2.5 py-1 rounded bg-[#006039] text-[#E5C158] font-mono text-xs font-bold tracking-wider">
                     {coupon.code}
                   </span>
                   <div className="flex items-center gap-1">
@@ -2924,7 +2924,7 @@ const StorefrontSettings = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenEditCoupon(coupon)}
-                  className="px-2.5 py-1 text-xs font-semibold text-[#58111A] hover:bg-[#FAF7F2] border border-[#D4AF37]/30 rounded-lg flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-semibold text-[#006039] hover:bg-[#F8F8F7] border border-[#D4AF37]/30 rounded-lg flex items-center gap-1 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[14px]">edit</span>
                   <span>Edit</span>
@@ -2951,7 +2951,7 @@ const StorefrontSettings = () => {
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[#D4AF37] text-2xl">contact_support</span>
             <div>
-              <span className="font-bold text-sm uppercase tracking-wider text-[#58111A]">Brand Directory &amp; Global Contact Channels</span>
+              <span className="font-bold text-sm uppercase tracking-wider text-[#006039]">Brand Directory &amp; Global Contact Channels</span>
               <p className="text-xs text-gray-500">Universal contact numbers, emails, addresses, and social links displayed across the Header, Footer, and Concierge vitrine.</p>
             </div>
           </div>
@@ -2968,7 +2968,7 @@ const StorefrontSettings = () => {
               value={formData.vipHotline || ''}
               onChange={handleChange}
               placeholder="+971 4 800 SULTAN"
-              className="w-full px-3 py-2 text-xs font-mono font-bold border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+              className="w-full px-3 py-2 text-xs font-mono font-bold border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
             />
           </div>
 
@@ -2982,7 +2982,7 @@ const StorefrontSettings = () => {
               value={formData.conciergeEmail || ''}
               onChange={handleChange}
               placeholder="concierge@alsultan.ae"
-              className="w-full px-3 py-2 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+              className="w-full px-3 py-2 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
             />
           </div>
 
@@ -2996,7 +2996,7 @@ const StorefrontSettings = () => {
               value={formData.whatsappNumber || ''}
               onChange={handleChange}
               placeholder="+971 50 123 4567"
-              className="w-full px-3 py-2 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+              className="w-full px-3 py-2 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
             />
           </div>
         </div>
@@ -3010,7 +3010,7 @@ const StorefrontSettings = () => {
               value={formData.flagshipAddress || ''}
               onChange={handleChange}
               placeholder="Boulevard Plaza Tower 1, Downtown Dubai"
-              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
             />
           </div>
           <div className="space-y-1">
@@ -3021,7 +3021,7 @@ const StorefrontSettings = () => {
               value={formData.flagshipAddressArabic || ''}
               onChange={handleChange}
               placeholder="برج بوليفارد بلازا 1، وسط مدينة دبي"
-              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#58111A] bg-white text-right"
+              className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:border-[#006039] bg-white text-right"
               dir="rtl"
             />
           </div>
@@ -3038,7 +3038,7 @@ const StorefrontSettings = () => {
                 value={formData.instagramUrl || ''}
                 onChange={handleChange}
                 placeholder="https://instagram.com/alsultan_luxury"
-                className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
               />
             </div>
             <div className="space-y-1">
@@ -3049,7 +3049,7 @@ const StorefrontSettings = () => {
                 value={formData.facebookUrl || ''}
                 onChange={handleChange}
                 placeholder="https://facebook.com/alsultan.webstore"
-                className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
               />
             </div>
             <div className="space-y-1">
@@ -3060,7 +3060,7 @@ const StorefrontSettings = () => {
                 value={formData.twitterUrl || ''}
                 onChange={handleChange}
                 placeholder="https://x.com/alsultan_ae"
-                className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                className="w-full px-3 py-1.5 text-xs font-mono border rounded-lg focus:outline-none focus:border-[#006039] bg-white"
               />
             </div>
           </div>
@@ -3071,13 +3071,13 @@ const StorefrontSettings = () => {
       <div className="bg-white p-6 rounded-xl border border-[#e8e2d8] shadow-xs space-y-6 scroll-mt-36" id="sec-salons">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4EFEB] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#58111A] text-[#E5C158] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#006039] text-[#E5C158] flex items-center justify-center shadow-xs">
               <span className="material-symbols-outlined text-2xl">storefront</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-serif text-xl font-bold text-[#58111A]">Boutique Salons &amp; Flagships</h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#C5A059] border border-[#D4AF37]/30">
+                <h2 className="font-serif text-xl font-bold text-[#006039]">Boutique Salons &amp; Flagships</h2>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F8F8F7] text-[#C5A059] border border-[#D4AF37]/30">
                   الفروع الملكية ({(formData.boutiqueSalons || []).length})
                 </span>
               </div>
@@ -3089,7 +3089,7 @@ const StorefrontSettings = () => {
           <button
             type="button"
             onClick={handleAddSalon}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#FAF7F2] hover:bg-[#F4EFEB] text-[#58111A] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 self-start sm:self-auto"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#F8F8F7] hover:bg-[#F4EFEB] text-[#006039] border border-[#D4AF37]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 self-start sm:self-auto"
           >
             <span className="material-symbols-outlined text-base">add_location_alt</span>
             <span>Add New Salon</span>
@@ -3099,7 +3099,7 @@ const StorefrontSettings = () => {
         {/* Salons List */}
         <div className="space-y-4">
           {(!formData.boutiqueSalons || formData.boutiqueSalons.length === 0) ? (
-            <div className="p-8 text-center bg-[#FAF7F2] rounded-xl border border-dashed border-[#D4AF37]/40">
+            <div className="p-8 text-center bg-[#F8F8F7] rounded-xl border border-dashed border-[#D4AF37]/40">
               <span className="material-symbols-outlined text-4xl text-[#C5A059] mb-2">storefront</span>
               <p className="text-xs text-[#6B5E5E] font-medium">No boutique salons configured yet.</p>
             </div>
@@ -3109,16 +3109,16 @@ const StorefrontSettings = () => {
                 key={salon.id || index}
                 className={`p-4 md:p-5 rounded-xl border transition-all ${
                   salon.isActive
-                    ? 'bg-[#FAF7F2]/60 border-[#D4AF37]/40 shadow-xs'
+                    ? 'bg-[#F8F8F7]/60 border-[#D4AF37]/40 shadow-xs'
                     : 'bg-gray-50 border-gray-200 opacity-75'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 border-b border-[#D4AF37]/20 pb-3 mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-[#58111A] text-white text-xs font-bold flex items-center justify-center">
+                    <span className="w-6 h-6 rounded-full bg-[#006039] text-white text-xs font-bold flex items-center justify-center">
                       {index + 1}
                     </span>
-                    <span className="font-bold text-sm text-[#58111A]">
+                    <span className="font-bold text-sm text-[#006039]">
                       {salon.nameEn || `Boutique Salon #${index + 1}`}
                     </span>
                     {salon.nameAr && (
@@ -3132,7 +3132,7 @@ const StorefrontSettings = () => {
                         type="checkbox"
                         checked={salon.isActive}
                         onChange={() => handleToggleSalonActive(index)}
-                        className="w-4 h-4 text-[#58111A] rounded focus:ring-[#58111A]"
+                        className="w-4 h-4 text-[#006039] rounded focus:ring-[#006039]"
                       />
                       <span className={salon.isActive ? 'text-emerald-700' : 'text-gray-500'}>
                         {salon.isActive ? 'Active on Storefront' : 'Hidden'}
@@ -3161,7 +3161,7 @@ const StorefrontSettings = () => {
                       value={salon.nameEn || ''}
                       onChange={(e) => handleSalonChange(index, 'nameEn', e.target.value)}
                       placeholder="e.g. The Dubai Mall Flagship"
-                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A] bg-white font-semibold"
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039] bg-white font-semibold"
                     />
                   </div>
 
@@ -3175,7 +3175,7 @@ const StorefrontSettings = () => {
                       value={salon.nameAr || ''}
                       onChange={(e) => handleSalonChange(index, 'nameAr', e.target.value)}
                       placeholder="متجر دبي مول الرئيسي"
-                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A] bg-white font-semibold"
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039] bg-white font-semibold"
                     />
                   </div>
 
@@ -3188,7 +3188,7 @@ const StorefrontSettings = () => {
                       value={salon.locationEn || ''}
                       onChange={(e) => handleSalonChange(index, 'locationEn', e.target.value)}
                       placeholder="Fashion Avenue, Ground Level"
-                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039] bg-white"
                     />
                   </div>
 
@@ -3202,7 +3202,7 @@ const StorefrontSettings = () => {
                       value={salon.locationAr || ''}
                       onChange={(e) => handleSalonChange(index, 'locationAr', e.target.value)}
                       placeholder="جناح الأزياء (فاشن أفينيو)، الطابق الأرضي"
-                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A] bg-white"
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039] bg-white"
                     />
                   </div>
 
@@ -3215,7 +3215,7 @@ const StorefrontSettings = () => {
                       value={salon.phone || ''}
                       onChange={(e) => handleSalonChange(index, 'phone', e.target.value)}
                       placeholder="+971 4 362 7500"
-                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#58111A] bg-white font-mono"
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#006039] bg-white font-mono"
                     />
                   </div>
                 </div>
@@ -3229,10 +3229,10 @@ const StorefrontSettings = () => {
       {couponModalMode && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white border border-[#D4AF37]/40 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl flex flex-col max-h-[85dvh] sm:max-h-[90dvh] my-auto overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#FAF7F2] pb-3 shrink-0">
+            <div className="flex items-center justify-between border-b border-[#F8F8F7] pb-3 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#C5A059] text-[22px]">loyalty</span>
-                <h3 className="font-serif text-lg font-bold text-[#58111A]">
+                <h3 className="font-serif text-lg font-bold text-[#006039]">
                   {couponModalMode === 'add' ? 'Create Promotional Voucher' : 'Edit Promo Voucher'}
                 </h3>
               </div>
@@ -3245,7 +3245,7 @@ const StorefrontSettings = () => {
               <div className="flex-1 overflow-y-auto py-3 space-y-3.5 pr-1">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-sans font-semibold text-[#006039] uppercase tracking-wider block mb-1">
                       Coupon Code *
                     </label>
                     <input
@@ -3253,18 +3253,18 @@ const StorefrontSettings = () => {
                       value={couponForm.code}
                       onChange={(e) => setCouponForm(prev => ({ ...prev, code: e.target.value.toUpperCase().replace(/\s/g, '') }))}
                       placeholder="e.g. SULTAN25"
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs font-mono font-bold text-[#58111A] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs font-mono font-bold text-[#006039] focus:outline-none focus:border-[#D4AF37]"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-sans font-semibold text-[#006039] uppercase tracking-wider block mb-1">
                       Discount Type
                     </label>
                     <select
                       value={couponForm.discountType}
                       onChange={(e) => setCouponForm(prev => ({ ...prev, discountType: e.target.value }))}
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
                     >
                       <option value="percentage">Percentage (%) OFF</option>
                       <option value="fixed">Fixed Amount (AED) OFF</option>
@@ -3274,7 +3274,7 @@ const StorefrontSettings = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-sans font-semibold text-[#006039] uppercase tracking-wider block mb-1">
                       {couponForm.discountType === 'percentage' ? 'Percentage (e.g. 20)' : 'Amount in AED (e.g. 50)'} *
                     </label>
                     <input
@@ -3282,12 +3282,12 @@ const StorefrontSettings = () => {
                       value={couponForm.discountValue}
                       onChange={(e) => setCouponForm(prev => ({ ...prev, discountValue: Number(e.target.value) }))}
                       placeholder={couponForm.discountType === 'percentage' ? '20' : '50'}
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs font-mono font-bold text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs font-mono font-bold text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-sans font-semibold text-[#006039] uppercase tracking-wider block mb-1">
                       Min Spend (AED)
                     </label>
                     <input
@@ -3295,13 +3295,13 @@ const StorefrontSettings = () => {
                       value={couponForm.minSpend}
                       onChange={(e) => setCouponForm(prev => ({ ...prev, minSpend: Number(e.target.value) }))}
                       placeholder="0 (None)"
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs font-mono text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs font-mono text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-sans font-semibold text-[#006039] uppercase tracking-wider block mb-1">
                     Internal / Patron Description
                   </label>
                   <input
@@ -3309,20 +3309,20 @@ const StorefrontSettings = () => {
                     value={couponForm.description}
                     onChange={(e) => setCouponForm(prev => ({ ...prev, description: e.target.value }))}
                     placeholder="e.g. Ramadan Royal Welcome Perk"
-                    className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                    className="w-full bg-[#F8F8F7] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-sans font-semibold text-[#006039] uppercase tracking-wider block mb-1">
                       Expiry Date
                     </label>
                     <input
                       type="date"
                       value={couponForm.expiryDate}
                       onChange={(e) => setCouponForm(prev => ({ ...prev, expiryDate: e.target.value }))}
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
                     />
                   </div>
 
@@ -3332,7 +3332,7 @@ const StorefrontSettings = () => {
                         type="checkbox"
                         checked={couponForm.isActive}
                         onChange={(e) => setCouponForm(prev => ({ ...prev, isActive: e.target.checked }))}
-                        className="w-4 h-4 text-[#58111A] rounded focus:ring-[#58111A]"
+                        className="w-4 h-4 text-[#006039] rounded focus:ring-[#006039]"
                       />
                       <span>Active for Checkout</span>
                     </label>
@@ -3340,11 +3340,11 @@ const StorefrontSettings = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#FAF7F2] bg-white shrink-0 mt-auto">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#F8F8F7] bg-white shrink-0 mt-auto">
                 <button
                   type="button"
                   onClick={handleCloseCouponModal}
-                  className="px-4 py-2 border border-[#e8e2d8] text-[#6B5E5E] hover:bg-[#FAF7F2] rounded-lg text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                  className="px-4 py-2 border border-[#e8e2d8] text-[#6B5E5E] hover:bg-[#F8F8F7] rounded-lg text-xs font-semibold uppercase tracking-wider cursor-pointer"
                 >
                   Cancel
                 </button>

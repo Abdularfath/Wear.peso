@@ -216,7 +216,7 @@ const StoreSettings = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-2xl text-[#58111A]">palette</span>
+            <span className="material-symbols-outlined text-2xl text-[#006039]">palette</span>
             <h1 className="font-headline text-2xl sm:text-3xl font-bold text-[#1A1414]">
               Master Store Studio & Universal Designer
             </h1>
@@ -274,7 +274,7 @@ const StoreSettings = () => {
             data-testid="publish-changes-btn"
             onClick={handleSaveAll}
             disabled={isPublishing}
-            className="px-5 py-2.5 bg-[#58111A] hover:bg-[#420A11] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
+            className="px-5 py-2.5 bg-[#006039] hover:bg-[#00482B] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[16px]">
               {isPublishing ? 'sync' : 'check_circle'}
@@ -298,7 +298,7 @@ const StoreSettings = () => {
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === tab.id
-                ? 'border-[#58111A] text-[#58111A]'
+                ? 'border-[#006039] text-[#006039]'
                 : 'border-transparent text-gray-500 hover:text-gray-900'
             }`}
           >
@@ -355,7 +355,7 @@ const StoreSettings = () => {
                     }}
                     className={`p-3.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer relative overflow-hidden group ${
                       isActive
-                        ? 'border-[#58111A] ring-2 ring-[#58111A] shadow-md bg-[#FAF7F2]'
+                        ? 'border-[#006039] ring-2 ring-[#006039] shadow-md bg-[#F8F8F7]'
                         : 'border-gray-200 hover:border-gray-400 bg-white hover:shadow-xs'
                     }`}
                   >
@@ -373,7 +373,7 @@ const StoreSettings = () => {
 
                     <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[9px] font-bold">
                       <span className="text-gray-400 font-mono">{preset.universalArchetype?.heroStyle?.replace('_', ' ')}</span>
-                      {isActive && <span className="text-[#58111A] uppercase tracking-wider font-extrabold">Active</span>}
+                      {isActive && <span className="text-[#006039] uppercase tracking-wider font-extrabold">Active</span>}
                     </div>
                   </button>
                 );
@@ -400,7 +400,7 @@ const StoreSettings = () => {
                   onClick={() => setThemeSubTab(sub.id)}
                   className={`px-3.5 py-2 rounded-t-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     themeSubTab === sub.id
-                      ? 'bg-white text-[#58111A] border-t-2 border-t-[#58111A] border-x border-gray-200 shadow-2xs'
+                      ? 'bg-white text-[#006039] border-t-2 border-t-[#006039] border-x border-gray-200 shadow-2xs'
                       : 'text-gray-500 hover:text-gray-800'
                   }`}
                 >
@@ -500,7 +500,7 @@ const StoreSettings = () => {
                           onClick={() => handleArchetypeChange('heroStyle', hero.id)}
                           className={`p-4 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${
                             isSelected
-                              ? 'border-[#58111A] ring-2 ring-[#58111A] bg-[#FAF7F2] shadow-sm'
+                              ? 'border-[#006039] ring-2 ring-[#006039] bg-[#F8F8F7] shadow-sm'
                               : 'border-gray-200 hover:border-gray-400 bg-white'
                           }`}
                         >
@@ -513,7 +513,7 @@ const StoreSettings = () => {
                           </div>
                           <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
                             <span className="text-[10px] font-bold text-gray-400 font-mono">ID: {hero.id}</span>
-                            {isSelected && <span className="text-[#58111A] font-bold text-[11px] uppercase">Selected</span>}
+                            {isSelected && <span className="text-[#006039] font-bold text-[11px] uppercase">Selected</span>}
                           </div>
                         </div>
                       );
@@ -539,7 +539,7 @@ const StoreSettings = () => {
                           onClick={() => handleArchetypeChange('navbarStyle', nav.id)}
                           className={`p-4 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${
                             isSelected
-                              ? 'border-[#58111A] ring-2 ring-[#58111A] bg-[#FAF7F2] shadow-sm'
+                              ? 'border-[#006039] ring-2 ring-[#006039] bg-[#F8F8F7] shadow-sm'
                               : 'border-gray-200 hover:border-gray-400 bg-white'
                           }`}
                         >
@@ -549,7 +549,7 @@ const StoreSettings = () => {
                           </div>
                           <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
                             <span className="text-[10px] font-bold text-gray-400 font-mono">ID: {nav.id}</span>
-                            {isSelected && <span className="text-[#58111A] font-bold text-[11px] uppercase">Selected</span>}
+                            {isSelected && <span className="text-[#006039] font-bold text-[11px] uppercase">Selected</span>}
                           </div>
                         </div>
                       );
@@ -716,7 +716,7 @@ const StoreSettings = () => {
                             onClick={() => handleArchetypeChange('cardStyle', cardStyleOpt.id)}
                             className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                               isSelected
-                                ? 'border-[#58111A] ring-2 ring-[#58111A] bg-[#FAF7F2] shadow-xs'
+                                ? 'border-[#006039] ring-2 ring-[#006039] bg-[#F8F8F7] shadow-xs'
                                 : 'border-gray-200 hover:border-gray-400 bg-white'
                             }`}
                           >
@@ -726,7 +726,7 @@ const StoreSettings = () => {
                             </div>
                             <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[9px] font-bold">
                               <span className="font-mono text-gray-400">{cardStyleOpt.id}</span>
-                              <span className={isSelected ? 'text-[#58111A] uppercase tracking-wider font-extrabold' : 'text-gray-500'}>
+                              <span className={isSelected ? 'text-[#006039] uppercase tracking-wider font-extrabold' : 'text-gray-500'}>
                                 {isSelected ? '● Active' : 'Apply'}
                               </span>
                             </div>
@@ -881,7 +881,7 @@ const StoreSettings = () => {
                         <div className="flex items-center gap-2">
                           <input
                             type="color"
-                            value={colors[col.key]?.startsWith('#') ? colors[col.key] : '#58111A'}
+                            value={colors[col.key]?.startsWith('#') ? colors[col.key] : '#006039'}
                             onChange={(e) => handleColorChange(col.key, e.target.value)}
                             className="w-10 h-10 rounded-lg cursor-pointer border p-0.5"
                           />
@@ -983,7 +983,7 @@ const StoreSettings = () => {
                   value={formData.identity?.name || ''}
                   onChange={(e) => handleInputChange('identity', 'name', e.target.value)}
                   placeholder="e.g. Al Sultan"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -996,7 +996,7 @@ const StoreSettings = () => {
                   value={formData.identity?.legalName || ''}
                   onChange={(e) => handleInputChange('identity', 'legalName', e.target.value)}
                   placeholder="e.g. Al Sultan Confectionery LLC"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -1009,7 +1009,7 @@ const StoreSettings = () => {
                   value={formData.identity?.tagline || ''}
                   onChange={(e) => handleInputChange('identity', 'tagline', e.target.value)}
                   placeholder="Haute Confectionery & Honey • Dubai"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -1020,7 +1020,7 @@ const StoreSettings = () => {
                 <select
                   value={formData.identity?.defaultCurrency || 'AED'}
                   onChange={(e) => handleInputChange('identity', 'defaultCurrency', e.target.value)}
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none bg-white"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none bg-white"
                 >
                   <option value="AED">AED — United Arab Emirates Dirham</option>
                   <option value="USD">USD — US Dollar ($)</option>
@@ -1040,7 +1040,7 @@ const StoreSettings = () => {
                   value={formData.identity?.contactPhone || ''}
                   onChange={(e) => handleInputChange('identity', 'contactPhone', e.target.value)}
                   placeholder="+971 4 800 SULTAN"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -1053,7 +1053,7 @@ const StoreSettings = () => {
                   value={formData.identity?.whatsappNumber || ''}
                   onChange={(e) => handleInputChange('identity', 'whatsappNumber', e.target.value)}
                   placeholder="+971 50 123 4567"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -1066,7 +1066,7 @@ const StoreSettings = () => {
                   value={formData.identity?.contactEmail || ''}
                   onChange={(e) => handleInputChange('identity', 'contactEmail', e.target.value)}
                   placeholder="concierge@alsultan.ae"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -1079,7 +1079,7 @@ const StoreSettings = () => {
                   value={formData.identity?.physicalAddress || ''}
                   onChange={(e) => handleInputChange('identity', 'physicalAddress', e.target.value)}
                   placeholder="Boulevard Plaza Tower 1, Downtown Dubai, UAE"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
             </div>
@@ -1093,7 +1093,7 @@ const StoreSettings = () => {
               {/* Logo Preview & Upload */}
               <div className="flex flex-col gap-2">
                 <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Store Logo</span>
-                <div className="w-full h-28 bg-[#FAF7F2] rounded-xl border border-dashed border-gray-300 flex items-center justify-center p-3 relative overflow-hidden group">
+                <div className="w-full h-28 bg-[#F8F8F7] rounded-xl border border-dashed border-gray-300 flex items-center justify-center p-3 relative overflow-hidden group">
                   {formData.identity?.logoUrl ? (
                     <img src={formData.identity.logoUrl} alt="Store Logo" className="max-h-full max-w-full object-contain" />
                   ) : (
@@ -1108,7 +1108,7 @@ const StoreSettings = () => {
                     placeholder="Image URL or upload"
                     className="flex-1 px-3 py-1.5 border rounded-lg text-xs"
                   />
-                  <label className="px-3 py-1.5 bg-[#58111A] text-white rounded-lg text-xs font-bold cursor-pointer hover:bg-[#420A11] transition-all">
+                  <label className="px-3 py-1.5 bg-[#006039] text-white rounded-lg text-xs font-bold cursor-pointer hover:bg-[#00482B] transition-all">
                     {uploadingLogo ? '...' : 'Upload'}
                     <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" disabled={uploadingLogo} />
                   </label>
@@ -1118,7 +1118,7 @@ const StoreSettings = () => {
               {/* Favicon Preview & Upload */}
               <div className="flex flex-col gap-2 mt-2">
                 <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Browser Favicon</span>
-                <div className="w-16 h-16 bg-[#FAF7F2] rounded-xl border border-dashed border-gray-300 flex items-center justify-center p-2">
+                <div className="w-16 h-16 bg-[#F8F8F7] rounded-xl border border-dashed border-gray-300 flex items-center justify-center p-2">
                   {formData.identity?.faviconUrl ? (
                     <img src={formData.identity.faviconUrl} alt="Favicon" className="w-8 h-8 object-contain" />
                   ) : (
@@ -1152,7 +1152,7 @@ const StoreSettings = () => {
           {/* Cloudinary Configuration */}
           <div className="lg:col-span-6 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col gap-4">
             <div className="flex items-center gap-2.5 border-b pb-2">
-              <span className="material-symbols-outlined text-[#58111A]">cloud_upload</span>
+              <span className="material-symbols-outlined text-[#006039]">cloud_upload</span>
               <div>
                 <h3 className="font-headline text-base font-bold text-[#1A1414]">Cloudinary Media Storage</h3>
                 <p className="text-xs text-gray-500">Powers product images, gallery angles, and logo uploads.</p>
@@ -1169,7 +1169,7 @@ const StoreSettings = () => {
                   value={formData.cloudinary?.cloudName || ''}
                   onChange={(e) => handleInputChange('cloudinary', 'cloudName', e.target.value)}
                   placeholder="e.g. your_cloud_name"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -1182,7 +1182,7 @@ const StoreSettings = () => {
                   value={formData.cloudinary?.uploadPreset || ''}
                   onChange={(e) => handleInputChange('cloudinary', 'uploadPreset', e.target.value)}
                   placeholder="e.g. client_preset"
-                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#58111A] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#006039] focus:outline-none"
                 />
               </div>
 
@@ -1203,7 +1203,7 @@ const StoreSettings = () => {
           {/* Firebase Backend Overview */}
           <div className="lg:col-span-6 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col gap-4">
             <div className="flex items-center gap-2.5 border-b pb-2">
-              <span className="material-symbols-outlined text-[#58111A]">database</span>
+              <span className="material-symbols-outlined text-[#006039]">database</span>
               <div>
                 <h3 className="font-headline text-base font-bold text-[#1A1414]">Firebase Database & Authentication</h3>
                 <p className="text-xs text-gray-500">Current live backend connection status.</p>
@@ -1257,7 +1257,7 @@ const StoreSettings = () => {
                   onClick={() => handleFeatureToggle(f.id)}
                   className={`p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                     isEnabled
-                      ? 'border-[#58111A]/40 bg-[#FAF7F2] shadow-xs'
+                      ? 'border-[#006039]/40 bg-[#F8F8F7] shadow-xs'
                       : 'border-gray-200 bg-gray-50 opacity-70'
                   }`}
                 >
@@ -1265,7 +1265,7 @@ const StoreSettings = () => {
                     type="checkbox"
                     checked={isEnabled}
                     onChange={() => {}}
-                    className="mt-1 w-4 h-4 rounded text-[#58111A] focus:ring-[#58111A]"
+                    className="mt-1 w-4 h-4 rounded text-[#006039] focus:ring-[#006039]"
                   />
                   <div>
                     <span className="font-bold text-xs text-[#1A1414] block leading-tight">{f.title}</span>

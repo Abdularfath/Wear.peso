@@ -57,7 +57,7 @@ export const useCategories = () => {
             }
 
             // 1. Check default system categories
-            const defaultCats = ['Honey', 'Granola', 'Dates & Sweets', 'Gift Coffrets', 'Spices'];
+            const defaultCats = ['Rolex CPO', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
             const isDefaultDuplicate = defaultCats.some(cat => slugify(cat) === cleanSlug);
             if (isDefaultDuplicate) {
                 // If it was previously marked as deleted, un-delete it
@@ -206,7 +206,7 @@ export const useCategories = () => {
 
             // If this was a default system category (or to prevent revival from static array),
             // record a tombstone doc with isDeleted: true
-            const defaultCats = ['Honey', 'Granola', 'Dates & Sweets', 'Gift Coffrets', 'Spices'];
+            const defaultCats = ['Rolex CPO', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
             if (defaultCats.some(c => c.toLowerCase() === nameToMatch.toLowerCase())) {
                 const tombstoneRef = doc(db, 'categories', `deleted_${slugify(nameToMatch)}`);
                 await setDoc(tombstoneRef, {

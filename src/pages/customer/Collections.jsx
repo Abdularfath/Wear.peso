@@ -21,10 +21,11 @@ const WATCH_CATEGORIES = [
   'All',
   'Rolex CPO',
   'Grand Complications',
-  'Haute Horlogerie',
-  'Sports & Icons',
-  'Independent Watchmaking',
-  'Luxury Accessories'
+  'Tourbillons',
+  'Chronographs',
+  'Automatic',
+  'Limited Edition',
+  'Watch Accessories'
 ];
 
 const PRICE_TIERS = [
@@ -53,11 +54,21 @@ const Collections = () => {
   const [sortBy, setSortBy] = useState('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
+  // Synchronize URL query params & automatically reset conflicting filters on category view
   useEffect(() => {
     const b = searchParams.get('brand');
     const c = searchParams.get('category');
-    if (b) setSelectedBrand(b);
-    if (c) setSelectedCategory(c);
+    
+    setSelectedCategory(c || 'All');
+    setSelectedBrand(b || 'All');
+
+    // Automatically reset secondary filters whenever a category is viewed
+    if (c) {
+      setSelectedPriceTier(0);
+      setSelectedCondition('All');
+      setSortBy('featured');
+      if (!b) setSelectedBrand('All');
+    }
   }, [searchParams]);
 
   const handleBrandChange = (brand) => {
@@ -73,10 +84,14 @@ const Collections = () => {
 
   const handleCategoryChange = (cat) => {
     setSelectedCategory(cat);
-    const newParams = new URLSearchParams(searchParams);
-    if (cat === 'All') {
-      newParams.delete('category');
-    } else {
+    // Automatic filter reset on category selection
+    setSelectedBrand('All');
+    setSelectedCondition('All');
+    setSelectedPriceTier(0);
+    setSortBy('featured');
+
+    const newParams = new URLSearchParams();
+    if (cat !== 'All') {
       newParams.set('category', cat);
     }
     setSearchParams(newParams);

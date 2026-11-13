@@ -74,17 +74,20 @@ const Navbar = () => {
 
           {/* Center: Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-charcoal-noir">
-            <Link to="/collections?category=Honey" className="hover:text-burgundy-royal transition-colors">
-              {language === 'AR' ? 'عسل السدر الملكي' : 'Royal Honey'}
+            <Link to="/collections?category=Rolex%20CPO" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
+              Rolex CPO
             </Link>
-            <Link to={`/collections?category=${encodeURIComponent('Dates & Sweets')}`} className="hover:text-burgundy-royal transition-colors">
-              {language === 'AR' ? 'تمور وحلويات فاخرة' : 'Dates & Sweets'}
+            <Link to="/collections?category=Tourbillons" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
+              Tourbillons
             </Link>
-            <Link to="/gift-box" className="hover:text-burgundy-royal transition-colors">
-              {language === 'AR' ? 'صناديق الهدايا الملكية' : 'Bespoke Gifting'}
+            <Link to="/collections?category=Chronographs" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
+              Chronographs
             </Link>
-            <Link to="/concierge" className="hover:text-burgundy-royal transition-colors">
-              {language === 'AR' ? 'المساعد الخاص' : 'VIP Concierge'}
+            <Link to="/collections" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
+              All Collections
+            </Link>
+            <Link to="/concierge" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
+              VIP Concierge
             </Link>
           </nav>
           
@@ -206,20 +209,23 @@ const Navbar = () => {
             </div>
             
             <div className="flex flex-col gap-3 font-title-editorial text-base divide-y divide-gold-border/10">
-              <Link to="/" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-burgundy-royal transition-colors">
+              <Link to="/" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
                 {language === 'AR' ? 'الرئيسية' : 'Home'}
               </Link>
-              <Link to="/collections?category=Honey" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-burgundy-royal transition-colors">
-                {language === 'AR' ? 'عسل السدر الملكي' : 'Royal Honey & Sidr Do\'ani'}
+              <Link to="/collections?category=Rolex%20CPO" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
+                Rolex Certified Pre-Owned
               </Link>
-              <Link to={`/collections?category=${encodeURIComponent('Dates & Sweets')}`} onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-burgundy-royal transition-colors">
-                {language === 'AR' ? 'تمور وحلويات فاخرة' : 'Gourmet Dates & Artisanal Sweets'}
+              <Link to="/collections?category=Tourbillons" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
+                Tourbillons & Grand Complications
               </Link>
-              <Link to="/gift-box" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-burgundy-royal transition-colors">
-                {language === 'AR' ? 'صناديق الهدايا الفاخرة' : 'Bespoke Gift Box Atelier'}
+              <Link to="/collections?category=Chronographs" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
+                Chronographs & Sport Icons
               </Link>
-              <Link to="/concierge" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-burgundy-royal transition-colors">
-                {language === 'AR' ? 'المساعد الملكي الخاص' : 'VIP Concierge & Protocol Gifting'}
+              <Link to="/collections" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
+                All Collections
+              </Link>
+              <Link to="/concierge" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
+                VIP Concierge & Acquisitions
               </Link>
               <Link to="/cart" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-burgundy-royal transition-colors flex items-center justify-between">
                 <span>{language === 'AR' ? 'حقيبة المشتريات' : 'Shopping Bag'}</span>

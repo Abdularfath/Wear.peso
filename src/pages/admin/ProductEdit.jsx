@@ -678,10 +678,10 @@ const ProductEdit = () => {
                 type="button"
                 disabled={isFormDisabled}
                 onClick={handleGenerateDefaultVariants}
-                className="px-3 py-1.5 rounded-lg bg-[#58111A] text-white hover:bg-[#430d14] text-xs font-serif font-medium tracking-wide flex items-center gap-1.5 transition-all shadow-xs active:scale-95 disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg bg-[#006039] text-white hover:bg-[#00482B] text-xs font-blanka font-medium tracking-wide flex items-center gap-1.5 transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px] text-[#E5C158]">bolt</span>
-                <span>Generate 3 Default Tiers (250g / 500g / 1kg)</span>
+                <span className="material-symbols-outlined text-[16px] text-white">bolt</span>
+                <span>Generate Size Variants (36mm / 40mm / 42mm)</span>
               </button>
 
               <button
@@ -1234,7 +1234,7 @@ const ProductEdit = () => {
                   type="button"
                   disabled={isFormDisabled}
                   onClick={handleDuplicateProduct}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-[#58111A] bg-[#FAF7F2] hover:bg-[#F4EFEB] border border-[#D4AF37]/30 text-xs font-semibold uppercase tracking-wider transition-all disabled:opacity-50 w-full sm:w-auto active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-[#111111] bg-[#F8F8F7] hover:bg-[#EEEEEE] border border-[#E0E0E0] text-xs font-semibold uppercase tracking-wider transition-all disabled:opacity-50 w-full sm:w-auto active:scale-95 cursor-pointer font-blanka"
                 >
                   <span className="material-symbols-outlined text-[18px]">content_copy</span>
                   <span>Duplicate</span>

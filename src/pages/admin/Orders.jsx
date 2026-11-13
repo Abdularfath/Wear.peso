@@ -248,9 +248,9 @@ const Orders = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="bg-[#4a0e17] text-white px-3.5 py-1.5 rounded-lg shadow-sm hover:bg-[#3d0b13] flex items-center gap-1.5 font-serif tracking-wide text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer"
+                className="bg-[#006039] text-white px-3.5 py-1.5 rounded-lg shadow-sm hover:bg-[#00482B] flex items-center gap-1.5 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px] text-[#E5C158]">add</span>
+                <span className="material-symbols-outlined text-[16px] text-white">add</span>
                 <span>+ Create Order</span>
               </button>
               <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low shadow-sm">
@@ -387,17 +387,17 @@ const Orders = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white border border-[#D4AF37]/40 rounded-2xl max-w-2xl w-full min-w-0 p-4 sm:p-6 shadow-2xl flex flex-col max-h-[88dvh] sm:max-h-[90dvh] my-auto overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#FAF7F2] pb-3 shrink-0">
+            <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3 shrink-0">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#C5A059] text-[22px]">shopping_bag</span>
+                <span className="material-symbols-outlined text-[#006039] text-[22px]">shopping_bag</span>
                 <div>
-                  <h3 className="font-serif text-lg font-bold text-[#58111A]">Create VIP Consignment Order</h3>
-                  <p className="text-[11px] text-[#6B5E5E]">Record telephone, WhatsApp, or Boutique concierge order into live database.</p>
+                  <h3 className="font-caslon text-lg font-bold text-[#111111]">Create VIP Consignment Order</h3>
+                  <p className="text-[11px] text-[#666666] font-blanka">Record telephone, WhatsApp, or Boutique concierge order into live database.</p>
                 </div>
               </div>
               <button 
                 onClick={() => setIsCreateModalOpen(false)} 
-                className="text-[#6B5E5E] hover:text-[#1A1414] p-1 cursor-pointer"
+                className="text-[#666666] hover:text-[#111111] p-1 cursor-pointer"
                 disabled={isCreatingOrder}
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
@@ -408,16 +408,16 @@ const Orders = () => {
             <form onSubmit={handleCreateOrderSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
               <div className="flex-1 overflow-y-auto overflow-x-hidden py-3 space-y-4 pr-1">
                 {/* 1. Recipient Details */}
-                <div className="p-3 bg-[#FAF7F2] rounded-xl border border-[#e8e2d8] space-y-2.5">
+                <div className="p-3 bg-[#F8F8F7] rounded-xl border border-[#EAEAEA] space-y-2.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                    <span className="text-[11px] font-sans font-bold text-[#58111A] uppercase tracking-wider flex items-center gap-1 shrink-0">
-                      <span className="material-symbols-outlined text-sm text-[#C5A059]">person</span>
+                    <span className="text-[11px] font-blanka font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1 shrink-0">
+                      <span className="material-symbols-outlined text-sm text-[#006039]">person</span>
                       1. Recipient Dossier
                     </span>
                     {customers.length > 0 && (
                       <select
                         onChange={(e) => handleSelectCustomer(e.target.value)}
-                        className="text-[11px] bg-white border border-[#D4AF37]/30 rounded px-2 py-1 text-[#58111A] focus:outline-none w-full sm:w-auto max-w-full truncate"
+                        className="text-[11px] bg-white border border-[#E5E5E5] rounded px-2 py-1 text-[#111111] focus:outline-none w-full sm:w-auto max-w-full truncate font-blanka"
                       >
                         <option value="">-- Autofill from Registered Patron --</option>
                         {customers.map(c => (
@@ -493,9 +493,9 @@ const Orders = () => {
                 </div>
 
                 {/* 2. Select Items */}
-                <div className="p-3 bg-white rounded-xl border border-[#e8e2d8] space-y-2.5 shadow-xs">
-                  <span className="text-[11px] font-sans font-bold text-[#58111A] uppercase tracking-wider flex items-center gap-1">
-                    <span className="material-symbols-outlined text-sm text-[#C5A059]">inventory_2</span>
+                <div className="p-3 bg-white rounded-xl border border-[#EAEAEA] space-y-2.5 shadow-xs">
+                  <span className="text-[11px] font-blanka font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1">
+                    <span className="material-symbols-outlined text-sm text-[#006039]">watch</span>
                     2. Consignment Items ({selectedItems.length} added)
                   </span>
 
@@ -503,9 +503,9 @@ const Orders = () => {
                     <select
                       value={selectedProductId}
                       onChange={(e) => setSelectedProductId(e.target.value)}
-                      className="w-full sm:flex-1 min-w-0 bg-[#FAF7F2] border border-[#dfd7ca] rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37] truncate"
+                      className="w-full sm:flex-1 min-w-0 bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#006039] truncate font-blanka"
                     >
-                      <option value="">-- Choose Product from Catalog --</option>
+                      <option value="">-- Choose Timepiece from Vault --</option>
                       {products.map(p => (
                         <option key={p.id} value={p.id}>
                           {p.name} — AED {p.price} (Stock: {p.stock ?? 0})
@@ -514,14 +514,14 @@ const Orders = () => {
                     </select>
 
                     <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                      <div className="flex items-center gap-1.5 bg-[#FAF7F2] border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 shrink-0">
-                        <span className="text-[10px] text-[#6B5E5E] font-semibold uppercase">Qty</span>
+                      <div className="flex items-center gap-1.5 bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-2.5 py-1.5 shrink-0">
+                        <span className="text-[10px] text-[#666666] font-semibold uppercase font-blanka">Qty</span>
                         <input
                           type="number"
                           min="1"
                           value={selectedProductQty}
                           onChange={(e) => setSelectedProductQty(Math.max(1, parseInt(e.target.value) || 1))}
-                          className="w-12 bg-transparent text-xs text-center font-mono text-[#1A1414] focus:outline-none"
+                          className="w-12 bg-transparent text-xs text-center font-mono text-[#111111] focus:outline-none"
                           aria-label="Quantity"
                         />
                       </div>
@@ -530,7 +530,7 @@ const Orders = () => {
                         type="button"
                         onClick={handleAddItem}
                         disabled={!selectedProductId}
-                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-4 py-2 sm:py-1.5 bg-[#58111A] text-white hover:bg-[#4a0e16] rounded-lg text-xs font-semibold uppercase active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs min-h-[36px] sm:min-h-0"
+                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-4 py-2 sm:py-1.5 bg-[#006039] text-white hover:bg-[#00482B] rounded-lg text-xs font-semibold uppercase active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs min-h-[36px] sm:min-h-0 font-blanka"
                       >
                         <span className="material-symbols-outlined text-[15px]">add</span>
                         <span>Add Item</span>
@@ -539,20 +539,20 @@ const Orders = () => {
                   </div>
 
                   {selectedItems.length > 0 ? (
-                    <div className="divide-y divide-[#FAF7F2] border border-[#FAF7F2] rounded-lg overflow-hidden">
+                    <div className="divide-y divide-[#F0F0F0] border border-[#EEEEEE] rounded-lg overflow-hidden">
                       {selectedItems.map(item => (
-                        <div key={item.id} className="flex items-center justify-between p-2 bg-[#FAF7F2]/40 text-xs gap-2">
+                        <div key={item.id} className="flex items-center justify-between p-2 bg-[#FAFAFA] text-xs gap-2">
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             {item.imageUrl && (
-                              <img src={item.imageUrl} alt={item.name} className="w-8 h-8 rounded object-cover shrink-0 border border-[#e8e2d8]" />
+                              <img src={item.imageUrl} alt={item.name} className="w-8 h-8 rounded object-contain shrink-0 border border-[#E5E5E5] bg-white" />
                             )}
                             <div className="min-w-0 flex-1 truncate">
-                              <p className="font-semibold text-[#1A1414] truncate">{item.name}</p>
-                              <p className="text-[10px] text-[#6B5E5E]">AED {item.price} × {item.quantity}</p>
+                              <p className="font-semibold text-[#111111] truncate font-caslon">{item.name}</p>
+                              <p className="text-[10px] text-[#666666] font-blanka">AED {item.price} × {item.quantity}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                            <span className="font-mono font-bold text-[#58111A]">AED {(item.price * item.quantity).toFixed(2)}</span>
+                            <span className="font-mono font-bold text-[#111111]">AED {(item.price * item.quantity).toFixed(2)}</span>
                             <button
                               type="button"
                               onClick={() => handleRemoveItem(item.id)}
@@ -649,15 +649,15 @@ const Orders = () => {
                       <span className="font-mono">- AED {discountVal.toFixed(2)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-[#6B5E5E]">
-                    <span>Refrigerated Chilled Transit:</span>
-                    <span className="font-mono">{shippingVal === 0 ? 'FREE (Threshold Met)' : `AED ${shippingVal.toFixed(2)}`}</span>
+                  <div className="flex justify-between text-[#666666]">
+                    <span>Insured Armored Courier Delivery:</span>
+                    <span className="font-mono">{shippingVal === 0 ? 'COMPLIMENTARY' : `AED ${shippingVal.toFixed(2)}`}</span>
                   </div>
-                  <div className="flex justify-between text-[#6B5E5E]">
+                  <div className="flex justify-between text-[#666666]">
                     <span>UAE VAT (5%):</span>
                     <span className="font-mono">AED {vatVal.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-sm font-bold text-[#58111A] pt-1.5 border-t border-[#FAF7F2]">
+                  <div className="flex justify-between text-sm font-bold text-[#111111] pt-1.5 border-t border-[#EEEEEE]">
                     <span>Total Consignment Value:</span>
                     <span className="font-mono text-base">AED {grandTotal.toFixed(2)}</span>
                   </div>
@@ -665,12 +665,12 @@ const Orders = () => {
               </div>
 
               {/* Pinned Action Footer */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#FAF7F2] bg-white shrink-0 mt-auto">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EEEEEE] bg-white shrink-0 mt-auto">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
                   disabled={isCreatingOrder}
-                  className="px-4 py-2 border border-[#e8e2d8] text-[#6B5E5E] hover:bg-[#FAF7F2] rounded-lg text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                  className="px-4 py-2 border border-[#E5E5E5] text-[#666666] hover:bg-[#F5F5F5] rounded-lg text-xs font-semibold uppercase tracking-wider cursor-pointer font-blanka"
                 >
                   Cancel
                 </button>

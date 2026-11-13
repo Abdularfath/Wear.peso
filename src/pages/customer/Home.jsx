@@ -211,7 +211,7 @@ const Home = () => {
   const [activeTab, setActiveTab] = useState('ALL');
 
   // Cartier Carousel State
-  const [cartierIndex, setCartierIndex] = useState(4); // Center on Ballon Bleu matching reference showcase
+  const [cartierIndex, setCartierIndex] = useState(5); // Center on Ballon Bleu matching reference showcase (index 5)
 
   // Cookie Consent banner
   const [cookieConsentDismissed, setCookieConsentDismissed] = useState(() => {
@@ -521,38 +521,41 @@ const Home = () => {
       {/* ============================================================== */}
       {/* 6. NOW AVAILABLE ONLINE: CARTIER SPOTLIGHT & INTERACTIVE CAROUSEL */}
       {/* ============================================================== */}
-      <section className="w-full bg-white border-b border-[#EAEAEA] py-16 sm:py-20 px-4 sm:px-8">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <section className="w-full bg-white border-b border-[#EAEAEA] py-12 lg:py-16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           
-          {/* Left Column: Authentic Panther & Roadster Visual (Matches reference website: clean, no duplicate logo) */}
-          <div className="lg:col-span-5 flex justify-center items-center">
-            <div className="relative w-full max-w-[560px] overflow-hidden">
+          {/* Left Column: Authentic Panther & Roadster Visual (Matches reference website: clean, no border frame, no duplicate logo) */}
+          <div className="w-full flex items-center justify-center">
+            <div className="w-full max-w-[620px] overflow-hidden">
               <img
                 src="/1916_files/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
+                }}
                 alt="Cartier Panther & Roadster"
                 className="w-full h-auto object-cover"
               />
             </div>
           </div>
 
-          {/* Right Column: Centered Editorial Text + 10-Watch Scaled Carousel + Centered CTA */}
-          <div className="lg:col-span-7 flex flex-col justify-center">
+          {/* Right Column: Centered Editorial Text + 10-Watch Scaled Carousel + CTA */}
+          <div className="w-full flex flex-col justify-center">
             
             {/* Centered Editorial Heading & Subtitle */}
-            <div className="text-center mb-8 px-2">
-              <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[40px] font-normal text-[#111111] leading-tight">
+            <div className="text-center mb-6 sm:mb-8 px-2">
+              <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
                 Now Available Online
               </h2>
-              <p className="font-blanka text-xs sm:text-sm text-[#555555] max-w-[540px] mx-auto mt-3 leading-relaxed">
+              <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-3 leading-relaxed">
                 From the Roadster to the Santos, Cartier watches are now available for purchase through our website. Browse the collection and complete your purchase directly online.
               </p>
             </div>
 
             {/* Interactive Carousel Cards with Controls */}
-            <div className="relative px-2 sm:px-6">
+            <div className="relative px-2 sm:px-4">
               
-              {/* Carousel Track: Display 3 Visible Cards with Center Scaled and Elevated */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center pt-4 pb-6">
+              {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and Subtle Hover Lift */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
                 {[-1, 0, 1].map((offset) => {
                   const itemIndex = (cartierIndex + offset + CARTIER_WATCHES.length) % CARTIER_WATCHES.length;
                   const watch = CARTIER_WATCHES[itemIndex];
@@ -564,12 +567,12 @@ const Home = () => {
                       to={`/collections?search=${encodeURIComponent(watch.name)}`}
                       className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
                         isCenter
-                          ? 'scale-110 sm:scale-115 shadow-[0_12px_28px_-6px_rgba(0,0,0,0.14)] border border-[#E5E5E5] z-20 hover:scale-[1.18]'
-                          : 'border border-[#EEEEEE] shadow-[0_2px_8px_-1px_rgba(0,0,0,0.06)] opacity-90 hover:opacity-100 z-10'
+                          ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_18px_36px_rgba(0,0,0,0.18)] hover:-translate-y-1'
+                          : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-md z-10'
                       }`}
                     >
                       {/* Image Box on clean soft-gray background matching reference (#f4f4f4) */}
-                      <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 overflow-hidden">
+                      <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden">
                         <img
                           src={watch.image}
                           onError={(e) => {
@@ -581,19 +584,19 @@ const Home = () => {
                       </div>
 
                       {/* Watch Specs matching reference typographic hierarchy */}
-                      <div className="flex flex-col justify-between p-3 min-h-[5.5rem] bg-white">
+                      <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
                         <div className="flex flex-col gap-0.5">
-                          <span className="text-[10px] font-blanka uppercase tracking-[0.05em] text-[#000000] font-normal">
+                          <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
                             CARTIER
                           </span>
-                          <h4 className="font-blanka text-[13px] sm:text-[14px] font-normal text-[#000000] line-clamp-2 leading-snug group-hover:text-[#006039] transition-colors">
+                          <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#006039] transition-colors">
                             {watch.name}
                           </h4>
-                          <span className="text-[11px] font-blanka text-[#555555]">
+                          <span className="text-[11px] font-blanka text-[#777777]">
                             {watch.ref}
                           </span>
                         </div>
-                        <span className="text-sm sm:text-base font-blanka font-light text-[#000000] mt-3">
+                        <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
                           {formatPrice(watch.price)}
                         </span>
                       </div>
@@ -606,23 +609,23 @@ const Home = () => {
               <button
                 type="button"
                 onClick={handlePrevCartier}
-                className="absolute left-0 sm:-left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
                 aria-label="Previous Slide"
               >
-                <span className="material-symbols-outlined text-lg">chevron_left</span>
+                <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleNextCartier}
-                className="absolute right-0 sm:-right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
                 aria-label="Next Slide"
               >
-                <span className="material-symbols-outlined text-lg">chevron_right</span>
+                <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
               </button>
 
               {/* Pagination Dots (10 Bullets - Reference Styling) */}
-              <div className="flex items-center justify-center gap-2 mt-6">
+              <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
                 {CARTIER_WATCHES.map((_, idx) => (
                   <button
                     key={idx}
@@ -640,11 +643,11 @@ const Home = () => {
 
             </div>
 
-            {/* Centered Bottom CTA Button matching reference: SHOP THE CARTIER COLLECTION */}
-            <div className="mt-8 flex justify-center">
+            {/* Bottom CTA Button matching reference layout and alignment */}
+            <div className="mt-8 flex justify-center sm:justify-end pr-2 sm:pr-4">
               <Link
                 to="/collections?search=Cartier"
-                className="py-3 px-8 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[3px] shadow-sm hover:shadow-md cursor-pointer"
+                className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
               >
                 SHOP THE CARTIER COLLECTION
               </Link>

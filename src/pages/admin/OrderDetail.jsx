@@ -222,51 +222,52 @@ const OrderDetail = () => {
               <form onSubmit={handleSaveDispatchDetails} className="flex flex-col gap-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">Courier Partner</label>
+                    <label className="text-[11px] font-blanka font-semibold text-[#111111] uppercase tracking-wider block mb-1">Courier Partner</label>
                     <select
                       value={courierPartner}
                       onChange={(e) => setCourierPartner(e.target.value)}
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
                     >
-                      <option value="Mercedes Sprinter Chilled Fleet">Mercedes Sprinter Chilled Fleet (0-4°C)</option>
-                      <option value="DHL Express GCC">DHL Express GCC VIP</option>
-                      <option value="FedEx Priority Express">FedEx Priority Express</option>
-                      <option value="Aramex Cold Chain">Aramex Cold Chain</option>
-                      <option value="Bespoke Royal Chauffeur">Bespoke Royal Chauffeur</option>
+                      <option value="Armored Courier VIP Fleet">Armored Courier VIP Fleet</option>
+                      <option value="Ferrari Logistics Secure">Ferrari Logistics Secure Armored</option>
+                      <option value="Malca-Amit Luxury Transit">Malca-Amit Luxury Transit</option>
+                      <option value="FedEx Priority Express Insured">FedEx Priority Express Insured</option>
+                      <option value="DHL Express GCC VIP">DHL Express GCC VIP</option>
+                      <option value="Bespoke White-Glove Concierge">Bespoke White-Glove Concierge</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">Waybill / Tracking No.</label>
+                    <label className="text-[11px] font-blanka font-semibold text-[#111111] uppercase tracking-wider block mb-1">Waybill / Tracking No.</label>
                     <input
                       type="text"
-                      placeholder="e.g. DXB-ROYAL-98234"
+                      placeholder="e.g. DXB-1916-98234"
                       value={trackingNumber}
                       onChange={(e) => setTrackingNumber(e.target.value)}
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs font-mono text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#006039]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">Tracking URL (Optional)</label>
+                  <label className="text-[11px] font-blanka font-semibold text-[#111111] uppercase tracking-wider block mb-1">Tracking URL (Optional)</label>
                   <input
                     type="url"
                     placeholder="https://track.courier.com/..."
                     value={trackingUrl}
                     onChange={(e) => setTrackingUrl(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                    className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-sans font-semibold text-[#58111A] uppercase tracking-wider block mb-1">Internal Dispatch Notes</label>
+                  <label className="text-[11px] font-blanka font-semibold text-[#111111] uppercase tracking-wider block mb-1">Internal Dispatch Notes</label>
                   <textarea
                     rows={2}
-                    placeholder="Notes on vault pack, temperature seal, or recipient security instructions..."
+                    placeholder="Notes on vault pack, security seals, serial checks, or recipient instructions..."
                     value={dispatchNotes}
                     onChange={(e) => setDispatchNotes(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded-lg px-3 py-2 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                    className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
                   />
                 </div>
 
@@ -318,21 +319,21 @@ const OrderDetail = () => {
                 ))}
 
                 {order.complimentaryGift && (
-                  <div className="flex gap-space-md p-space-md bg-[#FAF7F2] border border-[#D4AF37]/40 rounded-xl">
-                    <div className="w-14 h-14 rounded-lg bg-[#58111A] text-[#E5C158] flex items-center justify-center shrink-0">
+                  <div className="flex gap-space-md p-space-md bg-[#F8F8F7] border border-[#E5E5E5] rounded-xl">
+                    <div className="w-14 h-14 rounded-lg bg-[#111111] text-white flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-2xl">card_giftcard</span>
                     </div>
                     <div className="flex-1 flex flex-col justify-between">
                       <div className="flex items-start justify-between">
                         <div>
-                          <span className="text-[10px] uppercase font-bold text-[#8c7355] tracking-wider block">Complimentary Gift Perk</span>
-                          <h4 className="font-title-md text-body-md font-semibold text-[#58111A]">{order.complimentaryGift.name}</h4>
+                          <span className="text-[10px] uppercase font-bold text-[#666666] tracking-wider block font-blanka">Complimentary Gift Perk</span>
+                          <h4 className="font-caslon text-body-md font-semibold text-[#111111]">{order.complimentaryGift.name}</h4>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider font-blanka">
                           FREE / QUALIFIED
                         </span>
                       </div>
-                      <span className="text-[11px] text-[#6B5E5E]">Pack with parcel (Order threshold AED {order.complimentaryGift.threshold || 500} met)</span>
+                      <span className="text-[11px] text-[#666666] font-blanka">Pack with timepiece (Order threshold AED {order.complimentaryGift.threshold || 500} met)</span>
                     </div>
                   </div>
                 )}
@@ -344,7 +345,7 @@ const OrderDetail = () => {
             <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md h-auto">
               <div className="flex items-center gap-space-xs pb-space-2xs">
                 <span className="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-                <h2 className="font-title-md text-title-md text-on-surface">Recipient Profile</h2>
+                <h2 className="font-caslon text-title-md text-[#111111]">Recipient Profile</h2>
               </div>
               <div className="flex flex-col gap-space-md bg-surface-container-low p-space-md rounded-xl">
                 <div className="flex items-start gap-space-sm">
@@ -352,8 +353,8 @@ const OrderDetail = () => {
                     <span className="material-symbols-outlined text-outline text-[16px]">person</span>
                   </div>
                   <div>
-                    <span className="font-label-caps text-label-caps text-outline block mb-0.5">Patron Name</span>
-                    <span className="font-body-md text-body-md text-on-surface font-semibold block">{customerInfo?.fullName}</span>
+                    <span className="font-blanka text-label-caps text-outline block mb-0.5">Client Name</span>
+                    <span className="font-caslon text-body-md text-[#111111] font-semibold block">{customerInfo?.fullName}</span>
                   </div>
                 </div>
                 
@@ -364,15 +365,15 @@ const OrderDetail = () => {
                     <span className="material-symbols-outlined text-outline text-[16px]">call</span>
                   </div>
                   <div className="flex-1">
-                    <span className="font-label-caps text-label-caps text-outline block mb-0.5">Contact Phone & Email</span>
+                    <span className="font-blanka text-label-caps text-outline block mb-0.5">Contact Phone & Email</span>
                     <input 
                       type="text" 
                       value={recipientPhone} 
                       onChange={(e) => setRecipientPhone(e.target.value)} 
                       placeholder="e.g. +971 50 123 4567" 
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded px-2.5 py-1 text-xs font-mono text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#006039]"
                     />
-                    <span className="font-body-sm text-body-sm text-secondary block mt-1">{customerInfo?.email}</span>
+                    <span className="font-blanka text-body-sm text-secondary block mt-1">{customerInfo?.email}</span>
                   </div>
                 </div>
                 
@@ -383,14 +384,14 @@ const OrderDetail = () => {
                     <span className="material-symbols-outlined text-outline text-[16px]">pin_drop</span>
                   </div>
                   <div className="flex-1">
-                    <span className="font-label-caps text-label-caps text-outline block mb-0.5">Destination Manifest</span>
-                    <span className="font-body-md text-body-md text-on-surface font-semibold block">{customerInfo?.emirate}</span>
+                    <span className="font-blanka text-label-caps text-outline block mb-0.5">Destination Manifest</span>
+                    <span className="font-caslon text-body-md text-[#111111] font-semibold block">{customerInfo?.emirate}</span>
                     <textarea 
                       rows={2} 
                       value={recipientAddress} 
                       onChange={(e) => setRecipientAddress(e.target.value)} 
                       placeholder="Palace / Villa address..." 
-                      className="w-full bg-[#FAF7F2] border border-[#e8e2d8] rounded px-2.5 py-1 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37] mt-1"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs text-[#111111] focus:outline-none focus:border-[#006039] mt-1 font-blanka"
                     />
                   </div>
                 </div>
@@ -400,7 +401,7 @@ const OrderDetail = () => {
                     type="button"
                     onClick={handleSaveDispatchDetails}
                     disabled={savingDetails}
-                    className="px-3 py-1.5 bg-[#58111A] text-white hover:bg-[#4a0e17] rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1 active:scale-95 disabled:opacity-50"
+                    className="px-3 py-1.5 bg-[#006039] text-white hover:bg-[#00482B] rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
                   >
                     <span className="material-symbols-outlined text-[14px]">save</span>
                     <span>{savingDetails ? 'Saving...' : 'Save Recipient Details'}</span>
