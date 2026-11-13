@@ -45,7 +45,13 @@ const Login = () => {
       }
     } catch (err) {
       console.error(err);
-      setError('Authentication failed. Please verify your credentials.');
+      if (err.code === 'auth/configuration-not-found') {
+        setError('Firebase Authentication is not activated yet in project "zsw-watches-dev". Please enable "Email/Password" under Firebase Console > Authentication > Sign-in method.');
+      } else if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+        setError('Invalid credentials. If this is a new Firebase project, please add the admin user in Firebase Console > Authentication > Users.');
+      } else {
+        setError(err.message || 'Authentication failed. Please verify your credentials.');
+      }
     } finally {
       setLoadingForm(false);
     }
