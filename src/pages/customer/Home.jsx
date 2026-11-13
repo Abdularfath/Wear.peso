@@ -214,6 +214,9 @@ const Home = () => {
   // Cartier Carousel State
   const [cartierIndex, setCartierIndex] = useState(5); // Center on Ballon Bleu matching reference showcase (index 5)
 
+  // Available Now Carousel State
+  const [availableIndex, setAvailableIndex] = useState(0);
+
   // Cookie Consent banner
   const [cookieConsentDismissed, setCookieConsentDismissed] = useState(() => {
     return localStorage.getItem('1916_cookie_consent') === 'true';
@@ -241,6 +244,16 @@ const Home = () => {
     setCartierIndex((prev) => (prev - 1 + CARTIER_WATCHES.length) % CARTIER_WATCHES.length);
   };
 
+  const handleNextAvailable = () => {
+    if (!availableSeries || availableSeries.length === 0) return;
+    setAvailableIndex((prev) => (prev + 1) % availableSeries.length);
+  };
+
+  const handlePrevAvailable = () => {
+    if (!availableSeries || availableSeries.length === 0) return;
+    setAvailableIndex((prev) => (prev - 1 + availableSeries.length) % availableSeries.length);
+  };
+
   // Curated series of available timepieces for the 50/50 section
   const availableSeries = useMemo(() => {
     if (!products || products.length === 0) return [];
@@ -248,7 +261,7 @@ const Home = () => {
     const tagged = products.filter(p => p.category?.toLowerCase() === 'available now');
     const inStock = products.filter(p => !p.stockStatus || p.stockStatus === 'instock' || (Number(p.stock) > 0));
     const combined = [...tagged, ...inStock.filter(p => !tagged.some(t => t.id === p.id))];
-    return combined.slice(0, 4);
+    return combined.slice(0, 10);
   }, [products]);
 
   // Deep-link smooth scroll support for #section-available-now
@@ -412,13 +425,13 @@ const Home = () => {
         data-collection-id="available-now"
         data-section-type="collection-split-showcase"
         aria-labelledby="available-now-heading"
-        className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-16 sm:py-20 px-4 sm:px-8"
+        className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-12 lg:py-16"
       >
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           
-          {/* Left Half (50% Column / Half Card): Collection Banner */}
-          <div className="lg:col-span-6 flex">
-            <div className="relative w-full min-h-[580px] lg:min-h-[640px] rounded-[4px] overflow-hidden border border-[#EAEAEA] bg-[#111111] flex flex-col justify-between p-8 sm:p-12 text-white group shadow-sm hover:shadow-lg transition-all">
+          {/* Left Column (50% Width): Collection Banner Half Card */}
+          <div className="w-full flex items-center justify-center">
+            <div className="relative w-full max-w-[620px] min-h-[580px] lg:min-h-[640px] rounded-[4px] overflow-hidden border border-[#EAEAEA] bg-[#111111] flex flex-col justify-between p-8 sm:p-12 text-white group shadow-sm hover:shadow-lg transition-all">
               
               {/* Authentic 1916 Collection Banner Image Background via Cloudinary */}
               <img
@@ -492,92 +505,127 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Right Half (50% Column): Available Now Products in Series with Description */}
-          <div className="lg:col-span-6 flex flex-col justify-between">
+          {/* Right Column (50% Width): Centered Editorial Text + 3-Watch Scaled Carousel + CTA */}
+          <div className="w-full flex flex-col justify-center">
             
-            {/* Series Header */}
-            <div className="flex items-end justify-between pb-4 border-b border-[#EAEAEA] mb-6">
-              <div>
-                <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
-                  COLLECTION SERIES • IMMEDIATE ACQUISITION
-                </span>
-                <h3 className="font-caslon text-2xl sm:text-3xl font-normal text-[#111111] leading-tight">
-                  Available Timepieces in Series
-                </h3>
-              </div>
-              <span className="font-blanka text-[11px] text-[#777777] hidden sm:block uppercase tracking-wider">
-                {availableSeries.length} Curated Models
+            {/* Centered Editorial Heading & Subtitle */}
+            <div className="text-center mb-6 sm:mb-8 px-2">
+              <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
+                COLLECTION SERIES • IMMEDIATE ACQUISITION
               </span>
+              <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
+                Available for Immediate Acquisition
+              </h2>
+              <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-3 leading-relaxed">
+                From Rolex and Patek Philippe to Cartier and Audemars Piguet, discover certified timepieces ready for overnight dispatch with worldwide insurance.
+              </p>
             </div>
 
-            {/* Series Products List */}
-            <div className="space-y-4">
-              {availableSeries.map((watch, idx) => (
-                <Link
-                  key={watch.id || idx}
-                  to={`/product/${watch.id}`}
-                  className="group flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-[4px] border border-[#EAEAEA] hover:border-[#111111] bg-[#FFFFFF] hover:bg-[#FDFDFD] transition-all shadow-2xs hover:shadow-md cursor-pointer"
+            {/* Interactive Carousel Cards with Controls */}
+            {availableSeries && availableSeries.length > 0 && (
+              <div className="relative px-2 sm:px-4">
+                
+                {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and Subtle Hover Lift */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
+                  {[-1, 0, 1].map((offset) => {
+                    const itemIndex = (availableIndex + offset + availableSeries.length) % availableSeries.length;
+                    const watch = availableSeries[itemIndex];
+                    const isCenter = offset === 0;
+
+                    return (
+                      <Link
+                        key={watch.id || itemIndex}
+                        to={`/products/${watch.id}`}
+                        className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
+                          isCenter
+                            ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_18px_36px_rgba(0,0,0,0.18)] hover:-translate-y-1'
+                            : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-md z-10'
+                        }`}
+                      >
+                        {/* Image Box on clean soft-gray background matching reference (#F4F4F4) */}
+                        <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
+                          <img
+                            src={watch.imageUrl}
+                            alt={watch.name}
+                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                            loading="lazy"
+                          />
+                          {isCenter && (
+                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-[8px] font-blanka font-semibold text-[#006039] bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded-[2px] shadow-2xs">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#006039] animate-pulse"></span>
+                              READY TO SHIP
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Watch Specs matching reference typographic hierarchy */}
+                        <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
+                              {watch.brand}
+                            </span>
+                            <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#006039] transition-colors">
+                              {watch.name}
+                            </h4>
+                            <span className="text-[11px] font-blanka text-[#777777]">
+                              {watch.referenceNumber ? `Ref. ${watch.referenceNumber}` : (watch.sku || 'Vault Series')}
+                            </span>
+                          </div>
+                          <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
+                            {formatPrice(watch.price)}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                {/* Prev & Next Floating Circular Navigation Arrows */}
+                <button
+                  type="button"
+                  onClick={handlePrevAvailable}
+                  className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                  aria-label="Previous Timepiece"
                 >
-                  {/* Watch Image Box */}
-                  <div className="w-full sm:w-28 sm:h-28 aspect-square rounded-[2px] bg-[#F8F8F7] border border-[#EEEEEE] shrink-0 p-2 flex items-center justify-center overflow-hidden">
-                    <img
-                      src={watch.imageUrl}
-                      alt={watch.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
+                  <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleNextAvailable}
+                  className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                  aria-label="Next Timepiece"
+                >
+                  <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
+                </button>
+
+                {/* Pagination Dots */}
+                <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
+                  {availableSeries.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setAvailableIndex(idx)}
+                      className={`transition-all rounded-full cursor-pointer ${
+                        availableIndex === idx
+                          ? 'w-2 h-2 bg-black border-2 border-black'
+                          : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
+                      }`}
+                      aria-label={`Slide ${idx + 1}`}
                     />
-                  </div>
+                  ))}
+                </div>
 
-                  {/* Watch Information & Horological Description */}
-                  <div className="flex flex-col justify-between flex-1 min-w-0 pr-2">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-blanka uppercase tracking-widest text-[#888888] font-semibold">
-                          {watch.brand}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[9px] font-blanka font-semibold text-[#006039] bg-[#006039]/10 px-2 py-0.5 rounded-[2px]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#006039] animate-pulse"></span>
-                          READY TO SHIP
-                        </span>
-                      </div>
-                      
-                      <h4 className="font-caslon text-base sm:text-lg font-normal text-[#111111] group-hover:text-[#006039] transition-colors line-clamp-1 mt-0.5">
-                        {watch.name}
-                      </h4>
-                      
-                      <div className="flex items-center gap-2 text-[11px] font-blanka text-[#777777] mt-0.5">
-                        <span>Ref. {watch.referenceNumber}</span>
-                        {watch.caseMaterial && <span>• {watch.caseMaterial}</span>}
-                        {watch.caseSize && <span>• {watch.caseSize}</span>}
-                      </div>
-                      
-                      {/* Horological Description Snippet */}
-                      <p className="font-blanka text-[11px] text-[#555555] line-clamp-2 mt-1.5 leading-relaxed">
-                        {watch.description}
-                      </p>
-                    </div>
+              </div>
+            )}
 
-                    <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[#F0F0F0]">
-                      <span className="font-blanka text-sm sm:text-base font-semibold text-[#111111]">
-                        {formatPrice(watch.price)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-blanka text-[11px] font-semibold text-[#111111] group-hover:text-[#006039] uppercase tracking-wider group-hover:translate-x-0.5 transition-all">
-                        <span>VIEW TIMEPIECE</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* Series Footer CTA */}
-            <div className="mt-6 pt-4 border-t border-[#EAEAEA]">
+            {/* Bottom CTA Button matching reference layout and alignment */}
+            <div className="mt-8 flex justify-center sm:justify-end pr-2 sm:pr-4">
               <Link
                 to="/collections?category=Available%20Now"
-                className="w-full py-3.5 px-6 text-center block bg-[#F8F8F7] hover:bg-[#111111] hover:text-white border border-[#DCDCDC] hover:border-black text-[#111111] font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-xs cursor-pointer"
+                className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
               >
-                VIEW ALL {products?.length || 'AVAILABLE'} TIMEPIECES IN AVAILABLE NOW COLLECTION →
+                SHOP THE AVAILABLE NOW COLLECTION
               </Link>
             </div>
 
