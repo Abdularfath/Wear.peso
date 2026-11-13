@@ -93,11 +93,15 @@ const Header = () => {
       <div className="bg-[#F6F6F6] border-b border-[#E5E5E5] text-[12px] text-[#444444] px-4 sm:px-8 py-2 relative">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between">
           
-          {/* Left Links: Locations | Contact Us | Sell & Trade */}
+          {/* Left Links: Locations | Contact Us | Sell & Trade | Telephone */}
           <div className="hidden md:flex items-center gap-5 text-[12px] font-normal">
             <Link to="/concierge" className="hover:text-black transition-colors">Locations</Link>
             <Link to="/concierge" className="hover:text-black transition-colors">Contact Us</Link>
             <Link to="/concierge" className="hover:text-black transition-colors">Sell & Trade</Link>
+            <a href="tel:+18668535388" className="hover:text-black transition-colors font-medium text-[#111111] flex items-center gap-1">
+              <span className="material-symbols-outlined text-[13px]">call</span>
+              <span>+1 (866) 853-5388</span>
+            </a>
           </div>
 
           {/* Center Announcement: Since 1916. Discover 110 Years. */}
@@ -506,29 +510,58 @@ const Header = () => {
       </nav>
 
       {/* ============================================================== */}
-      {/* INSTANT SEARCH OVERLAY                                          */}
+      {/* INSTANT SEARCH OVERLAY WITH TRENDING HOROLOGICAL PILLS         */}
       {/* ============================================================== */}
       {isSearchOpen && (
-        <div className="bg-[#FAF9F8] border-b border-[#E5E5E5] px-4 py-4 animate-in slide-in-from-top duration-200">
-          <div className="max-w-3xl mx-auto flex items-center gap-3">
-            <span className="material-symbols-outlined text-[#666666]">search</span>
-            <form onSubmit={handleSearchSubmit} className="flex-1">
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search reference numbers, Rolex, Patek Philippe, Daytona..."
-                className="w-full bg-transparent border-none text-sm text-[#111111] focus:outline-none placeholder:text-[#888888]"
-              />
-            </form>
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen(false)}
-              className="text-[#666666] hover:text-black text-sm"
-            >
-              ✕
-            </button>
+        <div className="bg-[#FAF9F8] border-b border-[#E5E5E5] px-4 py-4 animate-in slide-in-from-top duration-200 shadow-lg">
+          <div className="max-w-3xl mx-auto flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <span className="material-symbols-outlined text-[#666666]">search</span>
+              <form onSubmit={handleSearchSubmit} className="flex-1">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search reference numbers, Rolex, Patek Philippe, Daytona, 116500LN..."
+                  className="w-full bg-transparent border-none text-sm text-[#111111] focus:outline-none placeholder:text-[#888888]"
+                />
+              </form>
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(false)}
+                className="text-[#666666] hover:text-black text-sm p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Trending Horological Search Pills */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EAEAEA] text-xs">
+              <span className="text-[10px] font-blanka uppercase text-[#888888] font-semibold tracking-wider">
+                TRENDING SEARCHES:
+              </span>
+              {[
+                'Rolex Daytona',
+                'Patek Philippe Nautilus',
+                'Cartier Santos',
+                'Available Now',
+                'Submariner',
+                'Audemars Piguet'
+              ].map(tag => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    navigate(`/collections?search=${encodeURIComponent(tag)}`);
+                    setIsSearchOpen(false);
+                  }}
+                  className="px-2.5 py-1 bg-white hover:bg-black hover:text-white border border-[#DDDDDD] rounded-full text-[11px] text-[#444444] transition-all cursor-pointer shadow-2xs"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

@@ -161,12 +161,12 @@ const SEASONAL_SHOWCASES = [
     title: 'Wrapped in Gold',
     description: 'Rich in color and warm in a way only gold can be. Discover pre-owned gold watches from the most coveted names in watchmaking.',
     image: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg'),
-    ctaText: 'SHOP NOW',
-    link: '/collections?filter=gold',
+    ctaText: 'SHOP GOLD COLLECTION',
+    link: '/collections?search=Gold',
     items: [
-      { name: 'Cartier Ballon Bleu', price: 18450 },
-      { name: 'Cartier Santos Dumont', price: 9950 },
-      { name: 'Vacheron Constantin Overseas', price: 125000 }
+      { name: 'Cartier Ballon Bleu', ref: 'Ref. WE9002Z3 • 18k Gold', price: 18450, image: get1916Asset('CRWJBB0069_2.jpg') },
+      { name: 'Cartier Santos Dumont', ref: 'Ref. W2006951 • Rose Gold', price: 9950, image: get1916Asset('20251112_051250_296_PM_W2SA0034.png') },
+      { name: 'Vacheron Constantin Overseas', ref: 'Ref. 4500V • 18k Pink Gold', price: 52500, image: get1916Asset('20260213_010858_457_PM_WGBA0080.png') }
     ]
   },
   {
@@ -175,12 +175,12 @@ const SEASONAL_SHOWCASES = [
     title: 'Roberto Coin for the Holidays',
     description: 'Italian craftsmanship with a secret: a ruby tucked inside every piece. Discover Roberto Coin for gifts worth unwrapping.',
     image: get1916Asset('Featured_Collection_Images_Roberto_Coin_e7682c9f7f.jpg'),
-    ctaText: 'SHOP NOW',
+    ctaText: 'SHOP ROBERTO COIN',
     link: '/collections?category=Jewelry',
     items: [
-      { name: 'Navarra Diamond Wide Link Band', price: 9030 },
-      { name: 'Pois Moi Diamond Square Bangle', price: 8885 },
-      { name: 'Venetian Princess Heart Bracelet', price: 7773 }
+      { name: 'Navarra Diamond Link Band', ref: '18k Gold • 0.85ct Diamonds', price: 9030, image: get1916Asset('20251120_010044_957_PM_W3PN0015.png') },
+      { name: 'Pois Moi Square Bangle', ref: 'Italian Gold • Secret Ruby', price: 8885, image: get1916Asset('20251121_095058_357_AM_WGTA0342.png') },
+      { name: 'Venetian Princess Bracelet', ref: 'Handmade in Vicenza, Italy', price: 7773, image: get1916Asset('20251208_051153_834_PM_WSTA0117.png') }
     ]
   },
   {
@@ -189,13 +189,97 @@ const SEASONAL_SHOWCASES = [
     title: 'Chanel for the Season',
     description: 'A gift that never goes out of style. Discover pre-owned Chanel handbags in timeless silhouettes and rare finds.',
     image: get1916Asset('Featured_Collection_Images_Handbags_84cac033dc.jpg'),
-    ctaText: 'SHOP NOW',
+    ctaText: 'SHOP CHANEL ARCHIVES',
     link: '/collections?category=Handbags',
     items: [
-      { name: 'Chevron Lambskin Boy Flap Large', price: 4400 },
-      { name: 'Shiny Caviar Preppy Coco Vanity', price: 4950 },
-      { name: 'Classic Quilted Double Flap', price: 8900 }
+      { name: 'Boy Flap Bag Large', ref: 'Chevron Lambskin • Ruthenium', price: 4400, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg') },
+      { name: 'Preppy Coco Vanity Case', ref: 'Shiny Caviar • Top Handle', price: 4950, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg') },
+      { name: 'Classic Quilted Double Flap', ref: 'Medium • 24k Gold Hardware', price: 8900, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg') }
     ]
+  }
+];
+
+// =========================================================================
+// 5. AUTHORIZED LUXURY HOUSES (From Section 28 __brands in Reference HTML)
+// =========================================================================
+const AUTHORIZED_BRANDS = [
+  { id: 'rolex', name: 'Rolex', badge: 'Official Jeweler & CPO', tagline: 'Oyster Perpetual & Professional', link: '/collections?search=Rolex', initial: '♛' },
+  { id: 'patek', name: 'Patek Philippe', badge: 'Authorized Retailer', tagline: 'Geneva Seal Pedigree', link: '/collections?search=Patek', initial: '✤' },
+  { id: 'tudor', name: 'Tudor', badge: 'Authorized Retailer', tagline: 'Born To Dare', link: '/collections?search=Tudor', initial: '🛡' },
+  { id: 'cartier', name: 'Cartier', badge: 'Maison Partner', tagline: 'Haute Horlogerie & Joaillerie', link: '/collections?search=Cartier', initial: 'C' },
+  { id: 'audemars', name: 'Audemars Piguet', badge: 'Vault Collection', tagline: 'Royal Oak & Offshore', link: '/collections?search=Audemars', initial: 'AP' },
+  { id: 'de-bethune', name: 'De Bethune', badge: 'Independent Partner', tagline: 'Modern Chronometry', link: '/collections?search=De%20Bethune', initial: 'DB' },
+  { id: 'fp-journe', name: 'F.P. Journe', badge: 'Independent Master', tagline: 'Invenit et Fecit', link: '/collections?search=Journe', initial: 'FP' },
+  { id: 'vacheron', name: 'Vacheron Constantin', badge: 'Authorized Partner', tagline: 'Continuous since 1755', link: '/collections?search=Vacheron', initial: 'VC' },
+  { id: 'moser', name: 'H. Moser & Cie', badge: 'Independent Partner', tagline: 'Very Rare Manufacture', link: '/collections?search=Moser', initial: 'HM' },
+  { id: 'iwc', name: 'IWC Schaffhausen', badge: 'Authorized Partner', tagline: 'Engineered for Men', link: '/collections?search=IWC', initial: 'IWC' },
+  { id: 'jaeger', name: 'Jaeger-LeCoultre', badge: 'Authorized Partner', tagline: 'Watchmaker of Watchmakers', link: '/collections?search=Jaeger', initial: 'JLC' },
+  { id: 'grand-seiko', name: 'Grand Seiko', badge: 'Authorized Partner', tagline: 'The Nature of Time', link: '/collections?search=Seiko', initial: 'GS' }
+];
+
+// =========================================================================
+// 6. GLOBAL PHYSICAL SALONS & LOUNGES (From Section 30 in Reference HTML)
+// =========================================================================
+const SALON_LOCATIONS = [
+  {
+    city: 'Philadelphia',
+    country: 'United States',
+    name: 'Philadelphia Flagship Salon',
+    address: '1528 Walnut Street, Philadelphia, PA 19102',
+    phone: '+1 (866) 853-5388',
+    hours: 'Mon – Sat: 10:00 AM – 6:00 PM EST',
+    image: get1916Asset('202506_Walnut_5_3d4ebfef5a.png'),
+    tag: 'GLOBAL FLAGSHIP SHOWROOM'
+  },
+  {
+    city: 'New York',
+    country: 'United States',
+    name: 'New York Collector Penthouse',
+    address: '535 Madison Avenue, 11th Floor, New York, NY 10022',
+    phone: '+1 (212) 465-2255',
+    hours: 'By Appointment Only: Mon – Fri',
+    image: 'https://images.unsplash.com/photo-1541123437800-1bb1317badc2?q=80&w=1200&auto=format&fit=crop',
+    tag: 'PRIVATE COLLECTOR LOUNGE'
+  },
+  {
+    city: 'Geneva',
+    country: 'Switzerland',
+    name: 'Geneva Salon de Haute Horlogerie',
+    address: 'Rue du Rhône 42, 1204 Genève, Switzerland',
+    phone: '+41 22 819 94 00',
+    hours: 'Mon – Fri: 9:30 AM – 6:30 PM CET',
+    image: 'https://images.unsplash.com/photo-1509356843151-3e7d96241e11?q=80&w=1200&auto=format&fit=crop',
+    tag: 'SWISS HERITAGE ATELIER'
+  },
+  {
+    city: 'Zurich',
+    country: 'Switzerland',
+    name: 'Zurich Bahnhofstrasse Boutique',
+    address: 'Bahnhofstrasse 28, 8001 Zürich, Switzerland',
+    phone: '+41 44 214 60 00',
+    hours: 'Mon – Sat: 10:00 AM – 6:30 PM CET',
+    image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1200&auto=format&fit=crop',
+    tag: 'ALPINE COLLECTOR VAULT'
+  },
+  {
+    city: 'Dubai',
+    country: 'United Arab Emirates',
+    name: 'Dubai DIFC Gate Village Salon',
+    address: 'Building 3, Podium Level, DIFC, Dubai, UAE',
+    phone: '+971 4 800 92824',
+    hours: 'Sun – Thu: 10:00 AM – 8:00 PM GST',
+    image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop',
+    tag: 'MIDDLE EAST COLLECTORS LOUNGE'
+  },
+  {
+    city: 'Hong Kong',
+    country: 'Hong Kong SAR',
+    name: 'Hong Kong Central Penthouse',
+    address: 'Two International Finance Centre, Central, HK',
+    phone: '+852 3018 3045',
+    hours: 'Mon – Fri: 10:00 AM – 7:00 PM HKT',
+    image: 'https://images.unsplash.com/photo-1506970845346-27bfa7c584ee?q=80&w=1200&auto=format&fit=crop',
+    tag: 'ASIA-PACIFIC ADVISORY HUB'
   }
 ];
 
@@ -208,8 +292,12 @@ const Home = () => {
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroAutoplay, setHeroAutoplay] = useState(true);
 
-  // Discover Something Extraordinary tab filter
+  // Discover Something Extraordinary tab filter & carousel track state
   const [activeTab, setActiveTab] = useState('ALL');
+  const [extraordinaryIndex, setExtraordinaryIndex] = useState(0);
+
+  // Selected Global Salon Location State
+  const [selectedSalonIndex, setSelectedSalonIndex] = useState(0);
 
   // Cartier Carousel State
   const [cartierIndex, setCartierIndex] = useState(5); // Center on Ballon Bleu matching reference showcase (index 5)
@@ -252,6 +340,23 @@ const Home = () => {
   const handlePrevAvailable = () => {
     if (!availableSeries || availableSeries.length === 0) return;
     setAvailableIndex((prev) => (prev - 1 + availableSeries.length) % availableSeries.length);
+  };
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    setExtraordinaryIndex(0);
+  };
+
+  const handleNextExtraordinary = () => {
+    const maxIdx = Math.max(0, displayedWatches.length - 4);
+    if (maxIdx === 0) return;
+    setExtraordinaryIndex((prev) => (prev >= maxIdx ? 0 : prev + 1));
+  };
+
+  const handlePrevExtraordinary = () => {
+    const maxIdx = Math.max(0, displayedWatches.length - 4);
+    if (maxIdx === 0) return;
+    setExtraordinaryIndex((prev) => (prev <= 0 ? maxIdx : prev - 1));
   };
 
   // Curated series of available timepieces for the 50/50 section
@@ -715,7 +820,7 @@ const Home = () => {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabChange(tab.id)}
                 className={`py-2 px-4 text-xs font-blanka font-semibold uppercase tracking-wider transition-all cursor-pointer rounded-[2px] ${
                   activeTab === tab.id
                     ? 'bg-[#111111] text-white'
@@ -728,11 +833,63 @@ const Home = () => {
           </div>
         </div>
 
-        {/* 4-Column Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {displayedWatches.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+        {/* Horizontal Multi-Item Swiper Track with Floating Navigation Buttons */}
+        <div className="relative group/swiper">
+          <div className="overflow-hidden py-2 px-1">
+            <div 
+              className="flex gap-6 transition-transform duration-500 ease-out"
+              style={{
+                transform: `translateX(-${extraordinaryIndex * 25}%)`
+              }}
+            >
+              {displayedWatches.map((product) => (
+                <div key={product.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0">
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Floating Left and Right Navigation Buttons */}
+          {displayedWatches.length > 4 && (
+            <>
+              <button
+                type="button"
+                onClick={handlePrevExtraordinary}
+                className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-20 hover:scale-105"
+                aria-label="Previous Timepieces"
+              >
+                <span className="material-symbols-outlined text-xl">chevron_left</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleNextExtraordinary}
+                className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-20 hover:scale-105"
+                aria-label="Next Timepieces"
+              >
+                <span className="material-symbols-outlined text-xl">chevron_right</span>
+              </button>
+            </>
+          )}
+
+          {/* Swiper Pagination Dots */}
+          {displayedWatches.length > 4 && (
+            <div className="flex items-center justify-center gap-2 mt-6">
+              {Array.from({ length: Math.max(1, displayedWatches.length - 3) }).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setExtraordinaryIndex(idx)}
+                  className={`transition-all rounded-full cursor-pointer ${
+                    extraordinaryIndex === idx
+                      ? 'w-2 h-2 bg-black border-2 border-black'
+                      : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
+                  }`}
+                  aria-label={`Slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="text-center mt-12">
@@ -953,13 +1110,33 @@ const Home = () => {
                     </p>
                   </div>
 
-                  {/* Highlights list */}
-                  <div className="pt-3 border-t border-[#EAEAEA] space-y-1.5 text-xs font-blanka">
+                  {/* Curated Shoppable Mini-Cards */}
+                  <div className="pt-3 border-t border-[#EAEAEA] space-y-2">
                     {showcase.items.map((it, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-[#444444]">
-                        <span className="truncate max-w-[200px]">{it.name}</span>
-                        <span className="font-semibold text-black">{formatPrice(it.price)}</span>
-                      </div>
+                      <Link
+                        key={idx}
+                        to={`/collections?search=${encodeURIComponent(it.name)}`}
+                        className="flex items-center justify-between gap-3 p-2 rounded-[2px] bg-[#F8F8F7] hover:bg-[#F2EFE9] border border-[#EEEEEE] hover:border-[#CCCCCC] transition-all group/item cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {it.image && (
+                            <div className="w-10 h-10 aspect-square rounded-[2px] bg-white border border-[#E5E5E5] shrink-0 p-1 flex items-center justify-center overflow-hidden">
+                              <img src={it.image} alt={it.name} className="w-full h-full object-contain group-hover/item:scale-105 transition-transform" />
+                            </div>
+                          )}
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-caslon text-[13px] text-[#111111] font-normal truncate group-hover/item:text-[#006039] transition-colors leading-tight">
+                              {it.name}
+                            </span>
+                            <span className="font-blanka text-[9px] text-[#777777] truncate">
+                              {it.ref}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="font-blanka text-xs font-semibold text-black shrink-0">
+                          {formatPrice(it.price)}
+                        </span>
+                      </Link>
                     ))}
                   </div>
 
@@ -1108,47 +1285,173 @@ const Home = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 10. BOUTIQUE SHOWROOM LOCATOR (Walnut / Showrooms Near You)     */}
+      {/* 10. AUTHORIZED BRAND HOUSES PORTFOLIO GRID (__brands in Ref)    */}
       {/* ============================================================== */}
-      <section className="w-full bg-[#F4F2EE] border-b border-[#E5E5E5] py-16 px-4 sm:px-8">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-16 sm:py-20 px-4 sm:px-8">
+        <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
           
-          <div className="lg:col-span-6 flex flex-col gap-3 pl-2 sm:pl-8">
-            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold">
-              EXPERIENCE THE 1916 COMPANY IN PERSON
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-2">
+              AUTHORIZED HOUSE PARTNERS
             </span>
-            <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-[#111111]">
-              Find a Store Near You
+            <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111] leading-tight">
+              The 1916 Company
             </h2>
-            <p className="font-blanka text-xs sm:text-sm text-[#555555] leading-relaxed max-w-lg">
-              From our flagship showrooms to our brand boutiques across New York, Geneva, Dubai, and Hong Kong, explore our collections, sell or trade your watch, schedule servicing or meet with a dedicated Client Advisor.
+            <p className="font-blanka text-xs sm:text-sm text-[#444444] mt-2 leading-relaxed font-medium">
+              Authorized New Watches from the World's Most Respected Watchmakers
             </p>
+            <p className="font-blanka text-xs text-[#777777] mt-1 leading-relaxed">
+              Shop directly from the brands you trust, with personalized guidance and certified mechanical guarantee from our horological team.
+            </p>
+          </div>
 
-            <div className="pt-4 flex flex-wrap items-center gap-4">
+          {/* 12-Brand Grid (6 columns desktop, 3 tablet, 2 mobile) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
+            {AUTHORIZED_BRANDS.map((brand) => (
               <Link
-                to="/concierge"
-                className="py-3 px-8 bg-[#111111] hover:bg-[#333333] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px]"
+                key={brand.id}
+                to={brand.link}
+                className="group aspect-square p-5 bg-[#FFFFFF] hover:bg-[#FDFDFD] border border-[#EAEAEA] hover:border-black rounded-[4px] flex flex-col items-center justify-center text-center transition-all duration-300 shadow-2xs hover:shadow-md cursor-pointer"
               >
-                EXPLORE LOCATIONS
+                <div className="w-12 h-12 rounded-full bg-[#F8F8F7] group-hover:bg-[#111111] group-hover:text-white text-[#111111] flex items-center justify-center font-serif text-lg font-bold mb-3 transition-colors shadow-2xs">
+                  {brand.initial}
+                </div>
+                <h3 className="font-caslon text-base sm:text-lg font-normal text-[#111111] group-hover:text-[#006039] transition-colors leading-tight">
+                  {brand.name}
+                </h3>
+                <span className="text-[9px] font-blanka uppercase tracking-wider text-[#888888] group-hover:text-[#444444] mt-1 font-semibold">
+                  {brand.badge}
+                </span>
+                <span className="text-[10px] font-blanka text-[#AAAAAA] line-clamp-1 mt-0.5">
+                  {brand.tagline}
+                </span>
               </Link>
-              <Link
-                to="/concierge"
-                className="py-3 px-8 border border-[#111111] hover:bg-white text-[#111111] font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px]"
-              >
-                BOOK APPOINTMENT
-              </Link>
+            ))}
+          </div>
+
+          <div className="text-center pt-2">
+            <Link
+              to="/collections"
+              className="inline-block py-3 px-8 bg-[#111111] hover:bg-[#333333] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] cursor-pointer"
+            >
+              EXPLORE ALL 14+ AUTHORIZED BRANDS →
+            </Link>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* 11. EXPERIENCE THE 1916 COMPANY IN PERSON (City Tab Switcher)   */}
+      {/* ============================================================== */}
+      <section className="w-full bg-[#F4F2EE] border-b border-[#E5E5E5] py-16 sm:py-20 px-4 sm:px-8">
+        <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
+          
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#D8D4CC]">
+            <div>
+              <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
+                EXPERIENCE THE 1916 COMPANY IN PERSON
+              </span>
+              <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111]">
+                Find a Store Near You
+              </h2>
+              <p className="font-blanka text-xs sm:text-sm text-[#555555] max-w-xl mt-2 leading-relaxed">
+                From our flagship showrooms to our brand boutiques across the United States, Europe, Asia, and the Middle East, explore our collections in person or meet with a dedicated Client Advisor.
+              </p>
+            </div>
+
+            {/* City Selector Tabs */}
+            <div className="flex flex-wrap items-center gap-2">
+              {SALON_LOCATIONS.map((salon, idx) => (
+                <button
+                  key={salon.city}
+                  type="button"
+                  onClick={() => setSelectedSalonIndex(idx)}
+                  className={`py-2 px-3.5 text-xs font-blanka font-semibold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer ${
+                    selectedSalonIndex === idx
+                      ? 'bg-[#111111] text-white shadow-sm'
+                      : 'bg-white hover:bg-[#EAE6DF] text-[#444444] border border-[#D5D0C6]'
+                  }`}
+                >
+                  {salon.city}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="lg:col-span-6 relative">
-            <div className="aspect-[16/10] overflow-hidden bg-white border border-[#EAEAEA] shadow-md rounded-[2px]">
-              <img
-                src={get1916Asset('202506_Walnut_5_3d4ebfef5a.png')}
-                alt="The 1916 Company Luxury Boutique"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
+          {/* Active Salon Spotlight (50/50 Layout) */}
+          {(() => {
+            const currentSalon = SALON_LOCATIONS[selectedSalonIndex] || SALON_LOCATIONS[0];
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                
+                {/* Left Column: Salon Specs & Appointment CTA */}
+                <div className="lg:col-span-5 flex flex-col gap-4 pl-2 sm:pl-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#D5D0C6] rounded-[2px] w-fit">
+                    <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+                    <span className="text-[10px] font-blanka uppercase tracking-widest text-[#111111] font-semibold">
+                      {currentSalon.tag}
+                    </span>
+                  </div>
+
+                  <h3 className="font-caslon text-3xl sm:text-4xl font-normal text-[#111111] leading-tight">
+                    {currentSalon.name}
+                  </h3>
+
+                  <div className="space-y-3 py-3 border-t border-b border-[#D8D4CC] text-xs font-blanka text-[#444444]">
+                    <div className="flex items-start gap-2.5">
+                      <span className="material-symbols-outlined text-base text-[#111111] shrink-0 mt-0.5">location_on</span>
+                      <span>{currentSalon.address}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="material-symbols-outlined text-base text-[#111111] shrink-0">call</span>
+                      <a href={`tel:${currentSalon.phone}`} className="hover:text-black font-semibold">{currentSalon.phone}</a>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="material-symbols-outlined text-base text-[#111111] shrink-0">schedule</span>
+                      <span>{currentSalon.hours}</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap items-center gap-4">
+                    <Link
+                      to="/concierge"
+                      className="py-3 px-8 bg-[#111111] hover:bg-[#333333] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm cursor-pointer"
+                    >
+                      SCHEDULE PRIVATE ADVISORY
+                    </Link>
+                    <Link
+                      to="/concierge"
+                      className="py-3 px-8 border border-[#111111] hover:bg-white text-[#111111] font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] cursor-pointer"
+                    >
+                      EXPLORE ALL SALONS
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Right Column: Showroom Image with Prestige Overlay */}
+                <div className="lg:col-span-7 relative">
+                  <div className="aspect-[16/10] overflow-hidden bg-white border border-[#D5D0C6] shadow-md rounded-[4px] relative group">
+                    <img
+                      src={currentSalon.image}
+                      alt={currentSalon.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-4 py-2 border border-[#EAEAEA] shadow-sm flex items-center gap-2.5">
+                      <span className="font-caslon text-xs font-semibold text-[#111111]">
+                        {currentSalon.city}, {currentSalon.country}
+                      </span>
+                      <span className="text-[#888888]">•</span>
+                      <span className="text-[10px] font-blanka uppercase text-[#006039] font-bold">
+                        OPEN FOR APPOINTMENTS
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            );
+          })()}
 
         </div>
       </section>

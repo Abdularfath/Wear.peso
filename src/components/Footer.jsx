@@ -143,6 +143,35 @@ const Footer = () => {
         </div>
 
         {/* ============================================================== */}
+        {/* OFFICIAL ROLEX JEWELER & AUTHORIZED RETAILER PLAQUE            */}
+        {/* ============================================================== */}
+        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-full bg-[#006039] flex items-center justify-center text-[#D4AF37] font-serif text-xl font-bold border border-[#D4AF37]/40 shadow-xs shrink-0">
+              ♛
+            </div>
+            <div className="flex flex-col">
+              <span className="font-caslon text-sm sm:text-base font-semibold tracking-wider text-white">
+                OFFICIAL ROLEX JEWELER &amp; AUTHORIZED RETAILER
+              </span>
+              <span className="text-[11px] font-blanka text-[#A1A1A6]">
+                The 1916 Company is proud to be part of the worldwide network of Official Rolex Jewelers and authorized luxury watchmakers.
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs font-blanka text-[#A1A1A6]">
+            <a href="https://www.instagram.com/the1916company/" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">INSTAGRAM</a>
+            <span>•</span>
+            <a href="https://www.youtube.com/@the1916company" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">YOUTUBE</a>
+            <span>•</span>
+            <a href="https://www.linkedin.com/company/the1916company" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">LINKEDIN</a>
+            <span>•</span>
+            <a href="https://www.facebook.com/the1916company" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">FACEBOOK</a>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
         {/* GLOBAL COLLECTOR LOUNGES STRIP                                 */}
         {/* ============================================================== */}
         <div className="border-t border-white/10 pt-8 flex flex-col gap-4">
