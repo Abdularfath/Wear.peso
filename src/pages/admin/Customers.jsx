@@ -113,11 +113,11 @@ const Customers = () => {
       <div className="flex items-center justify-between gap-2 mt-2">
         <div className="flex items-center gap-2">
           <h1 className="font-caslon text-2xl text-[#111111] font-semibold leading-none tracking-tight">Clients CRM</h1>
-          <span className="px-2 py-0.5 rounded-full bg-[#006039]/10 text-[#006039] border border-[#006039]/20 font-blanka text-[9px] uppercase tracking-widest font-bold">VIP REGISTRY</span>
+          <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 font-blanka text-[9px] uppercase tracking-widest font-bold">VIP REGISTRY</span>
         </div>
         <button
           onClick={handleOpenAdd}
-          className="bg-[#006039] hover:bg-[#00482B] text-white px-4 py-2 rounded-lg shadow-xs flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all cursor-pointer"
+          className="bg-[#111827] hover:bg-black text-white px-4 py-2 rounded-lg shadow-xs flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all cursor-pointer"
         >
           <span className="material-symbols-outlined text-[16px] text-white">person_add</span>
           <span>+ Add Client</span>
@@ -133,7 +133,7 @@ const Customers = () => {
             placeholder="Search by name, email, phone, or ID..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-white border border-[#E5E5E5] rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-[#006039] focus:ring-1 focus:ring-[#006039] transition-shadow shadow-xs font-blanka text-[#111111]"
+            className="w-full bg-white border border-[#E5E5E5] rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] transition-shadow shadow-xs font-blanka text-[#111111]"
           />
           {searchTerm && (
             <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#111111]">
@@ -147,7 +147,7 @@ const Customers = () => {
           <select 
             value={roleFilter} 
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="bg-white border border-[#E5E5E5] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#006039] text-[#111111] shadow-xs appearance-none pr-8 relative cursor-pointer min-w-[120px] font-blanka"
+            className="bg-white border border-[#E5E5E5] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#111827] text-[#111111] shadow-xs appearance-none pr-8 relative cursor-pointer min-w-[120px] font-blanka"
             style={{ backgroundImage: 'url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'currentColor\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3e%3cpolyline points=\\\'6 9 12 15 18 9\\\'/%3e%3c/svg%3e")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.5rem center', backgroundSize: '1em' }}
           >
             <option value="all">All Roles</option>
@@ -158,7 +158,7 @@ const Customers = () => {
           <select 
             value={sortOrder} 
             onChange={(e) => setSortOrder(e.target.value)}
-            className="bg-white border border-[#E5E5E5] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#006039] text-[#111111] shadow-xs appearance-none pr-8 relative cursor-pointer min-w-[140px] font-blanka"
+            className="bg-white border border-[#E5E5E5] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#111827] text-[#111111] shadow-xs appearance-none pr-8 relative cursor-pointer min-w-[140px] font-blanka"
             style={{ backgroundImage: 'url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'currentColor\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3e%3cpolyline points=\\\'6 9 12 15 18 9\\\'/%3e%3c/svg%3e")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.5rem center', backgroundSize: '1em' }}
           >
             <option value="newest">Newest First</option>
@@ -171,12 +171,12 @@ const Customers = () => {
 
       {loading ? (
         <div className="flex items-center justify-center p-8">
-            <div className="w-8 h-8 rounded-full bg-[#006039] animate-pulse"></div>
+            <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
         </div>
       ) : filteredCustomers.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           {filteredCustomers.map(customer => (
-            <article key={customer.id} className="bg-white border border-[#EAEAEA] hover:border-[#006039]/40 rounded-xl p-4 shadow-xs space-y-3 transition-all relative">
+            <article key={customer.id} className="bg-white border border-[#EAEAEA] hover:border-[#111827]/40 rounded-xl p-4 shadow-xs space-y-3 transition-all relative">
               <div className="flex items-start gap-3.5">
                 <div className="w-12 h-12 rounded-full bg-[#F5F5F5] border border-[#E0E0E0] flex items-center justify-center text-[#111111] shrink-0 text-xl font-caslon">
                   {customer.fullName ? customer.fullName[0].toUpperCase() : (customer.email ? customer.email[0].toUpperCase() : 'U')}
@@ -187,8 +187,8 @@ const Customers = () => {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[11px] font-mono tracking-wider text-[#666666] font-semibold uppercase">{customer.uid || customer.id.slice(0, 8)}</span>
                       {customer.vipTier && customer.vipTier !== 'Standard' && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#006039]/10 text-[#006039] border border-[#006039]/20 font-blanka text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5">
-                          <span className="material-symbols-outlined text-[11px] text-[#006039]">diamond</span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 font-blanka text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5">
+                          <span className="material-symbols-outlined text-[11px] text-[#111827]">diamond</span>
                           {customer.vipTier}
                         </span>
                       )}
@@ -212,7 +212,7 @@ const Customers = () => {
                   <div className="flex items-center gap-3 mt-1.5 text-xs text-[#666666] flex-wrap font-blanka">
                     {customer.phone && (
                       <span className="flex items-center gap-1 font-mono text-[11px]">
-                        <span className="material-symbols-outlined text-[13px] text-[#006039]">call</span>
+                        <span className="material-symbols-outlined text-[13px] text-[#111827]">call</span>
                         {customer.phone}
                       </span>
                     )}
@@ -232,7 +232,7 @@ const Customers = () => {
               
               <div className="flex items-center justify-between pt-2.5 border-t border-[#F0F0F0] bg-[#FAFAFA] px-3 py-1.5 rounded-lg">
                 <div className="flex items-center gap-1.5 text-[10px] font-blanka text-[#666666]">
-                  <span className="material-symbols-outlined text-[14px] text-[#006039]">verified_user</span>
+                  <span className="material-symbols-outlined text-[14px] text-[#111827]">verified_user</span>
                   <span>Registered Patron Dossier</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -259,7 +259,7 @@ const Customers = () => {
       ) : (
         <div className="flex flex-col items-center justify-center p-8 bg-white border border-[#EAEAEA] rounded-xl shadow-xs text-center mt-6">
           <div className="w-14 h-14 rounded-full bg-[#F5F5F5] border border-[#E0E0E0] flex items-center justify-center text-[#111111] mb-3">
-            <span className="material-symbols-outlined text-[28px] text-[#006039]">{searchTerm ? 'manage_search' : 'group'}</span>
+            <span className="material-symbols-outlined text-[28px] text-[#111827]">{searchTerm ? 'manage_search' : 'group'}</span>
           </div>
           <h3 className="font-caslon text-lg text-[#111111] font-semibold">{searchTerm ? 'No Clients Found' : 'Empty Directory'}</h3>
           <p className="font-blanka text-xs text-[#666666] max-w-xs mt-1 leading-relaxed">
@@ -274,7 +274,7 @@ const Customers = () => {
           <div className="bg-white border border-[#E5E5E5] rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl flex flex-col max-h-[85dvh] sm:max-h-[90dvh] my-auto overflow-hidden">
             <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3 shrink-0">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#006039] text-[22px]">
+                <span className="material-symbols-outlined text-[#111827] text-[22px]">
                   {modalMode === 'add' ? 'person_add' : 'manage_accounts'}
                 </span>
                 <h3 className="font-caslon text-lg font-bold text-[#111111]">
@@ -298,7 +298,7 @@ const Customers = () => {
                     placeholder="client@luxuryvault.ae"
                     value={customerForm.email}
                     onChange={(e) => setCustomerForm(prev => ({ ...prev, email: e.target.value }))}
-                    className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                    className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                   />
                 </div>
 
@@ -312,7 +312,7 @@ const Customers = () => {
                       placeholder="e.g. Sheikh Mansoor"
                       value={customerForm.fullName}
                       onChange={(e) => setCustomerForm(prev => ({ ...prev, fullName: e.target.value }))}
-                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                     />
                   </div>
 
@@ -325,7 +325,7 @@ const Customers = () => {
                       placeholder="+971 50 000 0000"
                       value={customerForm.phone}
                       onChange={(e) => setCustomerForm(prev => ({ ...prev, phone: e.target.value }))}
-                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#006039]"
+                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#111827]"
                     />
                   </div>
                 </div>
@@ -338,7 +338,7 @@ const Customers = () => {
                     <select
                       value={customerForm.role}
                       onChange={(e) => setCustomerForm(prev => ({ ...prev, role: e.target.value }))}
-                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                     >
                       <option value="customer">Client (Storefront Patron)</option>
                       <option value="admin">Admin (Vault Console)</option>
@@ -352,7 +352,7 @@ const Customers = () => {
                     <select
                       value={customerForm.vipTier}
                       onChange={(e) => setCustomerForm(prev => ({ ...prev, vipTier: e.target.value }))}
-                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                      className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                     >
                       <option value="Standard">Standard Client</option>
                       <option value="Silver">Silver Reserve Tier</option>
@@ -371,7 +371,7 @@ const Customers = () => {
                     placeholder="Preferences, brand affinities, complications, concierge requests..."
                     value={customerForm.notes}
                     onChange={(e) => setCustomerForm(prev => ({ ...prev, notes: e.target.value }))}
-                    className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                    className="w-full bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                   />
                 </div>
               </div>
@@ -387,7 +387,7 @@ const Customers = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-[#006039] text-white hover:bg-[#00482B] rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1.5 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
+                  className="px-4 py-2 bg-[#111827] text-white hover:bg-black rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1.5 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
                 >
                   <span className="material-symbols-outlined text-[16px] text-white">check</span>
                   <span>{isSubmitting ? 'Saving...' : (modalMode === 'add' ? 'Create Client' : 'Save Changes')}</span>

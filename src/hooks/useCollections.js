@@ -1,0 +1,255 @@
+import { useState, useEffect } from 'react';
+import { db } from '../firebase';
+import { 
+    collection, 
+    getDocs, 
+    getDoc,
+    addDoc, 
+    updateDoc, 
+    deleteDoc, 
+    setDoc, 
+    doc, 
+    query, 
+    where 
+} from 'firebase/firestore';
+import toast from 'react-hot-toast';
+
+const slugify = (text) => {
+    return (text || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '');
+};
+
+const isPermanentCollection = (nameOrSlug) => {
+    const s = slugify(nameOrSlug || '');
+    return s === 'available-now' || (nameOrSlug || '').trim().toLowerCase() === 'available now';
+};
+
+export const defaultCollectionsList = [
+    'Available Now',
+    'Rolex CPO',
+    'Grand Complications',
+    'Tourbillons',
+    'Chronographs',
+    'Collector Vault',
+    'Limited Editions',
+    'Watch Accessories'
+];
+
+export const useCollections = () => {
+    const [collections, setCollections] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    const fetchCollections = async () => {
+        setLoading(true);
+        try {
+            const q = collection(db, 'collections');
+            const querySnapshot = await getDocs(q);
+            const cols = querySnapshot.docs.map(d => ({
+                id: d.id,
+                ...d.data()
+            }));
+            setCollections(cols);
+            setError(null);
+        } catch (err) {
+            console.error("Error fetching collections: ", err);
+            setError(err.message);
+            toast.error(`Error fetching collections: ${err.message}`);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const addCollection = async (collectionData) => {
+        try {
+            const rawSlug = collectionData.slug || collectionData.name || '';
+            const cleanSlug = slugify(rawSlug);
+
+            if (!cleanSlug) {
+                throw new Error('A valid collection slug is required.');
+            }
+
+            // 1. Check default collections list
+            const isDefaultDuplicate = defaultCollectionsList.some(col => slugify(col) === cleanSlug);
+            if (isDefaultDuplicate) {
+                const tombstoneSnap = await getDoc(doc(db, 'collections', `deleted_${cleanSlug}`));
+                if (tombstoneSnap.exists()) {
+                    await deleteDoc(doc(db, 'collections', `deleted_${cleanSlug}`));
+                }
+            }
+
+            // 2. Check existing collections in Firestore
+            const colSnapshot = await getDocs(collection(db, 'collections'));
+            const isColDuplicate = colSnapshot.docs.some(d => {
+                const data = d.data();
+                if (data.isDeleted) return false;
+                const s = slugify(data.slug || data.name || '');
+                return s === cleanSlug;
+            });
+            if (isColDuplicate) {
+                throw new Error('A collection with this slug already exists.');
+            }
+
+            const docRef = await addDoc(collection(db, 'collections'), {
+                ...collectionData,
+                slug: cleanSlug,
+                createdAt: new Date().toISOString()
+            });
+            await fetchCollections();
+            return docRef.id;
+        } catch (err) {
+            console.error("Error adding collection: ", err);
+            throw err;
+        }
+    };
+
+    const updateCollection = async (colIdOrName, updatedData) => {
+        try {
+            const rawSlug = updatedData.slug || updatedData.name || '';
+            const cleanSlug = slugify(rawSlug);
+
+            if (!cleanSlug) {
+                throw new Error('A valid collection slug is required.');
+            }
+
+            let targetDocId = null;
+
+            if (colIdOrName && colIdOrName.length > 5 && !colIdOrName.startsWith('default-') && !colIdOrName.startsWith('product-')) {
+                try {
+                    const docSnap = await getDoc(doc(db, 'collections', colIdOrName));
+                    if (docSnap.exists()) {
+                        targetDocId = colIdOrName;
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            if (!targetDocId) {
+                const searchName = updatedData.oldName || updatedData.name;
+                const searchSlug = updatedData.oldSlug || slugify(updatedData.oldName || '');
+                const colSnapshot = await getDocs(collection(db, 'collections'));
+                const matched = colSnapshot.docs.find(d => {
+                    const dData = d.data();
+                    if (dData.isDeleted) return false;
+                    return dData.name === searchName || 
+                           slugify(dData.name) === slugify(searchName) ||
+                           (searchSlug && dData.slug === searchSlug);
+                });
+                if (matched) {
+                    targetDocId = matched.id;
+                }
+            }
+
+            const payload = {
+                name: updatedData.name,
+                arabicName: updatedData.arabicName || '',
+                icon: updatedData.icon || 'watch',
+                subtitle: updatedData.subtitle || '',
+                slug: cleanSlug,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (targetDocId) {
+                await updateDoc(doc(db, 'collections', targetDocId), payload);
+            } else {
+                await addDoc(collection(db, 'collections'), {
+                    ...payload,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            // Sync products if collection was renamed
+            if (updatedData.oldName && updatedData.oldName !== updatedData.name) {
+                try {
+                    const prodQ = query(collection(db, 'products'), where('collection', '==', updatedData.oldName));
+                    const prodSnap = await getDocs(prodQ);
+                    const syncPromises = prodSnap.docs.map(pDoc => 
+                        updateDoc(doc(db, 'products', pDoc.id), { collection: updatedData.name })
+                    );
+                    await Promise.all(syncPromises);
+                } catch (pErr) {
+                    console.warn('Could not sync products with new collection name:', pErr);
+                }
+            }
+
+            await fetchCollections();
+            return true;
+        } catch (err) {
+            console.error("Error updating collection: ", err);
+            throw err;
+        }
+    };
+
+    const deleteCollection = async (colIdOrName, colName) => {
+        try {
+            const nameToMatch = colName || colIdOrName;
+            
+            if (isPermanentCollection(colIdOrName) || isPermanentCollection(colName)) {
+                const permErr = new Error('The "Available Now" collection is permanent and protected. It cannot be deleted.');
+                toast.error(permErr.message);
+                throw permErr;
+            }
+
+            let targetDocId = null;
+
+            if (colIdOrName && colIdOrName.length > 5 && !colIdOrName.startsWith('default-') && !colIdOrName.startsWith('product-')) {
+                try {
+                    const docSnap = await getDoc(doc(db, 'collections', colIdOrName));
+                    if (docSnap.exists()) {
+                        targetDocId = colIdOrName;
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            if (!targetDocId && nameToMatch) {
+                const colSnapshot = await getDocs(collection(db, 'collections'));
+                const matched = colSnapshot.docs.find(d => {
+                    const dData = d.data();
+                    return dData.name === nameToMatch || slugify(dData.name) === slugify(nameToMatch);
+                });
+                if (matched) {
+                    targetDocId = matched.id;
+                }
+            }
+
+            if (targetDocId) {
+                await deleteDoc(doc(db, 'collections', targetDocId));
+            }
+
+            if (defaultCollectionsList.some(c => c.toLowerCase() === nameToMatch.toLowerCase())) {
+                const tombstoneRef = doc(db, 'collections', `deleted_${slugify(nameToMatch)}`);
+                await setDoc(tombstoneRef, {
+                    isDeleted: true,
+                    name: nameToMatch,
+                    deletedAt: new Date().toISOString()
+                });
+            }
+
+            await fetchCollections();
+            return true;
+        } catch (err) {
+            console.error("Error deleting collection: ", err);
+            throw err;
+        }
+    };
+
+    useEffect(() => {
+        fetchCollections();
+    }, []);
+
+    return {
+        collections,
+        loading,
+        error,
+        fetchCollections,
+        addCollection,
+        updateCollection,
+        deleteCollection
+    };
+};

@@ -544,7 +544,7 @@ const Account = () => {
 </Link>
 {/* Action: Direct Concierge Protocol Hotline */}
 <div className="pt-space-xs">
-<button onClick={() => navigate('/concierge')} className="w-full py-space-sm px-space-md rounded-[14px] bg-burgundy-royal text-pure-white flex items-center justify-center space-x-space-xs hover:bg-burgundy-deep transition-all shadow-md">
+<button onClick={() => navigate('/collections')} className="w-full py-space-sm px-space-md rounded-[14px] bg-burgundy-royal text-pure-white flex items-center justify-center space-x-space-xs hover:bg-burgundy-deep transition-all shadow-md">
 <span className="material-symbols-outlined text-[20px] text-gold-radiant">support_agent</span>
 <span className="font-label-button text-label-button tracking-wider uppercase">Direct Concierge Protocol Hotline</span>
 </button>

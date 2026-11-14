@@ -66,7 +66,7 @@ const Cart = () => {
             <span className="material-symbols-outlined text-sm">{isRTL ? 'arrow_forward' : 'arrow_back'}</span>
             <span>{isRTL ? 'مواصلة استعراض الساعات' : 'Continue Browsing'}</span>
           </Link>
-          <div className="flex items-center gap-1 text-[#006039] text-xs font-semibold uppercase">
+          <div className="flex items-center gap-1 text-[#111827] text-xs font-semibold uppercase">
             <span className="material-symbols-outlined text-sm">lock</span>
             <span>256-Bit Escrow & Armored Transit Guarantee</span>
           </div>
@@ -76,7 +76,7 @@ const Cart = () => {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-8">
         {/* Editorial Heading */}
         <div className="text-center pb-6 border-b border-[#E5E5E5]">
-          <span className="text-xs uppercase tracking-[0.2em] font-bold text-[#006039] block mb-1">
+          <span className="text-xs uppercase tracking-[0.2em] font-bold text-[#8B5A2B] block mb-1">
             THE 1916 COMPANY
           </span>
           <h1 className="font-caslon text-3xl sm:text-4xl text-[#111111] font-normal">
@@ -96,16 +96,16 @@ const Cart = () => {
               <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 sm:p-5 rounded-[2px]">
                 <div className="flex items-center justify-between text-xs mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#006039] text-base">local_shipping</span>
+                    <span className="material-symbols-outlined text-[#111827] text-base">local_shipping</span>
                     <span className="text-[#111111] font-medium">Fully Insured Armored Courier</span>
                   </div>
-                  <span className="text-[#006039] font-bold">
+                  <span className="text-[#111827] font-bold">
                     {cartTotal >= FREE_SHIPPING_THRESHOLD ? 'COMPLIMENTARY' : `${Math.round(progressPercent)}%`}
                   </span>
                 </div>
                 <div className="w-full h-1.5 bg-[#E5E5E5] overflow-hidden rounded-full">
                   <div
-                    className="h-full bg-[#006039] transition-all duration-500 rounded-full"
+                    className="h-full bg-[#111827] transition-all duration-500 rounded-full"
                     style={{ width: `${progressPercent}%` }}
                   ></div>
                 </div>
@@ -139,19 +139,19 @@ const Cart = () => {
                       </Link>
 
                       <div className="min-w-0">
-                        <span className="text-[#006039] text-[10px] uppercase tracking-wider block font-bold">
+                        <span className="text-[#8B5A2B] text-[10px] uppercase tracking-wider block font-bold">
                           {item.brand || 'THE 1916 COMPANY'}
                         </span>
                         <Link
                           to={`/products/${item.baseProductId || item.id}`}
-                          className="font-caslon text-base text-[#111111] hover:text-[#006039] transition-colors truncate block font-medium"
+                          className="font-caslon text-base text-[#111111] hover:text-[#8B5A2B] transition-colors truncate block font-medium"
                         >
                           {isRTL && item.arabicName ? item.arabicName : item.name}
                         </Link>
                         <div className="text-xs text-[#666666] mt-1 space-x-2">
                           <span>Ref. {item.referenceNumber || item.sku || '1916'}</span>
                           {item.caseSize && <span>• {item.caseSize}</span>}
-                          {item.condition && <span className="text-[#006039] font-medium">• {item.condition}</span>}
+                          {item.condition && <span className="text-[#8B5A2B] font-medium">• {item.condition}</span>}
                         </div>
                       </div>
                     </div>
@@ -228,14 +228,14 @@ const Cart = () => {
               {/* Promo Code Voucher Box */}
               <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-[2px]">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="material-symbols-outlined text-[#006039] text-base">loyalty</span>
+                  <span className="material-symbols-outlined text-[#111827] text-base">loyalty</span>
                   <span className="uppercase tracking-wider font-semibold text-[#111111]">Collector Voucher</span>
                 </div>
 
                 {appliedCoupon ? (
-                  <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-300 px-3 py-1.5 text-xs rounded-[2px]">
-                    <span className="text-[#006039] font-bold">{appliedCoupon.code}</span>
-                    <span className="text-emerald-700">({appliedCoupon.discountValue}% OFF)</span>
+                  <div className="flex items-center gap-3 bg-[#F4F4F3] border border-[#E5E5E2] px-3 py-1.5 text-xs rounded-[2px]">
+                    <span className="text-[#111827] font-bold font-blanka">{appliedCoupon.code}</span>
+                    <span className="text-[#64748B]">({appliedCoupon.discountValue}% OFF)</span>
                     <button
                       type="button"
                       onClick={removeCoupon}
@@ -251,7 +251,7 @@ const Cart = () => {
                       placeholder="e.g. VIP1916"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                      className="bg-white border border-[#D1D5DB] px-3 py-1.5 text-xs text-black uppercase outline-none focus:border-[#006039] rounded-[2px]"
+                      className="bg-white border border-[#D1D5DB] px-3 py-1.5 text-xs text-black uppercase outline-none focus:border-[#111827] rounded-[2px]"
                     />
                     <button
                       type="submit"
@@ -278,7 +278,7 @@ const Cart = () => {
                 </div>
 
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-[#006039] font-semibold">
+                  <div className="flex justify-between text-[#8B5A2B] font-semibold">
                     <span>Collector Discount</span>
                     <span>-{formatPrice(discountAmount)}</span>
                   </div>
@@ -286,7 +286,7 @@ const Cart = () => {
 
                 <div className="flex justify-between text-[#666666]">
                   <span>Insured Armored Courier</span>
-                  <span className="text-[#006039] font-semibold">
+                  <span className="text-[#111827] font-semibold">
                     {cartTotal >= FREE_SHIPPING_THRESHOLD ? 'FREE' : formatPrice(150)}
                   </span>
                 </div>
@@ -313,7 +313,7 @@ const Cart = () => {
               <button
                 type="button"
                 onClick={() => navigate('/checkout')}
-                className="w-full py-3.5 bg-[#006039] hover:bg-[#00482B] text-white font-semibold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm rounded-[2px]"
+                className="w-full py-3.5 bg-[#111827] hover:bg-black text-white font-semibold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm rounded-[2px]"
               >
                 <span className="material-symbols-outlined text-base">lock</span>
                 <span>{isRTL ? 'إتمام الشراء الآمن' : 'PROCEED TO CHECKOUT'}</span>
@@ -322,15 +322,15 @@ const Cart = () => {
               {/* Trust Strip */}
               <div className="pt-3 border-t border-[#E5E5E5] space-y-2 text-[11px] text-[#666666]">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#006039] text-sm">verified</span>
+                  <span className="material-symbols-outlined text-[#111827] text-sm">verified</span>
                   <span>2-Year Global Mechanical Warranty</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#006039] text-sm">security</span>
+                  <span className="material-symbols-outlined text-[#111827] text-sm">security</span>
                   <span>100% Insured Against Loss or Damage</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#006039] text-sm">replay</span>
+                  <span className="material-symbols-outlined text-[#111827] text-sm">replay</span>
                   <span>7-Day Return Policy for Unworn Items</span>
                 </div>
               </div>

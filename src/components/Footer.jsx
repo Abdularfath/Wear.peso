@@ -97,13 +97,13 @@ const Footer = () => {
               COLLECTOR SERVICES
             </h4>
             <ul className="flex flex-col gap-2.5 text-[#A1A1A6]">
-              <li><Link to="/concierge" className="hover:text-white transition-colors">Sell Your Watch (Instant Quote)</Link></li>
-              <li><Link to="/concierge" className="hover:text-white transition-colors">Trade-In & Portfolio Equity</Link></li>
-              <li><Link to="/concierge" className="hover:text-white transition-colors">Consignment Advisory</Link></li>
-              <li><Link to="/concierge" className="hover:text-white transition-colors">Master Horologist Servicing</Link></li>
-              <li><Link to="/concierge" className="hover:text-white transition-colors">30-Point Authentication Process</Link></li>
-              <li><Link to="/concierge" className="hover:text-white transition-colors">Affirm 0% APR Financing Options</Link></li>
-              <li><Link to="/concierge" className="hover:text-white transition-colors">Corporate & Executive Gifting</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">Sell Your Watch (Instant Quote)</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">Trade-In & Portfolio Equity</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">Consignment Advisory</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">Master Horologist Servicing</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">30-Point Authentication Process</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">Affirm 0% APR Financing Options</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">Corporate & Executive Gifting</Link></li>
             </ul>
           </div>
 
@@ -114,7 +114,7 @@ const Footer = () => {
             </h4>
             <ul className="flex flex-col gap-2.5 text-[#A1A1A6]">
               <li><Link to="/collections" className="hover:text-white transition-colors">The 1916 Heritage & Story</Link></li>
-              <li><Link to="/concierge" className="hover:text-white transition-colors">Global Collector Lounges</Link></li>
+              <li><Link to="/collections" className="hover:text-white transition-colors">Global Collector Lounges</Link></li>
               <li><Link to="/collections" className="hover:text-white transition-colors">WatchBox Studios Video Reviews</Link></li>
               <li><Link to="/collections" className="hover:text-white transition-colors">The 1916 Magazine & Journal</Link></li>
               <li><Link to="/account" className="hover:text-white transition-colors">Client Lounge Portal</Link></li>
@@ -147,7 +147,7 @@ const Footer = () => {
         {/* ============================================================== */}
         <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-[#006039] flex items-center justify-center text-[#D4AF37] font-serif text-xl font-bold border border-[#D4AF37]/40 shadow-xs shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[#111827] flex items-center justify-center text-[#C5A880] font-serif text-xl font-bold border border-[#C5A880]/40 shadow-xs shrink-0">
               ♛
             </div>
             <div className="flex flex-col">

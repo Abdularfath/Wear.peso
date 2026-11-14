@@ -16,7 +16,7 @@ const ProtectedRoute = ({ requiredRole, requireMasterKey = false }) => {
     if (loading || (currentUser && !userRole)) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-[#F8F8F7]">
-                <div className="w-8 h-8 rounded-full bg-[#006039] animate-pulse"></div>
+                <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
             </div>
         );
     }

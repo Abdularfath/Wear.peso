@@ -191,20 +191,20 @@ export const THEME_PRESETS = {
   the_1916_luxury: {
     id: "the_1916_luxury",
     name: "The 1916 Company Horology Luxury",
-    description: "Pure white (#FFFFFF) and warm studio ecru (#F4F2EE), Rolex green (#006039) accents, pitch black (#111111) text, and haute horology serif & grotesk typography.",
+    description: "Pure white (#FFFFFF) and warm studio ecru (#F4F2EE), midnight noir (#111827) accents, pitch black (#111111) text, and haute horology serif & grotesk typography.",
     universalArchetype: {
       heroStyle: "modern_minimal",
       navbarStyle: "minimal_clean",
       cardStyle: "clean_minimal"
     },
     colors: {
-      primary: "#006039", // Iconic 1916 Rolex Green
-      primaryHover: "#00482B",
+      primary: "#111827", // The 1916 Company Midnight Noir
+      primaryHover: "#000000",
       secondary: "#111111", // Jet Black
-      accent: "#B89D6A", // Warm Champagne Gold
+      accent: "#C5A880", // Warm Champagne Gold
       accentLight: "#EFE8DC",
-      accentGold: "#B89D6A",
-      rolexGreen: "#006039",
+      accentGold: "#C5A880",
+      rolexGreen: "#111827",
       stone: "#dfddd2",
       sale: "#b93535",
       background: "#FFFFFF",
@@ -229,7 +229,7 @@ export const THEME_PRESETS = {
       borderRadius: "3px",
       borderWidth: "1px",
       borderStyle: "solid",
-      borderColor: "#006039",
+      borderColor: "#111827",
       spacing: "standard",
       textTransform: "uppercase",
       shadow: "none"

@@ -5,10 +5,10 @@ import {
     getDocs, 
     getDoc,
     addDoc, 
-    updateDoc,
-    deleteDoc,
-    setDoc,
-    doc,
+    updateDoc, 
+    deleteDoc, 
+    setDoc, 
+    doc, 
     query, 
     where 
 } from 'firebase/firestore';
@@ -22,10 +22,16 @@ const slugify = (text) => {
         .replace(/(^-|-$)+/g, '');
 };
 
-const isPermanentCollection = (nameOrSlug) => {
-    const s = slugify(nameOrSlug || '');
-    return s === 'available-now' || (nameOrSlug || '').trim().toLowerCase() === 'available now';
-};
+export const defaultCategoriesList = [
+    "Men's Watches",
+    "Women's Watches",
+    "Chronographs",
+    "Grand Complications",
+    "Tourbillons",
+    "Automatic & Mechanical",
+    "Watch Winders & Cases",
+    "Straps & Accessories"
+];
 
 export const useCategories = () => {
     const [categories, setCategories] = useState([]);
@@ -37,9 +43,9 @@ export const useCategories = () => {
         try {
             const q = collection(db, 'categories');
             const querySnapshot = await getDocs(q);
-            const cats = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
+            const cats = querySnapshot.docs.map(d => ({
+                id: d.id,
+                ...d.data()
             }));
             setCategories(cats);
             setError(null);
@@ -61,11 +67,9 @@ export const useCategories = () => {
                 throw new Error('A valid category slug is required.');
             }
 
-            // 1. Check default system categories
-            const defaultCats = ['Available Now', 'Rolex CPO', 'Grand Complications', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
-            const isDefaultDuplicate = defaultCats.some(cat => slugify(cat) === cleanSlug);
+            // 1. Check default categories list
+            const isDefaultDuplicate = defaultCategoriesList.some(cat => slugify(cat) === cleanSlug);
             if (isDefaultDuplicate) {
-                // If it was previously marked as deleted, un-delete it
                 const tombstoneSnap = await getDoc(doc(db, 'categories', `deleted_${cleanSlug}`));
                 if (tombstoneSnap.exists()) {
                     await deleteDoc(doc(db, 'categories', `deleted_${cleanSlug}`));
@@ -74,8 +78,8 @@ export const useCategories = () => {
 
             // 2. Check existing categories in Firestore
             const catSnapshot = await getDocs(collection(db, 'categories'));
-            const isCatDuplicate = catSnapshot.docs.some(doc => {
-                const data = doc.data();
+            const isCatDuplicate = catSnapshot.docs.some(d => {
+                const data = d.data();
                 if (data.isDeleted) return false;
                 const s = slugify(data.slug || data.name || '');
                 return s === cleanSlug;
@@ -108,7 +112,6 @@ export const useCategories = () => {
 
             let targetDocId = null;
 
-            // Check if direct ID exists in Firestore
             if (catIdOrName && catIdOrName.length > 5 && !catIdOrName.startsWith('default-') && !catIdOrName.startsWith('product-')) {
                 try {
                     const docSnap = await getDoc(doc(db, 'categories', catIdOrName));
@@ -120,7 +123,6 @@ export const useCategories = () => {
                 }
             }
 
-            // If not found, match by name, oldName, or oldSlug
             if (!targetDocId) {
                 const searchName = updatedData.oldName || updatedData.name;
                 const searchSlug = updatedData.oldSlug || slugify(updatedData.oldName || '');
@@ -149,14 +151,13 @@ export const useCategories = () => {
             if (targetDocId) {
                 await updateDoc(doc(db, 'categories', targetDocId), payload);
             } else {
-                // If it was a default system category not yet stored in Firestore
                 await addDoc(collection(db, 'categories'), {
                     ...payload,
                     createdAt: new Date().toISOString()
                 });
             }
 
-            // If category name was renamed, sync products under old category name
+            // Sync products if category name changed
             if (updatedData.oldName && updatedData.oldName !== updatedData.name) {
                 try {
                     const prodQ = query(collection(db, 'products'), where('category', '==', updatedData.oldName));
@@ -181,14 +182,6 @@ export const useCategories = () => {
     const deleteCategory = async (catIdOrName, catName) => {
         try {
             const nameToMatch = catName || catIdOrName;
-            
-            // Permanent collection protection
-            if (isPermanentCollection(catIdOrName) || isPermanentCollection(catName)) {
-                const permErr = new Error('The "Available Now" collection is permanent and protected. It cannot be deleted.');
-                toast.error(permErr.message);
-                throw permErr;
-            }
-
             let targetDocId = null;
 
             if (catIdOrName && catIdOrName.length > 5 && !catIdOrName.startsWith('default-') && !catIdOrName.startsWith('product-')) {
@@ -217,10 +210,7 @@ export const useCategories = () => {
                 await deleteDoc(doc(db, 'categories', targetDocId));
             }
 
-            // If this was a default system category (or to prevent revival from static array),
-            // record a tombstone doc with isDeleted: true
-            const defaultCats = ['Rolex CPO', 'Grand Complications', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
-            if (defaultCats.some(c => c.toLowerCase() === nameToMatch.toLowerCase())) {
+            if (defaultCategoriesList.some(c => c.toLowerCase() === nameToMatch.toLowerCase())) {
                 const tombstoneRef = doc(db, 'categories', `deleted_${slugify(nameToMatch)}`);
                 await setDoc(tombstoneRef, {
                     isDeleted: true,

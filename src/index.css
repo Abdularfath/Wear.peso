@@ -75,11 +75,11 @@
 
 :root {
   /* Dynamic Master Store Theme Tokens — The 1916 Company Official Light Luxury */
-  --theme-primary: #006039;
-  --theme-primary-hover: #00482B;
+  --theme-primary: #111827;
+  --theme-primary-hover: #000000;
   --theme-secondary: #000000;
-  --theme-accent: #006039;
-  --theme-accent-light: #008751;
+  --theme-accent: #C5A880;
+  --theme-accent-light: #D4AF37;
   --theme-accent-stone: #dfddd2;
   --theme-accent-stone-active: #9c9a90;
   --theme-background: #FFFFFF;
@@ -99,7 +99,7 @@
   --theme-radius-btn: 8px;
   --theme-btn-border-width: 1px;
   --theme-btn-border-style: solid;
-  --theme-btn-border-color: #006039;
+  --theme-btn-border-color: #111827;
   --theme-btn-transform: uppercase;
   --theme-btn-padding-x: 24px;
   --theme-btn-padding-y: 12px;

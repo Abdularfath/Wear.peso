@@ -114,9 +114,9 @@ const Header = () => {
             
             {/* Left Links: Locations | Contact Us | Sell & Trade | Telephone */}
             <div className="hidden md:flex items-center gap-5 text-[12px] font-normal">
-              <Link to="/concierge" className="hover:text-black transition-colors">Locations</Link>
-              <Link to="/concierge" className="hover:text-black transition-colors">Contact Us</Link>
-              <Link to="/concierge" className="hover:text-black transition-colors">Sell & Trade</Link>
+              <Link to="/collections" className="hover:text-black transition-colors">Locations</Link>
+              <Link to="/collections" className="hover:text-black transition-colors">Contact Us</Link>
+              <Link to="/collections" className="hover:text-black transition-colors">Sell & Trade</Link>
               <a href="tel:+18668535388" className="hover:text-black transition-colors font-medium text-[#111111] flex items-center gap-1">
                 <span className="material-symbols-outlined text-[13px]">call</span>
                 <span>+1 (866) 853-5388</span>
@@ -165,7 +165,7 @@ const Header = () => {
                           setIsCurrencyDropdownOpen(false);
                         }}
                         className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left hover:bg-[#F6F6F6] cursor-pointer transition-colors ${
-                          currency === curr.code ? 'font-bold text-[#006039]' : 'text-[#333333]'
+                          currency === curr.code ? 'font-bold text-[#111827]' : 'text-[#333333]'
                         }`}
                       >
                         <span>{curr.flag}</span>
@@ -231,7 +231,7 @@ const Header = () => {
               <Link to="/cart" className="hover:text-black transition-colors relative flex items-center" aria-label="Shopping Bag">
                 <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
                 {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 text-[10px] bg-[#006039] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                  <span className="absolute -top-1.5 -right-2 text-[10px] bg-[#111827] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
                     {cartCount}
                   </span>
                 )}
@@ -281,7 +281,7 @@ const Header = () => {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-black hover:text-[#006039]"
+            className="lg:hidden p-2 text-black hover:text-[#111827]"
             aria-label="Toggle Navigation"
           >
             <span className="material-symbols-outlined text-[28px]">
@@ -294,7 +294,7 @@ const Header = () => {
             <span className="font-caslon italic text-base sm:text-lg text-[#111111] leading-none">
               The
             </span>
-            <span className="font-caslon font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#006039] transition-colors">
+            <span className="font-caslon font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#111827] transition-colors">
               1916
             </span>
             <span className="font-caslon italic text-sm sm:text-base text-[#111111] leading-none">
@@ -306,7 +306,7 @@ const Header = () => {
           <div className="hidden lg:flex items-center">
             <Link
               to="/collections?search=Rolex"
-              className="border border-[#D4D4D4] bg-white px-3.5 py-1.5 flex items-center gap-3 shadow-xs hover:border-[#006039] transition-colors"
+              className="border border-[#D4D4D4] bg-white px-3.5 py-1.5 flex items-center gap-3 shadow-xs hover:border-[#111827] transition-colors"
             >
               {/* Watch Dial Graphic / Rolex Crown */}
               <div className="w-8 h-8 rounded-full border border-[#D4D4D4] bg-[#FAF8F5] overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
@@ -317,7 +317,7 @@ const Header = () => {
                 />
               </div>
               <div className="flex flex-col items-start leading-tight">
-                <span className="text-[#006039] font-sans font-bold text-[12px] tracking-[0.16em] uppercase flex items-center gap-1">
+                <span className="text-[#111827] font-sans font-bold text-[12px] tracking-[0.16em] uppercase flex items-center gap-1">
                   <span className="text-[10px]">♛</span> ROLEX
                 </span>
                 <span className="text-[8px] font-sans tracking-[0.18em] uppercase text-[#666666]">
@@ -332,7 +332,7 @@ const Header = () => {
             <Link to="/cart" className="p-2 relative text-black" aria-label="Cart">
               <span className="material-symbols-outlined text-[24px]">shopping_bag</span>
               {cartCount > 0 && (
-                <span className="absolute top-1 right-1 text-[10px] bg-[#006039] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                <span className="absolute top-1 right-1 text-[10px] bg-[#111827] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
                   {cartCount}
                 </span>
               )}
@@ -396,22 +396,22 @@ const Header = () => {
                 <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Navigation</h4>
                 <ul className="space-y-3 text-sm font-medium">
                   <li><Link to="/collections?search=Rolex" className="block text-black">Rolex</Link></li>
-                  <li><Link to="/collections?category=Available%20Now" className="block text-[#006039] font-semibold flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Available Now</Link></li>
-                  <li><Link to="/collections?category=Rolex%20CPO" className="block text-[#006039]">Rolex Certified Pre-Owned</Link></li>
+                  <li><Link to="/collections?category=Available%20Now" className="block text-[#111827] font-semibold flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Available Now</Link></li>
+                  <li><Link to="/collections?category=Rolex%20CPO" className="block text-[#111827]">Rolex Certified Pre-Owned</Link></li>
                   <li><Link to="/collections?search=Patek" className="block text-black">Patek Philippe</Link></li>
                   <li><Link to="/collections" className="block text-black">Watches</Link></li>
                   <li><Link to="/collections" className="block text-black">Pre-Owned</Link></li>
                   <li><Link to="/collections?category=Jewelry" className="block text-black">Jewelry</Link></li>
                   <li><Link to="/collections?category=Handbags" className="block text-black">Handbags</Link></li>
-                  <li><Link to="/concierge" className="block text-black">Collector Lounges</Link></li>
+                  <li><Link to="/collections" className="block text-black">Collector Lounges</Link></li>
                 </ul>
               </div>
               <div>
                 <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Client Services</h4>
                 <div className="space-y-2 text-sm text-gray-700">
-                  <Link to="/concierge" className="block">Sell & Trade Your Watch</Link>
-                  <Link to="/concierge" className="block">Book Lounge Appointment</Link>
-                  <a href="tel:+18668535388" className="block font-mono text-[#006039] font-bold">+1 (866) 853-5388</a>
+                  <Link to="/collections" className="block">Sell & Trade Your Watch</Link>
+                  <Link to="/collections" className="block">Book Lounge Appointment</Link>
+                  <a href="tel:+18668535388" className="block font-mono text-[#111827] font-bold">+1 (866) 853-5388</a>
                 </div>
               </div>
             </div>
@@ -434,7 +434,7 @@ const Header = () => {
           <div className="w-36 shrink-0 flex items-center">
             <Link
               to="/"
-              className={`font-caslon text-[#111111] hover:text-[#006039] transition-all duration-300 flex items-center gap-1.5 ${
+              className={`font-caslon text-[#111111] hover:text-[#111827] transition-all duration-300 flex items-center gap-1.5 ${
                 isScrolled ? 'opacity-100 translate-x-0' : 'opacity-0 pointer-events-none -translate-x-2'
               }`}
             >
@@ -448,28 +448,28 @@ const Header = () => {
           <div className="flex items-center justify-center gap-8 h-full text-[13px] font-sans font-normal text-[#111111]">
             <Link
               to="/collections?search=Rolex"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               Rolex
             </Link>
 
             <Link
               to="/collections?category=Rolex%20CPO"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               Rolex Certified Pre-Owned
             </Link>
 
             <Link
               to="/collections?search=Patek"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               Patek Philippe
             </Link>
 
             <Link
               to="/collections"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               Watches
             </Link>
@@ -482,7 +482,7 @@ const Header = () => {
             >
               <Link
                 to="/collections"
-                className={`h-full flex items-center hover:text-[#006039] transition-colors border-b-2 cursor-pointer ${
+                className={`h-full flex items-center hover:text-[#111827] transition-colors border-b-2 cursor-pointer ${
                   activeMegaMenu === 'preowned' ? 'border-[#111111] text-[#111111] font-medium' : 'border-transparent'
                 }`}
               >
@@ -492,28 +492,28 @@ const Header = () => {
 
             <Link
               to="/collections?category=Jewelry"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               Jewelry
             </Link>
 
             <Link
               to="/collections?category=Handbags"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               Handbags
             </Link>
 
             <Link
               to="/collections?search=David%20Yurman"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               David Yurman
             </Link>
 
             <Link
-              to="/concierge"
-              className="h-full flex items-center hover:text-[#006039] transition-colors border-b-2 border-transparent hover:border-[#006039] cursor-pointer"
+              to="/collections"
+              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
             >
               Journal
             </Link>
@@ -530,7 +530,7 @@ const Header = () => {
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(prev => !prev)}
-                className="p-1 text-[#222222] hover:text-[#006039] transition-colors cursor-pointer flex items-center justify-center"
+                className="p-1 text-[#222222] hover:text-[#111827] transition-colors cursor-pointer flex items-center justify-center"
                 title="Search Timepieces"
                 aria-label="Search"
               >
@@ -540,13 +540,13 @@ const Header = () => {
               {/* Subtle Shopping Bag Icon with Live Count Badge */}
               <Link
                 to="/cart"
-                className="p-1 text-[#222222] hover:text-[#006039] transition-colors relative flex items-center justify-center"
+                className="p-1 text-[#222222] hover:text-[#111827] transition-colors relative flex items-center justify-center"
                 title="Shopping Bag"
                 aria-label="Shopping Bag"
               >
                 <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 text-[10px] bg-[#006039] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                  <span className="absolute -top-1 -right-1 text-[10px] bg-[#111827] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
                     {cartCount}
                   </span>
                 )}
@@ -573,19 +573,19 @@ const Header = () => {
                 </h4>
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
                   <li>
-                    <Link to="/collections?category=Available%20Now" className="hover:text-[#006039] transition-colors flex items-center gap-1.5 font-medium text-[#006039]">
+                    <Link to="/collections?category=Available%20Now" className="hover:text-[#111827] transition-colors flex items-center gap-1.5 font-medium text-[#111827]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
                       Available Now
                     </Link>
                   </li>
-                  <li><Link to="/collections?filter=new" className="hover:text-[#006039] transition-colors block">New Arrivals</Link></li>
-                  <li><Link to="/collections?filter=mens" className="hover:text-[#006039] transition-colors block">Men's Watches</Link></li>
-                  <li><Link to="/collections?filter=womens" className="hover:text-[#006039] transition-colors block">Women's Watches</Link></li>
-                  <li><Link to="/collections?category=Jewelry" className="hover:text-[#006039] transition-colors block">Pre-Owned Jewelry</Link></li>
-                  <li><Link to="/collections?category=Handbags" className="hover:text-[#006039] transition-colors block">Pre-Owned Handbags</Link></li>
+                  <li><Link to="/collections?filter=new" className="hover:text-[#111827] transition-colors block">New Arrivals</Link></li>
+                  <li><Link to="/collections?filter=mens" className="hover:text-[#111827] transition-colors block">Men's Watches</Link></li>
+                  <li><Link to="/collections?filter=womens" className="hover:text-[#111827] transition-colors block">Women's Watches</Link></li>
+                  <li><Link to="/collections?category=Jewelry" className="hover:text-[#111827] transition-colors block">Pre-Owned Jewelry</Link></li>
+                  <li><Link to="/collections?category=Handbags" className="hover:text-[#111827] transition-colors block">Pre-Owned Handbags</Link></li>
                   <li><Link to="/collections?filter=sale" className="text-[#b93535] hover:opacity-80 font-normal transition-colors block">Sale</Link></li>
                   <li className="pt-3">
-                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#006039] transition-colors block">
+                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#111827] transition-colors block">
                       Shop All
                     </Link>
                   </li>
@@ -598,14 +598,14 @@ const Header = () => {
                   Popular Brands
                 </h4>
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
-                  <li><Link to="/collections?category=Rolex%20CPO" className="hover:text-[#006039] transition-colors block">Rolex Certified Pre-Owned</Link></li>
-                  <li><Link to="/collections?search=Lange" className="hover:text-[#006039] transition-colors block">A. Lange & Söhne</Link></li>
-                  <li><Link to="/collections?search=Audemars" className="hover:text-[#006039] transition-colors block">Audemars Piguet</Link></li>
-                  <li><Link to="/collections?search=Breguet" className="hover:text-[#006039] transition-colors block">Breguet</Link></li>
-                  <li><Link to="/collections?search=Breitling" className="hover:text-[#006039] transition-colors block">Breitling</Link></li>
-                  <li><Link to="/collections?search=Cartier" className="hover:text-[#006039] transition-colors block">Cartier</Link></li>
+                  <li><Link to="/collections?category=Rolex%20CPO" className="hover:text-[#111827] transition-colors block">Rolex Certified Pre-Owned</Link></li>
+                  <li><Link to="/collections?search=Lange" className="hover:text-[#111827] transition-colors block">A. Lange & Söhne</Link></li>
+                  <li><Link to="/collections?search=Audemars" className="hover:text-[#111827] transition-colors block">Audemars Piguet</Link></li>
+                  <li><Link to="/collections?search=Breguet" className="hover:text-[#111827] transition-colors block">Breguet</Link></li>
+                  <li><Link to="/collections?search=Breitling" className="hover:text-[#111827] transition-colors block">Breitling</Link></li>
+                  <li><Link to="/collections?search=Cartier" className="hover:text-[#111827] transition-colors block">Cartier</Link></li>
                   <li className="pt-3">
-                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#006039] transition-colors block">
+                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#111827] transition-colors block">
                       View All Brands
                     </Link>
                   </li>
@@ -615,22 +615,22 @@ const Header = () => {
               {/* Column 3: Popular Brands - Col B (Col 5-6) */}
               <div className="col-span-2 pt-6">
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
-                  <li><Link to="/collections?search=De%20Bethune" className="hover:text-[#006039] transition-colors block">De Bethune</Link></li>
-                  <li><Link to="/collections?search=Journe" className="hover:text-[#006039] transition-colors block">F.P. Journe</Link></li>
-                  <li><Link to="/collections?search=Grand%20Seiko" className="hover:text-[#006039] transition-colors block">Grand Seiko</Link></li>
-                  <li><Link to="/collections?search=Moser" className="hover:text-[#006039] transition-colors block">H. Moser & Cie.</Link></li>
-                  <li><Link to="/collections?search=IWC" className="hover:text-[#006039] transition-colors block">IWC Schaffhausen</Link></li>
-                  <li><Link to="/collections?search=Jaeger" className="hover:text-[#006039] transition-colors block">Jaeger-LeCoultre</Link></li>
+                  <li><Link to="/collections?search=De%20Bethune" className="hover:text-[#111827] transition-colors block">De Bethune</Link></li>
+                  <li><Link to="/collections?search=Journe" className="hover:text-[#111827] transition-colors block">F.P. Journe</Link></li>
+                  <li><Link to="/collections?search=Grand%20Seiko" className="hover:text-[#111827] transition-colors block">Grand Seiko</Link></li>
+                  <li><Link to="/collections?search=Moser" className="hover:text-[#111827] transition-colors block">H. Moser & Cie.</Link></li>
+                  <li><Link to="/collections?search=IWC" className="hover:text-[#111827] transition-colors block">IWC Schaffhausen</Link></li>
+                  <li><Link to="/collections?search=Jaeger" className="hover:text-[#111827] transition-colors block">Jaeger-LeCoultre</Link></li>
                 </ul>
               </div>
 
               {/* Column 4: Popular Brands - Col C (Col 7-8) */}
               <div className="col-span-2 pt-6">
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
-                  <li><Link to="/collections?search=Omega" className="hover:text-[#006039] transition-colors block">OMEGA</Link></li>
-                  <li><Link to="/collections?search=Patek" className="hover:text-[#006039] transition-colors block">Patek Philippe</Link></li>
-                  <li><Link to="/collections?search=Tudor" className="hover:text-[#006039] transition-colors block">TUDOR</Link></li>
-                  <li><Link to="/collections?search=Vacheron" className="hover:text-[#006039] transition-colors block">Vacheron Constantin</Link></li>
+                  <li><Link to="/collections?search=Omega" className="hover:text-[#111827] transition-colors block">OMEGA</Link></li>
+                  <li><Link to="/collections?search=Patek" className="hover:text-[#111827] transition-colors block">Patek Philippe</Link></li>
+                  <li><Link to="/collections?search=Tudor" className="hover:text-[#111827] transition-colors block">TUDOR</Link></li>
+                  <li><Link to="/collections?search=Vacheron" className="hover:text-[#111827] transition-colors block">Vacheron Constantin</Link></li>
                 </ul>
               </div>
 

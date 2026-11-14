@@ -78,11 +78,7 @@ const ProductCard = ({ product }) => {
         <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center p-6 bg-[#F8F8F8] border-b border-[#EAEAEA]">
           {/* CPO Badge */}
           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1 items-start">
-            <span className={`px-2.5 py-0.5 text-[9px] font-sans uppercase tracking-[0.14em] font-semibold rounded-[2px] ${
-              isRolex 
-                ? 'bg-[#006039] text-white' 
-                : 'bg-[#111111] text-white'
-            }`}>
+            <span className="px-2.5 py-0.5 text-[9px] font-sans uppercase tracking-[0.14em] font-semibold rounded-[2px] bg-[#111111] text-white">
               {product.badge || '1916 CERTIFIED PRE-OWNED'}
             </span>
           </div>
@@ -94,8 +90,8 @@ const ProductCard = ({ product }) => {
                 RESERVED
               </span>
             ) : (
-              <span className="px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[9px] uppercase tracking-wider font-semibold rounded-[2px] flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+              <span className="px-2 py-0.5 bg-[#F4F4F3] text-[#111827] border border-[#E5E5E2] text-[9px] uppercase tracking-wider font-semibold rounded-[2px] flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#111827] animate-pulse"></span>
                 READY TO SHIP
               </span>
             )}
@@ -107,8 +103,8 @@ const ProductCard = ({ product }) => {
             onClick={handleWishlistToggle}
             className={`absolute bottom-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
               isWishlisted
-                ? 'bg-[#006039] text-white shadow-md'
-                : 'bg-white/90 backdrop-blur-md text-[#555555] hover:text-[#006039] border border-[#E5E5E5] hover:bg-white'
+                ? 'bg-[#111111] text-white shadow-md'
+                : 'bg-white/90 backdrop-blur-md text-[#555555] hover:text-[#111111] border border-[#E5E5E5] hover:bg-white'
             }`}
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
@@ -148,7 +144,7 @@ const ProductCard = ({ product }) => {
           <span className="font-blanka text-[11px] uppercase tracking-[0.16em] font-medium text-[#111111]">
             {brandName}
           </span>
-          <h3 className="font-caslon text-[16px] sm:text-[17px] font-normal leading-snug text-[#111111] line-clamp-1 group-hover:text-[#006039] transition-colors">
+          <h3 className="font-caslon text-[16px] sm:text-[17px] font-normal leading-snug text-[#111111] line-clamp-1 group-hover:text-[#8B5A2B] transition-colors">
             {product.name}
           </h3>
           
@@ -211,9 +207,7 @@ const ProductCard = ({ product }) => {
             className={`py-2 px-2 text-[11px] uppercase font-sans font-bold tracking-wider transition-all flex items-center justify-center gap-1.5 rounded-[2px] ${
               outOfStock 
                 ? 'opacity-40 cursor-not-allowed bg-gray-200 text-gray-500' 
-                : isRolex
-                  ? 'bg-[#006039] hover:bg-[#00482B] text-white shadow-xs active:scale-95 cursor-pointer'
-                  : 'bg-[#111111] hover:bg-[#333333] text-white shadow-xs active:scale-95 cursor-pointer'
+                : 'bg-[#111111] hover:bg-black text-white shadow-xs active:scale-95 cursor-pointer'
             }`}
           >
             <span>BUY NOW</span>

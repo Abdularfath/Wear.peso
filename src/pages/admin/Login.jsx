@@ -96,7 +96,7 @@ const Login = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F8F8F7]">
-        <div className="w-8 h-8 rounded-full bg-[#006039] animate-pulse"></div>
+        <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
       </div>
     );
   }
@@ -111,9 +111,9 @@ const Login = () => {
             <span className="text-white text-3xl font-caslon">1916</span>
           </div>
           <div className="mt-4 flex items-center gap-2">
-            <span className="w-6 h-[1px] bg-[#006039]/40"></span>
-            <span className="font-caslon text-[#006039] text-sm font-normal">بوابة إدارة الساعات المعتمدة</span>
-            <span className="w-6 h-[1px] bg-[#006039]/40"></span>
+            <span className="w-6 h-[1px] bg-[#C5A880]/60"></span>
+            <span className="font-caslon text-[#8B5A2B] text-sm font-normal">بوابة إدارة الساعات المعتمدة</span>
+            <span className="w-6 h-[1px] bg-[#C5A880]/60"></span>
           </div>
           <div className="mt-2 flex flex-col items-center">
             <h1 className="font-caslon text-[28px] leading-tight text-[#111111] font-semibold">
@@ -125,7 +125,7 @@ const Login = () => {
           </div>
           {/* Clearance Eyebrow Badge */}
           <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E5E5E5] shadow-xs">
-            <span className="material-symbols-outlined text-[13px] text-[#006039]">lock</span>
+            <span className="material-symbols-outlined text-[13px] text-[#8B5A2B]">lock</span>
             <span className="font-blanka text-[10px] tracking-[0.16em] uppercase font-bold text-[#111111]">EXECUTIVE CLEARANCE • ADMIN ID ONLY</span>
           </div>
         </div>
@@ -149,7 +149,7 @@ const Login = () => {
         <form onSubmit={handleLogin} className="flex flex-col gap-4 mt-6 bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm">
           <div className="space-y-1">
             <label className="font-blanka text-[11px] font-bold text-[#111111] tracking-wider uppercase">Executive Identity / Email</label>
-            <div className="relative flex rounded-lg bg-[#F8F8F7] border border-[#E5E5E5] overflow-hidden focus-within:border-[#006039] transition-colors">
+            <div className="relative flex rounded-lg bg-[#F8F8F7] border border-[#E5E5E5] overflow-hidden focus-within:border-[#111827] transition-colors">
               <span className="pl-3 pr-2 py-3 text-[#777777] flex items-center bg-[#F8F8F7] border-r border-[#EAEAEA]">
                 <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
               </span>
@@ -168,7 +168,7 @@ const Login = () => {
             <div className="flex justify-between items-center">
               <label className="font-blanka text-[11px] font-bold text-[#111111] tracking-wider uppercase">Vault Passcode</label>
             </div>
-            <div className="relative flex rounded-lg bg-[#F8F8F7] border border-[#E5E5E5] overflow-hidden focus-within:border-[#006039] transition-colors">
+            <div className="relative flex rounded-lg bg-[#F8F8F7] border border-[#E5E5E5] overflow-hidden focus-within:border-[#111827] transition-colors">
               <input 
                 type={showPassword ? "text" : "password"} 
                 required
@@ -193,7 +193,7 @@ const Login = () => {
           <button 
             type="submit" 
             disabled={loadingForm}
-            className="w-full mt-4 rounded-lg bg-[#006039] text-white hover:bg-[#00482B] py-3.5 px-4 shadow-sm active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer font-blanka"
+            className="w-full mt-4 rounded-lg bg-[#111827] text-white hover:bg-black py-3.5 px-4 shadow-sm active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer font-blanka"
           >
             <span className="material-symbols-outlined text-white text-[20px]">shield</span>
             <span className="text-xs font-bold tracking-wider uppercase">
@@ -205,7 +205,7 @@ const Login = () => {
             <Link to="/" className="hover:text-[#111111] transition-colors">
               ← Return to Storefront
             </Link>
-            <Link to="/master-login" className="text-[#006039] font-semibold hover:underline flex items-center gap-1">
+            <Link to="/master-login" className="text-[#111827] font-semibold hover:underline flex items-center gap-1">
               <span>Master Studio</span>
               <span className="material-symbols-outlined text-[14px]">lock</span>
             </Link>

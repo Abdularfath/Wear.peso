@@ -1,8 +1,67 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useCategories } from '../../hooks/useCategories';
+import { useCollections } from '../../hooks/useCollections';
 import toast from 'react-hot-toast';
+
+const LUXURY_BRANDS = [
+  'Rolex',
+  'Patek Philippe',
+  'Audemars Piguet',
+  'A. Lange & Söhne',
+  'Vacheron Constantin',
+  'Cartier',
+  'Omega',
+  'Breitling',
+  'IWC Schaffhausen',
+  'Jaeger-LeCoultre',
+  'Tudor',
+  'Panerai',
+  'Richard Mille',
+  'F.P. Journe',
+  'Grand Seiko',
+  'Hublot',
+  'Zenith',
+  'Chopard',
+  'Breguet',
+  'Blancpain',
+  'Other Luxury Watchmaker'
+];
+
+const WATCH_CONDITIONS = [
+  'Mint Certified Pre-Owned (9.8/10)',
+  'Unworn / New in Box',
+  'Excellent Condition (9.5/10)',
+  'Very Good Condition (9.0/10)',
+  'Vintage Collector Grade'
+];
+
+const BOX_AND_PAPERS_OPTIONS = [
+  'Original Presentation Box & Guarantee Card',
+  'The 1916 Company Box & Certification Dossier',
+  'Original Papers Only',
+  'Original Presentation Box Only',
+  'Watch Only (Certified Authentic)'
+];
+
+const WARRANTY_OPTIONS = [
+  'The 1916 Company 2-Year Global Mechanical Warranty',
+  'Manufacturer 5-Year International Warranty Active',
+  'Manufacturer Balance of Warranty + 1916 Company Extension',
+  '1-Year Vintage Mechanical Guarantee'
+];
+
+const WATCH_BADGES = [
+  { value: 'none', label: 'None (Standard Display)' },
+  { value: '1916 CERTIFIED PRE-OWNED', label: '🛡️ 1916 Certified Pre-Owned' },
+  { value: 'UNWORN VAULT SELECTION', label: '✨ Unworn Vault Selection' },
+  { value: 'VINTAGE RARITY', label: '👑 Vintage Horology Rarity' },
+  { value: 'GRAND COMPLICATION', label: '⚙️ Grand Complication' },
+  { value: 'LIMITED EDITION', label: '⭐ Limited Edition / Numbered' },
+  { value: 'BESTSELLER', label: '🔥 Bestselling Timepiece' },
+  { value: 'SALE', label: '🏷️ Private Sale Privilege' }
+];
 
 const ProductEdit = () => {
   const { id } = useParams();
@@ -10,30 +69,48 @@ const ProductEdit = () => {
   const location = useLocation();
   const { products, fetchProducts, getProductById, addProduct, updateProduct, deleteProduct } = useProducts();
   const { categories, fetchCategories } = useCategories();
+  const { collections, fetchCollections } = useCollections();
   const isEditMode = Boolean(id);
 
   const [loading, setLoading] = useState(isEditMode);
   const [saving, setSaving] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
   const [error, setError] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
   const [pairingSearch, setPairingSearch] = useState('');
   const [pairingCategory, setPairingCategory] = useState('all');
 
   const [formData, setFormData] = useState({
     name: '',
     arabicName: '',
+    brand: 'Rolex',
+    model: '',
+    referenceNumber: '',
     sku: '',
-    category: '',
+    category: "Men's Watches",
+    collection: 'Available Now',
     description: '',
     arabicDescription: '',
-    weight: '',
-    variants: [],
-    botanicLabel: '', // mapped to/from origin
-    ingredients: '',
-    arabicIngredients: '',
-    storage: '',
-    harvestSeason: '',
-    moisture: '',
+
+    // Horology Technical Specifications
+    caseSize: '40mm',
+    caseMaterial: 'Oystersteel',
+    dialColor: 'Black Factory Dial',
+    bezel: 'Ceramic Cerachrom',
+    movement: 'In-House Automatic Calibre',
+    powerReserve: '70 Hours',
+    waterResistance: '100m / 330ft',
+    bracelet: 'Oystersteel with Oysterclasp & Easylink',
+
+    // Provenance & Condition
+    condition: 'Mint Certified Pre-Owned (9.8/10)',
+    boxAndPapers: 'Original Presentation Box & Guarantee Card',
+    warranty: 'The 1916 Company 2-Year Global Mechanical Warranty',
+    productionYear: '2023',
+    complications: 'Date, Luminescent Indices',
+
+    // Pricing & Inventory
     price: '',
     costPrice: '',
     discountPrice: '',
@@ -42,72 +119,101 @@ const ProductEdit = () => {
     shippingCharge: '',
     taxClass: 'standard',
     stock: '',
-    minimumStockAlert: '',
-    skuUnit: '',
+    minimumStockAlert: '1',
     stockStatus: 'instock',
     status: 'active',
     isVip: false,
-    badge: 'none',
+    badge: '1916 CERTIFIED PRE-OWNED',
     isFeatured: false,
     imageUrl: '',
     galleryImages: [],
+    variants: [],
     curatedPairingProductIds: []
   });
 
-  const [imagePreview, setImagePreview] = useState('');
-  const [galleryUploading, setGalleryUploading] = useState(false);
-
   useEffect(() => {
     fetchCategories();
+    fetchCollections();
     fetchProducts();
   }, []);
 
+  // Compute available categories (Feature taxonomy)
   const availableCategories = useMemo(() => {
-    const defaultCats = [
+    const defaults = [
+      "Men's Watches",
+      "Women's Watches",
+      "Chronographs",
+      "Grand Complications",
+      "Tourbillons",
+      "Automatic & Mechanical",
+      "Watch Winders & Cases",
+      "Straps & Accessories"
+    ];
+    const activeFromDb = (categories || []).filter(c => !c.isDeleted && c.name);
+    const seen = new Set();
+    const result = [];
+
+    activeFromDb.forEach(c => {
+      const k = c.name.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        result.push({ id: c.id, name: c.name });
+      }
+    });
+
+    defaults.forEach(name => {
+      const k = name.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        result.push({ id: `default-${k}`, name });
+      }
+    });
+
+    if (formData.category && !seen.has(formData.category.toLowerCase())) {
+      result.push({ id: `custom-${formData.category}`, name: formData.category, isLegacy: true });
+    }
+
+    return result;
+  }, [categories, formData.category]);
+
+  // Compute available collections (Product groupings)
+  const availableCollections = useMemo(() => {
+    const defaults = [
       'Available Now',
       'Rolex CPO',
       'Grand Complications',
       'Tourbillons',
       'Chronographs',
-      'Automatic',
-      'Limited Edition',
+      'Collector Vault',
+      'Limited Editions',
       'Watch Accessories'
     ];
-    const deletedSlugs = new Set(
-      (categories || [])
-        .filter(c => c.isDeleted)
-        .map(c => (c.slug || c.name || '').toLowerCase())
-    );
-    const activeFromDb = (categories || []).filter(c => !c.isDeleted && c.name);
-
-    const result = [];
+    const activeFromDb = (collections || []).filter(c => !c.isDeleted && c.name);
     const seen = new Set();
+    const result = [];
 
-    // 1. Add active categories from Firestore
-    activeFromDb.forEach(cat => {
-      const key = cat.name.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        result.push({ id: cat.id, name: cat.name });
+    activeFromDb.forEach(c => {
+      const k = c.name.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        result.push({ id: c.id, name: c.name });
       }
     });
 
-    // 2. Add defaults if not deleted and not in Firestore
-    defaultCats.forEach(name => {
-      const key = name.toLowerCase();
-      if (!seen.has(key) && !deletedSlugs.has(key)) {
-        seen.add(key);
-        result.push({ id: `default-${key}`, name });
+    defaults.forEach(name => {
+      const k = name.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        result.push({ id: `col-default-${k}`, name });
       }
     });
 
-    // 3. Keep current product category if legacy or custom
-    if (formData.category && !seen.has(formData.category.toLowerCase())) {
-      result.push({ id: `legacy-${formData.category}`, name: formData.category, isLegacy: true });
+    if (formData.collection && !seen.has(formData.collection.toLowerCase())) {
+      result.push({ id: `col-custom-${formData.collection}`, name: formData.collection, isLegacy: true });
     }
 
     return result;
-  }, [categories, formData.category]);
+  }, [collections, formData.collection]);
 
   useEffect(() => {
     if (isEditMode) {
@@ -116,32 +222,47 @@ const ProductEdit = () => {
           const prod = await getProductById(id);
           if (prod) {
             setFormData({
-                ...prod,
-                botanicLabel: prod.botanicLabel || prod.origin || '', // fallback to origin
-                price: prod.price || '',
-                costPrice: prod.costPrice || '',
-                discountPrice: prod.discountPrice || '',
-                shippingCharge: prod.shippingCharge !== undefined ? prod.shippingCharge : '',
-                discountStartDate: prod.discountStartDate || '',
-                discountEndDate: prod.discountEndDate || '',
-                stock: prod.stock || '',
-                minimumStockAlert: prod.minimumStockAlert || '',
-                arabicDescription: prod.arabicDescription || '',
-                arabicIngredients: prod.arabicIngredients || '',
-                harvestSeason: prod.harvestSeason || '',
-                moisture: prod.moisture || '',
-                badge: prod.badge || 'none',
-                isFeatured: Boolean(prod.isFeatured),
-                variants: Array.isArray(prod.variants) ? prod.variants : [],
-                galleryImages: Array.isArray(prod.galleryImages) ? prod.galleryImages : [],
-                curatedPairingProductIds: Array.isArray(prod.curatedPairingProductIds) ? prod.curatedPairingProductIds : []
+              ...prod,
+              brand: prod.brand || (prod.name ? prod.name.split(' ')[0] : 'Rolex'),
+              model: prod.model || '',
+              referenceNumber: prod.referenceNumber || '',
+              category: prod.category || "Men's Watches",
+              collection: prod.collection || 'Available Now',
+              caseSize: prod.caseSize || '40mm',
+              caseMaterial: prod.caseMaterial || 'Oystersteel',
+              dialColor: prod.dialColor || 'Black Factory Dial',
+              bezel: prod.bezel || 'Ceramic Cerachrom',
+              movement: prod.movement || 'In-House Automatic Calibre',
+              powerReserve: prod.powerReserve || '70 Hours',
+              waterResistance: prod.waterResistance || '100m / 330ft',
+              bracelet: prod.bracelet || 'Oystersteel with Oysterclasp & Easylink',
+              condition: prod.condition || 'Mint Certified Pre-Owned (9.8/10)',
+              boxAndPapers: prod.boxAndPapers || 'Original Presentation Box & Guarantee Card',
+              warranty: prod.warranty || 'The 1916 Company 2-Year Global Mechanical Warranty',
+              productionYear: prod.productionYear || prod.year || '2023',
+              complications: prod.complications || 'Date, Luminescent Indices',
+              price: prod.price || '',
+              costPrice: prod.costPrice || '',
+              discountPrice: prod.discountPrice || '',
+              shippingCharge: prod.shippingCharge !== undefined ? prod.shippingCharge : '',
+              discountStartDate: prod.discountStartDate || '',
+              discountEndDate: prod.discountEndDate || '',
+              stock: prod.stock || '',
+              minimumStockAlert: prod.minimumStockAlert !== undefined ? prod.minimumStockAlert : '1',
+              arabicDescription: prod.arabicDescription || '',
+              badge: prod.badge || '1916 CERTIFIED PRE-OWNED',
+              isFeatured: Boolean(prod.isFeatured),
+              isVip: Boolean(prod.isVip || prod.vip),
+              variants: Array.isArray(prod.variants) ? prod.variants : [],
+              galleryImages: Array.isArray(prod.galleryImages) ? prod.galleryImages : [],
+              curatedPairingProductIds: Array.isArray(prod.curatedPairingProductIds) ? prod.curatedPairingProductIds : []
             });
             if (prod.imageUrl) setImagePreview(prod.imageUrl);
           } else {
-            setError('Product not found');
+            setError('Timepiece not found in vault registry.');
           }
         } catch (err) {
-            toast.error(err?.message || err || "An error occurred");
+          toast.error(err?.message || 'Error loading product');
           setError(err.message);
         } finally {
           setLoading(false);
@@ -153,45 +274,16 @@ const ProductEdit = () => {
       setFormData(prev => ({
         ...prev,
         ...dup,
+        sku: dup.sku ? `${dup.sku}-COPY` : '',
+        name: `${dup.name || 'Watch'} (Copy)`,
         variants: Array.isArray(dup.variants) ? [...dup.variants] : [],
-        shippingCharge: dup.shippingCharge !== undefined ? dup.shippingCharge : '',
-        sku: dup.sku || '',
-        curatedPairingProductIds: Array.isArray(dup.curatedPairingProductIds) ? dup.curatedPairingProductIds : []
+        galleryImages: Array.isArray(dup.galleryImages) ? [...dup.galleryImages] : [],
+        curatedPairingProductIds: Array.isArray(dup.curatedPairingProductIds) ? [...dup.curatedPairingProductIds] : []
       }));
       if (dup.imageUrl) setImagePreview(dup.imageUrl);
       setLoading(false);
     }
   }, [id, location.state]);
-
-  const handleDeleteProduct = async () => {
-    if (!id) return;
-    if (window.confirm(`Are you sure you want to permanently delete '${formData.name}'? This cannot be undone.`)) {
-      try {
-        await deleteProduct(id, formData.imageUrl);
-        toast.success("Product deleted successfully");
-        navigate('/admin/products');
-      } catch (err) {
-        console.error(err);
-      }
-    }
-  };
-
-  const handleDuplicateProduct = () => {
-    navigate('/admin/products/edit', {
-      state: {
-        duplicatedProduct: {
-          ...formData,
-          name: `${formData.name} (Copy)`,
-          sku: `${formData.sku || 'SKU'}-COPY`,
-          variants: Array.isArray(formData.variants) ? [...formData.variants] : [],
-          curatedPairingProductIds: formData.curatedPairingProductIds || [],
-          createdAt: undefined,
-          updatedAt: undefined
-        }
-      }
-    });
-    toast.success("Product draft duplicated. Review and click 'Create Product' to save.");
-  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -211,68 +303,145 @@ const ProductEdit = () => {
     });
   };
 
-  // Variant Management Handlers
+  const handleDuplicateProduct = () => {
+    navigate('/admin/products/edit', {
+      state: {
+        duplicatedProduct: {
+          ...formData,
+          name: `${formData.name} (Copy)`,
+          sku: `${formData.sku || 'REF'}-COPY`,
+          createdAt: undefined,
+          updatedAt: undefined
+        }
+      }
+    });
+    toast.success("Watch draft duplicated. Review and click 'Create Timepiece' to save.");
+  };
+
+  const handleDeleteProduct = async () => {
+    if (!id) return;
+    if (window.confirm(`Are you sure you want to permanently remove '${formData.name}' from the inventory archive?`)) {
+      try {
+        await deleteProduct(id, formData.imageUrl);
+        toast.success("Timepiece removed from inventory");
+        navigate('/admin/products');
+      } catch (err) {
+        toast.error("Failed to delete timepiece: " + err.message);
+      }
+    }
+  };
+
+  // Image Upload Handlers
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 20 * 1024 * 1024) {
+        toast.error("Maximum image size is 20 MB. Please compress your photography.");
+        return;
+      }
+
+      setImagePreview(URL.createObjectURL(file));
+      setImageUploading(true);
+
+      try {
+        const uploadFormData = new FormData();
+        uploadFormData.append('file', file);
+        uploadFormData.append('upload_preset', 'alsultan_preset');
+
+        const response = await fetch('https://api.cloudinary.com/v1_1/dwbrabkha/image/upload', {
+          method: 'POST',
+          body: uploadFormData,
+        });
+
+        if (!response.ok) throw new Error('Failed to upload image to Cloudinary');
+        const data = await response.json();
+        setFormData(prev => ({ ...prev, imageUrl: data.secure_url }));
+        toast.success("Primary watch photography uploaded successfully");
+      } catch (err) {
+        toast.error("Image upload failed: " + err.message);
+      } finally {
+        setImageUploading(false);
+      }
+    }
+  };
+
+  const handleGalleryUpload = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 20 * 1024 * 1024) {
+        toast.error("Maximum gallery image size is 20 MB.");
+        return;
+      }
+      if ((formData.galleryImages || []).length >= 4) {
+        toast.error("Maximum 4 gallery angles allowed per timepiece.");
+        return;
+      }
+
+      setGalleryUploading(true);
+      try {
+        const uploadFormData = new FormData();
+        uploadFormData.append('file', file);
+        uploadFormData.append('upload_preset', 'alsultan_preset');
+
+        const response = await fetch('https://api.cloudinary.com/v1_1/dwbrabkha/image/upload', {
+          method: 'POST',
+          body: uploadFormData,
+        });
+
+        if (!response.ok) throw new Error('Failed to upload gallery angle');
+        const data = await response.json();
+        setFormData(prev => ({
+          ...prev,
+          galleryImages: [...(prev.galleryImages || []), data.secure_url]
+        }));
+        toast.success("Horological angle added to gallery");
+      } catch (err) {
+        toast.error("Gallery upload failed: " + err.message);
+      } finally {
+        setGalleryUploading(false);
+      }
+    }
+  };
+
+  const removeGalleryImage = (indexToRemove) => {
+    setFormData(prev => ({
+      ...prev,
+      galleryImages: (prev.galleryImages || []).filter((_, i) => i !== indexToRemove)
+    }));
+  };
+
+  // Case Size Configuration Handlers
   const handleGenerateDefaultVariants = () => {
     const baseP = parseFloat(formData.price) || 0;
-    const cat = (formData.category || '').toLowerCase();
-    
-    let defaultTiers = [];
-    if (cat.includes('dates') || cat.includes('sweet') || cat.includes('baklava')) {
-      defaultTiers = [
-        {
-          id: `var-250g-${Date.now()}`,
-          weight: '250g',
-          nameEn: '250g Petite Box',
-          nameAr: 'علبة صغيرة 250 جم',
-          price: baseP > 0 ? Math.round(baseP * 0.6) : 0
-        },
-        {
-          id: `var-500g-${Date.now()}`,
-          weight: '500g',
-          nameEn: '500g Imperial Gift Box',
-          nameAr: 'علبة إمبراطورية 500 جم',
-          price: baseP > 0 ? Math.round(baseP) : 0
-        },
-        {
-          id: `var-1kg-${Date.now()}`,
-          weight: '1kg',
-          nameEn: '1kg Royal Presentation Box',
-          nameAr: 'صندوق تقديم ملكي 1 كجم',
-          price: baseP > 0 ? Math.round(baseP * 1.85) : 0
-        }
-      ];
-    } else {
-      // Default Honey & general products
-      defaultTiers = [
-        {
-          id: `var-250g-${Date.now()}`,
-          weight: '250g',
-          nameEn: '250g Artisanal Jar',
-          nameAr: 'مرطبان حرفي 250 جم',
-          price: baseP > 0 ? Math.round(baseP) : 0
-        },
-        {
-          id: `var-500g-${Date.now()}`,
-          weight: '500g',
-          nameEn: '500g Royal Decanter',
-          nameAr: 'إناء ملكي 500 جم',
-          price: baseP > 0 ? Math.round(baseP * 1.85) : 0
-        },
-        {
-          id: `var-1kg-${Date.now()}`,
-          weight: '1kg',
-          nameEn: '1kg Grand Reserve Decanter',
-          nameAr: 'احتياطي كبير 1 كجم',
-          price: baseP > 0 ? Math.round(baseP * 3.4) : 0
-        }
-      ];
-    }
+    const tiers = [
+      {
+        id: `var-36mm-${Date.now()}`,
+        weight: '36mm',
+        nameEn: '36mm Classic Midsize',
+        nameAr: '٣٦ مم الحجم الكلاسيكي',
+        price: baseP > 0 ? Math.round(baseP * 0.95) : 0
+      },
+      {
+        id: `var-40mm-${Date.now()}`,
+        weight: '40mm',
+        nameEn: '40mm Contemporary Standard',
+        nameAr: '٤٠ مم الحجم المعاصر القياسي',
+        price: baseP > 0 ? Math.round(baseP) : 0
+      },
+      {
+        id: `var-42mm-${Date.now()}`,
+        weight: '42mm',
+        nameEn: '42mm Grand Presence',
+        nameAr: '٤٢ مم الحجم الرياضي الكبير',
+        price: baseP > 0 ? Math.round(baseP * 1.08) : 0
+      }
+    ];
 
     setFormData(prev => ({
       ...prev,
-      variants: defaultTiers
+      variants: tiers
     }));
-    toast.success('Generated 3 default weight tiers. Adjust prices and labels as desired.');
+    toast.success('Configured 3 Case Diameter variations (36mm / 40mm / 42mm).');
   };
 
   const handleAddVariant = () => {
@@ -295,15 +464,9 @@ const ProductEdit = () => {
     setFormData(prev => {
       const updated = [...(prev.variants || [])];
       if (updated[index]) {
-        updated[index] = {
-          ...updated[index],
-          [field]: value
-        };
+        updated[index] = { ...updated[index], [field]: value };
       }
-      return {
-        ...prev,
-        variants: updated
-      };
+      return { ...prev, variants: updated };
     });
   };
 
@@ -311,133 +474,72 @@ const ProductEdit = () => {
     setFormData(prev => {
       const updated = [...(prev.variants || [])];
       updated.splice(index, 1);
-      return {
-        ...prev,
-        variants: updated
-      };
+      return { ...prev, variants: updated };
     });
   };
 
   const handleClearVariants = () => {
-    if (window.confirm('Clear all custom variants? Storefront will revert to standard auto-calculated weight tiers.')) {
-      setFormData(prev => ({
-        ...prev,
-        variants: []
-      }));
-      toast.success('Reset to automatic weight tiers.');
+    if (window.confirm('Revert to single standard reference?')) {
+      setFormData(prev => ({ ...prev, variants: [] }));
+      toast.success('Reset to single timepiece reference.');
     }
   };
 
-  const handleImageChange = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Validate size 20MB
-      if (file.size > 20 * 1024 * 1024) {
-        toast.error((t) => (
-          <div className="flex flex-col gap-2">
-            <span>Maximum image size is 20 MB. Please compress your image and try again.</span>
-            <a href="https://compresspng.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline text-sm">compresspng.com</a>
-          </div>
-        ), { duration: 6000 });
-        return;
+  // Curated Companion Pairings
+  const candidatePairingProducts = useMemo(() => {
+    return (products || []).filter(p => {
+      if (id && p.id === id) return false;
+      if (formData.sku && p.sku && p.sku.toUpperCase() === formData.sku.toUpperCase()) return false;
+      if (pairingCategory !== 'all' && p.category !== pairingCategory && p.collection !== pairingCategory) return false;
+      if (pairingSearch.trim()) {
+        const q = pairingSearch.toLowerCase();
+        const matchName = (p.name || '').toLowerCase().includes(q);
+        const matchSku = (p.sku || '').toLowerCase().includes(q);
+        const matchBrand = (p.brand || '').toLowerCase().includes(q);
+        return matchName || matchSku || matchBrand;
       }
+      return true;
+    });
+  }, [products, id, formData.sku, pairingCategory, pairingSearch]);
 
-      setImagePreview(URL.createObjectURL(file));
-      setImageUploading(true);
-
-      // Instant Upload
-      try {
-        const uploadFormData = new FormData();
-        uploadFormData.append('file', file);
-        uploadFormData.append('upload_preset', 'alsultan_preset');
-
-        const response = await fetch('https://api.cloudinary.com/v1_1/dwbrabkha/image/upload', {
-            method: 'POST',
-            body: uploadFormData,
-        });
-        
-        if (!response.ok) {
-            throw new Error('Failed to upload image to Cloudinary');
+  const togglePairingProduct = (pId) => {
+    setFormData(prev => {
+      const current = prev.curatedPairingProductIds || [];
+      const isSelected = current.includes(pId);
+      let updated;
+      if (isSelected) {
+        updated = current.filter(itemId => itemId !== pId);
+      } else {
+        if (current.length >= 4) {
+          toast('4 companion accessories selected (recommended for luxury layout)', { icon: 'ℹ️' });
         }
-        
-        const data = await response.json();
-        setFormData(prev => ({ ...prev, imageUrl: data.secure_url }));
-        toast.success("Image uploaded successfully");
-      } catch (err) {
-        toast.error("Image upload failed: " + err.message);
-        setImagePreview(''); // Reset on fail
-      } finally {
-        setImageUploading(false);
+        updated = [...current, pId];
       }
-    }
+      return { ...prev, curatedPairingProductIds: updated };
+    });
   };
 
-  const handleGalleryUpload = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 20 * 1024 * 1024) {
-        toast.error("Maximum gallery image size is 20 MB.");
-        return;
-      }
-      if ((formData.galleryImages || []).length >= 4) {
-        toast.error("Maximum 4 gallery images allowed per product.");
-        return;
-      }
-
-      setGalleryUploading(true);
-      try {
-        const uploadFormData = new FormData();
-        uploadFormData.append('file', file);
-        uploadFormData.append('upload_preset', 'alsultan_preset');
-
-        const response = await fetch('https://api.cloudinary.com/v1_1/dwbrabkha/image/upload', {
-          method: 'POST',
-          body: uploadFormData,
-        });
-
-        if (!response.ok) throw new Error('Failed to upload gallery image');
-        const data = await response.json();
-        setFormData(prev => ({
-          ...prev,
-          galleryImages: [...(prev.galleryImages || []), data.secure_url]
-        }));
-        toast.success("Gallery photo added");
-      } catch (err) {
-        toast.error("Gallery upload failed: " + err.message);
-      } finally {
-        setGalleryUploading(false);
-      }
-    }
-  };
-
-  const removeGalleryImage = (indexToRemove) => {
-    setFormData(prev => ({
-      ...prev,
-      galleryImages: (prev.galleryImages || []).filter((_, i) => i !== indexToRemove)
-    }));
-  };
-
+  // Submit Handler
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     setError('');
-    
+
     try {
-      // Validate
       if (!formData.name || !formData.price || !formData.sku) {
-        throw new Error('Please fill in all required fields (Name, Price, SKU)');
+        throw new Error('Please fill in all required fields (Product Title, Price, Reference/SKU)');
       }
 
       const p = parseFloat(formData.price) || 0;
       const dp = parseFloat(formData.discountPrice) || 0;
 
       if (dp > 0 && dp >= p) {
-        throw new Error('Discount Price must be less than Selling Price');
+        throw new Error('Promotional Price must be less than Selling Price');
       }
 
       if (formData.discountStartDate && formData.discountEndDate) {
         if (new Date(formData.discountStartDate) > new Date(formData.discountEndDate)) {
-          throw new Error('Discount Start Date must be before or equal to End Date');
+          throw new Error('Discount Start Date must precede End Date');
         }
       }
 
@@ -465,242 +567,601 @@ const ProductEdit = () => {
         shippingCharge: Math.max(0, parseFloat(formData.shippingCharge) || 0),
         stock: parseInt(formData.stock) || 0,
         stockStatus: (parseInt(formData.stock) <= 0) ? 'outofstock' : (formData.stockStatus || 'instock'),
-        minimumStockAlert: parseInt(formData.minimumStockAlert) || 0,
-        // sync backward compatibility
-        origin: formData.botanicLabel,
-        badge: formData.badge || 'none',
+        minimumStockAlert: parseInt(formData.minimumStockAlert) || 1,
+        badge: formData.badge || '1916 CERTIFIED PRE-OWNED',
         isFeatured: Boolean(formData.isFeatured),
+        isVip: Boolean(formData.isVip),
         arabicDescription: formData.arabicDescription || '',
-        arabicIngredients: formData.arabicIngredients || '',
         galleryImages: Array.isArray(formData.galleryImages) ? formData.galleryImages : [],
-        curatedPairingProductIds: Array.isArray(formData.curatedPairingProductIds) ? formData.curatedPairingProductIds : []
+        curatedPairingProductIds: Array.isArray(formData.curatedPairingProductIds) ? formData.curatedPairingProductIds : [],
+        updatedAt: new Date().toISOString()
       };
 
-      if (isEditMode) {
-        await updateProduct(id, formattedData);
-      } else {
+      if (!isEditMode) {
+        formattedData.createdAt = new Date().toISOString();
         await addProduct(formattedData);
+      } else {
+        await updateProduct(id, formattedData);
       }
-      
-      toast.success(isEditMode ? "Product updated successfully" : "Product created successfully");
+
+      toast.success(isEditMode ? "Timepiece updated in master vault" : "Timepiece successfully cataloged");
       navigate('/admin/products');
     } catch (err) {
-      toast.error(err?.message || err || "An error occurred");
+      toast.error(err?.message || 'Failed to save product');
       setError(err.message);
     } finally {
       setSaving(false);
     }
   };
 
-  const candidatePairingProducts = useMemo(() => {
-    return (products || []).filter(p => {
-      // Exclude current product if editing
-      if (id && p.id === id) return false;
-      if (formData.sku && p.sku && p.sku.toUpperCase() === formData.sku.toUpperCase()) return false;
-      
-      // Filter by category if selected
-      if (pairingCategory !== 'all' && p.category !== pairingCategory) return false;
-
-      // Filter by search query
-      if (pairingSearch.trim()) {
-        const q = pairingSearch.toLowerCase();
-        const matchName = (p.name || '').toLowerCase().includes(q);
-        const matchSku = (p.sku || '').toLowerCase().includes(q);
-        const matchCat = (p.category || '').toLowerCase().includes(q);
-        return matchName || matchSku || matchCat;
-      }
-      return true;
-    });
-  }, [products, id, formData.sku, pairingCategory, pairingSearch]);
-
-  const togglePairingProduct = (pId) => {
-    setFormData(prev => {
-      const current = prev.curatedPairingProductIds || [];
-      const isSelected = current.includes(pId);
-      let updated;
-      if (isSelected) {
-        updated = current.filter(itemId => itemId !== pId);
-      } else {
-        if (current.length >= 4) {
-          toast('4 companion pairings selected (recommended for best layout)', { icon: 'ℹ️' });
-        }
-        updated = [...current, pId];
-      }
-      return { ...prev, curatedPairingProductIds: updated };
-    });
-  };
-
   if (loading) {
-    return <div className="p-8 flex justify-center"><div className="w-8 h-8 rounded-full bg-[#D4AF37] animate-pulse"></div></div>;
+    return (
+      <div className="p-12 flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 rounded-full border-2 border-[#111827] border-t-[#C5A880] animate-spin"></div>
+        <span className="font-blanka text-xs text-[#8B5A2B] uppercase tracking-widest">Accessing Horological Archive...</span>
+      </div>
+    );
   }
 
-  const isFormDisabled = saving || imageUploading;
+  const isFormDisabled = saving || imageUploading || galleryUploading;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col w-full py-space-md space-y-space-lg">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-low p-space-md rounded-xl shadow-sm">
-        <div className="flex items-center gap-space-sm">
-          <button disabled={isFormDisabled} onClick={() => navigate('/admin/products')} type="button" className="flex items-center gap-space-2xs text-secondary hover:text-primary transition-colors disabled:opacity-50">
-            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>Products</span>
+    <form onSubmit={handleSubmit} className="flex flex-col w-full py-4 space-y-6">
+      {/* Top Navigation Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#E5E5E2] shadow-xs">
+        <div className="flex items-center gap-2">
+          <button 
+            disabled={isFormDisabled} 
+            onClick={() => navigate('/admin/products')} 
+            type="button" 
+            className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#111827] hover:text-[#8B5A2B] transition-colors font-blanka cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Vault Inventory</span>
           </button>
-          <span className="text-outline text-body-sm">•</span>
-          {isEditMode && <span className="font-label-caps text-label-caps bg-primary/10 text-primary px-space-sm py-space-2xs rounded-full">{formData.sku}</span>}
+          <span className="text-[#94A3B8]">•</span>
+          {isEditMode && (
+            <span className="font-mono text-xs bg-[#F4F4F3] text-[#111827] px-2.5 py-1 rounded border border-[#E5E5E2] font-semibold">
+              {formData.sku}
+            </span>
+          )}
         </div>
-        <div className="flex items-center">
-          <span className="font-sans text-xs text-secondary font-semibold uppercase tracking-wider">
-            {isEditMode ? `Edit Mode` : `New Product`}
+        <div className="flex items-center gap-3">
+          <span className="font-blanka text-xs text-[#8B5A2B] font-semibold uppercase tracking-wider">
+            {isEditMode ? 'Curating Reference' : 'Cataloging New Timepiece'}
           </span>
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+      {/* Action Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-space-sm">
-            <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-secondary font-display-lg">{isEditMode ? 'Edit Product' : 'Create Product'}</h2>
-            <span className="font-label-caps text-label-caps tracking-widest text-primary bg-primary-fixed/30 px-space-xs py-space-2xs rounded">AL SULTAN ARCHIVE</span>
+          <div className="flex items-center gap-2">
+            <h1 className="font-caslon text-2xl sm:text-3xl font-semibold text-[#111827]">
+              {isEditMode ? 'Edit Timepiece' : 'Add Luxury Timepiece'}
+            </h1>
+            <span className="font-blanka text-[10px] tracking-widest text-[#8B5A2B] bg-[#C5A880]/15 px-2.5 py-1 rounded border border-[#C5A880]/30 font-semibold uppercase">
+              THE 1916 COMPANY ARCHIVE
+            </span>
           </div>
-          <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Refine bespoke inventory telemetry, botanical provenance, and warehouse distribution.</p>
+          <p className="text-xs text-[#64748B] mt-1">
+            Specify certified horological telemetry, movements, dials, case alloys, provenance documentation, and vault allocations.
+          </p>
         </div>
-        <div className="flex items-center gap-space-sm">
-          <button disabled={isFormDisabled} onClick={() => navigate('/admin/products')} className="px-space-md py-2 rounded-lg font-title-md text-title-md text-secondary bg-surface-container hover:bg-surface-container-high transition-colors disabled:opacity-50" type="button">Discard</button>
-          <button disabled={isFormDisabled} type="submit" className="flex items-center gap-space-2xs px-space-lg py-2 rounded-lg font-title-md text-title-md text-on-primary bg-primary shadow-sm hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50">
-            <span className="material-symbols-outlined text-[18px]">verified</span>
-            <span>{saving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Create Product')}</span>
+        <div className="flex items-center gap-3 shrink-0">
+          <button 
+            disabled={isFormDisabled} 
+            onClick={() => navigate('/admin/products')} 
+            className="px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-[#64748B] bg-white border border-[#E5E5E2] hover:bg-[#F9F9F8] transition-colors disabled:opacity-50 font-blanka cursor-pointer" 
+            type="button"
+          >
+            Discard
+          </button>
+          <button 
+            disabled={isFormDisabled} 
+            type="submit" 
+            className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#111827] hover:bg-black shadow-xs transition-all disabled:opacity-50 font-blanka cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[16px] text-[#C5A880]">verified</span>
+            <span>{saving ? 'Cataloging...' : (isEditMode ? 'Save Changes' : 'Create Timepiece')}</span>
           </button>
         </div>
       </div>
 
-      {error && <div className="bg-rose-50 text-rose-800 p-4 rounded-xl border border-rose-200">{error}</div>}
+      {error && (
+        <div className="bg-rose-50 text-rose-800 p-4 rounded-xl border border-rose-200 text-xs font-medium flex items-center gap-2">
+          <span className="material-symbols-outlined text-[18px]">error</span>
+          <span>{error}</span>
+        </div>
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
-        <div className="lg:col-span-7 flex flex-col space-y-space-lg">
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-space-xs">
-                <span className="material-symbols-outlined text-primary text-[20px]">award_star</span>
-                <span className="font-label-caps text-label-caps text-primary tracking-widest uppercase">Master Identification</span>
+      {/* Main Form Columns */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column: Master Identification, Specifications, Photos, Companions */}
+        <div className="lg:col-span-7 flex flex-col space-y-6">
+          
+          {/* Card 1: Master Timepiece Identification */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">watch</span>
+                <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                  Master Timepiece Identification
+                </span>
               </div>
-            </div>
-            
-            <div className="space-y-1">
-              <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Product Title *</label>
-              <input disabled={isFormDisabled} required name="name" value={formData.name} onChange={handleChange} className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-title-md focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" placeholder="e.g. Imperial Saffron Infused Sidr Honey" type="text" />
+              <span className="text-[11px] text-[#8B5A2B] font-medium font-blanka">Haute Horlogerie</span>
             </div>
 
-            <div className="space-y-1">
-              <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Arabic Title</label>
-              <input disabled={isFormDisabled} name="arabicName" value={formData.arabicName} onChange={handleChange} dir="rtl" className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-title-md focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" placeholder="عسل سدر طبيعي خالص معتمد" type="text" />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md pt-space-xs">
+            {/* Brand & Model Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">SKU *</label>
-                <input disabled={isFormDisabled} required name="sku" value={formData.sku} onChange={handleChange} className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-data-mono uppercase tracking-wider focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="HON-001" />
-              </div>
-              <div className="space-y-1">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Category *</label>
-                <select disabled={isFormDisabled} required name="category" value={formData.category} onChange={handleChange} className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50">
-                  <option value="">Select Category</option>
-                  {availableCategories.map(cat => (
-                    <option key={cat.id} value={cat.name}>
-                      {cat.name} {cat.isLegacy ? '(Legacy)' : ''}
-                    </option>
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Manufacture / Brand *
+                </label>
+                <select
+                  disabled={isFormDisabled}
+                  required
+                  name="brand"
+                  value={formData.brand}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
+                >
+                  {LUXURY_BRANDS.map(b => (
+                    <option key={b} value={b}>{b}</option>
                   ))}
                 </select>
               </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Model Family *
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  required
+                  name="model"
+                  value={formData.model}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. Submariner Date / Nautilus / Daytona"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none transition-colors"
+                />
+              </div>
             </div>
 
-            <div className="space-y-1 pt-space-xs">
-              <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Narrative Description (English)</label>
-              <textarea disabled={isFormDisabled} name="description" value={formData.description} onChange={handleChange} className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors resize-none border border-transparent focus:border-primary disabled:opacity-50" rows="3"></textarea>
+            {/* Full Product Title (English) */}
+            <div className="space-y-1">
+              <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                Official Listing Title (English) *
+              </label>
+              <input 
+                disabled={isFormDisabled} 
+                required 
+                name="name" 
+                value={formData.name} 
+                onChange={handleChange} 
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs font-semibold text-[#111827] focus:border-[#111827] focus:outline-none transition-colors font-caslon text-base" 
+                placeholder="e.g. Rolex Submariner Date 126610LN Oystersteel 41mm" 
+                type="text" 
+              />
             </div>
 
-            <div className="space-y-1 pt-space-xs">
-              <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Narrative Story (Arabic)</label>
-              <textarea disabled={isFormDisabled} name="arabicDescription" value={formData.arabicDescription || ''} onChange={handleChange} dir="rtl" placeholder="وصف المنتج الملكي باللغة العربية الفصحى..." className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors resize-none border border-transparent focus:border-primary disabled:opacity-50" rows="3"></textarea>
+            {/* Arabic Listing Title */}
+            <div className="space-y-1">
+              <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                Listing Title (Arabic)
+              </label>
+              <input 
+                disabled={isFormDisabled} 
+                name="arabicName" 
+                value={formData.arabicName} 
+                onChange={handleChange} 
+                dir="rtl" 
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none transition-colors text-right" 
+                placeholder="رولكس صبمارينر ديت ستانلس ستيل مع إطار سيراميك أسود" 
+                type="text" 
+              />
+            </div>
+
+            {/* Reference Number & SKU */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Reference Number *
+                </label>
+                <input 
+                  disabled={isFormDisabled} 
+                  required 
+                  name="referenceNumber" 
+                  value={formData.referenceNumber} 
+                  onChange={handleChange} 
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-mono font-bold tracking-wider uppercase focus:border-[#111827] focus:outline-none transition-colors" 
+                  type="text" 
+                  placeholder="e.g. 126610LN" 
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Vault SKU / Inventory Code *
+                </label>
+                <input 
+                  disabled={isFormDisabled} 
+                  required 
+                  name="sku" 
+                  value={formData.sku} 
+                  onChange={handleChange} 
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-mono uppercase tracking-wider focus:border-[#111827] focus:outline-none transition-colors" 
+                  type="text" 
+                  placeholder="e.g. RLX-SUB-001" 
+                />
+              </div>
+            </div>
+
+            {/* Category (Feature) and Collection (Grouping) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                    Category (Feature) *
+                  </label>
+                  <Link to="/admin/categories" className="text-[10px] text-[#8B5A2B] hover:underline font-blanka font-semibold">
+                    + Manage
+                  </Link>
+                </div>
+                <select 
+                  disabled={isFormDisabled} 
+                  required 
+                  name="category" 
+                  value={formData.category} 
+                  onChange={handleChange} 
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
+                >
+                  <option value="">Select Category Taxonomy</option>
+                  {availableCategories.map(cat => (
+                    <option key={cat.id} value={cat.name}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-[#64748B]">Classification taxonomy (e.g. Men's Watches, Chronographs)</p>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                    Collection (Group) *
+                  </label>
+                  <Link to="/admin/collections" className="text-[10px] text-[#8B5A2B] hover:underline font-blanka font-semibold">
+                    + Manage
+                  </Link>
+                </div>
+                <select 
+                  disabled={isFormDisabled} 
+                  required 
+                  name="collection" 
+                  value={formData.collection} 
+                  onChange={handleChange} 
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
+                >
+                  <option value="">Select Curated Collection</option>
+                  {availableCollections.map(col => (
+                    <option key={col.id} value={col.name}>
+                      {col.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-[#64748B]">Curated group (e.g. Rolex CPO, Available Now)</p>
+              </div>
+            </div>
+
+            {/* Editorial Description (English) */}
+            <div className="space-y-1 pt-2">
+              <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                Editorial Review & Condition Summary (English)
+              </label>
+              <textarea 
+                disabled={isFormDisabled} 
+                name="description" 
+                value={formData.description} 
+                onChange={handleChange} 
+                rows="3" 
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none transition-colors resize-none leading-relaxed" 
+                placeholder="The Rolex Submariner Date reference 126610LN features an updated 41mm Oystersteel case, unidirectional black Cerachrom bezel, and Rolex's state-of-the-art automatic calibre 3235 with a 70-hour power reserve."
+              ></textarea>
+            </div>
+
+            {/* Editorial Story (Arabic) */}
+            <div className="space-y-1">
+              <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                Narrative Story (Arabic)
+              </label>
+              <textarea 
+                disabled={isFormDisabled} 
+                name="arabicDescription" 
+                value={formData.arabicDescription} 
+                onChange={handleChange} 
+                dir="rtl" 
+                rows="2" 
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none transition-colors resize-none leading-relaxed text-right" 
+                placeholder="تتميز ساعة رولكس صبمارينر ديت بإطار سيراكروم الأسود المقاوم للخدش، ومحرك أوتوماتيكي متطور مع احتياطي طاقة ٧٠ ساعة..."
+              ></textarea>
             </div>
           </div>
 
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md">
-            <div className="flex items-center gap-space-xs">
-              <span className="material-symbols-outlined text-secondary text-[20px]">science</span>
-              <span className="font-label-caps text-label-caps text-secondary tracking-widest uppercase">Harvest & Physical Specifications</span>
+          {/* Card 2: Horological Physical Specifications */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">tune</span>
+                <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                  Horological Specifications
+                </span>
+              </div>
+              <span className="text-[11px] text-[#8B5A2B] font-blanka">Precision Engineering</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-              <div className="space-y-1 bg-surface-container-low p-space-sm rounded-lg">
-                <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Net Weight / Vessel</span>
-                <input disabled={isFormDisabled} name="weight" value={formData.weight} onChange={handleChange} className="w-full bg-transparent font-title-md text-on-surface focus:outline-none border-b border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="500g Glass Decanter" />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Case Diameter / Size
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="caseSize"
+                  value={formData.caseSize}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. 40mm / 41mm / 36mm"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
               </div>
-              <div className="space-y-1 bg-surface-container-low p-space-sm rounded-lg">
-                <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Botanic Label</span>
-                <input disabled={isFormDisabled} name="botanicLabel" value={formData.botanicLabel} onChange={handleChange} className="w-full bg-transparent font-title-md text-on-surface focus:outline-none border-b border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="Hadramaut Valley & Western Ghats" />
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Case Alloy / Material
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="caseMaterial"
+                  value={formData.caseMaterial}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. Oystersteel / 18k Rose Gold / Platinum"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
               </div>
-              <div className="space-y-1 bg-surface-container-low p-space-sm rounded-lg">
-                <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Certified Ingredients</span>
-                <input disabled={isFormDisabled} name="ingredients" value={formData.ingredients} onChange={handleChange} className="w-full bg-transparent font-title-md text-on-surface focus:outline-none border-b border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="100% Pure Raw Monofloral Sidr Honey" />
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Dial Color & Finish
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="dialColor"
+                  value={formData.dialColor}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. Black Lacquer / Sunburst Blue / Olive"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
               </div>
-              <div className="space-y-1 bg-surface-container-low p-space-sm rounded-lg">
-                <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Arabic Ingredients</span>
-                <input disabled={isFormDisabled} name="arabicIngredients" value={formData.arabicIngredients || ''} onChange={handleChange} dir="rtl" className="w-full bg-transparent font-title-md text-on-surface focus:outline-none border-b border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="عسل سدر طبيعي خام ١٠٠٪" />
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Bezel Structure
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="bezel"
+                  value={formData.bezel}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. Unidirectional Cerachrom / Fluted 18k"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
               </div>
-              <div className="space-y-1 bg-surface-container-low p-space-sm rounded-lg">
-                <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Harvest Season</span>
-                <input disabled={isFormDisabled} name="harvestSeason" value={formData.harvestSeason || ''} onChange={handleChange} className="w-full bg-transparent font-title-md text-on-surface focus:outline-none border-b border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="e.g. Winter Bloom / شتوي" />
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Calibre / Movement
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="movement"
+                  value={formData.movement}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. Calibre 3235 Automatic / Manual-wind"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
               </div>
-              <div className="space-y-1 bg-surface-container-low p-space-sm rounded-lg">
-                <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Moisture & Purity Analysis</span>
-                <input disabled={isFormDisabled} name="moisture" value={formData.moisture || ''} onChange={handleChange} className="w-full bg-transparent font-title-md text-on-surface focus:outline-none border-b border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="e.g. < 16% Certified Raw" />
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Power Reserve
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="powerReserve"
+                  value={formData.powerReserve}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. 70 Hours / 48 Hours"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
               </div>
-              <div className="space-y-1 bg-surface-container-low p-space-sm rounded-lg sm:col-span-2">
-                <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Storage Mandate</span>
-                <input disabled={isFormDisabled} name="storage" value={formData.storage} onChange={handleChange} className="w-full bg-transparent font-title-md text-on-surface focus:outline-none border-b border-transparent focus:border-primary disabled:opacity-50" type="text" placeholder="Store at 18°C–24°C" />
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Water Resistance Rating
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="waterResistance"
+                  value={formData.waterResistance}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. 300m / 1000ft / 100m"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Bracelet & Clasp
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="bracelet"
+                  value={formData.bracelet}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. Oyster Bracelet with Glidelock Clasp"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
               </div>
             </div>
           </div>
 
-          {/* Weight & Size Variant Pricing (Dynamic Customer Rates) */}
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md border border-[#D4AF37]/30">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#dfd7ca]/50">
-              <div className="flex items-center gap-space-xs">
-                <span className="material-symbols-outlined text-primary text-[22px]">scale</span>
+          {/* Card 3: Provenance & Certified Horology Verification */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">verified</span>
+                <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                  Provenance & Certified Verification
+                </span>
+              </div>
+              <span className="text-[11px] text-[#8B5A2B] font-blanka">Authentication Standards</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Condition Grade
+                </label>
+                <select
+                  disabled={isFormDisabled}
+                  name="condition"
+                  value={formData.condition}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
+                >
+                  {WATCH_CONDITIONS.map(c => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Box & Original Papers
+                </label>
+                <select
+                  disabled={isFormDisabled}
+                  name="boxAndPapers"
+                  value={formData.boxAndPapers}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
+                >
+                  {BOX_AND_PAPERS_OPTIONS.map(opt => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Warranty Coverage
+                </label>
+                <select
+                  disabled={isFormDisabled}
+                  name="warranty"
+                  value={formData.warranty}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
+                >
+                  {WARRANTY_OPTIONS.map(w => (
+                    <option key={w} value={w}>{w}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Production Year / Period
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="productionYear"
+                  value={formData.productionYear}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. 2024 / 2023 / Circa 1999"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Horological Complications
+                </label>
+                <input
+                  disabled={isFormDisabled}
+                  name="complications"
+                  value={formData.complications}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="e.g. Chronograph, Date, Perpetual Calendar, Moonphase, Flyback"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Card 4: Case Diameter & Size Options */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">straighten</span>
                 <div>
-                  <h3 className="font-serif text-[17px] text-primary font-bold tracking-wide">
-                    Weight & Size Variant Pricing
+                  <h3 className="font-blanka text-xs text-[#111827] font-semibold uppercase tracking-wider">
+                    Case Diameter & Size Variants
                   </h3>
-                  <p className="font-sans text-[11px] text-on-surface-variant">
-                    Define custom selling prices for individual weights (e.g. 250g, 500g, 1kg).
+                  <p className="text-[11px] text-[#64748B]">
+                    Optional: Configure distinct pricing for multiple case sizes or strap lengths.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0">
+                <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 shrink-0">
                   {(formData.variants || []).length} Tiers Configured
                 </span>
               </div>
             </div>
 
-            {/* Quick Actions Toolbar */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            {/* Quick Actions */}
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={isFormDisabled}
                 onClick={handleGenerateDefaultVariants}
-                className="px-3 py-1.5 rounded-lg bg-[#006039] text-white hover:bg-[#00482B] text-xs font-blanka font-medium tracking-wide flex items-center gap-1.5 transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#111827] text-white hover:bg-black text-xs font-blanka font-medium tracking-wide flex items-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-[16px] text-white">bolt</span>
-                <span>Generate Size Variants (36mm / 40mm / 42mm)</span>
+                <span className="material-symbols-outlined text-[15px] text-[#C5A880]">bolt</span>
+                <span>Generate Diameters (36mm / 40mm / 42mm)</span>
               </button>
 
               <button
                 type="button"
                 disabled={isFormDisabled}
                 onClick={handleAddVariant}
-                className="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary border border-primary/30 hover:bg-primary/10 text-xs font-serif font-semibold tracking-wide flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg bg-[#F9F9F8] text-[#111827] border border-[#E5E5E2] hover:bg-[#EEEEEE] text-xs font-blanka font-medium tracking-wide flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-[16px]">add_circle</span>
-                <span>+ Add Weight Tier</span>
+                <span className="material-symbols-outlined text-[15px]">add_circle</span>
+                <span>+ Custom Size</span>
               </button>
 
               {(formData.variants || []).length > 0 && (
@@ -708,202 +1169,151 @@ const ProductEdit = () => {
                   type="button"
                   disabled={isFormDisabled}
                   onClick={handleClearVariants}
-                  className="px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-sans font-medium flex items-center gap-1 transition-all ml-auto disabled:opacity-50"
-                  title="Remove all custom variants and revert to automatic pricing tiers"
+                  className="px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-blanka font-medium flex items-center gap-1 transition-all ml-auto cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[15px]">restart_alt</span>
-                  <span>Reset to Auto</span>
+                  <span className="material-symbols-outlined text-[14px]">restart_alt</span>
+                  <span>Reset to Standard</span>
                 </button>
               )}
             </div>
 
-            {/* Variants List or Informational Empty State */}
             {(!formData.variants || formData.variants.length === 0) ? (
-              <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-start gap-3 text-amber-950">
-                <span className="material-symbols-outlined text-amber-700 text-[20px] shrink-0 mt-0.5">info</span>
+              <div className="p-4 rounded-xl bg-[#F9F9F8] border border-[#E5E5E2] flex items-start gap-3 text-[#111827]">
+                <span className="material-symbols-outlined text-[#8B5A2B] text-[20px] shrink-0 mt-0.5">info</span>
                 <div className="text-xs space-y-1">
-                  <p className="font-semibold text-amber-900">
-                    Single Standard Weight Active
+                  <p className="font-semibold font-blanka">
+                    Single Standard Reference Active ({formData.caseSize || 'Standard 40mm'})
                   </p>
-                  <p className="text-amber-800/90 leading-relaxed">
-                    This product currently sells as a single standard item at your base Selling Price (AED {formData.price || '0'}) with Net Weight ({formData.weight || 'Standard'}).
-                  </p>
-                  <p className="text-amber-900 font-medium pt-1">
-                    👉 Want customers to choose between multiple sizes (e.g. 250g, 500g, 1kg)? Click <strong className="underline cursor-pointer" onClick={handleGenerateDefaultVariants}>Generate 3 Default Tiers</strong> or <strong className="underline cursor-pointer" onClick={handleAddVariant}>+ Add Weight Tier</strong> above.
+                  <p className="text-[#64748B] leading-relaxed">
+                    This timepiece sells at base rate AED {formData.price || '0'}. If you wish to offer distinct diameter options (e.g. 36mm, 40mm, 42mm), click the generator button above.
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="space-y-3 pt-2">
-                <div className="hidden sm:grid sm:grid-cols-12 gap-2 px-2 text-[10px] font-mono uppercase font-bold text-on-surface-variant tracking-wider">
-                  <span className="col-span-3">Weight / Size *</span>
-                  <span className="col-span-3">English Label</span>
-                  <span className="col-span-3">Arabic Label (عربي)</span>
-                  <span className="col-span-2">Rate (AED) *</span>
-                  <span className="col-span-1 text-center">Action</span>
-                </div>
-
-                <div className="space-y-2">
-                  {formData.variants.map((variant, idx) => (
-                    <div
-                      key={variant.id || idx}
-                      className="p-3 sm:p-2.5 rounded-lg bg-surface-container-low border border-[#dfd7ca]/80 hover:border-[#D4AF37] transition-all grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-2 items-center"
-                    >
-                      {/* Weight Code */}
-                      <div className="sm:col-span-3">
-                        <label className="sm:hidden block text-[10px] uppercase font-bold text-on-surface-variant mb-1">
-                          Weight / Size *
-                        </label>
+              <div className="space-y-2 pt-1">
+                {formData.variants.map((v, idx) => (
+                  <div key={v.id || idx} className="p-3 rounded-lg bg-[#F9F9F8] border border-[#E5E5E2] grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <div className="sm:col-span-3">
+                      <input
+                        disabled={isFormDisabled}
+                        type="text"
+                        required
+                        value={v.weight}
+                        onChange={(e) => handleVariantChange(idx, 'weight', e.target.value)}
+                        placeholder="Diameter (e.g. 40mm)"
+                        className="w-full px-2.5 py-1.5 text-xs rounded bg-white border border-[#E5E5E2] focus:border-[#111827] focus:outline-none font-semibold text-[#111827]"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <input
+                        disabled={isFormDisabled}
+                        type="text"
+                        value={v.nameEn}
+                        onChange={(e) => handleVariantChange(idx, 'nameEn', e.target.value)}
+                        placeholder="English Label (e.g. 40mm Contemporary)"
+                        className="w-full px-2.5 py-1.5 text-xs rounded bg-white border border-[#E5E5E2] focus:border-[#111827] focus:outline-none text-[#111827]"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <div className="relative">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-[#64748B]">AED</span>
                         <input
                           disabled={isFormDisabled}
-                          type="text"
+                          type="number"
+                          min="0"
+                          step="0.01"
                           required
-                          value={variant.weight}
-                          onChange={(e) => handleVariantChange(idx, 'weight', e.target.value)}
-                          placeholder="e.g. 250g, 500g, 1kg"
-                          className="w-full px-2.5 py-1.5 text-xs rounded-md bg-white border border-[#dfd7ca] focus:border-primary focus:outline-none font-medium text-on-surface"
+                          value={v.price}
+                          onChange={(e) => handleVariantChange(idx, 'price', e.target.value)}
+                          placeholder="Rate"
+                          className="w-full pl-9 pr-2 py-1.5 text-xs rounded bg-white border border-[#E5E5E2] focus:border-[#111827] focus:outline-none font-mono font-bold text-[#111827]"
                         />
-                      </div>
-
-                      {/* English Label */}
-                      <div className="sm:col-span-3">
-                        <label className="sm:hidden block text-[10px] uppercase font-bold text-on-surface-variant mb-1">
-                          English Label
-                        </label>
-                        <input
-                          disabled={isFormDisabled}
-                          type="text"
-                          value={variant.nameEn}
-                          onChange={(e) => handleVariantChange(idx, 'nameEn', e.target.value)}
-                          placeholder="e.g. 250g Artisanal Jar"
-                          className="w-full px-2.5 py-1.5 text-xs rounded-md bg-white border border-[#dfd7ca] focus:border-primary focus:outline-none font-serif text-on-surface"
-                        />
-                      </div>
-
-                      {/* Arabic Label */}
-                      <div className="sm:col-span-3">
-                        <label className="sm:hidden block text-[10px] uppercase font-bold text-on-surface-variant mb-1">
-                          Arabic Label (عربي)
-                        </label>
-                        <input
-                          disabled={isFormDisabled}
-                          type="text"
-                          dir="rtl"
-                          value={variant.nameAr}
-                          onChange={(e) => handleVariantChange(idx, 'nameAr', e.target.value)}
-                          placeholder="مرطبان حرفي 250 جم"
-                          className="w-full px-2.5 py-1.5 text-xs rounded-md bg-white border border-[#dfd7ca] focus:border-primary focus:outline-none font-serif text-on-surface text-right"
-                        />
-                      </div>
-
-                      {/* Selling Price */}
-                      <div className="sm:col-span-2">
-                        <label className="sm:hidden block text-[10px] uppercase font-bold text-on-surface-variant mb-1">
-                          Rate (AED) *
-                        </label>
-                        <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-on-surface-variant font-bold">
-                            AED
-                          </span>
-                          <input
-                            disabled={isFormDisabled}
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            required
-                            value={variant.price}
-                            onChange={(e) => handleVariantChange(idx, 'price', e.target.value)}
-                            placeholder="0.00"
-                            className="w-full pl-9 pr-2 py-1.5 text-xs rounded-md bg-white border border-[#dfd7ca] focus:border-primary focus:outline-none font-mono font-bold text-on-surface"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Action */}
-                      <div className="sm:col-span-1 flex items-center justify-end sm:justify-center">
-                        <button
-                          type="button"
-                          disabled={isFormDisabled}
-                          onClick={() => handleRemoveVariant(idx)}
-                          className="p-1.5 rounded-md text-rose-600 hover:bg-rose-100/60 hover:text-rose-800 transition-colors"
-                          title="Remove this weight tier"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">delete_outline</span>
-                        </button>
                       </div>
                     </div>
-                  ))}
-                </div>
-
-                <div className="flex items-center justify-between pt-2 px-1 text-xs text-on-surface-variant">
-                  <span className="text-[11px] font-sans">
-                    💡 The customer's selected weight and custom rate will automatically sync through Bag, Drawer, and Checkout.
-                  </span>
-                  <button
-                    type="button"
-                    disabled={isFormDisabled}
-                    onClick={handleAddVariant}
-                    className="text-primary hover:underline font-semibold flex items-center gap-1 text-[11px]"
-                  >
-                    <span className="material-symbols-outlined text-[14px]">add</span>
-                    <span>Add Another Tier</span>
-                  </button>
-                </div>
+                    <div className="sm:col-span-1 flex items-center justify-end">
+                      <button
+                        type="button"
+                        disabled={isFormDisabled}
+                        onClick={() => handleRemoveVariant(idx)}
+                        className="p-1 rounded text-rose-600 hover:bg-rose-50"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
 
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md">
-            <div className="flex items-center gap-space-xs">
-              <span className="material-symbols-outlined text-primary text-[20px]">photo_library</span>
-              <span className="font-label-caps text-label-caps text-primary tracking-widest uppercase">Product Imagery</span>
+          {/* Card 5: Photography & Angles */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">photo_camera</span>
+                <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                  High-Definition Photography
+                </span>
+              </div>
+              <span className="text-[11px] text-[#8B5A2B] font-blanka">Studio Standards</span>
             </div>
-            
-            <div className="p-space-lg rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center relative border-2 border-dashed border-[#dfd7ca] hover:border-[#D4AF37] transition-colors overflow-hidden">
-              <input disabled={isFormDisabled} type="file" onChange={handleImageChange} accept="image/*" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10" />
+
+            {/* Primary Watch Image */}
+            <div className="p-6 rounded-xl bg-[#F9F9F8] flex flex-col items-center justify-center text-center relative border-2 border-dashed border-[#E5E5E2] hover:border-[#111827] transition-colors overflow-hidden">
+              <input 
+                disabled={isFormDisabled} 
+                type="file" 
+                onChange={handleImageChange} 
+                accept="image/*" 
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10" 
+              />
               {imagePreview ? (
-                <div className="relative w-40 h-40 bg-surface-container-low rounded-lg p-2 border border-[#D4AF37]/30 flex items-center justify-center">
-                  <img src={imagePreview} alt="Preview" className="w-full h-full object-contain rounded-md filter drop-shadow-xs" />
+                <div className="relative w-48 h-48 bg-white rounded-lg p-2 border border-[#E5E5E2] flex items-center justify-center shadow-xs">
+                  <img src={imagePreview} alt="Watch Preview" className="w-full h-full object-contain rounded" />
                   {imageUploading && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                        <span className="w-8 h-8 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
+                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-lg">
+                      <span className="w-8 h-8 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
                     </div>
                   )}
                 </div>
               ) : (
                 <>
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-2">
+                  <div className="w-12 h-12 rounded-full bg-[#111827]/5 flex items-center justify-center text-[#111827] mb-2">
                     <span className="material-symbols-outlined text-[24px]">cloud_upload</span>
                   </div>
-                  <span className="font-title-md text-secondary">Upload Decanter Photography</span>
-                  <p className="font-body-sm text-on-surface-variant max-w-xs mt-1">High-resolution JPG, PNG, WEBP (Max 20MB).</p>
+                  <span className="font-blanka text-xs text-[#111827] font-semibold uppercase tracking-wider">Upload Main Watch Photography</span>
+                  <p className="text-[11px] text-[#64748B] max-w-xs mt-1">Authentic 1916 Company studio asset, PNG, JPG, or WEBP (Max 20MB).</p>
                 </>
               )}
             </div>
 
-            {/* Additional Secondary Gallery Images */}
-            <div className="pt-2 border-t border-surface-container-highest">
+            {/* Secondary Gallery Angles */}
+            <div className="pt-3 border-t border-[#E5E5E2]">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">Gallery Photos (Quick View & Angles)</span>
-                <span className="text-[10px] text-primary font-bold">{(formData.galleryImages || []).length} / 4 uploaded</span>
+                <span className="text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Secondary Angles (Caseback, Crown, Clasp, Profile)
+                </span>
+                <span className="text-[10px] text-[#111827] font-mono font-bold">
+                  {(formData.galleryImages || []).length} / 4 uploaded
+                </span>
               </div>
-              
+
               <div className="grid grid-cols-4 gap-2">
                 {(formData.galleryImages || []).map((imgUrl, idx) => (
-                  <div key={idx} className="relative aspect-square rounded-lg border border-[#D4AF37]/40 overflow-hidden group bg-surface-container-low p-1 flex items-center justify-center">
-                    <img src={imgUrl} alt={`Gallery ${idx + 1}`} className="w-full h-full object-contain filter drop-shadow-xs" />
+                  <div key={idx} className="relative aspect-square rounded-lg border border-[#E5E5E2] overflow-hidden group bg-white p-1 flex items-center justify-center">
+                    <img src={imgUrl} alt={`Angle ${idx + 1}`} className="w-full h-full object-contain" />
                     <button
                       type="button"
                       onClick={() => removeGalleryImage(idx)}
-                      className="absolute top-1 right-1 w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-1 right-1 w-5 h-5 bg-rose-600 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     >
                       ×
                     </button>
                   </div>
                 ))}
-                
+
                 {(formData.galleryImages || []).length < 4 && (
-                  <label className="aspect-square rounded-lg border-2 border-dashed border-[#dfd7ca] hover:border-primary flex flex-col items-center justify-center cursor-pointer transition-colors text-center p-1">
+                  <label className="aspect-square rounded-lg border-2 border-dashed border-[#E5E5E2] hover:border-[#111827] flex flex-col items-center justify-center cursor-pointer transition-colors text-center p-1 bg-[#F9F9F8]">
                     <input
                       type="file"
                       accept="image/*"
@@ -911,11 +1321,11 @@ const ProductEdit = () => {
                       disabled={isFormDisabled || galleryUploading}
                       className="hidden"
                     />
-                    <span className="material-symbols-outlined text-primary text-lg">
+                    <span className="material-symbols-outlined text-[#111827] text-lg">
                       {galleryUploading ? 'sync' : 'add_photo_alternate'}
                     </span>
-                    <span className="text-[9px] text-on-surface-variant font-semibold mt-0.5">
-                      {galleryUploading ? 'Uploading...' : 'Add Photo'}
+                    <span className="text-[9px] text-[#64748B] font-semibold mt-0.5">
+                      {galleryUploading ? 'Uploading...' : 'Add Angle'}
                     </span>
                   </label>
                 )}
@@ -923,36 +1333,35 @@ const ProductEdit = () => {
             </div>
           </div>
 
-          {/* Royal Cross-Sell Pairings ('You May Also Like') */}
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md border border-[#D4AF37]/20">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-space-xs">
-                <span className="material-symbols-outlined text-primary text-[20px]">auto_awesome</span>
-                <span className="font-label-caps text-label-caps text-primary tracking-widest uppercase">
-                  Curated Royal Pairings ('You May Also Like')
+          {/* Card 6: Curated Companion Pairings & Accessories */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">auto_awesome</span>
+                <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                  Curated Companions ('You May Also Like')
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                  {(formData.curatedPairingProductIds || []).length} Selected (2–4 Recommended)
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20">
+                  {(formData.curatedPairingProductIds || []).length} Selected
                 </span>
                 {(formData.curatedPairingProductIds || []).length > 0 && (
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, curatedPairingProductIds: [] }))}
-                    className="text-[11px] text-rose-700 hover:underline cursor-pointer font-semibold"
+                    className="text-[10px] text-rose-700 hover:underline cursor-pointer font-semibold font-blanka"
                   >
                     Clear All
                   </button>
                 )}
               </div>
             </div>
-            
-            <p className="font-body-sm text-on-surface-variant text-xs">
-              Handpick specific companion delicacies and coffrets to be recommended on this product's detail page. If none are selected, relevant items from the same category are automatically displayed.
+
+            <p className="text-xs text-[#64748B] leading-relaxed">
+              Handpick specific companion timepieces, automated rotor winders, leather vault trays, or replacement straps to feature alongside this reference.
             </p>
 
-            {/* Quick Filter & Search Bar */}
             <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <div className="relative flex-1">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
@@ -960,14 +1369,14 @@ const ProductEdit = () => {
                   type="text"
                   value={pairingSearch}
                   onChange={(e) => setPairingSearch(e.target.value)}
-                  placeholder="Filter companions by title, category, or SKU..."
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-surface-container-low text-xs text-on-surface focus:outline-none border border-transparent focus:border-primary transition-colors"
+                  placeholder="Filter companions by title, brand, or SKU..."
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F9F9F8] text-xs text-[#111827] focus:outline-none border border-[#E5E5E2] focus:border-[#111827] transition-colors"
                 />
               </div>
               <select
                 value={pairingCategory}
                 onChange={(e) => setPairingCategory(e.target.value)}
-                className="px-3 py-2 rounded-lg bg-surface-container-low text-xs text-on-surface focus:outline-none border border-transparent focus:border-primary transition-colors cursor-pointer"
+                className="px-3 py-2 rounded-lg bg-[#F9F9F8] text-xs text-[#111827] focus:outline-none border border-[#E5E5E2] focus:border-[#111827] transition-colors cursor-pointer"
               >
                 <option value="all">All Categories</option>
                 {availableCategories.map(cat => (
@@ -976,11 +1385,11 @@ const ProductEdit = () => {
               </select>
             </div>
 
-            {/* Product Grid / Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto p-2.5 bg-surface-container-low rounded-lg border border-surface-container-highest">
+            {/* Companion Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto p-2 bg-[#F9F9F8] rounded-lg border border-[#E5E5E2]">
               {candidatePairingProducts.length === 0 ? (
-                <div className="col-span-full py-8 text-center text-xs text-on-surface-variant">
-                  No companion products found matching filter criteria.
+                <div className="col-span-full py-8 text-center text-xs text-[#64748B]">
+                  No matching companions found in vault.
                 </div>
               ) : (
                 candidatePairingProducts.map(p => {
@@ -992,24 +1401,24 @@ const ProductEdit = () => {
                       onClick={() => togglePairingProduct(p.id)}
                       className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center gap-2 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#4a0e17] text-white border-[#4a0e17] shadow-sm font-semibold'
-                          : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
+                          ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
+                          : 'bg-white text-[#111827] border-[#E5E5E2] hover:border-[#111827]'
                       }`}
                     >
                       <div className="w-10 h-10 rounded bg-gray-50 flex items-center justify-center overflow-hidden shrink-0 border border-gray-100">
                         {p.imageUrl ? (
                           <img src={p.imageUrl} alt={p.name} className="w-full h-full object-contain" />
                         ) : (
-                          <span className="material-symbols-outlined text-gray-400 text-sm">inventory_2</span>
+                          <span className="material-symbols-outlined text-gray-400 text-sm">watch</span>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium text-[11px]">{p.name}</div>
-                        <div className={`text-[10px] ${isSelected ? 'text-[#E5C158]' : 'text-gray-500'}`}>
-                          AED {p.price || 0} • {p.category || 'Confectionery'}
+                        <div className="truncate font-semibold text-[11px]">{p.name}</div>
+                        <div className={`text-[10px] ${isSelected ? 'text-[#C5A880]' : 'text-gray-500'}`}>
+                          AED {p.price || 0} • {p.category || 'Watches'}
                         </div>
                       </div>
-                      <span className={`material-symbols-outlined text-[18px] shrink-0 ${isSelected ? 'text-[#E5C158]' : 'text-gray-300'}`}>
+                      <span className={`material-symbols-outlined text-[18px] shrink-0 ${isSelected ? 'text-[#C5A880]' : 'text-gray-300'}`}>
                         {isSelected ? 'check_circle' : 'add_circle'}
                       </span>
                     </button>
@@ -1020,54 +1429,72 @@ const ProductEdit = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 flex flex-col space-y-space-lg">
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md">
-            <div className="flex items-center gap-space-xs">
-              <span className="material-symbols-outlined text-secondary text-[20px]">payments</span>
-              <span className="font-label-caps text-label-caps text-secondary tracking-widest uppercase">Pricing & Value (AED)</span>
+        {/* Right Column: Pricing, Inventory, Visibility, and Merchandising */}
+        <div className="lg:col-span-5 flex flex-col space-y-6">
+          
+          {/* Card: Pricing & Value (AED) */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#E5E5E2]">
+              <span className="material-symbols-outlined text-[#111827] text-[20px]">payments</span>
+              <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                Valuation & Pricing (AED)
+              </span>
             </div>
-            
+
             <div className="space-y-4">
-              {Array.isArray(formData.variants) && formData.variants.length > 0 && (
-                <div className="p-2.5 rounded-lg bg-primary/5 border border-primary/20 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-primary text-[17px]">scale</span>
-                    <span className="text-xs font-serif font-semibold text-primary">
-                      {formData.variants.length} Custom Weight Tiers Active
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-primary/70 font-sans">
-                    See details on left
-                  </span>
-                </div>
-              )}
-
               <div className="space-y-1">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Selling Price *</label>
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Selling Price *
+                </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-data-mono">AED</span>
-                  <input disabled={isFormDisabled} required name="price" value={formData.price} onChange={handleChange} type="number" min="0" step="0.01" className="w-full pl-12 pr-4 py-space-sm rounded-lg bg-surface-container-low text-on-surface font-data-mono focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" placeholder="0.00" />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
+                  <input 
+                    disabled={isFormDisabled} 
+                    required 
+                    name="price" 
+                    value={formData.price} 
+                    onChange={handleChange} 
+                    type="number" 
+                    min="0" 
+                    step="0.01" 
+                    className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono font-bold focus:border-[#111827] focus:outline-none transition-colors" 
+                    placeholder="0.00" 
+                  />
                 </div>
               </div>
-              
+
               <div className="space-y-1">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Cost Price</label>
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Cost Acquisition Price
+                </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-data-mono">AED</span>
-                  <input disabled={isFormDisabled} name="costPrice" value={formData.costPrice} onChange={handleChange} type="number" min="0" step="0.01" className="w-full pl-12 pr-4 py-space-sm rounded-lg bg-surface-container-low text-on-surface font-data-mono focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" placeholder="0.00" />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
+                  <input 
+                    disabled={isFormDisabled} 
+                    name="costPrice" 
+                    value={formData.costPrice} 
+                    onChange={handleChange} 
+                    type="number" 
+                    min="0" 
+                    step="0.01" 
+                    className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors" 
+                    placeholder="0.00" 
+                  />
                 </div>
-                <p className="text-xs text-on-surface-variant">Internal cost. Will not be shown to customers.</p>
+                <p className="text-[10px] text-[#64748B]">Internal vault acquisition ledger. Never visible to clients.</p>
               </div>
 
-              <div className="space-y-1 pt-2 border-t border-surface-container-highest">
+              <div className="space-y-1 pt-2 border-t border-[#E5E5E2]">
                 <div className="flex items-center justify-between">
-                  <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Product Shipping Charge (AED)</label>
-                  <span className="text-[10px] font-bold text-primary font-mono">
+                  <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                    Insured Express Shipping Fee
+                  </label>
+                  <span className="text-[10px] font-bold text-[#8B5A2B] font-mono">
                     {Number(formData.shippingCharge) > 0 ? `AED ${formData.shippingCharge}` : 'Complimentary / Free'}
                   </span>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-data-mono">AED</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
                   <input
                     disabled={isFormDisabled}
                     name="shippingCharge"
@@ -1075,72 +1502,121 @@ const ProductEdit = () => {
                     onChange={handleChange}
                     type="number"
                     min="0"
-                    step="0.5"
-                    className="w-full pl-12 pr-4 py-space-sm rounded-lg bg-surface-container-low text-on-surface font-data-mono focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50"
-                    placeholder="0.00 (Free)"
+                    step="1"
+                    className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors"
+                    placeholder="0.00 (Complimentary)"
                   />
                 </div>
-                <p className="text-xs text-on-surface-variant">
-                  Dedicated shipping fee for this item. Leave 0 or blank for complimentary delivery.
-                </p>
               </div>
 
-              <div className="pt-2 border-t border-surface-container-highest">
-                <h4 className="font-label-caps text-label-caps text-secondary mb-2">Discount Promotion</h4>
-                
-                <div className="space-y-3">
-                    <div className="space-y-1">
-                        <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Discount Price</label>
-                        <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-data-mono">AED</span>
-                        <input disabled={isFormDisabled} name="discountPrice" value={formData.discountPrice} onChange={handleChange} type="number" min="0" step="0.01" className="w-full pl-12 pr-4 py-space-sm rounded-lg bg-surface-container-low text-on-surface font-data-mono focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" placeholder="0.00" />
-                        </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-2">
-                        <div className="space-y-1">
-                            <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Start Date</label>
-                            <input disabled={isFormDisabled} type="date" name="discountStartDate" value={formData.discountStartDate} onChange={handleChange} className="w-full px-2 py-space-sm rounded-lg bg-surface-container-low text-on-surface text-sm focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" />
-                        </div>
-                        <div className="space-y-1">
-                            <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">End Date</label>
-                            <input disabled={isFormDisabled} type="date" name="discountEndDate" value={formData.discountEndDate} onChange={handleChange} className="w-full px-2 py-space-sm rounded-lg bg-surface-container-low text-on-surface text-sm focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" />
-                        </div>
-                    </div>
+              {/* Promotional Price */}
+              <div className="pt-2 border-t border-[#E5E5E2] space-y-3">
+                <span className="block text-[11px] font-blanka uppercase tracking-wider text-[#111827] font-semibold">
+                  Promotional Valuation
+                </span>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] uppercase font-bold text-[#64748B]">Promotional / Sale Price</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
+                    <input 
+                      disabled={isFormDisabled} 
+                      name="discountPrice" 
+                      value={formData.discountPrice} 
+                      onChange={handleChange} 
+                      type="number" 
+                      min="0" 
+                      step="0.01" 
+                      className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors" 
+                      placeholder="0.00" 
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] uppercase font-bold text-[#64748B]">Start Date</label>
+                    <input 
+                      disabled={isFormDisabled} 
+                      type="date" 
+                      name="discountStartDate" 
+                      value={formData.discountStartDate} 
+                      onChange={handleChange} 
+                      className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none" 
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[10px] uppercase font-bold text-[#64748B]">End Date</label>
+                    <input 
+                      disabled={isFormDisabled} 
+                      type="date" 
+                      name="discountEndDate" 
+                      value={formData.discountEndDate} 
+                      onChange={handleChange} 
+                      className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none" 
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md">
-            <div className="flex items-center gap-space-xs">
-              <span className="material-symbols-outlined text-secondary text-[20px]">inventory_2</span>
-              <span className="font-label-caps text-label-caps text-secondary tracking-widest uppercase">Stock Logistics</span>
+          {/* Card: Vault Logistics & Stock Status */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#E5E5E2]">
+              <span className="material-symbols-outlined text-[#111827] text-[20px]">inventory_2</span>
+              <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                Vault Inventory Logistics
+              </span>
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Current Stock *</label>
-                <input disabled={isFormDisabled} required name="stock" value={formData.stock} onChange={handleChange} type="number" min="0" className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-data-mono focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" placeholder="0" />
-              </div>
-              <div className="space-y-1">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase flex items-center gap-1">
-                    Min Stock Alert
-                    <span className="material-symbols-outlined text-[14px] text-amber-500" title="Triggers low stock alert when stock falls below this">warning</span>
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Available Units *
                 </label>
-                <input disabled={isFormDisabled} name="minimumStockAlert" value={formData.minimumStockAlert} onChange={handleChange} type="number" min="0" className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-data-mono focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50" placeholder="10" />
+                <input 
+                  disabled={isFormDisabled} 
+                  required 
+                  name="stock" 
+                  value={formData.stock} 
+                  onChange={handleChange} 
+                  type="number" 
+                  min="0" 
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono font-bold focus:border-[#111827] focus:outline-none transition-colors" 
+                  placeholder="1" 
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold flex items-center gap-1">
+                  Low Stock Threshold
+                  <span className="material-symbols-outlined text-[13px] text-amber-500" title="Alerts when units reach this level">warning</span>
+                </label>
+                <input 
+                  disabled={isFormDisabled} 
+                  name="minimumStockAlert" 
+                  value={formData.minimumStockAlert} 
+                  onChange={handleChange} 
+                  type="number" 
+                  min="0" 
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors" 
+                  placeholder="1" 
+                />
               </div>
             </div>
 
-            <div className="pt-3 border-t border-surface-container-highest space-y-1.5">
+            <div className="pt-3 border-t border-[#E5E5E2] space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Stock Status (WooCommerce)</label>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Fulfillment Status
+                </label>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider font-blanka ${
                   (formData.stockStatus === 'outofstock' || (formData.stock !== '' && Number(formData.stock) <= 0))
                     ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    : 'bg-[#111827] text-white'
                 }`}>
-                  {(formData.stockStatus === 'outofstock' || (formData.stock !== '' && Number(formData.stock) <= 0)) ? 'Out of Stock' : 'In Stock'}
+                  {(formData.stockStatus === 'outofstock' || (formData.stock !== '' && Number(formData.stock) <= 0)) ? 'Out of Stock' : 'In Vault (Ready)'}
                 </span>
               </div>
               <select
@@ -1148,104 +1624,133 @@ const ProductEdit = () => {
                 name="stockStatus"
                 value={formData.stockStatus || ((formData.stock !== '' && Number(formData.stock) <= 0) ? 'outofstock' : 'instock')}
                 onChange={handleChange}
-                className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50 cursor-pointer"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
               >
-                <option value="instock">In Stock (Accept Orders)</option>
+                <option value="instock">In Stock (Accept Immediate Orders)</option>
                 <option value="outofstock">Out of Stock (Halt Purchases)</option>
-                <option value="onbackorder">On Backorder (Allow Pre-orders)</option>
+                <option value="onbackorder">On Sourcing Waitlist (Inquire Only)</option>
               </select>
             </div>
           </div>
 
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md">
-            <div className="flex items-center gap-space-xs">
-              <span className="material-symbols-outlined text-secondary text-[20px]">visibility</span>
-              <span className="font-label-caps text-label-caps text-secondary tracking-widest uppercase">Visibility, Badges & Merchandising</span>
+          {/* Card: Merchandising & Visibility */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#E5E5E2]">
+              <span className="material-symbols-outlined text-[#111827] text-[20px]">visibility</span>
+              <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
+                Visibility & Merchandising
+              </span>
             </div>
-            
+
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">Global Status</label>
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Publishing Status
+                </label>
                 <div className="flex gap-4">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input disabled={isFormDisabled} type="radio" name="status" value="active" checked={formData.status === 'active'} onChange={handleChange} className="w-4 h-4 text-primary bg-surface-container-low border-gray-300 focus:ring-primary disabled:opacity-50" />
-                    <span className="text-sm text-on-surface font-medium">Published (Visible)</span>
+                  <label className="flex items-center gap-2 cursor-pointer font-blanka text-xs text-[#111827]">
+                    <input 
+                      disabled={isFormDisabled} 
+                      type="radio" 
+                      name="status" 
+                      value="active" 
+                      checked={formData.status === 'active'} 
+                      onChange={handleChange} 
+                      className="w-4 h-4 text-[#111827] accent-[#111827]" 
+                    />
+                    <span>Published (Visible)</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input disabled={isFormDisabled} type="radio" name="status" value="inactive" checked={formData.status === 'inactive'} onChange={handleChange} className="w-4 h-4 text-primary bg-surface-container-low border-gray-300 focus:ring-primary disabled:opacity-50" />
-                    <span className="text-sm text-on-surface font-medium">Draft (Hidden)</span>
+                  <label className="flex items-center gap-2 cursor-pointer font-blanka text-xs text-[#64748B]">
+                    <input 
+                      disabled={isFormDisabled} 
+                      type="radio" 
+                      name="status" 
+                      value="inactive" 
+                      checked={formData.status === 'inactive'} 
+                      onChange={handleChange} 
+                      className="w-4 h-4 text-[#111827] accent-[#111827]" 
+                    />
+                    <span>Draft (Private)</span>
                   </label>
                 </div>
               </div>
 
-              {/* WoodMart Storefront Badge Ribbon */}
-              <div className="space-y-1 pt-3 border-t border-surface-container-highest">
-                <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">WoodMart Storefront Badge Ribbon</label>
+              {/* Storefront Badge Ribbon */}
+              <div className="space-y-1 pt-3 border-t border-[#E5E5E2]">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  1916 Company Ribbon Badge
+                </label>
                 <select
                   disabled={isFormDisabled}
                   name="badge"
-                  value={formData.badge || 'none'}
+                  value={formData.badge || '1916 CERTIFIED PRE-OWNED'}
                   onChange={handleChange}
-                  className="w-full px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors border border-transparent focus:border-primary disabled:opacity-50 cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
                 >
-                  <option value="none">None (Standard Display)</option>
-                  <option value="hot">🔥 HOT (Trending / Gift Atelier)</option>
-                  <option value="sale">🏷️ SALE (Limited Reserve Promotion)</option>
-                  <option value="new">✨ NEW (Fresh Harvest Batch)</option>
-                  <option value="bestseller">👑 BESTSELLER (Royal Signature)</option>
+                  {WATCH_BADGES.map(b => (
+                    <option key={b.value} value={b.value}>{b.label}</option>
+                  ))}
                 </select>
               </div>
 
-              {/* Homepage Featured Showcase */}
-              <div className="space-y-2 pt-3 border-t border-surface-container-highest">
-                <label className="flex items-center gap-2 cursor-pointer">
+              {/* Featured Showcase */}
+              <div className="space-y-2 pt-3 border-t border-[#E5E5E2]">
+                <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     disabled={isFormDisabled}
                     type="checkbox"
                     name="isFeatured"
                     checked={Boolean(formData.isFeatured)}
                     onChange={handleChange}
-                    className="w-4 h-4 rounded text-primary bg-surface-container-low border-gray-300 focus:ring-primary disabled:opacity-50"
+                    className="w-4 h-4 rounded mt-0.5 text-[#111827] accent-[#111827]"
                   />
                   <div className="flex flex-col">
-                    <span className="text-sm text-secondary font-bold">Feature in Royal Showcase</span>
-                    <span className="text-xs text-on-surface-variant">Prioritize this creation in the WoodMart homepage tabbed showcase.</span>
+                    <span className="text-xs text-[#111827] font-semibold font-blanka">Highlight in Master Showcase</span>
+                    <span className="text-[11px] text-[#64748B]">Feature prominently on the storefront homepage curation carousel.</span>
                   </div>
                 </label>
               </div>
 
-              <div className="space-y-2 pt-3 border-t border-surface-container-highest">
-                 <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">VIP Access</label>
-                 <label className="flex items-center gap-2 cursor-pointer">
-                    <input disabled={isFormDisabled} type="checkbox" name="isVip" checked={formData.isVip} onChange={handleChange} className="w-4 h-4 rounded text-primary bg-surface-container-low border-gray-300 focus:ring-primary disabled:opacity-50" />
-                    <div className="flex flex-col">
-                        <span className="text-sm text-primary font-bold">VIP Reserve Exclusive</span>
-                        <span className="text-xs text-on-surface-variant">Only authenticated Sovereign Patrons can view and purchase.</span>
-                    </div>
-                  </label>
+              {/* VIP Sovereign Exclusive */}
+              <div className="space-y-2 pt-3 border-t border-[#E5E5E2]">
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input 
+                    disabled={isFormDisabled} 
+                    type="checkbox" 
+                    name="isVip" 
+                    checked={Boolean(formData.isVip)} 
+                    onChange={handleChange} 
+                    className="w-4 h-4 rounded mt-0.5 text-[#111827] accent-[#111827]" 
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-xs text-[#111827] font-semibold font-blanka">Sovereign Vault Exclusive (VIP)</span>
+                    <span className="text-[11px] text-[#64748B]">Restrict purchases to authenticated collectors and private clients.</span>
+                  </div>
+                </label>
               </div>
             </div>
           </div>
-          
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-[#F4EFEB]">
+
+          {/* Bottom Actions */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E5E5E2]">
             {isEditMode ? (
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   disabled={isFormDisabled}
                   onClick={handleDeleteProduct}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold uppercase tracking-wider transition-all disabled:opacity-50 w-full sm:w-auto active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold uppercase tracking-wider transition-all disabled:opacity-50 w-full sm:w-auto font-blanka cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[18px]">delete</span>
-                  <span>Delete Product</span>
+                  <span className="material-symbols-outlined text-[16px]">delete</span>
+                  <span>Delete</span>
                 </button>
                 <button
                   type="button"
                   disabled={isFormDisabled}
                   onClick={handleDuplicateProduct}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-[#111111] bg-[#F8F8F7] hover:bg-[#EEEEEE] border border-[#E0E0E0] text-xs font-semibold uppercase tracking-wider transition-all disabled:opacity-50 w-full sm:w-auto active:scale-95 cursor-pointer font-blanka"
+                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-[#111827] bg-[#F9F9F8] hover:bg-[#EEEEEE] border border-[#E5E5E2] text-xs font-semibold uppercase tracking-wider transition-all disabled:opacity-50 w-full sm:w-auto font-blanka cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[18px]">content_copy</span>
+                  <span className="material-symbols-outlined text-[16px]">content_copy</span>
                   <span>Duplicate</span>
                 </button>
               </div>
@@ -1255,21 +1760,21 @@ const ProductEdit = () => {
               <button
                 type="button"
                 onClick={() => navigate('/admin/products')}
-                className="px-4 py-2.5 border border-[#e8e2d8] text-[#6B5E5E] hover:bg-[#FAF7F2] rounded-lg text-xs font-semibold uppercase tracking-wider w-full sm:w-auto cursor-pointer"
+                className="px-4 py-2 border border-[#E5E5E2] text-[#64748B] hover:bg-[#F9F9F8] rounded-lg text-xs font-semibold uppercase tracking-wider w-full sm:w-auto font-blanka cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 disabled={isFormDisabled}
                 type="submit"
-                className="flex items-center gap-space-2xs px-6 py-2.5 rounded-lg font-title-md text-body-md text-white bg-[#4a0e17] hover:bg-[#3d0b13] shadow-sm active:scale-[0.98] transition-all disabled:opacity-50 w-full justify-center sm:w-auto cursor-pointer"
+                className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#111827] hover:bg-black shadow-xs transition-all disabled:opacity-50 w-full justify-center sm:w-auto font-blanka cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px] text-[#E5C158]">verified</span>
-                <span>{saving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Create Product')}</span>
+                <span className="material-symbols-outlined text-[16px] text-[#C5A880]">verified</span>
+                <span>{saving ? 'Cataloging...' : (isEditMode ? 'Save Changes' : 'Create Timepiece')}</span>
               </button>
             </div>
           </div>
-          
+
         </div>
       </div>
     </form>

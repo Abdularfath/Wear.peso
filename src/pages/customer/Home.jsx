@@ -427,7 +427,7 @@ const Home = () => {
 
             <Link
               to={currentHero.link}
-              className="py-3.5 px-8 bg-[#006039] hover:bg-[#00482B] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[4px] shadow-sm hover:shadow-md cursor-pointer"
+              className="py-3.5 px-8 bg-[#111827] hover:bg-black text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[4px] shadow-sm hover:shadow-md cursor-pointer"
             >
               {currentHero.ctaText}
             </Link>
@@ -447,7 +447,7 @@ const Home = () => {
                     0{idx + 1}
                   </span>
                   {heroIndex === idx && (
-                    <span className="text-[10px] uppercase text-[#006039] hidden sm:inline">
+                    <span className="text-[10px] uppercase text-[#8B5A2B] hidden sm:inline">
                       {slide.brand}
                     </span>
                   )}
@@ -600,7 +600,7 @@ const Home = () => {
 
                 <Link
                   to="/collections?category=Available%20Now"
-                  className="mt-2 py-3.5 px-8 bg-[#006039] hover:bg-[#00482B] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
+                  className="mt-2 py-3.5 px-8 bg-[#111827] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
                 >
                   <span>EXPLORE AVAILABLE NOW COLLECTION</span>
                   <span className="material-symbols-outlined text-[16px] group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
@@ -615,7 +615,7 @@ const Home = () => {
             
             {/* Centered Editorial Heading & Subtitle */}
             <div className="text-center mb-6 sm:mb-8 px-2">
-              <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
+              <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
                 COLLECTION SERIES • IMMEDIATE ACQUISITION
               </span>
               <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
@@ -656,8 +656,8 @@ const Home = () => {
                             loading="lazy"
                           />
                           {isCenter && (
-                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-[8px] font-blanka font-semibold text-[#006039] bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded-[2px] shadow-2xs">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#006039] animate-pulse"></span>
+                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-[8px] font-blanka font-semibold text-[#8B5A2B] bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded-[2px] shadow-2xs">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#111827] animate-pulse"></span>
                               READY TO SHIP
                             </span>
                           )}
@@ -669,7 +669,7 @@ const Home = () => {
                             <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
                               {watch.brand}
                             </span>
-                            <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#006039] transition-colors">
+                            <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
                               {watch.name}
                             </h4>
                             <span className="text-[11px] font-blanka text-[#777777]">
@@ -800,7 +800,7 @@ const Home = () => {
       <section className="w-full py-16 px-4 sm:px-8 max-w-[1440px] mx-auto bg-white">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-4 border-b border-[#EAEAEA]">
           <div>
-            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
+            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
               THE 1916 COMPANY INVENTORY
             </span>
             <h2 className="font-caslon text-3xl sm:text-4xl font-normal text-[#111111]">
@@ -999,7 +999,7 @@ const Home = () => {
                           <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
                             CARTIER
                           </span>
-                          <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#006039] transition-colors">
+                          <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
                             {watch.name}
                           </h4>
                           <span className="text-[11px] font-blanka text-[#777777]">
@@ -1075,7 +1075,7 @@ const Home = () => {
         <div className="max-w-[1440px] mx-auto flex flex-col gap-16">
           
           <div className="text-center">
-            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold">
+            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold">
               THE 1916 VAULT CURATIONS
             </span>
             <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-[#111111] mt-1">
@@ -1102,7 +1102,7 @@ const Home = () => {
 
                 <div className="p-6 flex flex-col justify-between flex-1 gap-4">
                   <div>
-                    <h3 className="font-caslon text-2xl font-normal text-[#111111] group-hover:text-[#006039] transition-colors">
+                    <h3 className="font-caslon text-2xl font-normal text-[#111111] group-hover:text-[#8B5A2B] transition-colors">
                       {showcase.title}
                     </h3>
                     <p className="font-blanka text-xs text-[#666666] mt-2 leading-relaxed">
@@ -1125,7 +1125,7 @@ const Home = () => {
                             </div>
                           )}
                           <div className="flex flex-col min-w-0">
-                            <span className="font-caslon text-[13px] text-[#111111] font-normal truncate group-hover/item:text-[#006039] transition-colors leading-tight">
+                            <span className="font-caslon text-[13px] text-[#111111] font-normal truncate group-hover/item:text-[#8B5A2B] transition-colors leading-tight">
                               {it.name}
                             </span>
                             <span className="font-blanka text-[9px] text-[#777777] truncate">
@@ -1172,7 +1172,7 @@ const Home = () => {
             </p>
             <div className="pt-4">
               <Link
-                to="/concierge"
+                to="/collections"
                 className="py-3 px-8 bg-[#B89D6A] hover:bg-[#A3834C] text-black font-blanka font-bold text-xs uppercase tracking-widest transition-colors rounded-[2px] inline-block"
               >
                 LEARN MORE
@@ -1201,7 +1201,7 @@ const Home = () => {
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#EAEAEA]">
             <div>
-              <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
+              <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
                 COLLECTOR PERSPECTIVES
               </span>
               <h2 className="font-caslon text-3xl sm:text-4xl font-normal text-[#111111]">
@@ -1209,8 +1209,8 @@ const Home = () => {
               </h2>
             </div>
             <Link
-              to="/concierge"
-              className="text-xs font-blanka font-semibold text-[#111111] hover:text-[#006039] uppercase tracking-wider underline underline-offset-4"
+              to="/collections"
+              className="text-xs font-blanka font-semibold text-[#111111] hover:text-[#8B5A2B] uppercase tracking-wider underline underline-offset-4"
             >
               VIEW ALL ARTICLES →
             </Link>
@@ -1230,7 +1230,7 @@ const Home = () => {
               <span className="text-[10px] font-blanka uppercase tracking-widest text-[#8B5A2B] font-bold">
                 FEATURED ARTICLE • JACK FORSTER
               </span>
-              <h3 className="font-caslon text-2xl sm:text-3xl font-normal text-[#111111] group-hover:text-[#006039] transition-colors mt-1">
+              <h3 className="font-caslon text-2xl sm:text-3xl font-normal text-[#111111] group-hover:text-[#8B5A2B] transition-colors mt-1">
                 The Strange History of the Word ‘Calatrava’
               </h3>
               <p className="font-blanka text-xs sm:text-sm text-[#666666] leading-relaxed mt-2">
@@ -1291,7 +1291,7 @@ const Home = () => {
         <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
           
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-2">
+            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-2">
               AUTHORIZED HOUSE PARTNERS
             </span>
             <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111] leading-tight">
@@ -1316,7 +1316,7 @@ const Home = () => {
                 <div className="w-12 h-12 rounded-full bg-[#F8F8F7] group-hover:bg-[#111111] group-hover:text-white text-[#111111] flex items-center justify-center font-serif text-lg font-bold mb-3 transition-colors shadow-2xs">
                   {brand.initial}
                 </div>
-                <h3 className="font-caslon text-base sm:text-lg font-normal text-[#111111] group-hover:text-[#006039] transition-colors leading-tight">
+                <h3 className="font-caslon text-base sm:text-lg font-normal text-[#111111] group-hover:text-[#8B5A2B] transition-colors leading-tight">
                   {brand.name}
                 </h3>
                 <span className="text-[9px] font-blanka uppercase tracking-wider text-[#888888] group-hover:text-[#444444] mt-1 font-semibold">
@@ -1349,7 +1349,7 @@ const Home = () => {
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#D8D4CC]">
             <div>
-              <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#006039] font-bold block mb-1">
+              <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
                 EXPERIENCE THE 1916 COMPANY IN PERSON
               </span>
               <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111]">
@@ -1415,13 +1415,13 @@ const Home = () => {
 
                   <div className="pt-2 flex flex-wrap items-center gap-4">
                     <Link
-                      to="/concierge"
+                      to="/collections"
                       className="py-3 px-8 bg-[#111111] hover:bg-[#333333] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm cursor-pointer"
                     >
                       SCHEDULE PRIVATE ADVISORY
                     </Link>
                     <Link
-                      to="/concierge"
+                      to="/collections"
                       className="py-3 px-8 border border-[#111111] hover:bg-white text-[#111111] font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] cursor-pointer"
                     >
                       EXPLORE ALL SALONS
@@ -1442,7 +1442,7 @@ const Home = () => {
                         {currentSalon.city}, {currentSalon.country}
                       </span>
                       <span className="text-[#888888]">•</span>
-                      <span className="text-[10px] font-blanka uppercase text-[#006039] font-bold">
+                      <span className="text-[10px] font-blanka uppercase text-[#8B5A2B] font-bold">
                         OPEN FOR APPOINTMENTS
                       </span>
                     </div>

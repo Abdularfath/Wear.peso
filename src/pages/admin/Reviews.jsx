@@ -52,7 +52,7 @@ const Reviews = () => {
             <h1 className="font-caslon text-2xl text-[#111111] font-semibold tracking-tight">
               Review Moderation & Feedback
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-[#006039]/10 text-[#006039] font-blanka text-[10px] uppercase font-bold tracking-widest border border-[#006039]/20">
+            <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] font-blanka text-[10px] uppercase font-bold tracking-widest border border-[#111827]/20">
               CONNOISSEUR LOG
             </span>
           </div>
@@ -88,7 +88,7 @@ const Reviews = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by customer, timepiece, or comment keyword..."
-            className="w-full pl-9 pr-4 py-2 text-xs bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#006039] text-[#111111] font-blanka"
+            className="w-full pl-9 pr-4 py-2 text-xs bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#111827] text-[#111111] font-blanka"
           />
         </div>
 
@@ -97,7 +97,7 @@ const Reviews = () => {
           <select
             value={starFilter}
             onChange={(e) => setStarFilter(e.target.value)}
-            className="w-full px-3 py-2 text-xs bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#006039] text-[#111111] font-semibold font-blanka"
+            className="w-full px-3 py-2 text-xs bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#111827] text-[#111111] font-semibold font-blanka"
           >
             <option value="all">All Star Ratings</option>
             <option value="5">★★★★★ (5 Stars)</option>
@@ -113,7 +113,7 @@ const Reviews = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full px-3 py-2 text-xs bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#006039] text-[#111111] font-semibold font-blanka"
+            className="w-full px-3 py-2 text-xs bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#111827] text-[#111111] font-semibold font-blanka"
           >
             <option value="all">All Moderation Statuses</option>
             <option value="approved">Published / Approved</option>
@@ -127,11 +127,11 @@ const Reviews = () => {
       <div className="bg-white rounded-2xl border border-[#EAEAEA] shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-12 flex justify-center items-center">
-            <div className="w-8 h-8 rounded-full border-2 border-[#006039] border-t-transparent animate-spin" />
+            <div className="w-8 h-8 rounded-full border-2 border-[#111827] border-t-transparent animate-spin" />
           </div>
         ) : filteredReviews.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center justify-center">
-            <span className="material-symbols-outlined text-4xl text-[#006039] mb-2">reviews</span>
+            <span className="material-symbols-outlined text-4xl text-[#111827] mb-2">reviews</span>
             <h3 className="font-caslon text-base font-bold text-[#111111]">No Reviews Found</h3>
             <p className="text-xs text-[#666666] max-w-sm mt-1 font-blanka">
               {allAdminReviews.length === 0
@@ -159,7 +159,7 @@ const Reviews = () => {
                       {/* Product Name */}
                       <Link
                         to={rev.productId ? `/admin/products/edit/${rev.productId}` : '#'}
-                        className="text-xs font-semibold text-[#111111] hover:underline hover:text-[#006039] transition-colors font-caslon"
+                        className="text-xs font-semibold text-[#111111] hover:underline hover:text-[#111827] transition-colors font-caslon"
                       >
                         {rev.productName || 'Certified Timepiece'}
                       </Link>
@@ -185,7 +185,7 @@ const Reviews = () => {
                     {/* Metadata Footer */}
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#777777] font-blanka">
                       <span className="flex items-center gap-1 font-medium text-[#111111]">
-                        <span className="material-symbols-outlined text-[13px] text-[#006039]">person</span>
+                        <span className="material-symbols-outlined text-[13px] text-[#111827]">person</span>
                         {rev.userName || rev.userEmail || 'Private Collector'}
                       </span>
                       <span>•</span>
@@ -197,7 +197,7 @@ const Reviews = () => {
                       {rev.verifiedPurchase && (
                         <>
                           <span>•</span>
-                          <span className="flex items-center gap-0.5 text-[#006039] font-semibold">
+                          <span className="flex items-center gap-0.5 text-[#111827] font-semibold">
                             <span className="material-symbols-outlined text-[13px]">verified</span>
                             Verified Collector
                           </span>
@@ -212,7 +212,7 @@ const Reviews = () => {
                       <button
                         type="button"
                         onClick={() => handleStatusChange(rev.id, 'approved')}
-                        className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#006039] border border-emerald-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer font-blanka"
+                        className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#111827] border border-emerald-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer font-blanka"
                         title="Approve & Publish to Storefront"
                       >
                         <span className="material-symbols-outlined text-sm">check</span>

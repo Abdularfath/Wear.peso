@@ -25,19 +25,17 @@ import ProfileEdit from './pages/customer/ProfileEdit';
 import OrderHistory from './pages/customer/OrderHistory';
 import OrderSuccess from './pages/customer/OrderSuccess';
 import Addresses from './pages/customer/Addresses';
-import Concierge from './pages/customer/Concierge';
-import GiftBox from './pages/customer/GiftBox';
 import Account from './pages/customer/Account';
 
 // Admin Pages
 import Dashboard from './pages/admin/Dashboard';
 import ProductEdit from './pages/admin/ProductEdit';
 import Categories from './pages/admin/Categories';
+import CollectionsAdmin from './pages/admin/CollectionsAdmin';
 import Customers from './pages/admin/Customers';
 import OrderDetail from './pages/admin/OrderDetail';
 import Orders from './pages/admin/Orders';
 import Products from './pages/admin/Products';
-import StorefrontSettings from './pages/admin/StorefrontSettings';
 import Reviews from './pages/admin/Reviews';
 import AdminLogin from './pages/admin/Login';
 import MasterTemplatePortal from './pages/master/MasterTemplatePortal';
@@ -64,8 +62,9 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/concierge" element={<Concierge />} />
-              <Route path="/gift-box" element={<GiftBox />} />
+              {/* Legacy routes redirected to collections */}
+              <Route path="/concierge" element={<Navigate to="/collections" replace />} />
+              <Route path="/gift-box" element={<Navigate to="/collections" replace />} />
               <Route path="/account/orders/:id" element={<OrderSuccess />} />
 
               {/* Protected Customer Routes */}
@@ -98,10 +97,11 @@ function App() {
                 <Route path="/admin/products" element={<Products />} />
                 <Route path="/admin/products/edit/:id?" element={<ProductEdit />} />
                 <Route path="/admin/categories" element={<Categories />} />
-                <Route path="/admin/promotions" element={<StorefrontSettings />} />
+                <Route path="/admin/collections" element={<CollectionsAdmin />} />
+                <Route path="/admin/promotions" element={<Navigate to="/admin/collections" replace />} />
                 <Route path="/admin/store-settings" element={<Navigate to="/master-template" replace />} />
                 <Route path="/admin/theme-studio" element={<Navigate to="/master-template" replace />} />
-                <Route path="/admin/storefront-settings" element={<Navigate to="/admin/promotions" replace />} />
+                <Route path="/admin/storefront-settings" element={<Navigate to="/admin/collections" replace />} />
                 <Route path="/admin/reviews" element={<Reviews />} />
                 <Route path="/admin/customers" element={<Customers />} />
                 <Route path="/admin/orders" element={<Orders />} />

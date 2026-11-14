@@ -104,7 +104,7 @@ const Dashboard = () => {
       {/* Top Operations Header Ribbon */}
       <div className="w-full bg-[#111111] px-5 py-3 rounded-[6px] flex items-center justify-between gap-2 shadow-xs border border-[#222222]">
         <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-[#006039] animate-pulse"></span>
+          <span className="w-2 h-2 rounded-full bg-[#111827] animate-pulse"></span>
           <p className="text-[11px] font-blanka font-semibold uppercase text-white tracking-[0.16em]">
             LIVE STORE OPERATIONS • {storeName.toUpperCase()} &amp; {originCity.toUpperCase()} DISPATCH
           </p>
@@ -121,7 +121,7 @@ const Dashboard = () => {
           <div className="sm:col-span-2 lg:col-span-2 bg-[#111111] text-white p-6 rounded-[6px] border border-[#262626] shadow-md flex flex-col justify-between relative overflow-hidden">
             <div className="flex items-center justify-between relative z-10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#006039] flex items-center justify-center text-white">
+                <div className="w-9 h-9 rounded-full bg-[#111827] flex items-center justify-center text-white">
                   <span className="material-symbols-outlined text-[19px]">payments</span>
                 </div>
                 <div className="flex flex-col">
@@ -131,7 +131,7 @@ const Dashboard = () => {
                   <span className="text-[10px] text-gray-400 font-sans">مبيعات اليوم الإجمالية</span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#006039]/20 border border-[#006039]/40 text-[#4ADE80] text-[10px] font-blanka font-semibold tracking-wider">
+              <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#111827]/20 border border-[#111827]/40 text-[#4ADE80] text-[10px] font-blanka font-semibold tracking-wider">
                 <span className="material-symbols-outlined text-[12px]">trending_up</span>
                 <span>LIVE</span>
               </div>
@@ -150,7 +150,7 @@ const Dashboard = () => {
               <span className="text-[10px] font-blanka font-semibold text-[#777777] uppercase tracking-wider group-hover:text-black">
                 Total Orders
               </span>
-              <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] border border-[#EAEAEA] flex items-center justify-center text-[#111111] group-hover:bg-[#006039] group-hover:text-white transition-colors">
+              <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] border border-[#EAEAEA] flex items-center justify-center text-[#111111] group-hover:bg-[#111827] group-hover:text-white transition-colors">
                 <span className="material-symbols-outlined text-[17px]">receipt_long</span>
               </div>
             </div>
@@ -161,18 +161,18 @@ const Dashboard = () => {
           </Link>
 
           {/* KPI 3: Pending Orders */}
-          <Link to="/admin/orders?status=pending" className="bg-white p-5 rounded-[6px] border-l-4 border-l-[#006039] border border-[#EAEAEA] shadow-xs hover:border-[#111111] hover:shadow-sm transition-all flex flex-col justify-between group">
+          <Link to="/admin/orders?status=pending" className="bg-white p-5 rounded-[6px] border-l-4 border-l-[#111827] border border-[#EAEAEA] shadow-xs hover:border-[#111111] hover:shadow-sm transition-all flex flex-col justify-between group">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-blanka font-semibold text-[#006039] uppercase tracking-wider">
+              <span className="text-[10px] font-blanka font-semibold text-[#111827] uppercase tracking-wider">
                 Pending Orders
               </span>
-              <div className="w-8 h-8 rounded-[4px] bg-[#006039]/10 flex items-center justify-center text-[#006039] group-hover:bg-[#006039] group-hover:text-white transition-colors">
+              <div className="w-8 h-8 rounded-[4px] bg-[#111827]/10 flex items-center justify-center text-[#111827] group-hover:bg-[#111827] group-hover:text-white transition-colors">
                 <span className="material-symbols-outlined text-[17px]">pending_actions</span>
               </div>
             </div>
             <div className="mt-4 flex items-baseline justify-between">
-              <span className="font-caslon text-3xl font-normal text-[#006039] leading-none">{stats.pendingOrders}</span>
-              <span className="px-2 py-0.5 rounded bg-[#006039]/10 text-[#006039] text-[9px] font-blanka font-semibold uppercase">Action Req.</span>
+              <span className="font-caslon text-3xl font-normal text-[#111827] leading-none">{stats.pendingOrders}</span>
+              <span className="px-2 py-0.5 rounded bg-[#111827]/10 text-[#111827] text-[9px] font-blanka font-semibold uppercase">Action Req.</span>
             </div>
           </Link>
 
@@ -182,7 +182,7 @@ const Dashboard = () => {
               <span className="text-[10px] font-blanka font-semibold text-[#777777] uppercase tracking-wider group-hover:text-black">
                 Patrons
               </span>
-              <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] border border-[#EAEAEA] flex items-center justify-center text-[#111111] group-hover:bg-[#006039] group-hover:text-white transition-colors">
+              <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] border border-[#EAEAEA] flex items-center justify-center text-[#111111] group-hover:bg-[#111827] group-hover:text-white transition-colors">
                 <span className="material-symbols-outlined text-[17px]">group</span>
               </div>
             </div>
@@ -203,27 +203,27 @@ const Dashboard = () => {
                 <span className="text-[10px] font-blanka font-semibold text-[#777777] uppercase tracking-widest">
                   Operational Dispatch Queue
                 </span>
-                <span className="text-[11px] font-blanka font-semibold text-[#006039]">
+                <span className="text-[11px] font-blanka font-semibold text-[#111827]">
                   Priority 1 Dispatch
                 </span>
               </div>
               
               <Link to="/admin/orders?status=pending" className="group flex items-center justify-between p-4 bg-[#111111] text-white rounded-[6px] shadow-sm border border-[#262626] hover:border-black transition-all active:scale-[0.99]">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-[4px] bg-[#006039] flex items-center justify-center text-white shrink-0 shadow-sm">
+                  <div className="w-12 h-12 rounded-[4px] bg-[#111827] flex items-center justify-center text-white shrink-0 shadow-sm">
                     <span className="material-symbols-outlined text-[24px]">notification_important</span>
                   </div>
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-caslon text-xl font-normal text-white truncate">Pending Orders</span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#006039]/20 border border-[#006039]/40 text-[#4ADE80] text-[10px] font-blanka font-semibold uppercase">
+                      <span className="px-2 py-0.5 rounded-full bg-[#111827]/20 border border-[#111827]/40 text-[#4ADE80] text-[10px] font-blanka font-semibold uppercase">
                         Awaiting Packaging
                       </span>
                     </div>
                     <span className="text-xs text-gray-400 font-blanka mt-0.5">{stats.pendingOrders} orders await packing and armored courier dispatch</span>
                   </div>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-white/10 group-hover:bg-[#006039] text-white flex items-center justify-center transition-colors shrink-0">
+                <div className="w-9 h-9 rounded-full bg-white/10 group-hover:bg-[#111827] text-white flex items-center justify-center transition-colors shrink-0">
                   <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </div>
               </Link>
@@ -232,7 +232,7 @@ const Dashboard = () => {
             {/* Quick Management Shortcuts */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <Link to="/admin/orders" className="p-4 rounded-[6px] bg-white border border-[#EAEAEA] shadow-xs hover:border-[#111111] hover:shadow-sm transition-all flex flex-col gap-1.5 group">
-                <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#006039] group-hover:text-white transition-colors">
+                <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#111827] group-hover:text-white transition-colors">
                   <span className="material-symbols-outlined text-[18px]">local_shipping</span>
                 </div>
                 <span className="font-caslon text-base font-normal text-[#111111]">All Orders</span>
@@ -240,7 +240,7 @@ const Dashboard = () => {
               </Link>
 
               <Link to="/admin/products" className="p-4 rounded-[6px] bg-white border border-[#EAEAEA] shadow-xs hover:border-[#111111] hover:shadow-sm transition-all flex flex-col gap-1.5 group">
-                <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#006039] group-hover:text-white transition-colors">
+                <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#111827] group-hover:text-white transition-colors">
                   <span className="material-symbols-outlined text-[18px]">inventory_2</span>
                 </div>
                 <span className="font-caslon text-base font-normal text-[#111111]">Timepiece Catalog</span>
@@ -248,7 +248,7 @@ const Dashboard = () => {
               </Link>
 
               <Link to="/admin/categories" className="p-4 rounded-[6px] bg-white border border-[#EAEAEA] shadow-xs hover:border-[#111111] hover:shadow-sm transition-all flex flex-col gap-1.5 group col-span-2 sm:col-span-1">
-                <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#006039] group-hover:text-white transition-colors">
+                <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#111827] group-hover:text-white transition-colors">
                   <span className="material-symbols-outlined text-[18px]">category</span>
                 </div>
                 <span className="font-caslon text-base font-normal text-[#111111]">Collections</span>
@@ -263,13 +263,13 @@ const Dashboard = () => {
             <div className="flex flex-col gap-3 bg-white p-5 rounded-[6px] border border-[#EAEAEA] shadow-xs">
               <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#EAEAEA]">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#006039] text-[20px]">inventory</span>
+                  <span className="material-symbols-outlined text-[#111827] text-[20px]">inventory</span>
                   <h3 className="font-caslon text-xl text-[#111111] font-normal">Vault Stock Watcher</h3>
-                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[#006039]/10 text-[#006039] text-[10px] font-blanka font-semibold">
+                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] text-[10px] font-blanka font-semibold">
                     {stats.lowStockProducts.length}
                   </span>
                 </div>
-                <Link to="/admin/products" className="inline-flex items-center gap-1 text-[11px] font-blanka font-semibold text-[#006039] hover:text-[#00482B] uppercase tracking-wider transition-colors">
+                <Link to="/admin/products" className="inline-flex items-center gap-1 text-[11px] font-blanka font-semibold text-[#111827] hover:text-[#000000] uppercase tracking-wider transition-colors">
                   <span>View All</span>
                   <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                 </Link>
@@ -301,7 +301,7 @@ const Dashboard = () => {
                           </div>
                         </div>
                       </div>
-                      <Link to={`/admin/products/edit/${product.id}`} className="shrink-0 px-3 py-1 bg-[#111111] text-white hover:bg-[#006039] rounded-[3px] text-[10px] font-blanka font-semibold uppercase tracking-wider transition-all shadow-xs active:scale-95 ml-2">
+                      <Link to={`/admin/products/edit/${product.id}`} className="shrink-0 px-3 py-1 bg-[#111111] text-white hover:bg-[#111827] rounded-[3px] text-[10px] font-blanka font-semibold uppercase tracking-wider transition-all shadow-xs active:scale-95 ml-2">
                         Restock
                       </Link>
                     </div>

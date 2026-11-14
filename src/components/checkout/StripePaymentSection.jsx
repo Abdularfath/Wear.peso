@@ -133,7 +133,7 @@ const StripeCardForm = ({
             <span>{isRTL ? 'رقم البطاقة' : 'Card Number'}</span>
             <span className="text-[11px] text-gray-500 font-mono">Visa • Mastercard • Amex</span>
           </label>
-          <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#006039] focus-within:ring-1 focus-within:ring-[#006039] transition-all">
+          <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
             <CardNumberElement options={{ ...elementOptions, showIcon: true }} />
           </div>
         </div>
@@ -144,7 +144,7 @@ const StripeCardForm = ({
             <label className="text-xs font-semibold text-gray-700">
               {isRTL ? 'تاريخ الانتهاء' : 'Valid Thru'} (MM/YY)
             </label>
-            <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#006039] focus-within:ring-1 focus-within:ring-[#006039] transition-all">
+            <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
               <CardExpiryElement options={elementOptions} />
             </div>
           </div>
@@ -152,7 +152,7 @@ const StripeCardForm = ({
             <label className="text-xs font-semibold text-gray-700">
               {isRTL ? 'رمز الأمان' : 'CVV'}
             </label>
-            <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#006039] focus-within:ring-1 focus-within:ring-[#006039] transition-all">
+            <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
               <CardCvcElement options={elementOptions} />
             </div>
           </div>
@@ -180,7 +180,7 @@ const StripeCardForm = ({
       <button
         type="submit"
         disabled={!stripe || isProcessing}
-        className="w-full sm:w-auto self-start px-8 h-12 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+        className="w-full sm:w-auto self-start px-8 h-12 bg-[#111827] hover:bg-black text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
       >
         <span className="material-symbols-outlined text-[18px]">
           {isProcessing ? 'hourglass_top' : 'lock'}
@@ -273,17 +273,17 @@ const StripePaymentSection = ({
   return (
     <div className="bg-white border border-gray-200 rounded-sm shadow-xs overflow-hidden">
       {/* Step Header */}
-      <div className="bg-[#006039] text-white px-5 py-3.5 flex items-center justify-between">
+      <div className="bg-[#111827] text-white px-5 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="w-6 h-6 rounded-full bg-white text-[#006039] text-xs font-bold flex items-center justify-center shrink-0">
+          <span className="w-6 h-6 rounded-full bg-white text-[#111827] text-xs font-bold flex items-center justify-center shrink-0 font-blanka">
             {stepNumber}
           </span>
-          <h3 className="font-bold text-sm tracking-wider uppercase">
+          <h3 className="font-bold text-sm tracking-wider uppercase font-blanka">
             {isRTL ? 'خيارات الدفع' : 'Payment Options'}
           </h3>
         </div>
         <div className="flex items-center gap-1.5 text-xs text-white/90">
-          <span className="material-symbols-outlined text-[16px]">lock</span>
+          <span className="material-symbols-outlined text-[16px] text-[#C5A880]">lock</span>
           <span className="text-[11px] font-medium tracking-wide">
             {isRTL ? 'تشفير آمن ٢٥٦-بت' : '100% Safe & Secure'}
           </span>
@@ -294,14 +294,14 @@ const StripePaymentSection = ({
       <div className="divide-y divide-gray-200">
         {/* Method 1: Credit / Debit / ATM Card (Online Payment) */}
         {ENABLE_ONLINE_PAYMENT && (
-          <div className={`p-4 transition-colors ${selectedMethod === 'card' ? 'bg-emerald-50/20' : 'bg-white'}`}>
+          <div className={`p-4 transition-colors ${selectedMethod === 'card' ? 'bg-[#F9F9F8]' : 'bg-white'}`}>
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input
                 type="radio"
                 name="paymentMethod"
                 checked={selectedMethod === 'card'}
                 onChange={() => setSelectedMethod('card')}
-                className="w-4 h-4 text-[#006039] accent-[#006039] cursor-pointer"
+                className="w-4 h-4 text-[#111827] accent-[#111827] cursor-pointer"
               />
               <div className="flex items-center justify-between flex-1">
                 <span className="font-semibold text-sm text-gray-800">
@@ -335,7 +335,7 @@ const StripePaymentSection = ({
                       type="button"
                       disabled={isProcessing}
                       onClick={handleSimulatedSuccess}
-                      className="w-full sm:w-auto self-start px-6 h-11 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="w-full sm:w-auto self-start px-6 h-11 bg-[#111827] hover:bg-black text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-blanka"
                     >
                       <span className="material-symbols-outlined text-[18px]">
                         {isProcessing ? 'hourglass_top' : 'task_alt'}
@@ -354,23 +354,23 @@ const StripePaymentSection = ({
         )}
 
         {/* Method 2: Cash on Delivery (Active & Default) */}
-        <div className="p-4 sm:p-5 bg-emerald-50/20">
+        <div className="p-4 sm:p-5 bg-[#F9F9F8]">
           <label className="flex items-center gap-3 cursor-pointer select-none">
             <input
               type="radio"
               name="paymentMethod"
               checked={selectedMethod === 'cod'}
               onChange={() => setSelectedMethod('cod')}
-              className="w-4 h-4 text-[#006039] accent-[#006039] cursor-pointer"
+              className="w-4 h-4 text-[#111827] accent-[#111827] cursor-pointer"
             />
             <div className="flex items-center justify-between flex-1">
               <span className="font-semibold text-sm text-gray-900 flex items-center gap-2">
                 {isRTL ? 'الدفع عند الاستلام (نقداً)' : 'Cash on Delivery (COD)'}
-                <span className="text-[10px] bg-[#006039] text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                <span className="text-[10px] bg-[#111827] text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider font-blanka">
                   {isRTL ? 'متاح الآن' : 'Available'}
                 </span>
               </span>
-              <span className="material-symbols-outlined text-[#006039] text-[22px]">local_shipping</span>
+              <span className="material-symbols-outlined text-[#111827] text-[22px]">local_shipping</span>
             </div>
           </label>
 
@@ -384,7 +384,7 @@ const StripePaymentSection = ({
               type="button"
               disabled={isProcessing}
               onClick={handleCodSuccess}
-              className="w-full sm:w-auto self-start px-6 h-11 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto self-start px-6 h-11 bg-[#111827] hover:bg-black text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-blanka"
             >
               <span className="material-symbols-outlined text-[18px]">
                 {isProcessing ? 'hourglass_top' : 'task_alt'}
@@ -400,14 +400,14 @@ const StripePaymentSection = ({
 
         {/* Method 3: Apple Pay / Google Pay (Online Payment) */}
         {ENABLE_ONLINE_PAYMENT && (
-          <div className={`p-4 transition-colors ${selectedMethod === 'apple_pay' ? 'bg-emerald-50/20' : 'bg-white'}`}>
+          <div className={`p-4 transition-colors ${selectedMethod === 'apple_pay' ? 'bg-[#F9F9F8]' : 'bg-white'}`}>
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input
                 type="radio"
                 name="paymentMethod"
                 checked={selectedMethod === 'apple_pay'}
                 onChange={() => setSelectedMethod('apple_pay')}
-                className="w-4 h-4 text-[#006039] accent-[#006039] cursor-pointer"
+                className="w-4 h-4 text-[#111827] accent-[#111827] cursor-pointer"
               />
               <div className="flex items-center justify-between flex-1">
                 <span className="font-semibold text-sm text-gray-800">
@@ -428,7 +428,7 @@ const StripePaymentSection = ({
                   type="button"
                   disabled={isProcessing}
                   onClick={handleSimulatedSuccess}
-                  className="w-full sm:w-auto self-start px-6 h-11 bg-black hover:bg-gray-900 text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full sm:w-auto self-start px-6 h-11 bg-black hover:bg-gray-900 text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-blanka"
                 >
                   <span className="material-symbols-outlined text-[18px]">
                     {isProcessing ? 'hourglass_top' : 'fingerprint'}
@@ -446,14 +446,14 @@ const StripePaymentSection = ({
 
         {/* Method 4: Test Simulator (Online Payment) */}
         {ENABLE_ONLINE_PAYMENT && (
-          <div className={`p-4 transition-colors ${selectedMethod === 'simulate' ? 'bg-emerald-50/20' : 'bg-white'}`}>
+          <div className={`p-4 transition-colors ${selectedMethod === 'simulate' ? 'bg-[#F9F9F8]' : 'bg-white'}`}>
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input
                 type="radio"
                 name="paymentMethod"
                 checked={selectedMethod === 'simulate'}
                 onChange={() => setSelectedMethod('simulate')}
-                className="w-4 h-4 text-[#006039] accent-[#006039] cursor-pointer"
+                className="w-4 h-4 text-[#111827] accent-[#111827] cursor-pointer"
               />
               <div className="flex items-center justify-between flex-1">
                 <span className="font-semibold text-sm text-gray-800">
@@ -474,7 +474,7 @@ const StripePaymentSection = ({
                   type="button"
                   disabled={isProcessing}
                   onClick={handleSimulatedSuccess}
-                  className="w-full sm:w-auto self-start px-6 h-11 bg-[#006039] hover:bg-[#00482B] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full sm:w-auto self-start px-6 h-11 bg-[#111827] hover:bg-black text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-blanka"
                 >
                   <span className="material-symbols-outlined text-[18px]">
                     {isProcessing ? 'hourglass_top' : 'task_alt'}

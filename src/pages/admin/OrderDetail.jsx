@@ -226,7 +226,7 @@ const OrderDetail = () => {
                     <select
                       value={courierPartner}
                       onChange={(e) => setCourierPartner(e.target.value)}
-                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                     >
                       <option value="Armored Courier VIP Fleet">Armored Courier VIP Fleet</option>
                       <option value="Ferrari Logistics Secure">Ferrari Logistics Secure Armored</option>
@@ -244,7 +244,7 @@ const OrderDetail = () => {
                       placeholder="e.g. DXB-1916-98234"
                       value={trackingNumber}
                       onChange={(e) => setTrackingNumber(e.target.value)}
-                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#006039]"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#111827]"
                     />
                   </div>
                 </div>
@@ -256,7 +256,7 @@ const OrderDetail = () => {
                     placeholder="https://track.courier.com/..."
                     value={trackingUrl}
                     onChange={(e) => setTrackingUrl(e.target.value)}
-                    className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                    className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                   />
                 </div>
 
@@ -267,7 +267,7 @@ const OrderDetail = () => {
                     placeholder="Notes on vault pack, security seals, serial checks, or recipient instructions..."
                     value={dispatchNotes}
                     onChange={(e) => setDispatchNotes(e.target.value)}
-                    className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#006039] font-blanka"
+                    className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                   />
                 </div>
 
@@ -371,7 +371,7 @@ const OrderDetail = () => {
                       value={recipientPhone} 
                       onChange={(e) => setRecipientPhone(e.target.value)} 
                       placeholder="e.g. +971 50 123 4567" 
-                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#006039]"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#111827]"
                     />
                     <span className="font-blanka text-body-sm text-secondary block mt-1">{customerInfo?.email}</span>
                   </div>
@@ -391,7 +391,7 @@ const OrderDetail = () => {
                       value={recipientAddress} 
                       onChange={(e) => setRecipientAddress(e.target.value)} 
                       placeholder="Palace / Villa address..." 
-                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs text-[#111111] focus:outline-none focus:border-[#006039] mt-1 font-blanka"
+                      className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs text-[#111111] focus:outline-none focus:border-[#111827] mt-1 font-blanka"
                     />
                   </div>
                 </div>
@@ -401,7 +401,7 @@ const OrderDetail = () => {
                     type="button"
                     onClick={handleSaveDispatchDetails}
                     disabled={savingDetails}
-                    className="px-3 py-1.5 bg-[#006039] text-white hover:bg-[#00482B] rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
+                    className="px-3 py-1.5 bg-[#111827] text-white hover:bg-black rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
                   >
                     <span className="material-symbols-outlined text-[14px]">save</span>
                     <span>{savingDetails ? 'Saving...' : 'Save Recipient Details'}</span>

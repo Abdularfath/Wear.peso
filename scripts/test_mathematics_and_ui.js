@@ -254,6 +254,84 @@ assert(isOutOfStock({ stock: 5, stockStatus: 'outofstock' }) === true, 'Explicit
 assert(isOutOfStock(THE_1916_PRODUCTS[0]) === false, 'Daytona master catalog item is in-stock and purchasable');
 
 // ----------------------------------------------------------------------
+// 7. ARCHITECTURAL DISTINCTION: CATEGORIES VS COLLECTIONS
+// ----------------------------------------------------------------------
+console.log('\n7. Testing Categories (Product Feature) vs Collections (Product Grouping):');
+
+import fs from 'fs';
+import path from 'path';
+
+// Check useCategories and useCollections exist independently
+const categoriesHookExists = fs.existsSync(path.resolve('src/hooks/useCategories.js'));
+const collectionsHookExists = fs.existsSync(path.resolve('src/hooks/useCollections.js'));
+assert(categoriesHookExists && collectionsHookExists, 'Both useCategories and useCollections hooks exist independently');
+
+const categoriesAdminExists = fs.existsSync(path.resolve('src/pages/admin/Categories.jsx'));
+const collectionsAdminExists = fs.existsSync(path.resolve('src/pages/admin/CollectionsAdmin.jsx'));
+assert(categoriesAdminExists && collectionsAdminExists, 'Both Categories and Collections admin portals exist independently');
+
+// ----------------------------------------------------------------------
+// 8. LUXURY WATCH HOROLOGY SPECIFICATIONS & ELIMINATION OF HONEY
+// ----------------------------------------------------------------------
+console.log('\n8. Testing Watch Horological Specifications in ProductEdit:');
+
+const productEditSrc = fs.readFileSync(path.resolve('src/pages/admin/ProductEdit.jsx'), 'utf-8');
+
+const horologyFields = ['brand', 'caseSize', 'caseMaterial', 'dialColor', 'bezel', 'movement', 'powerReserve', 'waterResistance', 'bracelet', 'condition', 'boxAndPapers', 'warranty', 'productionYear'];
+for (const field of horologyFields) {
+  assert(productEditSrc.includes(field), `ProductEdit includes horology specification: ${field}`);
+}
+
+const legacyHoneyFields = ['botanicLabel', 'harvestSeason', 'moisture', 'jar weight', '500g Glass Decanter', 'Hadramaut'];
+let hasLegacyHoney = false;
+for (const field of legacyHoneyFields) {
+  if (productEditSrc.includes(field)) {
+    hasLegacyHoney = true;
+    console.error(`Found legacy honey field in ProductEdit: ${field}`);
+  }
+}
+assert(!hasLegacyHoney, 'ProductEdit has zero legacy honey/nectar fields');
+
+// ----------------------------------------------------------------------
+// 9. COMPLETE REMOVAL OF UNWANTED PAGES (/concierge & /gift-box)
+// ----------------------------------------------------------------------
+console.log('\n9. Verifying Complete Removal of Unwanted Pages:');
+
+const conciergePageExists = fs.existsSync(path.resolve('src/pages/customer/Concierge.jsx'));
+const giftBoxPageExists = fs.existsSync(path.resolve('src/pages/customer/GiftBox.jsx'));
+assert(!conciergePageExists, 'Concierge page (src/pages/customer/Concierge.jsx) successfully deleted');
+assert(!giftBoxPageExists, 'Gift Box Atelier (src/pages/customer/GiftBox.jsx) successfully deleted');
+
+// ----------------------------------------------------------------------
+// 10. COLOR HARMONIZATION & ZERO UNWANTED GREEN IN CRITICAL UI
+// ----------------------------------------------------------------------
+console.log('\n10. Testing Luxury Color Harmonization (#006039 / #00482B Removal):');
+
+const criticalUiFiles = [
+  'src/layouts/AdminLayout.jsx',
+  'src/pages/admin/Login.jsx',
+  'src/pages/admin/ProductEdit.jsx',
+  'src/pages/admin/Categories.jsx',
+  'src/pages/admin/CollectionsAdmin.jsx',
+  'src/pages/customer/Checkout.jsx',
+  'src/components/checkout/StripePaymentSection.jsx',
+  'src/pages/customer/Cart.jsx',
+  'src/pages/customer/ProductDetail.jsx',
+  'src/components/ProductCard.jsx',
+  'src/index.css'
+];
+
+let zeroGreenViolations = true;
+for (const file of criticalUiFiles) {
+  const content = fs.readFileSync(path.resolve(file), 'utf-8');
+  if (content.includes('#006039') || content.includes('#00482B')) {
+    zeroGreenViolations = false;
+    console.error(`Found legacy green in ${file}`);
+  }
+}
+assert(zeroGreenViolations, 'All critical customer and admin UI files have 0 occurrences of #006039 and #00482B');
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');

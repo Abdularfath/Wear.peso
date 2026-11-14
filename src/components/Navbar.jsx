@@ -86,8 +86,8 @@ const Navbar = () => {
             <Link to="/collections" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
               All Collections
             </Link>
-            <Link to="/concierge" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
-              VIP Concierge
+            <Link to="/collections?category=Watch Accessories" className="hover:text-black transition-colors font-blanka uppercase tracking-wider text-xs">
+              Accessories
             </Link>
           </nav>
           
@@ -224,8 +224,8 @@ const Navbar = () => {
               <Link to="/collections" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
                 All Collections
               </Link>
-              <Link to="/concierge" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
-                VIP Concierge & Acquisitions
+              <Link to="/collections?category=Watch Accessories" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-black transition-colors font-blanka">
+                Watch Accessories & Winders
               </Link>
               <Link to="/cart" onClick={() => { toggleDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="pt-2 text-charcoal-noir hover:text-burgundy-royal transition-colors flex items-center justify-between">
                 <span>{language === 'AR' ? 'حقيبة المشتريات' : 'Shopping Bag'}</span>

@@ -248,7 +248,7 @@ const Orders = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="bg-[#006039] text-white px-3.5 py-1.5 rounded-lg shadow-sm hover:bg-[#00482B] flex items-center gap-1.5 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer"
+                className="bg-[#111827] text-white px-3.5 py-1.5 rounded-lg shadow-sm hover:bg-[#000000] flex items-center gap-1.5 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px] text-white">add</span>
                 <span>+ Create Order</span>
@@ -389,7 +389,7 @@ const Orders = () => {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#EEEEEE] pb-3 shrink-0">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#006039] text-[22px]">shopping_bag</span>
+                <span className="material-symbols-outlined text-[#111827] text-[22px]">shopping_bag</span>
                 <div>
                   <h3 className="font-caslon text-lg font-bold text-[#111111]">Create VIP Consignment Order</h3>
                   <p className="text-[11px] text-[#666666] font-blanka">Record telephone, WhatsApp, or Boutique concierge order into live database.</p>
@@ -411,7 +411,7 @@ const Orders = () => {
                 <div className="p-3 bg-[#F8F8F7] rounded-xl border border-[#EAEAEA] space-y-2.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <span className="text-[11px] font-blanka font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1 shrink-0">
-                      <span className="material-symbols-outlined text-sm text-[#006039]">person</span>
+                      <span className="material-symbols-outlined text-sm text-[#111827]">person</span>
                       1. Recipient Dossier
                     </span>
                     {customers.length > 0 && (
@@ -495,7 +495,7 @@ const Orders = () => {
                 {/* 2. Select Items */}
                 <div className="p-3 bg-white rounded-xl border border-[#EAEAEA] space-y-2.5 shadow-xs">
                   <span className="text-[11px] font-blanka font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1">
-                    <span className="material-symbols-outlined text-sm text-[#006039]">watch</span>
+                    <span className="material-symbols-outlined text-sm text-[#111827]">watch</span>
                     2. Consignment Items ({selectedItems.length} added)
                   </span>
 
@@ -503,7 +503,7 @@ const Orders = () => {
                     <select
                       value={selectedProductId}
                       onChange={(e) => setSelectedProductId(e.target.value)}
-                      className="w-full sm:flex-1 min-w-0 bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#006039] truncate font-blanka"
+                      className="w-full sm:flex-1 min-w-0 bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#111827] truncate font-blanka"
                     >
                       <option value="">-- Choose Timepiece from Vault --</option>
                       {products.map(p => (
@@ -530,7 +530,7 @@ const Orders = () => {
                         type="button"
                         onClick={handleAddItem}
                         disabled={!selectedProductId}
-                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-4 py-2 sm:py-1.5 bg-[#006039] text-white hover:bg-[#00482B] rounded-lg text-xs font-semibold uppercase active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs min-h-[36px] sm:min-h-0 font-blanka"
+                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-4 py-2 sm:py-1.5 bg-[#111827] text-white hover:bg-black rounded-lg text-xs font-semibold uppercase active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs min-h-[36px] sm:min-h-0 font-blanka"
                       >
                         <span className="material-symbols-outlined text-[15px]">add</span>
                         <span>Add Item</span>

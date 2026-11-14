@@ -58,7 +58,7 @@ const Products = () => {
       <section className="flex flex-col gap-1 pt-1">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 bg-[#F5F5F5] px-2.5 py-1 rounded-full border border-[#E5E5E5] shadow-xs">
-            <span className="material-symbols-outlined text-[#006039] text-[14px]">watch</span>
+            <span className="material-symbols-outlined text-[#111827] text-[14px]">watch</span>
             <span className="font-blanka text-[9px] text-[#111111] uppercase tracking-widest font-semibold">HOROLOGY VAULT</span>
           </div>
           <span className="font-caslon text-[#666666] text-xs font-medium tracking-wide">إدارة الساعات والقطع</span>
@@ -66,12 +66,12 @@ const Products = () => {
         <div className="flex items-center justify-between gap-2 mt-2">
           <div className="flex items-center gap-2">
             <h1 className="font-caslon text-2xl text-[#111111] font-semibold leading-none tracking-tight">Timepieces Master</h1>
-            <span className="px-2 py-0.5 rounded-full bg-[#006039]/10 text-[#006039] border border-[#006039]/20 font-blanka text-[9px] uppercase tracking-widest font-bold">1916 VAULT</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 font-blanka text-[9px] uppercase tracking-widest font-bold">1916 VAULT</span>
           </div>
         </div>
         <div className="flex items-center justify-between gap-2 mt-1">
           <div className="flex items-center gap-1.5 text-xs text-[#666666]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#006039]"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#111827]"></span>
             <span className="font-medium text-[#111111]">{products.length} Registered Timepieces</span>
             <span className="text-[#CCCCCC]">•</span>
             <span className="text-[#ba1a1a] font-semibold flex items-center gap-0.5">
@@ -79,7 +79,7 @@ const Products = () => {
               {products.filter(p => p.stock <= (p.minimumStockAlert || 5)).length} Low Stock
             </span>
           </div>
-          <button onClick={() => navigate('/admin/products/edit')} className="bg-[#006039] hover:bg-[#00482B] text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer">
+          <button onClick={() => navigate('/admin/products/edit')} className="bg-[#111827] hover:bg-black text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer">
             <span className="material-symbols-outlined text-[16px] text-white">add</span>
             <span>+ Add Timepiece</span>
           </button>
@@ -87,7 +87,7 @@ const Products = () => {
       </section>
 
       <div className="flex items-center gap-2 mt-4">
-        <div className="relative flex-1 bg-white border border-[#E5E5E5] focus-within:border-[#006039] rounded-xl px-3 py-2 flex items-center gap-2 shadow-xs transition-all">
+        <div className="relative flex-1 bg-white border border-[#E5E5E5] focus-within:border-[#111827] rounded-xl px-3 py-2 flex items-center gap-2 shadow-xs transition-all">
           <span className="material-symbols-outlined text-[#777777] text-[18px]">search</span>
           <input 
             className="w-full bg-transparent border-none p-0 text-xs text-[#111111] placeholder:text-[#888888] focus:outline-none focus:ring-0 font-blanka" 
@@ -109,7 +109,7 @@ const Products = () => {
           <button 
             key={cat}
             onClick={() => setCategoryFilter(cat)}
-            className={`px-3.5 py-1.5 rounded-full font-blanka text-xs whitespace-nowrap shadow-xs transition-colors cursor-pointer ${categoryFilter === cat ? 'bg-[#006039] text-white font-semibold' : 'bg-white border border-[#E5E5E5] text-[#333333] hover:border-[#006039]'}`}
+            className={`px-3.5 py-1.5 rounded-full font-blanka text-xs whitespace-nowrap shadow-xs transition-colors cursor-pointer ${categoryFilter === cat ? 'bg-[#111827] text-white font-semibold' : 'bg-white border border-[#E5E5E5] text-[#333333] hover:border-[#111827]'}`}
           >
             {cat}
           </button>
@@ -118,12 +118,12 @@ const Products = () => {
 
       {loading ? (
         <div className="flex items-center justify-center p-12">
-            <div className="w-8 h-8 rounded-full bg-[#006039] animate-pulse"></div>
+            <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
         </div>
       ) : filteredProducts.length > 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
           {filteredProducts.map(product => (
-            <article key={product.id} className={`bg-white border border-[#EAEAEA] hover:border-[#006039]/40 rounded-xl p-4 shadow-xs space-y-3 transition-all relative group ${product.status === 'inactive' ? 'opacity-70 grayscale-[35%]' : ''}`}>
+            <article key={product.id} className={`bg-white border border-[#EAEAEA] hover:border-[#111827]/40 rounded-xl p-4 shadow-xs space-y-3 transition-all relative group ${product.status === 'inactive' ? 'opacity-70 grayscale-[35%]' : ''}`}>
               <div className="flex items-start gap-3.5">
                 <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-[#EEEEEE] bg-[#F8F8F7] shadow-xs flex items-center justify-center p-1">
                   {product.imageUrl ? (
@@ -141,7 +141,7 @@ const Products = () => {
                         {product.sku || 'NO-REF'} • {product.category || 'Timepiece'}
                       </span>
                       {Array.isArray(product.variants) && product.variants.length > 0 && (
-                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#F0FDF4] text-[#006039] border border-[#006039]/30 font-blanka text-[9px] font-bold">
+                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#F0FDF4] text-[#111827] border border-[#111827]/30 font-blanka text-[9px] font-bold">
                           {product.variants.length} Tiers
                         </span>
                       )}
@@ -157,12 +157,12 @@ const Products = () => {
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-blanka text-[9px] font-semibold tracking-wide">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#006039]"></span> Active
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#111827]"></span> Active
                       </span>
                     )}
                   </div>
                   
-                  <h2 className="font-caslon text-[#111111] font-normal text-[17px] leading-tight mt-1 truncate group-hover:text-[#006039] transition-colors">{product.name}</h2>
+                  <h2 className="font-caslon text-[#111111] font-normal text-[17px] leading-tight mt-1 truncate group-hover:text-[#111827] transition-colors">{product.name}</h2>
                   <p className="font-caslon text-xs text-[#777777] leading-snug">{product.arabicName}</p>
                   
                   <div className="flex items-baseline gap-2 mt-1.5">
@@ -180,7 +180,7 @@ const Products = () => {
                     {product.stock <= 0 ? (
                         <><span className="material-symbols-outlined text-[15px] text-[#ba1a1a]">block</span><span className="text-[#ba1a1a]"><strong className="font-bold">0 in stock</strong> (Vault Depleted)</span></>
                     ) : (
-                        <><span className="material-symbols-outlined text-[15px] text-[#006039]">inventory_2</span><span><strong className="text-[#111111] font-semibold">{product.stock} units</strong> in vault</span></>
+                        <><span className="material-symbols-outlined text-[15px] text-[#111827]">inventory_2</span><span><strong className="text-[#111111] font-semibold">{product.stock} units</strong> in vault</span></>
                     )}
                   </div>
                 </div>
@@ -188,7 +188,7 @@ const Products = () => {
               
               <div className="flex items-center justify-between pt-2.5 border-t border-[#F0F0F0] bg-[#FAFAFA] px-3 py-1.5 rounded-lg">
                 <div className="flex items-center gap-1.5 text-[10px] font-blanka text-[#666666]">
-                  <span className="material-symbols-outlined text-[14px] text-[#006039]">verified</span>
+                  <span className="material-symbols-outlined text-[14px] text-[#111827]">verified</span>
                   <span>{product.botanicLabel || product.origin || 'Certified Authentic'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -197,7 +197,7 @@ const Products = () => {
                     className={`px-2 py-0.5 rounded-full font-blanka text-[10px] font-bold uppercase tracking-wider transition-colors border cursor-pointer ${
                       product.status === 'inactive'
                         ? 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
-                        : 'bg-emerald-50 text-[#006039] border-emerald-200 hover:bg-emerald-100'
+                        : 'bg-emerald-50 text-[#111827] border-emerald-200 hover:bg-emerald-100'
                     }`}
                     title="Click to toggle status (Active / Inactive)"
                   >
@@ -217,13 +217,13 @@ const Products = () => {
       ) : (
         <div className="flex flex-col items-center justify-center p-8 bg-white border border-[#EAEAEA] rounded-xl shadow-xs text-center mt-4">
           <div className="w-14 h-14 rounded-full bg-[#F5F5F5] border border-[#E0E0E0] flex items-center justify-center text-[#111111] mb-3">
-            <span className="material-symbols-outlined text-[28px] text-[#006039]">{searchTerm ? 'manage_search' : 'watch'}</span>
+            <span className="material-symbols-outlined text-[28px] text-[#111827]">{searchTerm ? 'manage_search' : 'watch'}</span>
           </div>
           <h3 className="font-caslon text-lg text-[#111111] font-semibold">{searchTerm ? 'No Timepieces Found' : 'Empty Horology Vault'}</h3>
           <p className="font-blanka text-xs text-[#666666] max-w-xs mt-1 leading-relaxed">
             {searchTerm ? 'We could not find any timepieces matching your query or active criteria.' : 'Your vault has no registered items. Add your first certified luxury timepiece.'}
           </p>
-          <button onClick={() => searchTerm ? setSearchTerm('') : navigate('/admin/products/edit')} className="mt-4 px-5 py-2.5 bg-[#006039] hover:bg-[#00482B] text-white font-blanka text-xs uppercase font-medium tracking-wider rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer">
+          <button onClick={() => searchTerm ? setSearchTerm('') : navigate('/admin/products/edit')} className="mt-4 px-5 py-2.5 bg-[#111827] hover:bg-black text-white font-blanka text-xs uppercase font-medium tracking-wider rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer">
             {searchTerm ? 'Reset All Filters' : '+ Register First Timepiece'}
           </button>
         </div>

@@ -164,10 +164,10 @@ const Collections = () => {
       {/* Editorial Horological Banner */}
       <section className="border-b border-[#E5E5E5] bg-[#F4F2EE] py-10 sm:py-14">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 text-center">
-          <div className="flex items-center justify-center gap-3 text-[#006039] mb-2">
-            <span className="w-10 h-px bg-[#006039]/40"></span>
+          <div className="flex items-center justify-center gap-3 text-[#8B5A2B] mb-2">
+            <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
             <span className="text-xs uppercase tracking-[0.2em] font-bold">THE 1916 COMPANY INVENTORY</span>
-            <span className="w-10 h-px bg-[#006039]/40"></span>
+            <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
           </div>
 
           <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
@@ -188,7 +188,7 @@ const Collections = () => {
                   p.delete('search');
                   setSearchParams(p);
                 }}
-                className="hover:text-[#006039] font-bold ml-1"
+                className="hover:text-[#111111] font-bold ml-1"
               >
                 ✕
               </button>
@@ -217,7 +217,7 @@ const Collections = () => {
             {activeFiltersCount > 0 && (
               <button
                 onClick={clearAllFilters}
-                className="text-xs text-[#006039] hover:underline font-semibold uppercase tracking-wider cursor-pointer"
+                className="text-xs text-[#111111] hover:underline font-semibold uppercase tracking-wider cursor-pointer"
               >
                 Clear All ({activeFiltersCount})
               </button>
@@ -229,7 +229,7 @@ const Collections = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-white border border-[#D1D5DB] text-xs text-[#111111] p-1.5 font-sans uppercase tracking-wider cursor-pointer focus:border-[#006039] outline-none rounded-[2px]"
+              className="bg-white border border-[#D1D5DB] text-xs text-[#111111] p-1.5 font-sans uppercase tracking-wider cursor-pointer focus:border-[#111111] outline-none rounded-[2px]"
             >
               <option value="featured">Featured</option>
               <option value="price-desc">Price: High to Low</option>
@@ -258,7 +258,7 @@ const Collections = () => {
                       onClick={() => handleBrandChange(brand)}
                       className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
-                          ? 'bg-[#006039] text-white font-semibold'
+                          ? 'bg-[#111111] text-white font-semibold'
                           : 'text-[#444444] hover:text-black hover:bg-white'
                       }`}
                     >
@@ -284,7 +284,7 @@ const Collections = () => {
                       onClick={() => handleCategoryChange(cat)}
                       className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
-                          ? 'bg-[#006039] text-white font-semibold'
+                          ? 'bg-[#111111] text-white font-semibold'
                           : 'text-[#444444] hover:text-black hover:bg-white'
                       }`}
                     >
@@ -310,7 +310,7 @@ const Collections = () => {
                       onClick={() => setSelectedPriceTier(idx)}
                       className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
-                          ? 'bg-[#006039] text-white font-semibold'
+                          ? 'bg-[#111111] text-white font-semibold'
                           : 'text-[#444444] hover:text-black hover:bg-white'
                       }`}
                     >
@@ -334,7 +334,7 @@ const Collections = () => {
                     onClick={() => setSelectedCondition(cond)}
                     className={`p-1.5 border text-center transition-all cursor-pointer rounded-[2px] ${
                       selectedCondition === cond
-                        ? 'border-[#006039] bg-[#006039] text-white font-bold'
+                        ? 'border-[#111111] bg-[#111111] text-white font-bold'
                         : 'border-[#D1D5DB] bg-white text-[#444444] hover:border-black'
                     }`}
                   >
@@ -349,7 +349,7 @@ const Collections = () => {
           <main className="lg:col-span-9">
             {loading ? (
               <div className="flex flex-col items-center justify-center p-20 gap-3">
-                <div className="w-8 h-8 border-2 border-[#006039] border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-8 h-8 border-2 border-[#111111] border-t-transparent rounded-full animate-spin"></div>
                 <span className="text-xs font-sans text-[#666666] uppercase tracking-widest">Accessing Vault...</span>
               </div>
             ) : filteredProducts.length > 0 ? (
@@ -373,7 +373,7 @@ const Collections = () => {
                     Reset All Filters
                   </button>
                   <Link
-                    to="/concierge"
+                    to="/collections"
                     className="px-5 py-2 bg-white border border-[#111111] text-[#111111] hover:bg-[#F6F6F6] text-xs uppercase tracking-wider font-semibold rounded-[2px]"
                   >
                     Request Timepiece Sourcing
