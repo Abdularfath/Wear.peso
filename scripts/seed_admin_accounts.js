@@ -45,6 +45,14 @@ const ACCOUNTS = [
     role: 'store_admin',
     portal: 'Store Operations Admin Portal (/admin/login)',
     key: 'None'
+  },
+  {
+    email: 'admin@the1916company.com',
+    password: 'Password123!',
+    displayName: '1916 Brand Executive',
+    role: 'store_admin',
+    portal: '1916 Company Executive Terminal (/admin/login)',
+    key: 'None'
   }
 ];
 

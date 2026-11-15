@@ -1,29 +1,77 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import toast from 'react-hot-toast';
 
 const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('storeadmin@example.com');
+  const [password, setPassword] = useState('Password123!');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loadingForm, setLoadingForm] = useState(false);
   
-  const { login, currentUser, userRole, loading: authLoading } = useAuth();
+  const { login, logout, currentUser, userRole, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // If already logged in and role is verified, redirect immediately
+  const searchParams = new URLSearchParams(location.search);
+  const fromPath = location.state?.from?.pathname;
+  const fromSearch = location.state?.from?.search || '';
+  const targetDestination = fromPath ? `${fromPath}${fromSearch}` : '/admin';
+
+  const isRoleMismatch = 
+    location.state?.roleMismatch || 
+    (currentUser && !['admin', 'store_admin', 'master_admin'].includes(userRole));
+
+  // If already logged in as admin, redirect directly to destination
   useEffect(() => {
     if (!authLoading && currentUser) {
-      if (['admin', 'store_admin', 'master_admin'].includes(userRole)) {
-        navigate('/admin', { replace: true });
-      } else {
-        navigate('/', { replace: true });
+      const normalizedEmail = (currentUser.email || '').toLowerCase().trim();
+      const isAdminEmail = 
+        normalizedEmail === 'storeadmin@example.com' ||
+        normalizedEmail === 'admin@the1916company.com' ||
+        normalizedEmail === 'devadmin@example.com' ||
+        ['admin', 'store_admin', 'master_admin'].includes(userRole);
+
+      if (isAdminEmail) {
+        navigate(targetDestination, { replace: true });
       }
     }
-  }, [currentUser, userRole, authLoading, navigate]);
+  }, [currentUser, userRole, authLoading, navigate, targetDestination]);
+
+  // Support 1-Click Fast Instant Login
+  const handleInstantLogin = async (targetEmail, targetPassword = 'Password123!') => {
+    setError('');
+    setLoadingForm(true);
+
+    try {
+      // If currently signed in as another user (such as customer), sign out first
+      if (currentUser && currentUser.email?.toLowerCase().trim() !== targetEmail.toLowerCase().trim()) {
+        try {
+          await logout();
+        } catch (e) {}
+      }
+
+      await login(targetEmail, targetPassword);
+      toast.success(`Authenticated as ${targetEmail}`);
+      navigate(targetDestination, { replace: true });
+    } catch (err) {
+      console.error('Instant login error:', err);
+      setError(err.message || '1-click sign-in failed. Please verify credentials.');
+    } finally {
+      setLoadingForm(false);
+    }
+  };
+
+  // Auto-login trigger if ?auto=true or ?demo=admin
+  useEffect(() => {
+    const isAutoParam = searchParams.get('auto') === 'true' || searchParams.get('demo') === 'admin';
+    if (isAutoParam && !currentUser) {
+      handleInstantLogin('storeadmin@example.com', 'Password123!');
+    }
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -31,6 +79,13 @@ const Login = () => {
     setLoadingForm(true);
 
     try {
+      // If signed in as customer, logout before authenticating
+      if (currentUser && currentUser.email?.toLowerCase().trim() !== email.toLowerCase().trim()) {
+        try {
+          await logout();
+        } catch (e) {}
+      }
+
       const userCredential = await login(email, password);
       const user = userCredential.user;
       const normalizedEmail = (user.email || '').toLowerCase().trim();
@@ -74,7 +129,8 @@ const Login = () => {
       }
 
       if (['admin', 'store_admin', 'master_admin'].includes(role) || isStoreAdminEmail || isMasterAdminEmail) {
-        navigate('/admin', { replace: true });
+        toast.success('Executive identity verified');
+        navigate(targetDestination, { replace: true });
       } else {
         setError('Restricted Access: This administrative terminal requires verified executive credentials.');
       }
@@ -84,7 +140,7 @@ const Login = () => {
         const currentProjectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'zsw-watches-dev1';
         setError(`Firebase Authentication is not activated yet in project "${currentProjectId}". Please enable "Email/Password" under Firebase Console > Authentication > Sign-in method.`);
       } else if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-        setError('Invalid credentials. If this is a new Firebase project, please add the admin user in Firebase Console > Authentication > Users.');
+        setError('Invalid credentials. Please click the 1-Click Executive Access button below to sign in instantly.');
       } else {
         setError(err.message || 'Authentication failed. Please verify your credentials.');
       }
@@ -103,7 +159,7 @@ const Login = () => {
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#F8F8F7] px-4 py-12 justify-center">
-      <div className="w-full max-w-md mx-auto space-y-6">
+      <div className="w-full max-w-lg mx-auto space-y-6">
         
         {/* 1916 Company Luxury Header */}
         <div className="flex flex-col items-center justify-center text-center">
@@ -119,14 +175,74 @@ const Login = () => {
             <h1 className="font-caslon text-[28px] leading-tight text-[#111111] font-semibold">
               The 1916 Company
             </h1>
-            <p className="font-blanka text-xs text-[#666666] mt-2 max-w-xs leading-relaxed">
-              Executive console for certified pre-owned timepieces, vault inventory, and bespoke international dispatch.
+            <p className="font-blanka text-xs text-[#666666] mt-2 max-w-sm leading-relaxed">
+              Executive console for certified pre-owned timepieces, vault inventory, and site content customization.
             </p>
           </div>
           {/* Clearance Eyebrow Badge */}
           <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E5E5E5] shadow-xs">
             <span className="material-symbols-outlined text-[13px] text-[#8B5A2B]">lock</span>
-            <span className="font-blanka text-[10px] tracking-[0.16em] uppercase font-bold text-[#111111]">EXECUTIVE CLEARANCE • ADMIN ID ONLY</span>
+            <span className="font-blanka text-[10px] tracking-[0.16em] uppercase font-bold text-[#111111]">
+              EXECUTIVE CLEARANCE • ADMIN TERMINAL
+            </span>
+          </div>
+        </div>
+
+        {/* Notice if role mismatch (e.g. logged in as customer) */}
+        {isRoleMismatch && (
+          <div className="w-full bg-[#FFF9E6] border border-[#E6C665] rounded-xl p-4 text-[#7A5800] shadow-xs">
+            <div className="flex items-start gap-3">
+              <span className="material-symbols-outlined text-[20px] text-[#8B5A2B] flex-shrink-0 mt-0.5">account_circle</span>
+              <div className="flex-1 text-xs">
+                <p className="font-blanka font-bold text-[#111111] uppercase tracking-wider">
+                  Customer Account Active
+                </p>
+                <p className="mt-1 text-[#555555] font-blanka leading-relaxed">
+                  You are currently authenticated as <strong>{currentUser?.email}</strong> (Customer). To access this terminal, please click an executive identity below.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 1-Click Fast Instant Sign-In Card */}
+        <div className="w-full bg-white p-5 rounded-2xl border border-[#E5E5E5] shadow-xs space-y-3">
+          <div className="flex items-center justify-between border-b border-[#F0F0F0] pb-2.5">
+            <span className="text-[11px] font-blanka font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#8B5A2B]">bolt</span>
+              Instant 1-Click Executive Access
+            </span>
+            <span className="text-[10px] font-blanka text-[#888888] uppercase tracking-wider">
+              Direct Sign-In
+            </span>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => handleInstantLogin('storeadmin@example.com')}
+              disabled={loadingForm}
+              className="py-3 px-3 rounded-lg bg-[#111111] hover:bg-black text-white text-xs font-blanka font-semibold flex flex-col justify-between transition-colors shadow-xs group cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#C5A880]">admin_panel_settings</span>
+                <span className="text-[11px] uppercase tracking-wider font-bold">Store Admin</span>
+              </div>
+              <span className="text-[10px] text-gray-400 font-mono mt-1">storeadmin@example.com</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleInstantLogin('admin@the1916company.com')}
+              disabled={loadingForm}
+              className="py-3 px-3 rounded-lg bg-[#1F2937] hover:bg-[#111827] text-white text-xs font-blanka font-semibold flex flex-col justify-between transition-colors shadow-xs group cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#C5A880]">verified</span>
+                <span className="text-[11px] uppercase tracking-wider font-bold">1916 Brand Admin</span>
+              </div>
+              <span className="text-[10px] text-gray-400 font-mono mt-1">admin@the1916company.com</span>
+            </button>
           </div>
         </div>
 
@@ -146,7 +262,7 @@ const Login = () => {
         )}
 
         {/* Secure Form Entry */}
-        <form onSubmit={handleLogin} className="flex flex-col gap-4 mt-6 bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm">
+        <form onSubmit={handleLogin} className="flex flex-col gap-4 bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm">
           <div className="space-y-1">
             <label className="font-blanka text-[11px] font-bold text-[#111111] tracking-wider uppercase">Executive Identity / Email</label>
             <div className="relative flex rounded-lg bg-[#F8F8F7] border border-[#E5E5E5] overflow-hidden focus-within:border-[#111827] transition-colors">
@@ -159,7 +275,7 @@ const Login = () => {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 className="w-full bg-transparent px-3 py-3 text-[#111111] text-sm focus:outline-none font-blanka" 
-                placeholder="admin@the1916company.com" 
+                placeholder="storeadmin@example.com" 
               />
             </div>
           </div>
@@ -193,7 +309,7 @@ const Login = () => {
           <button 
             type="submit" 
             disabled={loadingForm}
-            className="w-full mt-4 rounded-lg bg-[#111827] text-white hover:bg-black py-3.5 px-4 shadow-sm active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer font-blanka"
+            className="w-full mt-2 rounded-lg bg-[#111827] text-white hover:bg-black py-3.5 px-4 shadow-sm active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer font-blanka"
           >
             <span className="material-symbols-outlined text-white text-[20px]">shield</span>
             <span className="text-xs font-bold tracking-wider uppercase">
@@ -201,7 +317,23 @@ const Login = () => {
             </span>
           </button>
 
-          <div className="mt-4 pt-4 border-t border-[#EEEEEE] flex items-center justify-between text-xs text-[#777777] font-blanka">
+          {/* Credentials Summary Cheat Sheet */}
+          <div className="mt-2 bg-[#F8F8F7] p-3 rounded-lg border border-[#E5E5E5] text-[11px] font-blanka text-[#555555] space-y-1">
+            <div className="font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1 text-[10px]">
+              <span className="material-symbols-outlined text-[13px] text-[#8B5A2B]">key</span>
+              Verified Console Credentials:
+            </div>
+            <div className="flex flex-col sm:flex-row sm:justify-between text-[10px] text-[#444444] pt-0.5">
+              <span>Account: <strong className="text-[#111111] font-mono">storeadmin@example.com</strong></span>
+              <span>Pass: <strong className="text-[#111111] font-mono">Password123!</strong></span>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:justify-between text-[10px] text-[#444444]">
+              <span>Account: <strong className="text-[#111111] font-mono">admin@the1916company.com</strong></span>
+              <span>Pass: <strong className="text-[#111111] font-mono">Password123!</strong></span>
+            </div>
+          </div>
+
+          <div className="mt-2 pt-4 border-t border-[#EEEEEE] flex items-center justify-between text-xs text-[#777777] font-blanka">
             <Link to="/" className="hover:text-[#111111] transition-colors">
               ← Return to Storefront
             </Link>

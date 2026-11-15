@@ -4,9 +4,9 @@ import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 const MasterLogin = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [masterKey, setMasterKey] = useState('');
+  const [email, setEmail] = useState('devadmin@example.com');
+  const [password, setPassword] = useState('Password123!');
+  const [masterKey, setMasterKey] = useState('MASTER_STUDIO_KEY_2026');
   const [showPassword, setShowPassword] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [error, setError] = useState('');
@@ -103,6 +103,36 @@ const MasterLogin = () => {
               <span className="leading-snug">{error}</span>
             </div>
           )}
+
+          {/* 1-Click Master Access Button */}
+          <div className="mt-6 p-4 bg-slate-950/80 border border-sky-800/40 rounded-2xl flex flex-col gap-2">
+            <div className="flex items-center justify-between text-[11px] text-sky-400 font-mono">
+              <span className="flex items-center gap-1 font-bold">
+                <span className="material-symbols-outlined text-[15px]">bolt</span>
+                1-Click Master Access
+              </span>
+              <span className="text-slate-500 text-[10px]">Pre-verified clearance</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('devadmin@example.com');
+                setPassword('Password123!');
+                setMasterKey('MASTER_STUDIO_KEY_2026');
+                setTimeout(() => {
+                  handleSubmit({ preventDefault: () => {} });
+                }, 50);
+              }}
+              disabled={loadingForm}
+              className="w-full py-2.5 px-3 bg-sky-900/40 hover:bg-sky-800/50 border border-sky-700/50 rounded-xl text-xs font-semibold text-sky-200 flex items-center justify-between transition-all cursor-pointer"
+            >
+              <span className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-sky-400">admin_panel_settings</span>
+                <span>Enter Master Architect Studio</span>
+              </span>
+              <span className="text-[10px] text-slate-400 font-mono">devadmin@example.com</span>
+            </button>
+          </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">

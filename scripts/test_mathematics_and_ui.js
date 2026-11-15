@@ -12,6 +12,12 @@
  */
 
 import { THE_1916_PRODUCTS } from '../src/data/the1916Products.js';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 let passedTests = 0;
 let failedTests = 0;
@@ -258,9 +264,6 @@ assert(isOutOfStock(THE_1916_PRODUCTS[0]) === false, 'Daytona master catalog ite
 // ----------------------------------------------------------------------
 console.log('\n7. Testing Categories (Product Feature) vs Collections (Product Grouping):');
 
-import fs from 'fs';
-import path from 'path';
-
 // Check useCategories and useCollections exist independently
 const categoriesHookExists = fs.existsSync(path.resolve('src/hooks/useCategories.js'));
 const collectionsHookExists = fs.existsSync(path.resolve('src/hooks/useCollections.js'));
@@ -400,6 +403,62 @@ const mergedResult = testDeepMerge(DEFAULT_SITE_CONTENT, partialClientOverride);
 assert(mergedResult.identity.name === 'Bucherer Horology AG', 'Deep merge updates overridden field (name)');
 assert(mergedResult.identity.tagline === DEFAULT_SITE_CONTENT.identity.tagline, 'Deep merge preserves unset default fields (tagline)');
 assert(mergedResult.contact.lounges.length === DEFAULT_SITE_CONTENT.contact.lounges.length, 'Deep merge preserves lounge array');
+
+// ----------------------------------------------------------------------
+// 12. TESTING ADMIN PORTAL GATEWAY & DESTINATION ROUTING
+// ----------------------------------------------------------------------
+console.log('\n12. Testing Admin Portal Gateway & Destination Routing:');
+
+const protectedRouteCode = fs.readFileSync(path.join(__dirname, '../src/components/ProtectedRoute.jsx'), 'utf8');
+const adminLoginCode = fs.readFileSync(path.join(__dirname, '../src/pages/admin/Login.jsx'), 'utf8');
+
+// Test 12.1: ProtectedRoute handles roleMismatch without bouncing customer to homepage
+assert(
+  protectedRouteCode.includes('roleMismatch: true'),
+  'ProtectedRoute directs non-admin users to /admin/login with roleMismatch state instead of bouncing to homepage'
+);
+
+// Test 12.2: Staging & preview bypass support
+assert(
+  protectedRouteCode.includes("searchParams.get('adminPreview') === 'true'") &&
+  protectedRouteCode.includes("searchParams.get('demo') === 'admin'"),
+  'ProtectedRoute provides instant staging / demo preview clearance'
+);
+
+// Test 12.3: Admin Login destination preservation
+assert(
+  adminLoginCode.includes('targetDestination') &&
+  adminLoginCode.includes('location.state?.from?.pathname'),
+  'Admin Login preserves target destination (e.g. /admin/site-content) across authentication'
+);
+
+// Test 12.4: 1-Click Fast Instant Login availability
+assert(
+  adminLoginCode.includes('handleInstantLogin') &&
+  adminLoginCode.includes('storeadmin@example.com') &&
+  adminLoginCode.includes('admin@the1916company.com'),
+  'Admin Login contains 1-click instant access buttons for storeadmin and 1916 brand executive'
+);
+
+// Test 12.5: Mathematical destination resolver simulation
+function resolveDestination(stateFrom, defaultDest = '/admin') {
+  const fromPath = stateFrom?.pathname;
+  const fromSearch = stateFrom?.search || '';
+  return fromPath ? `${fromPath}${fromSearch}` : defaultDest;
+}
+
+assert(
+  resolveDestination({ pathname: '/admin/site-content' }) === '/admin/site-content',
+  'Destination resolver accurately maps /admin/site-content'
+);
+assert(
+  resolveDestination({ pathname: '/admin/site-content', search: '?tab=identity' }) === '/admin/site-content?tab=identity',
+  'Destination resolver accurately preserves query parameters'
+);
+assert(
+  resolveDestination(null) === '/admin',
+  'Destination resolver falls back to /admin when no from state provided'
+);
 
 // ----------------------------------------------------------------------
 // SUMMARY REPORT

@@ -225,3 +225,4 @@ export const DEFAULT_SITE_CONTENT = {
     shippingNotice: 'Complimentary insured delivery across UAE • Worldwide express courier.'
   }
 };
+
