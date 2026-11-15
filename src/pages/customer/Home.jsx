@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
 import { get1916Asset } from '../../data/cloudinaryAssets';
 
@@ -286,7 +287,48 @@ const SALON_LOCATIONS = [
 const Home = () => {
   const { products } = useProducts();
   const { formatPrice, language } = useLocalization();
+  const { content } = useSiteContent();
   const navigate = useNavigate();
+
+  // Dynamic hero slides list with safe fallback
+  const heroSlidesList = useMemo(() => {
+    if (content?.hero?.slides && content.hero.slides.length > 0) {
+      const active = content.hero.slides.filter(s => s.isActive !== false);
+      if (active.length > 0) {
+        return active.map(s => ({
+          id: s.id,
+          brand: s.badge || '1916 Certified',
+          headline: s.title,
+          subtitle: s.subtitle,
+          ctaText: s.ctaText || 'EXPLORE',
+          link: s.ctaLink || '/collections',
+          image: s.imageUrl,
+          fallbackCdn: s.imageUrl
+        }));
+      }
+    }
+    return HERO_SLIDES;
+  }, [content?.hero?.slides]);
+
+  // Dynamic salons list with safe fallback
+  const salonsList = useMemo(() => {
+    if (content?.contact?.lounges && content.contact.lounges.length > 0) {
+      const active = content.contact.lounges.filter(l => l.isActive !== false);
+      if (active.length > 0) {
+        return active.map((l, i) => ({
+          city: l.city,
+          country: l.address?.includes('UAE') ? 'UAE' : l.address?.includes('Switzerland') ? 'Switzerland' : 'United States',
+          name: `${l.city} Boutique`,
+          address: l.address,
+          phone: l.phone,
+          hours: l.hours,
+          image: SALON_LOCATIONS[i % SALON_LOCATIONS.length]?.image || get1916Asset('202506_Walnut_5_3d4ebfef5a.png'),
+          tag: 'COLLECTOR LOUNGE'
+        }));
+      }
+    }
+    return SALON_LOCATIONS;
+  }, [content?.contact?.lounges]);
 
   // Hero carousel state
   const [heroIndex, setHeroIndex] = useState(0);
@@ -314,10 +356,10 @@ const Home = () => {
   useEffect(() => {
     if (!heroAutoplay) return;
     const interval = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+      setHeroIndex((prev) => (prev + 1) % heroSlidesList.length);
     }, 7000);
     return () => clearInterval(interval);
-  }, [heroAutoplay]);
+  }, [heroAutoplay, heroSlidesList.length]);
 
   const handleAcceptCookies = () => {
     localStorage.setItem('1916_cookie_consent', 'true');
@@ -398,13 +440,13 @@ const Home = () => {
   };
 
   const displayedWatches = getFilteredProducts();
-  const currentHero = HERO_SLIDES[heroIndex];
+  const currentHero = heroSlidesList[heroIndex % heroSlidesList.length] || heroSlidesList[0];
 
   return (
     <div className="flex flex-col w-full bg-white text-[#111111] overflow-hidden font-sans" data-testid="storefront-home-page">
       
       {/* ============================================================== */}
-      {/* 1. HERO SLIDER (3-Slide Interactive Editorial from Reference)   */}
+      {/* 1. HERO SLIDER (Interactive Editorial from Reference)          */}
       {/* ============================================================== */}
       <section 
         className="relative w-full min-h-[75vh] lg:min-h-[85vh] flex items-center bg-[#F4F2EE] border-b border-[#e9e9e9] overflow-hidden"
@@ -434,9 +476,9 @@ const Home = () => {
 
             {/* Numerical Slide Indicators (01 | 02 | 03) */}
             <div className="flex items-center gap-6 mt-10 pt-4 border-t border-[#E0DCD5]">
-              {HERO_SLIDES.map((slide, idx) => (
+              {heroSlidesList.map((slide, idx) => (
                 <button
-                  key={slide.id}
+                  key={slide.id || idx}
                   type="button"
                   onClick={() => setHeroIndex(idx)}
                   className={`text-xs font-blanka font-medium tracking-widest transition-all cursor-pointer flex items-center gap-2 ${
@@ -1362,9 +1404,9 @@ const Home = () => {
 
             {/* City Selector Tabs */}
             <div className="flex flex-wrap items-center gap-2">
-              {SALON_LOCATIONS.map((salon, idx) => (
+              {salonsList.map((salon, idx) => (
                 <button
-                  key={salon.city}
+                  key={salon.city || idx}
                   type="button"
                   onClick={() => setSelectedSalonIndex(idx)}
                   className={`py-2 px-3.5 text-xs font-blanka font-semibold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer ${
@@ -1381,7 +1423,7 @@ const Home = () => {
 
           {/* Active Salon Spotlight (50/50 Layout) */}
           {(() => {
-            const currentSalon = SALON_LOCATIONS[selectedSalonIndex] || SALON_LOCATIONS[0];
+            const currentSalon = salonsList[selectedSalonIndex % salonsList.length] || salonsList[0];
             return (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 

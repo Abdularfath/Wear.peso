@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { useLocalization } from '../context/LocalizationContext';
+import { useSiteContent } from '../hooks/useSiteContent';
 
 const CURRENCY_LIST = [
   { code: 'USD', flag: '🇺🇸', label: 'USD ($)' },
@@ -20,6 +21,7 @@ const Header = () => {
   const { wishlistCount } = useWishlist();
   const { currentUser, userProfile, userRole, isStoreAdmin, signOut, logout } = useAuth();
   const { language, setLanguage, currency, setCurrency, isRTL } = useLocalization();
+  const { content } = useSiteContent();
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -117,17 +119,19 @@ const Header = () => {
               <Link to="/collections" className="hover:text-black transition-colors">Locations</Link>
               <Link to="/collections" className="hover:text-black transition-colors">Contact Us</Link>
               <Link to="/collections" className="hover:text-black transition-colors">Sell & Trade</Link>
-              <a href="tel:+18668535388" className="hover:text-black transition-colors font-medium text-[#111111] flex items-center gap-1">
+              <a href={`tel:${(content?.contact?.phone || '+18668535388').replace(/[^0-9+]/g, '')}`} className="hover:text-black transition-colors font-medium text-[#111111] flex items-center gap-1">
                 <span className="material-symbols-outlined text-[13px]">call</span>
-                <span>+1 (866) 853-5388</span>
+                <span>{content?.contact?.phone || '+1 (866) 853-5388'}</span>
               </a>
             </div>
 
             {/* Center Announcement: Since 1916. Discover 110 Years. */}
-            {showAnnouncement && (
+            {showAnnouncement && content?.navigation?.announcementActive !== false && (
               <div className="flex-1 text-center text-[12px] text-[#222222] truncate px-2">
-                <span>Since 1916. </span>
-                <Link to="/collections" className="underline hover:text-black font-medium">Discover 110 Years.</Link>
+                <span>{content?.navigation?.announcementText || 'Since 1916. '}</span>
+                <Link to={content?.navigation?.announcementLink || '/collections'} className="underline hover:text-black font-medium ml-1">
+                  {content?.identity?.anniversaryTagline || 'Discover 110 Years.'}
+                </Link>
               </div>
             )}
 
@@ -259,22 +263,24 @@ const Header = () => {
           
           {/* Left: Patek Philippe Authorized Retailer Plaque (From Image 1 & 2) */}
           <div className="hidden lg:flex items-center">
-            <Link
-              to="/collections?search=Patek"
-              className="border border-[#D4D4D4] bg-white px-4 py-2 flex flex-col items-center justify-center text-center shadow-xs hover:border-[#111111] transition-colors"
-            >
-              {/* Calatrava Cross Icon */}
-              <span className="text-[#8B5A2B] text-base leading-none mb-0.5">✤</span>
-              <span className="font-serif text-[11px] tracking-[0.14em] uppercase text-[#111111] font-semibold leading-tight">
-                PATEK PHILIPPE
-              </span>
-              <span className="text-[9px] tracking-[0.2em] uppercase text-[#666666] leading-tight">
-                GENEVE
-              </span>
-              <span className="text-[7.5px] tracking-[0.18em] uppercase text-[#888888] mt-0.5">
-                AUTHORIZED RETAILER
-              </span>
-            </Link>
+            {content?.branding?.patekPlaque?.enabled !== false && (
+              <Link
+                to={content?.branding?.patekPlaque?.link || "/collections?search=Patek"}
+                className="border border-[#D4D4D4] bg-white px-4 py-2 flex flex-col items-center justify-center text-center shadow-xs hover:border-[#111111] transition-colors"
+              >
+                {/* Calatrava Cross Icon */}
+                <span className="text-[#8B5A2B] text-base leading-none mb-0.5">✤</span>
+                <span className="font-serif text-[11px] tracking-[0.14em] uppercase text-[#111111] font-semibold leading-tight">
+                  {content?.branding?.patekPlaque?.title || 'PATEK PHILIPPE'}
+                </span>
+                <span className="text-[9px] tracking-[0.2em] uppercase text-[#666666] leading-tight">
+                  {content?.branding?.patekPlaque?.subtitle?.split('•')?.[0]?.trim() || 'GENEVE'}
+                </span>
+                <span className="text-[7.5px] tracking-[0.18em] uppercase text-[#888888] mt-0.5">
+                  {content?.branding?.patekPlaque?.subtitle?.includes('•') ? content.branding.patekPlaque.subtitle.split('•')[1]?.trim() : 'AUTHORIZED RETAILER'}
+                </span>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Hamburger (Visible on small screens) */}
@@ -291,40 +297,52 @@ const Header = () => {
 
           {/* Center: THE 1916 COMPANY ICONIC LOGO (Exact as in Image 1 & 2) */}
           <Link to="/" className="flex flex-col items-center text-center group">
-            <span className="font-caslon italic text-base sm:text-lg text-[#111111] leading-none">
-              The
-            </span>
-            <span className="font-caslon font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#111827] transition-colors">
-              1916
-            </span>
-            <span className="font-caslon italic text-sm sm:text-base text-[#111111] leading-none">
-              Company
-            </span>
+            {content?.branding?.logoType === 'image' && content?.branding?.logoUrl ? (
+              <img
+                src={content.branding.logoUrl}
+                alt={content?.identity?.name || 'Brand Logo'}
+                className="h-10 sm:h-12 object-contain"
+              />
+            ) : (
+              <>
+                <span className="font-caslon italic text-base sm:text-lg text-[#111111] leading-none">
+                  {content?.branding?.crestPrefix || 'The'}
+                </span>
+                <span className="font-caslon font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#111827] transition-colors">
+                  {content?.branding?.crestYear || '1916'}
+                </span>
+                <span className="font-caslon italic text-sm sm:text-base text-[#111111] leading-none">
+                  {content?.branding?.crestSuffix || 'Company'}
+                </span>
+              </>
+            )}
           </Link>
 
           {/* Right: Rolex Official Jeweler Plaque (From Image 1 & 2) */}
           <div className="hidden lg:flex items-center">
-            <Link
-              to="/collections?search=Rolex"
-              className="border border-[#D4D4D4] bg-white px-3.5 py-1.5 flex items-center gap-3 shadow-xs hover:border-[#111827] transition-colors"
-            >
-              {/* Watch Dial Graphic / Rolex Crown */}
-              <div className="w-8 h-8 rounded-full border border-[#D4D4D4] bg-[#FAF8F5] overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
-                <img
-                  src="https://strapi-five.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=80&auto=format%2Ccompress"
-                  alt="Rolex Datejust Fluted Bezel"
-                  className="w-full h-full object-cover scale-150"
-                />
-              </div>
-              <div className="flex flex-col items-start leading-tight">
-                <span className="text-[#111827] font-sans font-bold text-[12px] tracking-[0.16em] uppercase flex items-center gap-1">
-                  <span className="text-[10px]">♛</span> ROLEX
-                </span>
-                <span className="text-[8px] font-sans tracking-[0.18em] uppercase text-[#666666]">
-                  OFFICIAL JEWELER
-                </span>
-              </div>
-            </Link>
+            {content?.branding?.rolexPlaque?.enabled !== false && (
+              <Link
+                to={content?.branding?.rolexPlaque?.link || "/collections?search=Rolex"}
+                className="border border-[#D4D4D4] bg-white px-3.5 py-1.5 flex items-center gap-3 shadow-xs hover:border-[#111827] transition-colors"
+              >
+                {/* Watch Dial Graphic / Rolex Crown */}
+                <div className="w-8 h-8 rounded-full border border-[#D4D4D4] bg-[#FAF8F5] overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+                  <img
+                    src={content?.branding?.rolexPlaque?.image || "https://strapi-five.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=80&auto=format%2Ccompress"}
+                    alt={content?.branding?.rolexPlaque?.title || "Rolex Datejust Fluted Bezel"}
+                    className="w-full h-full object-cover scale-150"
+                  />
+                </div>
+                <div className="flex flex-col items-start leading-tight">
+                  <span className="text-[#111827] font-sans font-bold text-[12px] tracking-[0.16em] uppercase flex items-center gap-1">
+                    <span className="text-[10px]">♛</span> {content?.branding?.rolexPlaque?.title || 'ROLEX'}
+                  </span>
+                  <span className="text-[8px] font-sans tracking-[0.18em] uppercase text-[#666666]">
+                    {content?.branding?.rolexPlaque?.subtitle || 'OFFICIAL JEWELER'}
+                  </span>
+                </div>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Bag Link */}
@@ -352,7 +370,7 @@ const Header = () => {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search reference numbers, Rolex, Patek Philippe, Daytona..."
+                    placeholder={content?.navigation?.searchPlaceholder || "Search reference numbers, Rolex, Patek Philippe, Daytona..."}
                     className="w-full bg-transparent border-none text-sm text-[#111111] focus:outline-none placeholder:text-[#888888]"
                   />
                 </form>
@@ -370,7 +388,7 @@ const Header = () => {
                 <span className="text-[10px] font-blanka uppercase text-[#888888] font-semibold tracking-wider">
                   TRENDING:
                 </span>
-                {['Rolex Daytona', 'Nautilus', 'Cartier', 'Available Now'].map(tag => (
+                {(content?.navigation?.searchPills || ['Rolex Daytona', 'Nautilus', 'Cartier', 'Available Now']).map(tag => (
                   <button
                     key={tag}
                     type="button"
@@ -677,7 +695,7 @@ const Header = () => {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search reference numbers, Rolex, Patek Philippe, Daytona, 116500LN..."
+                    placeholder={content?.navigation?.searchPlaceholder || "Search reference numbers, Rolex, Patek Philippe, Daytona, 116500LN..."}
                     className="w-full bg-transparent border-none text-sm text-[#111111] focus:outline-none placeholder:text-[#888888]"
                   />
                 </form>
@@ -695,14 +713,14 @@ const Header = () => {
                 <span className="text-[10px] font-blanka uppercase text-[#888888] font-semibold tracking-wider">
                   TRENDING SEARCHES:
                 </span>
-                {[
+                {(content?.navigation?.searchPills || [
                   'Rolex Daytona',
                   'Patek Philippe Nautilus',
                   'Cartier Santos',
                   'Available Now',
                   'Submariner',
                   'Audemars Piguet'
-                ].map(tag => (
+                ]).map(tag => (
                   <button
                     key={tag}
                     type="button"

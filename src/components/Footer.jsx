@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useLocalization } from '../context/LocalizationContext';
+import { useSiteContent } from '../hooks/useSiteContent';
 
 const GLOBAL_LOUNGES = [
   { city: 'New York City', address: 'Madison Avenue Penthouse, New York, NY 10022', phone: '+1 (212) 465-2255' },
@@ -15,8 +16,11 @@ const GLOBAL_LOUNGES = [
 
 const Footer = () => {
   const { language, isRTL } = useLocalization();
+  const { content } = useSiteContent();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+
+  const activeLounges = content?.contact?.lounges?.filter(l => l.isActive !== false) || GLOBAL_LOUNGES;
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -25,7 +29,7 @@ const Footer = () => {
       return;
     }
     setSubscribed(true);
-    toast.success('Welcome to The 1916 Collector Circle. Confirmation sent.');
+    toast.success(`Welcome to ${content?.footer?.newsletterTitle || 'The 1916 Collector Circle'}. Confirmation sent.`);
     setEmail('');
   };
 
@@ -38,13 +42,13 @@ const Footer = () => {
         <div className="bg-[#111215] border border-white/10 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-2">
             <span className="font-blanka text-xs uppercase tracking-[0.25em] text-[#C5A880] font-bold">
-              THE 1916 COLLECTOR CIRCLE
+              {content?.footer?.newsletterTitle || 'THE 1916 COLLECTOR CIRCLE'}
             </span>
             <h3 className="font-caslon text-2xl sm:text-3xl text-white font-medium">
-              Private Drops, Market Insights & Salon Invitations
+              {content?.footer?.newsletterSubtitle || 'Private Drops, Market Insights & Salon Invitations'}
             </h3>
             <p className="text-xs sm:text-sm text-[#A1A1A6] max-w-xl leading-relaxed font-blanka">
-              Gain exclusive first-look access to newly authenticated vault arrivals, editorial analyses from Jack Forster and Tim Mosso, and private invitations to our global collector lounges.
+              Gain exclusive first-look access to newly authenticated vault arrivals, editorial analyses from horological experts, and private invitations to our global collector lounges.
             </p>
           </div>
 
@@ -129,13 +133,15 @@ const Footer = () => {
             </h4>
             <div className="flex flex-col gap-2 text-[#A1A1A6]">
               <p className="text-white font-bold">Client Concierge Hotline:</p>
-              <p className="text-[#C5A880] text-sm font-bold">+1 (866) 853-5388</p>
-              <p className="text-white/60 text-[11px]">Direct WhatsApp: +971 50 123 4567</p>
-              <p className="text-white/60 text-[11px]">Email: clientadvisor@the1916company.com</p>
+              <a href={`tel:${(content?.contact?.phone || '+18668535388').replace(/[^0-9+]/g, '')}`} className="text-[#C5A880] text-sm font-bold hover:underline">
+                {content?.contact?.phone || '+1 (866) 853-5388'}
+              </a>
+              <p className="text-white/60 text-[11px]">Direct WhatsApp: {content?.contact?.whatsapp || '+971 50 123 4567'}</p>
+              <p className="text-white/60 text-[11px]">Email: {content?.contact?.email || 'clientadvisor@the1916company.com'}</p>
               <div className="mt-3 p-3 bg-[#111215] border border-white/5 flex flex-col gap-1">
-                <span className="text-[#C5A880] font-bold">2-YEAR GLOBAL WARRANTY</span>
+                <span className="text-[#C5A880] font-bold">{content?.guarantees?.defaultWarranty ? 'AUTHENTICATED WARRANTY' : '2-YEAR GLOBAL WARRANTY'}</span>
                 <span className="text-[10px] text-[#8E8E93] leading-normal">
-                  Every pre-owned timepiece is backed by our master watchmaker 24-month mechanical guarantee.
+                  {content?.guarantees?.defaultWarranty || 'Every pre-owned timepiece is backed by our master watchmaker 24-month mechanical guarantee.'}
                 </span>
               </div>
             </div>
@@ -145,31 +151,47 @@ const Footer = () => {
         {/* ============================================================== */}
         {/* OFFICIAL ROLEX JEWELER & AUTHORIZED RETAILER PLAQUE            */}
         {/* ============================================================== */}
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-[#111827] flex items-center justify-center text-[#C5A880] font-serif text-xl font-bold border border-[#C5A880]/40 shadow-xs shrink-0">
-              ♛
+        {content?.branding?.rolexFooterPlaque?.enabled !== false && (
+          <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-full bg-[#111827] flex items-center justify-center text-[#C5A880] font-serif text-xl font-bold border border-[#C5A880]/40 shadow-xs shrink-0">
+                ♛
+              </div>
+              <div className="flex flex-col">
+                <span className="font-caslon text-sm sm:text-base font-semibold tracking-wider text-white">
+                  {content?.branding?.rolexFooterPlaque?.title || 'OFFICIAL ROLEX JEWELER & AUTHORIZED RETAILER'}
+                </span>
+                <span className="text-[11px] font-blanka text-[#A1A1A6]">
+                  {content?.branding?.rolexFooterPlaque?.text || 'The 1916 Company is proud to be part of the worldwide network of Official Rolex Jewelers and authorized luxury watchmakers.'}
+                </span>
+              </div>
             </div>
-            <div className="flex flex-col">
-              <span className="font-caslon text-sm sm:text-base font-semibold tracking-wider text-white">
-                OFFICIAL ROLEX JEWELER &amp; AUTHORIZED RETAILER
-              </span>
-              <span className="text-[11px] font-blanka text-[#A1A1A6]">
-                The 1916 Company is proud to be part of the worldwide network of Official Rolex Jewelers and authorized luxury watchmakers.
-              </span>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-4 text-xs font-blanka text-[#A1A1A6]">
-            <a href="https://www.instagram.com/the1916company/" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">INSTAGRAM</a>
-            <span>•</span>
-            <a href="https://www.youtube.com/@the1916company" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">YOUTUBE</a>
-            <span>•</span>
-            <a href="https://www.linkedin.com/company/the1916company" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">LINKEDIN</a>
-            <span>•</span>
-            <a href="https://www.facebook.com/the1916company" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">FACEBOOK</a>
+            <div className="flex items-center gap-4 text-xs font-blanka text-[#A1A1A6]">
+              {content?.footer?.socialLinks?.instagram && (
+                <a href={content.footer.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">INSTAGRAM</a>
+              )}
+              {content?.footer?.socialLinks?.youtube && (
+                <>
+                  <span>•</span>
+                  <a href={content.footer.socialLinks.youtube} target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">YOUTUBE</a>
+                </>
+              )}
+              {content?.footer?.socialLinks?.linkedin && (
+                <>
+                  <span>•</span>
+                  <a href={content.footer.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">LINKEDIN</a>
+                </>
+              )}
+              {content?.footer?.socialLinks?.facebook && (
+                <>
+                  <span>•</span>
+                  <a href={content.footer.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A880] transition-colors">FACEBOOK</a>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ============================================================== */}
         {/* GLOBAL COLLECTOR LOUNGES STRIP                                 */}
@@ -179,8 +201,8 @@ const Footer = () => {
             GLOBAL COLLECTOR LOUNGE NETWORK
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 text-[11px] font-blanka text-[#8E8E93]">
-            {GLOBAL_LOUNGES.map(l => (
-              <div key={l.city} className="flex flex-col">
+            {activeLounges.map(l => (
+              <div key={l.id || l.city} className="flex flex-col">
                 <span className="text-white font-semibold">{l.city}</span>
                 <span className="text-[10px] text-[#A1A1A6] truncate">{l.address}</span>
               </div>
@@ -194,10 +216,10 @@ const Footer = () => {
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] font-blanka text-[#636366]">
           <div className="flex flex-col gap-1">
             <p>
-              © 2026 THE 1916 COMPANY &amp; ZSW_WATCHES. ALL RIGHTS RESERVED.
+              {content?.footer?.copyright || '© 2026 THE 1916 COMPANY & ZSW_WATCHES. ALL RIGHTS RESERVED.'}
             </p>
             <p className="text-[9px] text-[#48484A]">
-              The 1916 Company is an independent luxury watch retailer and is not affiliated with Rolex S.A., Patek Philippe, Audemars Piguet, or any manufacturer mentioned.
+              {content?.footer?.legalDisclaimer || 'The 1916 Company is an independent luxury watch retailer and is not affiliated with Rolex S.A., Patek Philippe, Audemars Piguet, or any manufacturer mentioned.'}
             </p>
           </div>
 

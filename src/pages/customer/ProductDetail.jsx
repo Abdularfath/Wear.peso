@@ -5,6 +5,7 @@ import { useReviews } from '../../hooks/useReviews';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import { getProductGallery, getLocalizedDescription } from '../../utils/productHelpers';
 import ProductCard from '../../components/ProductCard';
 import toast from 'react-hot-toast';
@@ -17,6 +18,7 @@ const ProductDetail = () => {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, t, isRTL } = useLocalization();
+  const { content } = useSiteContent();
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
@@ -333,12 +335,12 @@ const ProductDetail = () => {
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#111827] text-sm">check_circle</span>
                 <span className="text-[#666666]">Box & Papers:</span>
-                <strong className="text-[#111111] font-medium">{product.boxAndPapers || 'Original Presentation Box & Guarantee Card'}</strong>
+                <strong className="text-[#111111] font-medium">{product.boxAndPapers || content?.guarantees?.boxAndPapers || 'Original Presentation Box & Guarantee Card'}</strong>
               </div>
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#111827] text-sm">check_circle</span>
                 <span className="text-[#666666]">Warranty:</span>
-                <strong className="text-[#111111] font-medium">{product.warranty || 'The 1916 Company 2-Year Global Warranty'}</strong>
+                <strong className="text-[#111111] font-medium">{product.warranty || content?.guarantees?.defaultWarranty || 'The 1916 Company 2-Year Global Warranty'}</strong>
               </div>
             </div>
 
@@ -510,7 +512,7 @@ const ProductDetail = () => {
                     Master Watchmaker 30-Point Certification
                   </h3>
                   <p className="text-[#666666] text-sm leading-relaxed mb-6">
-                    Every timepiece acquired by The 1916 Company is subjected to a comprehensive diagnostic and physical inspection conducted by our Swiss-trained master watchmakers.
+                    {content?.guarantees?.certificationProtocol || 'Every timepiece acquired by The 1916 Company is subjected to a comprehensive diagnostic and physical inspection conducted by our Swiss-trained master watchmakers.'}
                   </p>
                 </div>
 

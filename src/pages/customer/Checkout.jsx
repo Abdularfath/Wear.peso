@@ -11,6 +11,7 @@ import StripePaymentSection from '../../components/checkout/StripePaymentSection
 import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useStoreConfig } from '../../context/StoreConfigContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import toast from 'react-hot-toast';
 
 const LAST_CHECKOUT_KEY = 'zsw_watches_last_checkout_details';
@@ -40,9 +41,10 @@ const Checkout = () => {
   const { currency, formatPrice, isRTL } = useLocalization();
   const { settings } = useStorefrontSettings();
   const { storeConfig } = useStoreConfig();
+  const { content } = useSiteContent();
   const navigate = useNavigate();
 
-  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'The 1916 Company';
   const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
   const storeTagline = storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES';
 
@@ -228,8 +230,8 @@ const Checkout = () => {
   const isGiftActive = settings?.isComplimentaryGiftActive ?? true;
   const giftThreshold = Number(settings?.complimentaryGiftThreshold) || 1000;
   const giftName = isRTL
-    ? (settings?.complimentaryGiftNameArabic || settings?.complimentaryGiftName || 'طقم العناية بالساعات الفاخرة ومحفظة جلدية للسفر')
-    : (settings?.complimentaryGiftName || "1916 Horology Care Kit & Travel Pouch");
+    ? (settings?.complimentaryGiftNameArabic || content?.guarantees?.complimentaryGiftName || 'طقم العناية بالساعات الفاخرة ومحفظة جلدية للسفر')
+    : (settings?.complimentaryGiftName || content?.guarantees?.complimentaryGiftName || "1916 Horology Care Kit & Travel Pouch");
   const isGiftUnlocked = isGiftActive && effectiveSubtotal >= giftThreshold;
 
   // Total savings calculation
@@ -472,13 +474,17 @@ const Checkout = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="flex flex-col items-center justify-center px-2 py-1 bg-black text-white rounded">
-                <span className="font-caslon italic text-[9px] leading-none text-white/90">The</span>
-                <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-white my-0.5">1916</span>
-                <span className="font-caslon italic text-[8.5px] leading-none text-white/90">Company</span>
-              </div>
+              {content?.branding?.logoType === 'image' && content?.branding?.logoUrl ? (
+                <img src={content.branding.logoUrl} alt={storeName} className="h-8 object-contain" />
+              ) : (
+                <div className="flex flex-col items-center justify-center px-2 py-1 bg-black text-white rounded">
+                  <span className="font-caslon italic text-[9px] leading-none text-white/90">{content?.branding?.crestPrefix || 'The'}</span>
+                  <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-white my-0.5">{content?.branding?.crestYear || '1916'}</span>
+                  <span className="font-caslon italic text-[8.5px] leading-none text-white/90">{content?.branding?.crestSuffix || 'Company'}</span>
+                </div>
+              )}
               <div className="flex flex-col text-left">
-                <span className="font-caslon text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight">The 1916 Company</span>
+                <span className="font-caslon text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight">{storeName}</span>
                 <span className="text-[9px] font-bold text-[#8B5A2B] tracking-[0.16em] uppercase mt-0.5 font-blanka">SECURE CHECKOUT</span>
               </div>
             </Link>

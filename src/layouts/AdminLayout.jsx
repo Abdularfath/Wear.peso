@@ -203,6 +203,19 @@ const AdminLayout = () => {
               <span>Collections</span>
             </Link>
 
+            {/* Site Content & Brand Studio */}
+            <Link 
+              to="/admin/site-content" 
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+                currentPath.includes('/admin/site-content') 
+                  ? 'bg-[#111827] text-white shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[17px]">edit_document</span>
+              <span>Site Content</span>
+            </Link>
+
             <Link 
               to="/admin/orders" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
@@ -458,6 +471,10 @@ const AdminLayout = () => {
               <Link to="/admin/collections" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
                 <span className="material-symbols-outlined text-[#111827]">auto_awesome_motion</span>
                 <span className="font-semibold">Collections</span>
+              </Link>
+              <Link to="/admin/site-content" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#111827]">edit_document</span>
+                <span className="font-semibold">Site Content</span>
               </Link>
               <Link to="/admin/orders" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
                 <span className="material-symbols-outlined text-[#111827]">receipt_long</span>

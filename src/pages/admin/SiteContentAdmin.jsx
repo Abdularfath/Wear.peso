@@ -1,0 +1,1578 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useSiteContent } from '../../hooks/useSiteContent';
+import { uploadImageToCloudinary } from '../../services/cloudinary';
+import toast from 'react-hot-toast';
+
+const TABS = [
+  { id: 'identity', label: 'Brand & SEO', icon: 'account_balance' },
+  { id: 'branding', label: 'Logos & Plaques', icon: 'verified' },
+  { id: 'contact', label: 'Contact & Lounges', icon: 'storefront' },
+  { id: 'navigation', label: 'Header & Search', icon: 'navigation' },
+  { id: 'editorial', label: 'Hero & Editorial', icon: 'view_carousel' },
+  { id: 'guarantees', label: 'Guarantees & Badges', icon: 'workspace_premium' },
+  { id: 'footer', label: 'Footer & Legal', icon: 'gavel' },
+  { id: 'integrations', label: 'Cloud & Shipping', icon: 'tune' },
+];
+
+const SiteContentAdmin = () => {
+  const {
+    content,
+    loading,
+    saving,
+    updateSiteContent,
+    resetToDefaults,
+    exportConfigJson,
+    importConfigJson
+  } = useSiteContent();
+
+  const [activeTab, setActiveTab] = useState('identity');
+  const [formData, setFormData] = useState(content);
+  const [isDirty, setIsDirty] = useState(false);
+  const [uploadingField, setUploadingField] = useState(null);
+  const fileInputRef = useRef(null);
+  const importInputRef = useRef(null);
+
+  // Sync external changes when content loads or is reset
+  useEffect(() => {
+    if (content) {
+      setFormData(content);
+      setIsDirty(false);
+    }
+  }, [content]);
+
+  // Handle generic nested field changes
+  const handleFieldChange = (section, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [section]: {
+        ...prev[section],
+        [field]: value
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  // Handle deeply nested object updates (e.g. plaques, social links)
+  const handleDeepFieldChange = (section, subSection, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [section]: {
+        ...prev[section],
+        [subSection]: {
+          ...prev[section]?.[subSection],
+          [field]: value
+        }
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  // Generic Cloudinary image upload handler for any target field
+  const handleImageUpload = async (e, section, field, subSection = null) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file (PNG, JPG, WEBP, SVG).');
+      return;
+    }
+
+    const fieldKey = subSection ? `${section}.${subSection}.${field}` : `${section}.${field}`;
+    setUploadingField(fieldKey);
+    try {
+      const url = await uploadImageToCloudinary(file);
+      if (subSection) {
+        handleDeepFieldChange(section, subSection, field, url);
+      } else {
+        handleFieldChange(section, field, url);
+      }
+      toast.success('Image asset uploaded successfully!');
+    } catch (err) {
+      console.error('Upload failed:', err);
+      toast.error(err.message || 'Image upload failed');
+    } finally {
+      setUploadingField(null);
+      e.target.value = '';
+    }
+  };
+
+  // Save changes
+  const handleSave = async () => {
+    const success = await updateSiteContent(formData);
+    if (success) {
+      setIsDirty(false);
+    }
+  };
+
+  // Import JSON handler
+  const handleFileImport = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const parsed = JSON.parse(event.target.result);
+        const confirmed = window.confirm(
+          `Importing this configuration will overwrite current site content with brand "${parsed.identity?.name || 'New Client'}". Proceed?`
+        );
+        if (confirmed) {
+          await importConfigJson(parsed);
+        }
+      } catch (err) {
+        toast.error('Failed to parse JSON file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  // Reset confirmation
+  const handleResetConfirm = async () => {
+    const confirmed = window.confirm(
+      'Are you sure you want to reset all site content and branding back to The 1916 Company master defaults?'
+    );
+    if (confirmed) {
+      await resetToDefaults();
+    }
+  };
+
+  // -------------------------------------------------------------
+  // Array Helpers: Lounges / Boutiques
+  // -------------------------------------------------------------
+  const handleAddLounge = () => {
+    const newLounge = {
+      id: `lounge-${Date.now()}`,
+      city: 'New Boutique City',
+      address: 'Suite 100, Luxury Promenade',
+      phone: '+1 (800) 000-0000',
+      hours: 'Mon-Fri: 10:00 AM – 6:00 PM',
+      isActive: true
+    };
+    setFormData(prev => ({
+      ...prev,
+      contact: {
+        ...prev.contact,
+        lounges: [...(prev.contact?.lounges || []), newLounge]
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleUpdateLounge = (index, key, val) => {
+    const updated = [...(formData.contact?.lounges || [])];
+    updated[index] = { ...updated[index], [key]: val };
+    setFormData(prev => ({
+      ...prev,
+      contact: { ...prev.contact, lounges: updated }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleDeleteLounge = (index) => {
+    const updated = [...(formData.contact?.lounges || [])];
+    updated.splice(index, 1);
+    setFormData(prev => ({
+      ...prev,
+      contact: { ...prev.contact, lounges: updated }
+    }));
+    setIsDirty(true);
+  };
+
+  // -------------------------------------------------------------
+  // Array Helpers: Search Pills
+  // -------------------------------------------------------------
+  const [newPillText, setNewPillText] = useState('');
+  const handleAddSearchPill = () => {
+    if (!newPillText.trim()) return;
+    const current = formData.navigation?.searchPills || [];
+    if (!current.includes(newPillText.trim())) {
+      setFormData(prev => ({
+        ...prev,
+        navigation: {
+          ...prev.navigation,
+          searchPills: [...current, newPillText.trim()]
+        }
+      }));
+      setIsDirty(true);
+    }
+    setNewPillText('');
+  };
+
+  const handleRemoveSearchPill = (pillToRemove) => {
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        searchPills: (prev.navigation?.searchPills || []).filter(p => p !== pillToRemove)
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  // -------------------------------------------------------------
+  // Array Helpers: Hero Slides
+  // -------------------------------------------------------------
+  const handleAddHeroSlide = () => {
+    const newSlide = {
+      id: `slide-${Date.now()}`,
+      title: 'New Horological Showcase',
+      subtitle: 'Discover exceptional craftsmanship and rare provenance.',
+      badge: 'VAULT CURATION',
+      ctaText: 'Explore Collection',
+      ctaLink: '/collections',
+      imageUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto/v1794552817/zsw_watches/1916/odqskx3aggwc1vnuitz3.jpg',
+      isActive: true
+    };
+    setFormData(prev => ({
+      ...prev,
+      hero: {
+        ...prev.hero,
+        slides: [...(prev.hero?.slides || []), newSlide]
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleUpdateHeroSlide = (index, key, val) => {
+    const updated = [...(formData.hero?.slides || [])];
+    updated[index] = { ...updated[index], [key]: val };
+    setFormData(prev => ({
+      ...prev,
+      hero: { ...prev.hero, slides: updated }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleDeleteHeroSlide = (index) => {
+    const updated = [...(formData.hero?.slides || [])];
+    updated.splice(index, 1);
+    setFormData(prev => ({
+      ...prev,
+      hero: { ...prev.hero, slides: updated }
+    }));
+    setIsDirty(true);
+  };
+
+  if (loading && !formData) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-2 border-[#111827] border-t-transparent rounded-full animate-spin"></div>
+          <span className="font-blanka text-xs uppercase tracking-widest text-gray-500">Loading Site Content Control Center...</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-in fade-in duration-200">
+      {/* Hidden file input for JSON import */}
+      <input
+        type="file"
+        ref={importInputRef}
+        onChange={handleFileImport}
+        accept=".json"
+        className="hidden"
+      />
+
+      {/* TOP HEADER & ACTION BAR */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EAEAEA] mb-8">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-caslon text-3xl font-bold text-[#111111] tracking-tight">Site Content & Brand Studio</h1>
+            {isDirty && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-blanka uppercase font-bold tracking-wider bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                Unsaved Edits
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-[#666666] mt-1 font-blanka tracking-wide">
+            White-Label Customization Engine • Manage all client-facing brand assets, copy, lounges, and marketing touchpoints in one place.
+          </p>
+        </div>
+
+        {/* Global Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={exportConfigJson}
+            className="px-3 py-2 rounded-[4px] border border-[#D4D4D4] bg-white hover:bg-[#F4F2EE] text-[#111111] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+            title="Download JSON configuration for this client"
+          >
+            <span className="material-symbols-outlined text-[16px]">file_download</span>
+            <span>Export JSON</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => importInputRef.current?.click()}
+            className="px-3 py-2 rounded-[4px] border border-[#D4D4D4] bg-white hover:bg-[#F4F2EE] text-[#111111] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+            title="Upload JSON configuration to white-label a new client"
+          >
+            <span className="material-symbols-outlined text-[16px]">file_upload</span>
+            <span>Import JSON</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetConfirm}
+            className="px-3 py-2 rounded-[4px] border border-[#E5E5E2] bg-white hover:bg-rose-50 text-rose-700 text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+            title="Reset all values to The 1916 Company defaults"
+          >
+            <span className="material-symbols-outlined text-[16px]">restart_alt</span>
+            <span>Reset Defaults</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className={`px-5 py-2 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-widest flex items-center gap-2 transition-all shadow-sm cursor-pointer ${
+              isDirty 
+                ? 'bg-[#111827] text-white hover:bg-black shadow-md' 
+                : 'bg-[#111827]/80 text-white/90 hover:bg-[#111827]'
+            }`}
+          >
+            {saving ? (
+              <>
+                <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                <span>Publishing...</span>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-[17px]">publish</span>
+                <span>Save & Publish Live</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* TABBED NAVIGATION BAR */}
+      <div className="flex items-center gap-1 overflow-x-auto pb-2 border-b border-[#EAEAEA] mb-8 scrollbar-none">
+        {TABS.map(tab => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-4 py-2.5 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-[#111827] text-white shadow-xs'
+                  : 'text-[#666666] hover:text-[#111111] hover:bg-[#F4F2EE]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]">{tab.icon}</span>
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ============================================================== */}
+      {/* TAB 1: BRAND IDENTITY & SEO                                    */}
+      {/* ============================================================== */}
+      {activeTab === 'identity' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-6">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Corporate Brand Identity & Search Engine SEO</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Defines the global name, legal entity, taglines, founding heritage, and browser search engine meta information.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Primary Brand Store Name
+              </label>
+              <input
+                type="text"
+                value={formData.identity?.name || ''}
+                onChange={(e) => handleFieldChange('identity', 'name', e.target.value)}
+                placeholder="e.g. The 1916 Company"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
+              />
+              <span className="text-[11px] text-[#777777] mt-1 block">Displayed across headers, checkout, order confirmations, and emails.</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Full Legal Entity Name
+              </label>
+              <input
+                type="text"
+                value={formData.identity?.legalName || ''}
+                onChange={(e) => handleFieldChange('identity', 'legalName', e.target.value)}
+                placeholder="e.g. The 1916 Company & ZSW Watches LLC"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
+              />
+              <span className="text-[11px] text-[#777777] mt-1 block">Used in invoice terms, checkout legal contracts, and terms of service.</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Primary Brand Tagline
+              </label>
+              <input
+                type="text"
+                value={formData.identity?.tagline || ''}
+                onChange={(e) => handleFieldChange('identity', 'tagline', e.target.value)}
+                placeholder="e.g. The Global Destination for Luxury Watches & Fine Jewelry"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Anniversary / Heritage Tagline
+              </label>
+              <input
+                type="text"
+                value={formData.identity?.anniversaryTagline || ''}
+                onChange={(e) => handleFieldChange('identity', 'anniversaryTagline', e.target.value)}
+                placeholder="e.g. Since 1916. Discover 110 Years."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
+              />
+              <span className="text-[11px] text-[#777777] mt-1 block">Displayed prominently in the top header announcement bar.</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Year Established
+              </label>
+              <input
+                type="text"
+                value={formData.identity?.establishedYear || ''}
+                onChange={(e) => handleFieldChange('identity', 'establishedYear', e.target.value)}
+                placeholder="e.g. 1916"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Origin Cities & Operating Hubs
+              </label>
+              <input
+                type="text"
+                value={formData.identity?.originCity || ''}
+                onChange={(e) => handleFieldChange('identity', 'originCity', e.target.value)}
+                placeholder="e.g. New York • Geneva • Dubai"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
+              />
+              <span className="text-[11px] text-[#777777] mt-1 block">Appears on the admin header badge and footer location headers.</span>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#EAEAEA]">
+            <h3 className="font-caslon text-lg font-bold text-[#111111] mb-4">Search Engine Optimization (SEO)</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Page Title Tag (`&lt;title&gt;`)
+                </label>
+                <input
+                  type="text"
+                  value={formData.identity?.seoTitle || ''}
+                  onChange={(e) => handleFieldChange('identity', 'seoTitle', e.target.value)}
+                  placeholder="e.g. Luxury Watches, Jewelry & Pre-Owned Handbags | The 1916 Company"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Search Engine Snippet Meta Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={formData.identity?.seoDescription || ''}
+                  onChange={(e) => handleFieldChange('identity', 'seoDescription', e.target.value)}
+                  placeholder="e.g. Shop luxury watches, fine jewelry, and authenticated pre-owned timepieces..."
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none resize-none"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 2: LOGOS, BRAND PLAQUES & MEDIA                            */}
+      {/* ============================================================== */}
+      {activeTab === 'branding' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Logos, Brand Plaques & Authorized Badges</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Customize the primary storefront crest/logo, browser icons, and official authorized retailer plaques.
+            </p>
+          </div>
+
+          {/* Logo Presentation Mode Switcher */}
+          <div className="p-4 rounded-lg bg-[#F8F8F7] border border-[#EAEAEA] flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span className="font-caslon text-base font-bold text-[#111111] block">Primary Header Logo Mode</span>
+              <span className="text-xs text-[#666666]">Choose between the classic 1916 typographic crest or an uploaded custom brand logo image.</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleFieldChange('branding', 'logoType', 'crest')}
+                className={`px-3 py-1.5 rounded text-xs font-blanka font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  formData.branding?.logoType === 'crest'
+                    ? 'bg-[#111827] text-white shadow-xs'
+                    : 'bg-white text-[#555555] border border-[#D4D4D4]'
+                }`}
+              >
+                Typographic Crest
+              </button>
+              <button
+                type="button"
+                onClick={() => handleFieldChange('branding', 'logoType', 'image')}
+                className={`px-3 py-1.5 rounded text-xs font-blanka font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  formData.branding?.logoType === 'image'
+                    ? 'bg-[#111827] text-white shadow-xs'
+                    : 'bg-white text-[#555555] border border-[#D4D4D4]'
+                }`}
+              >
+                Custom Logo Image
+              </button>
+            </div>
+          </div>
+
+          {/* Mode 1: Typographic Crest Settings */}
+          {formData.branding?.logoType === 'crest' && (
+            <div className="p-5 rounded-lg border border-[#E5E5E2] bg-white grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
+              <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase tracking-wider mb-1">Prefix Text</label>
+                  <input
+                    type="text"
+                    value={formData.branding?.crestPrefix || ''}
+                    onChange={(e) => handleFieldChange('branding', 'crestPrefix', e.target.value)}
+                    placeholder="The"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase tracking-wider mb-1">Center Heritage Year</label>
+                  <input
+                    type="text"
+                    value={formData.branding?.crestYear || ''}
+                    onChange={(e) => handleFieldChange('branding', 'crestYear', e.target.value)}
+                    placeholder="1916"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase tracking-wider mb-1">Suffix Text</label>
+                  <input
+                    type="text"
+                    value={formData.branding?.crestSuffix || ''}
+                    onChange={(e) => handleFieldChange('branding', 'crestSuffix', e.target.value)}
+                    placeholder="Company"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Live Interactive Preview */}
+              <div className="flex flex-col items-center justify-center p-4 bg-[#F8F8F7] rounded border border-[#EAEAEA]">
+                <span className="text-[10px] font-blanka uppercase text-gray-400 mb-2 font-bold">Live Crest Preview</span>
+                <div className="flex flex-col items-center justify-center px-4 py-2 bg-[#111111] text-white rounded shadow-xs">
+                  <span className="font-caslon italic text-[11px] leading-none text-white/90">{formData.branding?.crestPrefix || 'The'}</span>
+                  <span className="font-caslon font-bold text-[22px] tracking-tight leading-none text-white my-0.5">{formData.branding?.crestYear || '1916'}</span>
+                  <span className="font-caslon italic text-[10px] leading-none text-white/90">{formData.branding?.crestSuffix || 'Company'}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Mode 2: Custom Logo Image Upload */}
+          {formData.branding?.logoType === 'image' && (
+            <div className="p-5 rounded-lg border border-[#E5E5E2] bg-white grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              <div className="md:col-span-2">
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Upload Official Brand Logo (PNG, SVG, WEBP)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={formData.branding?.logoUrl || ''}
+                    onChange={(e) => handleFieldChange('branding', 'logoUrl', e.target.value)}
+                    placeholder="https://... or /logo.png"
+                    className="flex-1 px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
+                  />
+                  <label className="px-4 py-2.5 bg-[#111827] text-white text-xs font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-black transition-colors flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
+                    <span>Upload</span>
+                    <input
+                      type="file"
+                      onChange={(e) => handleImageUpload(e, 'branding', 'logoUrl')}
+                      className="hidden"
+                      accept="image/*"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center justify-center p-3 bg-[#F8F8F7] rounded border border-[#EAEAEA] min-h-[90px]">
+                <span className="text-[10px] font-blanka uppercase text-gray-400 mb-1 font-bold">Logo Preview</span>
+                {formData.branding?.logoUrl ? (
+                  <img src={formData.branding.logoUrl} alt="Logo Preview" className="max-h-12 object-contain" />
+                ) : (
+                  <span className="text-xs text-gray-400">No logo uploaded</span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Favicon and Open Graph Social Banner */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#EAEAEA]">
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Browser Tab Favicon (ICO, PNG 32x32)
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={formData.branding?.faviconUrl || ''}
+                  onChange={(e) => handleFieldChange('branding', 'faviconUrl', e.target.value)}
+                  placeholder="https://.../favicon.ico"
+                  className="flex-1 px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none"
+                />
+                <label className="px-3 py-2 bg-white border border-[#D4D4D4] text-[#111111] text-xs font-blanka font-bold uppercase rounded cursor-pointer hover:bg-[#F4F2EE] transition-colors flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[15px]">upload</span>
+                  <input
+                    type="file"
+                    onChange={(e) => handleImageUpload(e, 'branding', 'faviconUrl')}
+                    className="hidden"
+                    accept="image/*"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Open Graph Social Share Banner (1200x630)
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={formData.branding?.ogImageUrl || ''}
+                  onChange={(e) => handleFieldChange('branding', 'ogImageUrl', e.target.value)}
+                  placeholder="https://.../og_banner.png"
+                  className="flex-1 px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none"
+                />
+                <label className="px-3 py-2 bg-white border border-[#D4D4D4] text-[#111111] text-xs font-blanka font-bold uppercase rounded cursor-pointer hover:bg-[#F4F2EE] transition-colors flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[15px]">upload</span>
+                  <input
+                    type="file"
+                    onChange={(e) => handleImageUpload(e, 'branding', 'ogImageUrl')}
+                    className="hidden"
+                    accept="image/*"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Partner Plaques */}
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-6">
+            <h3 className="font-caslon text-lg font-bold text-[#111111]">Luxury Partner Authorization Plaques</h3>
+
+            {/* Patek Plaque */}
+            <div className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="font-caslon font-bold text-base text-[#111111] block">Partner Plaque 1 (Patek Philippe / Agency)</span>
+                  <span className="text-xs text-[#666666]">Left side of desktop header and dedicated feature section</span>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.branding?.patekPlaque?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('branding', 'patekPlaque', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Show in Header</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={formData.branding?.patekPlaque?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('branding', 'patekPlaque', 'title', e.target.value)}
+                    placeholder="PATEK PHILIPPE"
+                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle</label>
+                  <input
+                    type="text"
+                    value={formData.branding?.patekPlaque?.subtitle || ''}
+                    onChange={(e) => handleDeepFieldChange('branding', 'patekPlaque', 'subtitle', e.target.value)}
+                    placeholder="GENEVE • AUTHORIZED RETAILER"
+                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Rolex Plaque */}
+            <div className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="font-caslon font-bold text-base text-[#111111] block">Partner Plaque 2 (Rolex / Official Jeweler)</span>
+                  <span className="text-xs text-[#666666]">Right side of desktop header with watch dial graphic</span>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.branding?.rolexPlaque?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('branding', 'rolexPlaque', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Show in Header</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={formData.branding?.rolexPlaque?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('branding', 'rolexPlaque', 'title', e.target.value)}
+                    placeholder="ROLEX"
+                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle</label>
+                  <input
+                    type="text"
+                    value={formData.branding?.rolexPlaque?.subtitle || ''}
+                    onChange={(e) => handleDeepFieldChange('branding', 'rolexPlaque', 'subtitle', e.target.value)}
+                    placeholder="OFFICIAL JEWELER"
+                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 3: CONTACT CHANNELS & GLOBAL BOUTIQUES                     */}
+      {/* ============================================================== */}
+      {activeTab === 'contact' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Direct Contact Channels & Physical Lounges</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Configure toll-free hotlines, client advisory emails, WhatsApp concierge, and international physical boutiques.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Toll-Free Client Hotline
+              </label>
+              <input
+                type="text"
+                value={formData.contact?.phone || ''}
+                onChange={(e) => handleFieldChange('contact', 'phone', e.target.value)}
+                placeholder="+1 (866) 853-5388"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+              <span className="text-[11px] text-[#777777] mt-1 block">Displayed in top header bar and footer customer care.</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Private Advisory / Concierge Phone
+              </label>
+              <input
+                type="text"
+                value={formData.contact?.conciergePhone || ''}
+                onChange={(e) => handleFieldChange('contact', 'conciergePhone', e.target.value)}
+                placeholder="+1 (844) 485-2929"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+              <span className="text-[11px] text-[#777777] mt-1 block">Displayed on product detail pages for collector inquiries.</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Client Advisor Email
+              </label>
+              <input
+                type="email"
+                value={formData.contact?.email || ''}
+                onChange={(e) => handleFieldChange('contact', 'email', e.target.value)}
+                placeholder="clientadvisor@the1916company.com"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                VIP WhatsApp Number
+              </label>
+              <input
+                type="text"
+                value={formData.contact?.whatsapp || ''}
+                onChange={(e) => handleFieldChange('contact', 'whatsapp', e.target.value)}
+                placeholder="+971 50 123 4567"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Interactive Boutiques / Lounges List */}
+          <div className="pt-6 border-t border-[#EAEAEA] space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-caslon text-lg font-bold text-[#111111]">Physical Boutiques & Collector Lounges</h3>
+                <span className="text-xs text-[#666666]">Rendered in the global footer and homepage in-person experience section.</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddLounge}
+                className="px-3.5 py-1.5 bg-[#111827] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 hover:bg-black transition-all cursor-pointer shadow-xs"
+              >
+                <span className="material-symbols-outlined text-[16px]">add_location_alt</span>
+                <span>Add Boutique</span>
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {(formData.contact?.lounges || []).map((lounge, idx) => (
+                <div key={lounge.id || idx} className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                  <div className="md:col-span-3">
+                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">City / Name</label>
+                    <input
+                      type="text"
+                      value={lounge.city || ''}
+                      onChange={(e) => handleUpdateLounge(idx, 'city', e.target.value)}
+                      placeholder="e.g. New York City"
+                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs font-semibold"
+                    />
+                  </div>
+
+                  <div className="md:col-span-4">
+                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Physical Address</label>
+                    <input
+                      type="text"
+                      value={lounge.address || ''}
+                      onChange={(e) => handleUpdateLounge(idx, 'address', e.target.value)}
+                      placeholder="535 Madison Ave, 11th Fl"
+                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Phone</label>
+                    <input
+                      type="text"
+                      value={lounge.phone || ''}
+                      onChange={(e) => handleUpdateLounge(idx, 'phone', e.target.value)}
+                      placeholder="+1 (212) 465-2255"
+                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Operating Hours</label>
+                    <input
+                      type="text"
+                      value={lounge.hours || ''}
+                      onChange={(e) => handleUpdateLounge(idx, 'hours', e.target.value)}
+                      placeholder="Mon-Fri: 10am-6pm"
+                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                    />
+                  </div>
+
+                  <div className="md:col-span-1 flex items-center justify-end gap-1.5 pt-4 md:pt-0">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteLounge(idx)}
+                      className="p-1.5 text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                      title="Remove Boutique"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 4: HEADER ANNOUNCEMENT & SEARCH BAR                        */}
+      {/* ============================================================== */}
+      {activeTab === 'navigation' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Header Announcement Bar & Search Engine</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Control the top ticker announcements, dispatch alerts, and quick search discovery suggestion tags.
+            </p>
+          </div>
+
+          {/* Announcement Ticker */}
+          <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="font-caslon font-bold text-base text-[#111111] block">Top Announcement Ticker Bar</span>
+                <span className="text-xs text-[#666666]">Displays high-priority guarantees and delivery promises at the very top of every page.</span>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.navigation?.announcementActive ?? true}
+                  onChange={(e) => handleFieldChange('navigation', 'announcementActive', e.target.checked)}
+                  className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
+                />
+                <span className="text-xs font-blanka font-bold uppercase">Ticker Active</span>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Announcement Message (English)
+                </label>
+                <input
+                  type="text"
+                  value={formData.navigation?.announcementText || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'announcementText', e.target.value)}
+                  placeholder="e.g. Complimentary Insured Overnight FedEx Delivery • 2-Year Global Mechanical Warranty"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Announcement Message (Arabic Translation)
+                </label>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={formData.navigation?.announcementTextAr || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'announcementTextAr', e.target.value)}
+                  placeholder="توصيل فاخر مؤمن مجاناً • ضمان ميكانيكي دولي لمدة سنتين..."
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none text-right"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Search Inputs & Suggested Search Pills */}
+          <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Search Input Placeholder Text
+              </label>
+              <input
+                type="text"
+                value={formData.navigation?.searchPlaceholder || ''}
+                onChange={(e) => handleFieldChange('navigation', 'searchPlaceholder', e.target.value)}
+                placeholder="Search reference numbers, Rolex, Patek Philippe, Daytona..."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Suggested Search Filter Pills (Instant Discovery Chips)
+              </label>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                {(formData.navigation?.searchPills || []).map((pill) => (
+                  <span
+                    key={pill}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111827] text-white text-xs font-blanka tracking-wide"
+                  >
+                    <span>{pill}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSearchPill(pill)}
+                      className="hover:text-red-300 transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">close</span>
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 max-w-md">
+                <input
+                  type="text"
+                  value={newPillText}
+                  onChange={(e) => setNewPillText(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSearchPill())}
+                  placeholder="Add suggestion (e.g. Royal Oak, Tourbillon)"
+                  className="flex-1 px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddSearchPill}
+                  className="px-3.5 py-2 bg-[#111827] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider hover:bg-black transition-all cursor-pointer"
+                >
+                  Add Chip
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 5: HOMEPAGE HERO & EDITORIAL STORIES                       */}
+      {/* ============================================================== */}
+      {activeTab === 'editorial' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Homepage Hero Slides & Editorial Stories</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Manage the rotating homepage hero showcase, brand spotlight banners (Cartier, Patek Philippe), and the heritage interstitial.
+            </p>
+          </div>
+
+          {/* Hero Slides Manager */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-caslon text-lg font-bold text-[#111111]">Full-Width Hero Showcase Slides</h3>
+                <span className="text-xs text-[#666666]">Controls the high-impact rotating banners at the top of the homepage.</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddHeroSlide}
+                className="px-3.5 py-1.5 bg-[#111827] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 hover:bg-black transition-all cursor-pointer shadow-xs"
+              >
+                <span className="material-symbols-outlined text-[16px]">add_photo_alternate</span>
+                <span>Add Hero Slide</span>
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {(formData.hero?.slides || []).map((slide, idx) => (
+                <div key={slide.id || idx} className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div className="md:col-span-3 flex flex-col items-center justify-center p-2 bg-white rounded border border-[#EAEAEA] min-h-[120px]">
+                    {slide.imageUrl ? (
+                      <img src={slide.imageUrl} alt={slide.title} className="w-full h-24 object-cover rounded" />
+                    ) : (
+                      <span className="text-xs text-gray-400">No Image</span>
+                    )}
+                    <label className="mt-2 text-[10px] font-blanka font-bold text-[#111827] uppercase cursor-pointer hover:underline flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px]">upload</span>
+                      <span>Change Image</span>
+                      <input
+                        type="file"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const url = await uploadImageToCloudinary(file);
+                            handleUpdateHeroSlide(idx, 'imageUrl', url);
+                            toast.success('Hero slide image updated!');
+                          } catch (err) {
+                            toast.error('Upload failed: ' + err.message);
+                          }
+                        }}
+                        className="hidden"
+                        accept="image/*"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Headline Title</label>
+                      <input
+                        type="text"
+                        value={slide.title || ''}
+                        onChange={(e) => handleUpdateHeroSlide(idx, 'title', e.target.value)}
+                        placeholder="e.g. Rolex Certified Pre-Owned"
+                        className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs font-semibold"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Subtitle Description</label>
+                      <input
+                        type="text"
+                        value={slide.subtitle || ''}
+                        onChange={(e) => handleUpdateHeroSlide(idx, 'subtitle', e.target.value)}
+                        placeholder="Discover certified authentic timepieces..."
+                        className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Badge Tag</label>
+                      <input
+                        type="text"
+                        value={slide.badge || ''}
+                        onChange={(e) => handleUpdateHeroSlide(idx, 'badge', e.target.value)}
+                        placeholder="e.g. 1916 CERTIFIED CPO"
+                        className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">CTA Button Text & Link</label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={slide.ctaText || ''}
+                          onChange={(e) => handleUpdateHeroSlide(idx, 'ctaText', e.target.value)}
+                          placeholder="Explore Rolex CPO"
+                          className="w-1/2 px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={slide.ctaLink || ''}
+                          onChange={(e) => handleUpdateHeroSlide(idx, 'ctaLink', e.target.value)}
+                          placeholder="/collections"
+                          className="w-1/2 px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-1 flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteHeroSlide(idx)}
+                      className="p-2 text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                      title="Remove Slide"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Brand Editorial Sections */}
+          <div className="pt-6 border-t border-[#EAEAEA] space-y-6">
+            <h3 className="font-caslon text-lg font-bold text-[#111111]">Featured Brand Story Banners</h3>
+
+            {/* Cartier Section */}
+            <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-caslon font-bold text-base text-[#111111]">Cartier Online Showcase</span>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.editorial?.cartierSection?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Section Active</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Headline</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.cartierSection?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'title', e.target.value)}
+                    placeholder="Now Available Online: Cartier"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.cartierSection?.subtitle || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'subtitle', e.target.value)}
+                    placeholder="PANTHÈRE, ROADSTER & SANTOS"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={formData.editorial?.cartierSection?.description || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'description', e.target.value)}
+                    placeholder="From the Roadster to the Santos, Cartier watches are now available..."
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Heritage Section */}
+            <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-caslon font-bold text-base text-[#111111]">Heritage Interstitial Banner</span>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.editorial?.heritageSection?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Section Active</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Headline</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.heritageSection?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'title', e.target.value)}
+                    placeholder="Celebrating Since 1916"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Established Heritage Year</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.heritageSection?.establishedYear || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'establishedYear', e.target.value)}
+                    placeholder="1916"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-bold"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={formData.editorial?.heritageSection?.description || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'description', e.target.value)}
+                    placeholder="For over a century, The 1916 Company has delivered peerless authentication..."
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 6: HOROLOGY GUARANTEES & CERTIFICATIONS                   */}
+      {/* ============================================================== */}
+      {activeTab === 'guarantees' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-6">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Horology Guarantees & Certification Protocol</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Standard warranties, certified ribbon badges, master watchmaker inspection standards, and complimentary care gifts.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Default Ribbon Badge Label
+              </label>
+              <input
+                type="text"
+                value={formData.guarantees?.defaultBadge || ''}
+                onChange={(e) => handleFieldChange('guarantees', 'defaultBadge', e.target.value)}
+                placeholder="1916 CERTIFIED PRE-OWNED"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
+              />
+              <span className="text-[11px] text-[#777777] mt-1 block">Displayed on product cards and product details when no custom badge is set.</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Global Mechanical Warranty Title
+              </label>
+              <input
+                type="text"
+                value={formData.guarantees?.defaultWarranty || ''}
+                onChange={(e) => handleFieldChange('guarantees', 'defaultWarranty', e.target.value)}
+                placeholder="The 1916 Company 2-Year Global Mechanical Warranty"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Box & Papers Provenance Boilerplate
+              </label>
+              <textarea
+                rows={2}
+                value={formData.guarantees?.boxAndPapers || ''}
+                onChange={(e) => handleFieldChange('guarantees', 'boxAndPapers', e.target.value)}
+                placeholder="Accompanied by the manufacturer presentation box, dated guarantee card, user manual..."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none resize-none"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Master Watchmaker 30-Point Inspection Protocol Description
+              </label>
+              <textarea
+                rows={3}
+                value={formData.guarantees?.certificationProtocol || ''}
+                onChange={(e) => handleFieldChange('guarantees', 'certificationProtocol', e.target.value)}
+                placeholder="Every timepiece acquired by The 1916 Company is subjected to a comprehensive diagnostic..."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none resize-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Complimentary Horology Care Gift Name
+              </label>
+              <input
+                type="text"
+                value={formData.guarantees?.complimentaryGiftName || ''}
+                onChange={(e) => handleFieldChange('guarantees', 'complimentaryGiftName', e.target.value)}
+                placeholder="1916 Horology Care Kit & Travel Pouch"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Complimentary Gift Order Threshold ($ USD)
+              </label>
+              <input
+                type="number"
+                value={formData.guarantees?.complimentaryGiftThreshold ?? 1000}
+                onChange={(e) => handleFieldChange('guarantees', 'complimentaryGiftThreshold', parseFloat(e.target.value) || 0)}
+                placeholder="1000"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 7: FOOTER, SOCIAL LINKS & LEGAL NOTICES                    */}
+      {/* ============================================================== */}
+      {activeTab === 'footer' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-6">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Global Footer, Social Media & Legal Disclaimers</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Customize the collector circle newsletter invitation, social media profiles, copyright declaration, and trademark disclaimers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Newsletter Circle Club Title
+              </label>
+              <input
+                type="text"
+                value={formData.footer?.newsletterTitle || ''}
+                onChange={(e) => handleFieldChange('footer', 'newsletterTitle', e.target.value)}
+                placeholder="THE 1916 COLLECTOR CIRCLE"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Newsletter Subtitle Description
+              </label>
+              <input
+                type="text"
+                value={formData.footer?.newsletterSubtitle || ''}
+                onChange={(e) => handleFieldChange('footer', 'newsletterSubtitle', e.target.value)}
+                placeholder="Subscribe to receive curated allocations, private vault access..."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Official Copyright Declaration
+              </label>
+              <input
+                type="text"
+                value={formData.footer?.copyright || ''}
+                onChange={(e) => handleFieldChange('footer', 'copyright', e.target.value)}
+                placeholder="© 2026 THE 1916 COMPANY & ZSW_WATCHES. ALL RIGHTS RESERVED."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Independent Retailer & Trademark Legal Disclaimer
+              </label>
+              <textarea
+                rows={3}
+                value={formData.footer?.legalDisclaimer || ''}
+                onChange={(e) => handleFieldChange('footer', 'legalDisclaimer', e.target.value)}
+                placeholder="The 1916 Company is an independent luxury watch retailer and is not affiliated with Rolex S.A., Patek Philippe..."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none resize-none"
+              />
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#EAEAEA]">
+            <h3 className="font-caslon text-lg font-bold text-[#111111] mb-4">Official Social Media Profiles</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Instagram URL</label>
+                <input
+                  type="text"
+                  value={formData.footer?.socialLinks?.instagram || ''}
+                  onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'instagram', e.target.value)}
+                  placeholder="https://www.instagram.com/the1916company/"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">YouTube URL</label>
+                <input
+                  type="text"
+                  value={formData.footer?.socialLinks?.youtube || ''}
+                  onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'youtube', e.target.value)}
+                  placeholder="https://www.youtube.com/@the1916company"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">LinkedIn URL</label>
+                <input
+                  type="text"
+                  value={formData.footer?.socialLinks?.linkedin || ''}
+                  onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'linkedin', e.target.value)}
+                  placeholder="https://www.linkedin.com/company/the1916company"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Facebook URL</label>
+                <input
+                  type="text"
+                  value={formData.footer?.socialLinks?.facebook || ''}
+                  onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'facebook', e.target.value)}
+                  placeholder="https://www.facebook.com/the1916company"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 8: CLOUD INTEGRATIONS & SHIPPING                           */}
+      {/* ============================================================== */}
+      {activeTab === 'integrations' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-6">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Cloud Media Storage & Fulfillment Defaults</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Configure Cloudinary media bucket presets, base store currency, and complimentary FedEx delivery limits.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Cloudinary Cloud Name
+              </label>
+              <input
+                type="text"
+                value={formData.integrations?.cloudinaryCloudName || ''}
+                onChange={(e) => handleFieldChange('integrations', 'cloudinaryCloudName', e.target.value)}
+                placeholder="dwbrabkha"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Cloudinary Unsigned Upload Preset
+              </label>
+              <input
+                type="text"
+                value={formData.integrations?.cloudinaryUploadPreset || ''}
+                onChange={(e) => handleFieldChange('integrations', 'cloudinaryUploadPreset', e.target.value)}
+                placeholder="alsultan_preset"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Base Storefront Currency
+              </label>
+              <select
+                value={formData.integrations?.defaultCurrency || 'USD'}
+                onChange={(e) => handleFieldChange('integrations', 'defaultCurrency', e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
+              >
+                <option value="USD">USD — United States Dollar ($)</option>
+                <option value="AED">AED — United Arab Emirates Dirham (د.إ)</option>
+                <option value="EUR">EUR — Euro (€)</option>
+                <option value="GBP">GBP — British Pound (£)</option>
+                <option value="SAR">SAR — Saudi Riyal (ر.س)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Complimentary Insured Shipping Threshold ($)
+              </label>
+              <input
+                type="number"
+                value={formData.integrations?.freeShippingThreshold ?? 1000}
+                onChange={(e) => handleFieldChange('integrations', 'freeShippingThreshold', parseFloat(e.target.value) || 0)}
+                placeholder="1000"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Insured Delivery Notice Text
+              </label>
+              <input
+                type="text"
+                value={formData.integrations?.shippingNotice || ''}
+                onChange={(e) => handleFieldChange('integrations', 'shippingNotice', e.target.value)}
+                placeholder="Complimentary insured delivery across UAE • Worldwide express courier."
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SiteContentAdmin;

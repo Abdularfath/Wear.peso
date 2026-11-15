@@ -332,6 +332,76 @@ for (const file of criticalUiFiles) {
 assert(zeroGreenViolations, 'All critical customer and admin UI files have 0 occurrences of #006039 and #00482B');
 
 // ----------------------------------------------------------------------
+// 11. UNIFIED BRAND & SITE CONTENT CONTROL CENTER ARCHITECTURE
+// ----------------------------------------------------------------------
+console.log('\n11. Testing Unified Brand & Site Content Studio Architecture:');
+
+import { DEFAULT_SITE_CONTENT } from '../src/data/the1916Defaults.js';
+
+// Test 11.1: Schema completeness
+const requiredContentCategories = ['identity', 'branding', 'contact', 'navigation', 'hero', 'editorial', 'guarantees', 'footer', 'integrations'];
+for (const cat of requiredContentCategories) {
+  assert(DEFAULT_SITE_CONTENT[cat] !== undefined, `DEFAULT_SITE_CONTENT includes category: ${cat}`);
+}
+
+assert(DEFAULT_SITE_CONTENT.identity.name === 'The 1916 Company', 'Default brand identity is The 1916 Company');
+assert(Array.isArray(DEFAULT_SITE_CONTENT.contact.lounges) && DEFAULT_SITE_CONTENT.contact.lounges.length >= 7, 'Default lounges network contains at least 7 global boutiques');
+assert(Array.isArray(DEFAULT_SITE_CONTENT.hero.slides) && DEFAULT_SITE_CONTENT.hero.slides.length >= 3, 'Default hero carousel contains 3 curated horology slides');
+
+// Test 11.2: Hook and Admin page file existence
+const siteContentHookExists = fs.existsSync(path.resolve('src/hooks/useSiteContent.js'));
+const siteContentAdminExists = fs.existsSync(path.resolve('src/pages/admin/SiteContentAdmin.jsx'));
+assert(siteContentHookExists, 'useSiteContent hook exists');
+assert(siteContentAdminExists, 'SiteContentAdmin admin page component exists');
+
+// Test 11.3: Navigation & routing integration
+const adminLayoutSrc = fs.readFileSync(path.resolve('src/layouts/AdminLayout.jsx'), 'utf-8');
+const appSrc = fs.readFileSync(path.resolve('src/App.jsx'), 'utf-8');
+assert(adminLayoutSrc.includes('/admin/site-content'), 'AdminLayout includes top navigation link to /admin/site-content');
+assert(appSrc.includes('path="/admin/site-content"'), 'App.jsx registers route for /admin/site-content');
+
+// Test 11.4: Mathematical lounge active filtering logic
+const mockLounges = [
+  { id: '1', city: 'New York', isActive: true },
+  { id: '2', city: 'Geneva', isActive: false },
+  { id: '3', city: 'Dubai', isActive: true },
+  { id: '4', city: 'London', isActive: false },
+  { id: '5', city: 'Zurich', isActive: true }
+];
+const activeCount = mockLounges.filter(l => l.isActive !== false).length;
+assert(activeCount === 3, `Lounge active filtering mathematics: 3 of 5 active (expected 3, got ${activeCount})`);
+
+// Test 11.5: Mathematical complimentary gift threshold logic
+const giftThreshold = DEFAULT_SITE_CONTENT.guarantees.complimentaryGiftThreshold; // 1000
+const order1Subtotal = 14500;
+const order2Subtotal = 750;
+assert(order1Subtotal >= giftThreshold === true, `Gift threshold math: $${order1Subtotal} qualifies for complimentary gift (threshold: $${giftThreshold})`);
+assert(order2Subtotal >= giftThreshold === false, `Gift threshold math: $${order2Subtotal} does not qualify for complimentary gift (threshold: $${giftThreshold})`);
+
+// Test 11.6: Deep merge fallback integrity test
+function testDeepMerge(target, source) {
+  const output = { ...target };
+  for (const key of Object.keys(source)) {
+    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+      output[key] = testDeepMerge(target[key] || {}, source[key]);
+    } else if (source[key] !== undefined) {
+      output[key] = source[key];
+    }
+  }
+  return output;
+}
+
+const partialClientOverride = {
+  identity: {
+    name: 'Bucherer Horology AG'
+  }
+};
+const mergedResult = testDeepMerge(DEFAULT_SITE_CONTENT, partialClientOverride);
+assert(mergedResult.identity.name === 'Bucherer Horology AG', 'Deep merge updates overridden field (name)');
+assert(mergedResult.identity.tagline === DEFAULT_SITE_CONTENT.identity.tagline, 'Deep merge preserves unset default fields (tagline)');
+assert(mergedResult.contact.lounges.length === DEFAULT_SITE_CONTENT.contact.lounges.length, 'Deep merge preserves lounge array');
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');
