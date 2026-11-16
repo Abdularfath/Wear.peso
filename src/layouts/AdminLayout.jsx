@@ -138,16 +138,30 @@ const AdminLayout = () => {
               <span className="material-symbols-outlined text-[24px]">menu</span>
             </button>
             
-            {/* The 1916 Company Typographic Crest Logo (Matching Reference Luxury Ecru) */}
+            {/* Dynamic Store Typographic Logo & Brand Title */}
             <Link to="/admin" className="flex items-center gap-2.5 group">
-              <div className="flex flex-col items-center justify-center px-2.5 py-1.5 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
-                <span className="font-caslon italic text-[9px] leading-none text-[#555555]">The</span>
-                <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-[#111111] my-0.5">1916</span>
-                <span className="font-caslon italic text-[8.5px] leading-none text-[#555555]">Company</span>
-              </div>
+              {storeConfig?.identity?.logoUrl ? (
+                <div className="flex items-center justify-center p-1 bg-white border border-[#D5D1C3] rounded shadow-xs max-w-[130px] h-9">
+                  <img
+                    src={storeConfig.identity.logoUrl}
+                    alt={storeConfig?.identity?.name || 'Your Store'}
+                    className="h-full w-auto object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center px-2.5 py-1.5 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
+                  <span className="font-caslon italic text-[9px] leading-none text-[#555555]">Your</span>
+                  <span className="font-caslon font-bold text-[16px] tracking-tight leading-none text-[#111111] my-0.5">Store</span>
+                  <span className="font-caslon italic text-[8.5px] leading-none text-[#555555]">Atelier</span>
+                </div>
+              )}
               <div className="flex flex-col text-left">
-                <span className="font-caslon text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight">The 1916 Company</span>
-                <span className="text-[9px] font-bold text-[#8B5A2B] tracking-[0.16em] uppercase mt-0.5 font-blanka">ADMINISTRATION • {originCity}</span>
+                <span className="font-caslon text-[1.15rem] leading-none font-semibold text-[#111111] tracking-tight">
+                  {storeConfig?.identity?.name || 'Your Store'}
+                </span>
+                <span className="text-[9px] font-bold text-[#8B5A2B] tracking-[0.16em] uppercase mt-0.5 font-blanka">
+                  ADMINISTRATION • {originCity}
+                </span>
               </div>
             </Link>
           </div>
@@ -450,7 +464,7 @@ const AdminLayout = () => {
           <div className="fixed top-0 left-0 bottom-0 w-3/4 max-w-sm bg-white z-[70] shadow-2xl flex flex-col transform transition-transform duration-300">
             <div className="h-20 px-4 flex items-center justify-between border-b border-[#EAEAEA]">
               <div className="flex items-center gap-2">
-                <span className="font-caslon text-xl font-bold text-[#111111]">The 1916 Company</span>
+                <span className="font-caslon text-xl font-bold text-[#111111]">{storeConfig?.identity?.name || 'Your Store'}</span>
               </div>
               <button onClick={() => setIsMenuOpen(false)} className="w-10 h-10 flex items-center justify-center text-[#555555]">
                 <span className="material-symbols-outlined">close</span>

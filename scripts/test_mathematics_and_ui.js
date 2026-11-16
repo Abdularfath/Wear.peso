@@ -347,7 +347,7 @@ for (const cat of requiredContentCategories) {
   assert(DEFAULT_SITE_CONTENT[cat] !== undefined, `DEFAULT_SITE_CONTENT includes category: ${cat}`);
 }
 
-assert(DEFAULT_SITE_CONTENT.identity.name === 'The 1916 Company', 'Default brand identity is The 1916 Company');
+assert(DEFAULT_SITE_CONTENT.identity.name === 'Your Store', 'Default brand identity is Your Store base template');
 assert(Array.isArray(DEFAULT_SITE_CONTENT.contact.lounges) && DEFAULT_SITE_CONTENT.contact.lounges.length >= 7, 'Default lounges network contains at least 7 global boutiques');
 assert(Array.isArray(DEFAULT_SITE_CONTENT.hero.slides) && DEFAULT_SITE_CONTENT.hero.slides.length >= 3, 'Default hero carousel contains 3 curated horology slides');
 
@@ -542,24 +542,20 @@ const footerCode = fs.readFileSync(path.join(__dirname, '../src/components/Foote
 // Test 14.1: Footer Warm Linen Palette (#DFDDD1) & Top Merger Bar
 assert(
   footerCode.includes('#DFDDD1') &&
-  footerCode.includes('The 1916 Company merges') &&
-  footerCode.includes('WatchBox') &&
-  footerCode.includes('Govberg') &&
-  footerCode.includes('Radcliffe') &&
-  footerCode.includes('Hyde Park'),
-  'Footer replicates warm linen #DFDDD1 tone and 1:1 merger proclamation bar'
+  footerCode.includes('content?.footer?.mergerBanner'),
+  'Footer replicates warm linen #DFDDD1 tone and dynamic merger proclamation bar'
 );
 
-// Test 14.2: Footer 5-Column Layout & 110 YEARS Emblem
+// Test 14.2: Footer 5-Column Layout & Dynamic Emblem
 assert(
   footerCode.includes('COLLECT WITH US') &&
   footerCode.includes('ABOUT US') &&
   footerCode.includes('SERVICES') &&
   footerCode.includes('SUPPORT') &&
   footerCode.includes('FOLLOW US') &&
-  footerCode.includes('110') &&
-  footerCode.includes('YEARS'),
-  'Footer features exact 5-column directory topology and "110 YEARS" commemorative emblem'
+  footerCode.includes('content?.identity?.establishedYear') &&
+  footerCode.includes('content?.identity?.anniversaryText'),
+  'Footer features exact 5-column directory topology and dynamic commemorative emblem'
 );
 
 // Test 14.3: App Store, Google Play Badges & Floating Help Desk
@@ -975,6 +971,74 @@ const allValid = edgeCaseOrders.every(o => {
   return typeof res.formatted === 'string' && !res.formatted.includes('undefined');
 });
 assert(allValid, 'All order edge cases (empty, null pricing, numeric strings) resolve without undefined');
+
+// ----------------------------------------------------------------------
+// 20. TESTING WHITE-LABEL BASE TEMPLATE ARCHITECTURE & PLACEHOLDERS
+// ----------------------------------------------------------------------
+console.log('\n20. Testing White-Label Base Template Architecture & Zero Hard-Coded Content:');
+
+// Test 20.1: Default store name is 'Your Store'
+assert(
+  DEFAULT_SITE_CONTENT.identity.name === 'Your Store',
+  'Base template brand name is standardized to "Your Store"'
+);
+
+// Test 20.2: Freely available online logo linked via global CDN
+const logoUrl = DEFAULT_SITE_CONTENT.branding.logoUrl;
+assert(
+  typeof logoUrl === 'string' &&
+  logoUrl.startsWith('https://') &&
+  (logoUrl.includes('cloudinary') || logoUrl.includes('svg')),
+  'Online logo is linked via high-speed CDN and accessible online'
+);
+
+// Test 20.3: Key fields across categories contain bracketed placeholders
+const placeholdersToCheck = [
+  DEFAULT_SITE_CONTENT.identity.tagline,
+  DEFAULT_SITE_CONTENT.identity.originCity,
+  DEFAULT_SITE_CONTENT.branding.rolexPlaque.title,
+  DEFAULT_SITE_CONTENT.branding.rolexPlaque.subtitle,
+  DEFAULT_SITE_CONTENT.contact.phone,
+  DEFAULT_SITE_CONTENT.editorial.heritageSection.title,
+  DEFAULT_SITE_CONTENT.editorial.experienceSection.description,
+  DEFAULT_SITE_CONTENT.guarantees.defaultBadge,
+  DEFAULT_SITE_CONTENT.guarantees.defaultWarranty,
+  DEFAULT_SITE_CONTENT.guarantees.certificationProtocol,
+  DEFAULT_SITE_CONTENT.footer.mergerBanner,
+  DEFAULT_SITE_CONTENT.footer.copyright
+];
+
+const allBracketed = placeholdersToCheck.every(val => typeof val === 'string' && val.includes('[') && val.includes(']'));
+assert(allBracketed, 'All site content modules contain customizable [Placeholder] markers');
+
+// Test 20.4: Dynamic Header, Footer, and Home Component Verification
+const headerCode = fs.readFileSync(path.join(__dirname, '../src/components/Header.jsx'), 'utf8');
+const homeCode = fs.readFileSync(path.join(__dirname, '../src/pages/customer/Home.jsx'), 'utf8');
+const adminLayoutContent = fs.readFileSync(path.join(__dirname, '../src/layouts/AdminLayout.jsx'), 'utf8');
+
+assert(
+  headerCode.includes('content?.identity?.name') &&
+  headerCode.includes('content?.branding?.logoUrl'),
+  'Header component dynamically binds store name and online logo from content state'
+);
+
+assert(
+  footerCode.includes('content?.identity?.name') &&
+  footerCode.includes('content?.branding?.logoUrl'),
+  'Footer component dynamically binds store name and online logo from content state'
+);
+
+assert(
+  adminLayoutContent.includes('storeConfig?.identity?.logoUrl') &&
+  adminLayoutContent.includes('storeConfig?.identity?.name'),
+  'Admin Layout dynamically binds store identity and logo from storeConfig state'
+);
+
+assert(
+  !homeCode.includes('The 1916 Company merges') &&
+  homeCode.includes('{content?.identity?.name || \'Your Store\'}'),
+  'Home storefront renders dynamic store name with zero hard-coded reference store branding'
+);
 
 // ----------------------------------------------------------------------
 // SUMMARY REPORT

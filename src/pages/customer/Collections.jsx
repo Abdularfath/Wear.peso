@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
 
 const MAISONS = [
@@ -39,6 +40,7 @@ const PRICE_TIERS = [
 
 const Collections = () => {
   const { isRTL } = useLocalization();
+  const { content } = useSiteContent();
   const { products, loading } = useProducts();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -171,7 +173,9 @@ const Collections = () => {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 text-center">
           <div className="flex items-center justify-center gap-3 text-[#8B5A2B] mb-2">
             <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
-            <span className="text-xs uppercase tracking-[0.2em] font-bold">THE 1916 COMPANY INVENTORY</span>
+            <span className="text-xs uppercase tracking-[0.2em] font-bold">
+              {content?.identity?.name ? `${content.identity.name.toUpperCase()} INVENTORY` : '[YOUR STORE INVENTORY]'}
+            </span>
             <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
           </div>
 

@@ -580,25 +580,25 @@ export const THEME_PRESETS = {
 
 export const DEFAULT_STORE_CONFIG = {
   identity: {
-    name: "THE 1916 COMPANY",
-    legalName: "The 1916 Company & ZSW Watches LLC",
-    tagline: "The Global Destination for Luxury Watches & Fine Jewelry",
-    establishedYear: "1916",
-    originCity: "New York • Geneva • Dubai",
+    name: "YOUR STORE",
+    legalName: "[Your Store Legal Name LLC]",
+    tagline: "[Your Store Tagline — The Premier Destination for Luxury Timepieces]",
+    establishedYear: "2026",
+    originCity: "[Your City • Geneva • Dubai]",
     region: "Global & UAE",
-    logoUrl: "/logo.png",
-    faviconUrl: "/favicon.png",
+    logoUrl: "https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg",
+    faviconUrl: "https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg",
     defaultCurrency: "USD",
-    contactEmail: "clientadvisor@the1916company.com",
-    contactPhone: "+1 (866) 853-5388",
-    whatsappNumber: "+971 50 123 4567",
-    physicalAddress: "Madison Avenue, New York | DIFC Gate Village, Dubai | Rue du Rhône, Geneva",
-    physicalAddressArabic: "جادة ماديسون، نيويورك | قرية البوابة، مركز دبي المالي | شارع الرون، جنيف",
+    contactEmail: "concierge@yourstore.com",
+    contactPhone: "[+1 (800) 000-0000]",
+    whatsappNumber: "+971 50 000 0000",
+    physicalAddress: "[123 Luxury Boulevard, New York, NY | DIFC Gate Village, Dubai | Rue du Rhône, Geneva]",
+    physicalAddressArabic: "جادة فاخرة، نيويورك | مركز دبي المالي العالمي، دبي | جنيف، سويسرا",
     socialLinks: {
-      instagram: "https://instagram.com/the1916company",
-      facebook: "https://facebook.com/the1916company",
-      twitter: "https://x.com/the1916company",
-      tiktok: "https://tiktok.com/@the1916company"
+      instagram: "https://instagram.com/yourstore",
+      facebook: "https://facebook.com/yourstore",
+      twitter: "https://x.com/yourstore",
+      tiktok: "https://tiktok.com/@yourstore"
     }
   },
   theme: {

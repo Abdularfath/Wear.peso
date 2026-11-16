@@ -16,7 +16,7 @@ const Footer = () => {
       toast.error('Please enter a valid email address.');
       return;
     }
-    toast.success('Thank you for subscribing to The 1916 Company collections.');
+    toast.success(`Thank you for subscribing to ${content?.identity?.name || 'our'} collections.`);
     setEmail('');
   };
 
@@ -34,47 +34,13 @@ const Footer = () => {
   return (
     <footer className="w-full bg-[#DFDDD1] text-[#111111] font-sans border-t border-[#D5D1C3] relative">
       {/* ============================================================== */}
-      {/* 1. TOP MERGER BANNER (Reference: The 1916 Company merges...)    */}
+      {/* 1. TOP PROCLAMATION / STATEMENT BANNER                        */}
       {/* ============================================================== */}
       <div className="w-full bg-white border-b border-[#D5D1C3] py-9 px-4 sm:px-8 text-center">
         <p className="font-caslon text-xl sm:text-2xl lg:text-[25px] text-[#111111] max-w-5xl mx-auto leading-relaxed font-normal">
-          The 1916 Company merges{' '}
-          <a
-            href="https://www.the1916company.com/watches/watchbox/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 decoration-1 font-semibold hover:text-[#8B5A2B] transition-colors"
-          >
-            WatchBox
-          </a>
-          ,{' '}
-          <a
-            href="https://www.the1916company.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 decoration-1 font-semibold hover:text-[#8B5A2B] transition-colors"
-          >
-            Govberg
-          </a>
-          ,{' '}
-          <a
-            href="https://www.the1916company.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 decoration-1 font-semibold hover:text-[#8B5A2B] transition-colors"
-          >
-            Radcliffe
-          </a>
-          , and{' '}
-          <a
-            href="https://www.the1916company.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 decoration-1 font-semibold hover:text-[#8B5A2B] transition-colors"
-          >
-            Hyde Park
-          </a>{' '}
-          for a new era in luxury watches, jewelry, and handbags.
+          {content?.footer?.mergerBanner || content?.editorial?.experienceSection?.description || (
+            `${content?.identity?.name || 'Your Store'} merges world-class horology and authenticated luxury watchmaking for a new era in fine timepieces.`
+          )}
         </p>
       </div>
 
@@ -82,23 +48,54 @@ const Footer = () => {
       {/* 2. MAIN FOOTER BODY (Warm Linen Palette: #DFDDD1)               */}
       {/* ============================================================== */}
       <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-14 pt-14 pb-12">
-        {/* Centered The 1916 Company | 110 YEARS Typographic Emblem */}
+        {/* Centered Brand Typographic Emblem & Heritage Tag */}
         <div className="flex items-center justify-center gap-5 sm:gap-7 mb-14 sm:mb-16">
-          {/* Left: The 1916 Company */}
-          <div className="flex flex-col items-center">
-            <span className="font-caslon italic text-sm sm:text-base text-[#222222] leading-none mb-0.5">The</span>
-            <span className="font-caslon font-bold text-4xl sm:text-5xl text-[#111111] leading-none tracking-tight">1916</span>
-            <span className="font-caslon italic text-sm sm:text-base text-[#222222] leading-none mt-1">Company</span>
-          </div>
+          {content?.branding?.logoUrl ? (
+            <div className="flex items-center gap-6">
+              <img
+                src={content.branding.logoUrl}
+                alt={content?.identity?.name || 'Your Store Logo'}
+                className="h-12 sm:h-14 object-contain"
+              />
+              <div className="h-12 sm:h-14 w-[1.5px] bg-[#111111]/60"></div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-caslon font-bold text-3xl sm:text-4xl text-[#111111] leading-none tracking-tight">
+                  {content?.identity?.establishedYear || '2026'}
+                </span>
+                <span className="font-caslon text-[11px] sm:text-xs font-semibold tracking-widest text-[#111111] uppercase leading-none">
+                  {content?.identity?.anniversaryText || 'ATELIER'}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Left: Dynamic Brand Crest / Name */}
+              <div className="flex flex-col items-center">
+                <span className="font-caslon italic text-sm sm:text-base text-[#222222] leading-none mb-0.5">
+                  {content?.branding?.crestPrefix || 'Your'}
+                </span>
+                <span className="font-caslon font-bold text-4xl sm:text-5xl text-[#111111] leading-none tracking-tight">
+                  {content?.branding?.crestYear || 'Store'}
+                </span>
+                <span className="font-caslon italic text-sm sm:text-base text-[#222222] leading-none mt-1">
+                  {content?.branding?.crestSuffix || 'Atelier'}
+                </span>
+              </div>
 
-          {/* Vertical Divider Line */}
-          <div className="h-14 sm:h-16 w-[1.5px] bg-[#111111]/75"></div>
+              {/* Vertical Divider Line */}
+              <div className="h-14 sm:h-16 w-[1.5px] bg-[#111111]/75"></div>
 
-          {/* Right: 110 YEARS */}
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-caslon font-bold text-4xl sm:text-5xl text-[#111111] leading-none tracking-tight">110</span>
-            <span className="font-caslon text-[11px] sm:text-xs font-semibold tracking-widest text-[#111111] uppercase leading-none">YEARS</span>
-          </div>
+              {/* Right: Established Year / Emblem */}
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-caslon font-bold text-4xl sm:text-5xl text-[#111111] leading-none tracking-tight">
+                  {content?.identity?.establishedYear || '2026'}
+                </span>
+                <span className="font-caslon text-[11px] sm:text-xs font-semibold tracking-widest text-[#111111] uppercase leading-none">
+                  {content?.identity?.anniversaryText || 'ATELIER'}
+                </span>
+              </div>
+            </>
+          )}
         </div>
 
         {/* 5-Column Navigation Grid Matching Reference Image 3 */}
@@ -224,7 +221,7 @@ const Footer = () => {
             <div className="flex items-center gap-3.5 mb-6 text-[#111111]">
               {/* Instagram */}
               <a
-                href={content?.footer?.socialLinks?.instagram || "https://www.instagram.com/the1916company/"}
+                href={content?.footer?.socialLinks?.instagram || "https://www.instagram.com/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -237,7 +234,7 @@ const Footer = () => {
 
               {/* YouTube */}
               <a
-                href={content?.footer?.socialLinks?.youtube || "https://www.youtube.com/@the1916company"}
+                href={content?.footer?.socialLinks?.youtube || "https://www.youtube.com/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
@@ -250,7 +247,7 @@ const Footer = () => {
 
               {/* Facebook */}
               <a
-                href={content?.footer?.socialLinks?.facebook || "https://www.facebook.com/the1916company"}
+                href={content?.footer?.socialLinks?.facebook || "https://www.facebook.com/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -263,7 +260,7 @@ const Footer = () => {
 
               {/* Pinterest */}
               <a
-                href="https://www.pinterest.com/the1916company/"
+                href={content?.footer?.socialLinks?.pinterest || "https://www.pinterest.com/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Pinterest"
@@ -338,7 +335,7 @@ const Footer = () => {
 
           {/* Copyright Line */}
           <p className="text-xs text-[#555555]">
-            {content?.footer?.copyright || '© 2026 The 1916 Company. All Rights Reserved'}
+            {content?.footer?.copyright || `© ${new Date().getFullYear()} ${content?.identity?.name || 'Your Store'}. All Rights Reserved.`}
           </p>
         </div>
       </div>

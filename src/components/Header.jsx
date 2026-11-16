@@ -125,13 +125,15 @@ const Header = () => {
               </a>
             </div>
 
-            {/* Center Announcement: Since 1916. Discover 110 Years. */}
+            {/* Center Announcement: Dynamic Configurable Announcement Bar */}
             {showAnnouncement && content?.navigation?.announcementActive !== false && (
               <div className="flex-1 text-center text-[12px] text-[#222222] truncate px-2">
-                <span>{content?.navigation?.announcementText || 'Since 1916. '}</span>
-                <Link to={content?.navigation?.announcementLink || '/collections'} className="underline hover:text-black font-medium ml-1">
-                  {content?.identity?.anniversaryTagline || 'Discover 110 Years.'}
-                </Link>
+                <span>{content?.navigation?.announcementText || `${content?.identity?.name || 'Your Store'} • Curated Luxury Timepieces`}</span>
+                {content?.identity?.anniversaryTagline && (
+                  <Link to={content?.navigation?.announcementLink || '/collections'} className="underline hover:text-black font-medium ml-1">
+                    {content.identity.anniversaryTagline}
+                  </Link>
+                )}
               </div>
             )}
 
@@ -295,26 +297,30 @@ const Header = () => {
             </span>
           </button>
 
-          {/* Center: THE 1916 COMPANY ICONIC LOGO (Exact as in Image 1 & 2) */}
+          {/* Center: DYNAMIC STORE LOGO & CREST */}
           <Link to="/" className="flex flex-col items-center text-center group">
-            {content?.branding?.logoType === 'image' && content?.branding?.logoUrl ? (
+            {content?.branding?.logoUrl ? (
               <img
                 src={content.branding.logoUrl}
-                alt={content?.identity?.name || 'Brand Logo'}
+                alt={content?.identity?.name || 'Your Store Logo'}
                 className="h-10 sm:h-12 object-contain"
               />
-            ) : (
+            ) : content?.branding?.logoType === 'crest' ? (
               <>
                 <span className="font-caslon italic text-base sm:text-lg text-[#111111] leading-none">
-                  {content?.branding?.crestPrefix || 'The'}
+                  {content?.branding?.crestPrefix || 'Your'}
                 </span>
                 <span className="font-caslon font-bold text-3xl sm:text-4xl tracking-tight text-[#111111] leading-none my-0.5 group-hover:text-[#111827] transition-colors">
-                  {content?.branding?.crestYear || '1916'}
+                  {content?.branding?.crestYear || 'Store'}
                 </span>
                 <span className="font-caslon italic text-sm sm:text-base text-[#111111] leading-none">
-                  {content?.branding?.crestSuffix || 'Company'}
+                  {content?.branding?.crestSuffix || 'Atelier'}
                 </span>
               </>
+            ) : (
+              <span className="font-caslon font-bold text-2xl sm:text-3xl text-[#111111] tracking-tight group-hover:text-[#8B5A2B] transition-colors">
+                {content?.identity?.name || 'YOUR STORE'}
+              </span>
             )}
           </Link>
 
@@ -448,7 +454,7 @@ const Header = () => {
       >
         <div className="max-w-[1440px] mx-auto px-8 flex items-center justify-between h-12">
           
-          {/* Left: Subtle mini "1916 Company" wordmark when docked (w-36 for balance) */}
+          {/* Left: Dynamic Brand Logo or Wordmark when docked */}
           <div className="w-36 shrink-0 flex items-center">
             <Link
               to="/"
@@ -456,9 +462,17 @@ const Header = () => {
                 isScrolled ? 'opacity-100 translate-x-0' : 'opacity-0 pointer-events-none -translate-x-2'
               }`}
             >
-              <span className="italic text-xs text-[#555555] leading-none">The</span>
-              <span className="font-bold text-base tracking-tight leading-none">1916</span>
-              <span className="italic text-xs text-[#555555] leading-none">Company</span>
+              {content?.branding?.logoUrl ? (
+                <img
+                  src={content.branding.logoUrl}
+                  alt={content?.identity?.name || 'Your Store'}
+                  className="h-7 max-w-[130px] object-contain"
+                />
+              ) : (
+                <span className="font-caslon font-bold text-sm tracking-tight leading-none text-[#111111] truncate max-w-[140px]">
+                  {content?.identity?.name || 'YOUR STORE'}
+                </span>
+              )}
             </Link>
           </div>
 

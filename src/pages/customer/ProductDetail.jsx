@@ -163,8 +163,8 @@ const ProductDetail = () => {
   }
 
   const primaryTitle = isRTL && product.arabicName ? product.arabicName : product.name;
-  const brandName = product.brand || 'THE 1916 COMPANY';
-  const refNum = product.referenceNumber || product.sku || '1916-REF';
+  const brandName = product.brand || content?.identity?.name || '[YOUR STORE]';
+  const refNum = product.referenceNumber || product.sku || 'REF-VAULT';
   const gallery = getProductGallery(product);
   const outOfStock = isProductOutOfStock(product);
   const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
@@ -195,7 +195,7 @@ const ProductDetail = () => {
             <div className="relative w-full aspect-square bg-[#F8F8F8] border border-[#EAEAEA] rounded-[2px] flex items-center justify-center p-8 overflow-hidden group">
               {/* CPO Badge Tag */}
               <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 text-[10px] tracking-widest uppercase font-sans font-semibold rounded-[2px] shadow-xs text-white bg-[#111827]">
-                <span>{product.badge || '1916 CERTIFIED PRE-OWNED'}</span>
+                <span>{product.badge || content?.guarantees?.defaultBadge || '[CERTIFIED PRE-OWNED]'}</span>
               </div>
 
               {/* Wishlist Button */}
@@ -251,7 +251,7 @@ const ProductDetail = () => {
               <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
                 <span className="material-symbols-outlined text-[#111827] text-lg mb-0.5 block">security</span>
                 <span className="font-semibold text-[#111111] block">2-Year Warranty</span>
-                <span className="text-[10px] text-[#666666]">1916 Global Guarantee</span>
+                <span className="text-[10px] text-[#666666]">{content?.identity?.name || 'Your Store'} Guarantee</span>
               </div>
               <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
                 <span className="material-symbols-outlined text-[#111827] text-lg mb-0.5 block">verified_user</span>
@@ -340,7 +340,7 @@ const ProductDetail = () => {
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#111827] text-sm">check_circle</span>
                 <span className="text-[#666666]">Warranty:</span>
-                <strong className="text-[#111111] font-medium">{product.warranty || content?.guarantees?.defaultWarranty || 'The 1916 Company 2-Year Global Warranty'}</strong>
+                <strong className="text-[#111111] font-medium">{product.warranty || content?.guarantees?.defaultWarranty || `${content?.identity?.name || 'Your Store'} 2-Year Global Warranty`}</strong>
               </div>
             </div>
 
@@ -512,7 +512,7 @@ const ProductDetail = () => {
                     Master Watchmaker 30-Point Certification
                   </h3>
                   <p className="text-[#666666] text-sm leading-relaxed mb-6">
-                    {content?.guarantees?.certificationProtocol || 'Every timepiece acquired by The 1916 Company is subjected to a comprehensive diagnostic and physical inspection conducted by our Swiss-trained master watchmakers.'}
+                    {content?.guarantees?.certificationProtocol || `Every timepiece acquired by ${content?.identity?.name || 'our atelier'} is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers.`}
                   </p>
                 </div>
 
@@ -562,7 +562,7 @@ const ProductDetail = () => {
                   <div>
                     <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">Original Box & Documentation</h4>
                     <p className="text-[#666666] leading-relaxed">
-                      {product.boxAndPapers || 'Accompanied by the manufacturer presentation box, dated guarantee card, user manual, and The 1916 Company certification dossier.'}
+                      {product.boxAndPapers || content?.guarantees?.boxAndPapers || `Accompanied by presentation box, dated guarantee card, user manual, and ${content?.identity?.name || 'our atelier'} certification dossier.`}
                     </p>
                   </div>
                   <div>

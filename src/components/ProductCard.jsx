@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocalization } from '../context/LocalizationContext';
+import { useSiteContent } from '../hooks/useSiteContent';
 import { isProductOutOfStock } from '../hooks/useProducts';
 
 const ProductCard = ({ product }) => {
@@ -11,6 +12,7 @@ const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, language } = useLocalization();
+  const { content } = useSiteContent();
   const [imgHovered, setImgHovered] = useState(false);
 
   if (!product) return null;
@@ -79,7 +81,7 @@ const ProductCard = ({ product }) => {
           {/* CPO Badge */}
           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1 items-start">
             <span className="px-2.5 py-0.5 text-[9px] font-sans uppercase tracking-[0.14em] font-semibold rounded-[2px] bg-[#111111] text-white">
-              {product.badge || '1916 CERTIFIED PRE-OWNED'}
+              {product.badge || content?.guarantees?.defaultBadge || '[CERTIFIED PRE-OWNED]'}
             </span>
           </div>
 

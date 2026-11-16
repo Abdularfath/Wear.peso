@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import { db } from '../../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import toast from 'react-hot-toast';
@@ -13,6 +14,7 @@ const Login = () => {
   const [loadingForm, setLoadingForm] = useState(false);
   
   const { login, logout, currentUser, userRole, loading: authLoading } = useAuth();
+  const { storeConfig } = useStoreConfig();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -152,10 +154,14 @@ const Login = () => {
     <div className="flex flex-col w-full min-h-screen bg-[#F8F8F7] px-4 py-12 justify-center">
       <div className="w-full max-w-lg mx-auto space-y-6">
         
-        {/* 1916 Company Luxury Header */}
+        {/* Dynamic Store Header */}
         <div className="flex flex-col items-center justify-center text-center">
           <div className="relative w-20 h-20 rounded-xl bg-[#DFDDD1] border border-[#D5D1C3] shadow-md p-2 flex items-center justify-center overflow-hidden">
-            <span className="text-[#111111] text-3xl font-caslon font-bold">1916</span>
+            {storeConfig?.identity?.logoUrl ? (
+              <img src={storeConfig.identity.logoUrl} alt={storeConfig?.identity?.name || 'Your Store'} className="w-full h-full object-contain" />
+            ) : (
+              <span className="text-[#111111] text-2xl font-caslon font-bold">STORE</span>
+            )}
           </div>
           <div className="mt-4 flex items-center gap-2">
             <span className="w-6 h-[1px] bg-[#C5A880]/60"></span>
@@ -164,7 +170,7 @@ const Login = () => {
           </div>
           <div className="mt-2 flex flex-col items-center">
             <h1 className="font-caslon text-[28px] leading-tight text-[#111111] font-semibold">
-              The 1916 Company
+              {storeConfig?.identity?.name || 'Your Store'}
             </h1>
             <p className="font-blanka text-xs text-[#666666] mt-2 max-w-sm leading-relaxed">
               Executive console for certified pre-owned timepieces, vault inventory, and site content customization.
@@ -230,7 +236,7 @@ const Login = () => {
             >
               <div className="flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[16px] text-[#8B5A2B]">verified</span>
-                <span className="text-[11px] uppercase tracking-wider font-bold">1916 Brand Admin</span>
+                <span className="text-[11px] uppercase tracking-wider font-bold">Executive Brand Admin</span>
               </div>
               <span className="text-[10px] text-[#555555] font-mono mt-1">admin@the1916company.com</span>
             </button>

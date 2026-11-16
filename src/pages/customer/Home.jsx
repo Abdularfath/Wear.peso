@@ -297,7 +297,7 @@ const Home = () => {
       if (active.length > 0) {
         return active.map(s => ({
           id: s.id,
-          brand: s.badge || '1916 Certified',
+          brand: s.badge || 'Certified Authenticated',
           headline: s.title,
           subtitle: s.subtitle,
           ctaText: s.ctaText || 'EXPLORE',
@@ -609,7 +609,7 @@ const Home = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-[#D4AF37] text-lg leading-none">✦</span>
                   <span className="font-blanka text-xs uppercase tracking-[0.24em] text-[#E5E5E5] font-semibold">
-                    THE 1916 COMPANY VAULT
+                    {content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT` : '[YOUR STORE VAULT]'}
                   </span>
                 </div>
 
@@ -843,7 +843,7 @@ const Home = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-4 border-b border-[#EAEAEA]">
           <div>
             <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-              THE 1916 COMPANY INVENTORY
+              {content?.identity?.name ? `${content.identity.name.toUpperCase()} INVENTORY` : '[YOUR STORE INVENTORY]'}
             </span>
             <h2 className="font-caslon text-3xl sm:text-4xl font-normal text-[#111111]">
               Discover Something Extraordinary
@@ -951,13 +951,13 @@ const Home = () => {
         <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex flex-col gap-1 text-center md:text-left">
             <span className="font-caslon italic text-xl text-[#B89D6A]">
-              Celebrating Since 1916
+              {content?.editorial?.heritageSection?.subtitle || `Celebrating Since ${content?.identity?.establishedYear || '2026'}`}
             </span>
             <h2 className="font-caslon text-3xl sm:text-4xl font-normal text-white">
-              Wrapped in Heritage
+              {content?.editorial?.heritageSection?.title || 'Wrapped in Heritage'}
             </h2>
             <p className="font-blanka text-xs sm:text-sm text-[#A1A1A6] max-w-xl mt-1">
-              For over a century, The 1916 Company has delivered peerless authentication, rare provenance, and personal advisory across the world's greatest private vaults.
+              {content?.editorial?.heritageSection?.description || `${content?.identity?.name || 'Your Store'} delivers peerless authentication, rare provenance, and personal advisory across private collector vaults worldwide.`}
             </p>
           </div>
 
@@ -1118,7 +1118,7 @@ const Home = () => {
           
           <div className="text-center">
             <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold">
-              THE 1916 VAULT CURATIONS
+              {content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT CURATIONS` : '[YOUR STORE CURATIONS]'}
             </span>
             <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-[#111111] mt-1">
               Curated Seasonal Showcases
@@ -1210,7 +1210,7 @@ const Home = () => {
               Movements Move Us: Golf
             </h2>
             <p className="font-blanka text-xs sm:text-sm text-[#A1A1A6] max-w-xl leading-relaxed mt-2">
-              The 1916 Company's Friends of the House, including golf standouts Min Woo Lee and Minjee Lee, share a commitment to precision that mirrors the world's finest watchmakers, choosing timepieces that represent excellence both on and off the course.
+              {content?.editorial?.friendsOfTheHouse || `${content?.identity?.name || 'Our Atelier'}'s Friends of the House share a commitment to precision and excellence that mirrors the world's finest watchmakers, choosing timepieces that represent distinction and artistry.`}
             </p>
             <div className="pt-4">
               <Link
@@ -1337,7 +1337,7 @@ const Home = () => {
               AUTHORIZED HOUSE PARTNERS
             </span>
             <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111] leading-tight">
-              The 1916 Company
+              {content?.identity?.name || 'Your Store'}
             </h2>
             <p className="font-blanka text-xs sm:text-sm text-[#444444] mt-2 leading-relaxed font-medium">
               Authorized New Watches from the World's Most Respected Watchmakers
@@ -1392,7 +1392,7 @@ const Home = () => {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#D8D4CC]">
             <div>
               <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-                EXPERIENCE THE 1916 COMPANY IN PERSON
+                {content?.editorial?.experienceSection?.title || `EXPERIENCE ${content?.identity?.name ? content.identity.name.toUpperCase() : 'YOUR STORE'} IN PERSON`}
               </span>
               <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111]">
                 Find a Store Near You
@@ -1504,7 +1504,7 @@ const Home = () => {
       <section className="w-full bg-white py-12 px-4 sm:px-8 border-b border-[#EAEAEA] text-center">
         <div className="max-w-[1000px] mx-auto">
           <p className="font-caslon text-lg sm:text-2xl text-[#111111] font-normal leading-relaxed">
-            The 1916 Company merges <strong className="font-semibold">WatchBox</strong>, <strong className="font-semibold">Govberg</strong>, <strong className="font-semibold">Radcliffe</strong>, and <strong className="font-semibold">Hyde Park</strong> for a new era in luxury watches, jewelry, and handbags.
+            {content?.editorial?.experienceSection?.description || content?.footer?.mergerBanner || `${content?.identity?.name || 'Your Store'} merges world-class horology and authenticated luxury watchmaking for a new era in fine timepieces.`}
           </p>
         </div>
       </section>

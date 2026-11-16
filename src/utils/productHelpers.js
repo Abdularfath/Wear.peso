@@ -37,12 +37,12 @@ export const getProductGallery = (product) => {
 };
 
 /**
- * Returns localized badge label and icon for The 1916 Company
+ * Returns localized badge label and icon
  */
 export const getLocalizedBadge = (badge, isRTL) => {
   if (!badge || badge === 'none') {
     return {
-      text: isRTL ? 'معتمدة من 1916' : '1916 CERTIFIED PRE-OWNED',
+      text: isRTL ? 'معتمدة وموثقة' : 'CERTIFIED PRE-OWNED',
       icon: 'verified',
       type: 'cpo'
     };
@@ -65,7 +65,7 @@ export const getLocalizedBadge = (badge, isRTL) => {
   }
   if (lower.includes('cpo') || lower.includes('certified')) {
     return {
-      text: isRTL ? 'معتمدة ومضمونة' : '1916 CERTIFIED CPO',
+      text: isRTL ? 'معتمدة ومضمونة' : 'CERTIFIED PRE-OWNED',
       icon: 'verified',
       type: 'cpo'
     };
@@ -87,10 +87,10 @@ export const getLocalizedDescription = (product, isRTL) => {
     if (product.arabicDescription && product.arabicDescription.trim()) {
       return product.arabicDescription;
     }
-    return `تحفة ميكانيكية استثنائية من أرشيف The 1916 Company. خضعت لفحص شامل من 30 مرحلة على أيدي خبراء صناعة الساعات المعتمدين سويسرياً، وتشمل ضمان ميكانيكي دولي لمدة سنتين وعلبة التقديم الأصلية وشهادة الأصالة.`;
+    return `تحفة ميكانيكية استثنائية من الخزينة الرئيسية المعتمدة. خضعت لفحص شامل من 30 مرحلة على أيدي خبراء صناعة الساعات المعتمدين سويسرياً، وتشمل ضمان ميكانيكي دولي لمدة سنتين وعلبة التقديم الأصلية وشهادة الأصالة.`;
   }
 
-  return product.description || 'An exceptional certified luxury timepiece from The 1916 Company master vault. Inspected by our master watchmakers through a rigorous 30-point evaluation, accompanied by a 2-year mechanical warranty and original provenance documentation.';
+  return product.description || 'An exceptional certified luxury timepiece from our master vault. Inspected by our master watchmakers through a rigorous 30-point evaluation, accompanied by a 2-year mechanical warranty and original provenance documentation.';
 };
 
 /**

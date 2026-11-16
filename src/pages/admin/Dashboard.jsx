@@ -114,7 +114,7 @@ const Dashboard = () => {
           </p>
         </div>
         <span className="text-[10px] font-blanka font-semibold text-[#8B5A2B] uppercase tracking-wider hidden sm:inline">
-          1916 Company Engine
+          {storeName ? `${storeName.toUpperCase()} ENGINE` : 'ATELIER ENGINE'}
         </span>
       </div>
 

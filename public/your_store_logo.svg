@@ -1,0 +1,23 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 120' width='500' height='120'>
+  <!-- Luxury Monogram Crest -->
+  <g transform='translate(15, 10)'>
+    <circle cx='50' cy='50' r='46' fill='none' stroke='#8B5A2B' stroke-width='2' stroke-dasharray='4 2'/>
+    <circle cx='50' cy='50' r='40' fill='#F9F8F6' stroke='#111111' stroke-width='2'/>
+    <!-- Watch dial hour markers -->
+    <line x1='50' y1='15' x2='50' y2='22' stroke='#8B5A2B' stroke-width='2.5'/>
+    <line x1='50' y1='85' x2='50' y2='78' stroke='#8B5A2B' stroke-width='2.5'/>
+    <line x1='15' y1='50' x2='22' y2='50' stroke='#8B5A2B' stroke-width='2.5'/>
+    <line x1='85' y1='50' x2='78' y2='50' stroke='#8B5A2B' stroke-width='2.5'/>
+    <!-- Watch hands -->
+    <line x1='50' y1='50' x2='50' y2='28' stroke='#111111' stroke-width='2.5' stroke-linecap='round'/>
+    <line x1='50' y1='50' x2='66' y2='42' stroke='#8B5A2B' stroke-width='2' stroke-linecap='round'/>
+    <circle cx='50' cy='50' r='3.5' fill='#8B5A2B'/>
+    <!-- Stylized Crown at Top -->
+    <path d='M38 4 L42 12 L50 7 L58 12 L62 4 L57 14 L43 14 Z' fill='#8B5A2B'/>
+  </g>
+  <!-- Brand Typography -->
+  <text x='130' y='52' font-family='serif' font-size='36' font-weight='700' letter-spacing='4' fill='#111111'>YOUR STORE</text>
+  <line x1='132' y1='64' x2='460' y2='64' stroke='#8B5A2B' stroke-width='1.5'/>
+  <text x='132' y='82' font-family='sans-serif' font-size='12' font-weight='600' letter-spacing='6' fill='#666666'>HAUTE HORLOGERIE &amp; ATELIER</text>
+  <text x='132' y='98' font-family='sans-serif' font-size='9' font-weight='400' letter-spacing='3' fill='#8B5A2B'>[YOUR STORE BASE MASTER TEMPLATE]</text>
+</svg>

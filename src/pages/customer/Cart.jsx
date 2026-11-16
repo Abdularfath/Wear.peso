@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartContext';
 import { useCoupons } from '../../hooks/useCoupons';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import toast from 'react-hot-toast';
 
 const Cart = () => {
@@ -21,6 +22,7 @@ const Cart = () => {
   const { validateCoupon, coupons } = useCoupons();
   const { formatPrice, t, isRTL } = useLocalization();
   const { settings } = useStorefrontSettings();
+  const { content } = useSiteContent();
   const navigate = useNavigate();
 
   const [couponInput, setCouponInput] = useState('');
@@ -77,7 +79,7 @@ const Cart = () => {
         {/* Editorial Heading */}
         <div className="text-center pb-6 border-b border-[#E5E5E5]">
           <span className="text-xs uppercase tracking-[0.2em] font-bold text-[#8B5A2B] block mb-1">
-            THE 1916 COMPANY
+            {content?.identity?.name ? content.identity.name.toUpperCase() : '[YOUR STORE]'}
           </span>
           <h1 className="font-caslon text-3xl sm:text-4xl text-[#111111] font-normal">
             {isRTL ? 'حقيبة المقتنيات المعتمدة' : 'Your Vault Bag'}
@@ -140,7 +142,7 @@ const Cart = () => {
 
                       <div className="min-w-0">
                         <span className="text-[#8B5A2B] text-[10px] uppercase tracking-wider block font-bold">
-                          {item.brand || 'THE 1916 COMPANY'}
+                          {item.brand || content?.identity?.name || '[YOUR STORE]'}
                         </span>
                         <Link
                           to={`/products/${item.baseProductId || item.id}`}
@@ -248,7 +250,7 @@ const Cart = () => {
                   <form onSubmit={handleApplyCoupon} className="flex gap-2 w-full sm:w-auto">
                     <input
                       type="text"
-                      placeholder="e.g. VIP1916"
+                      placeholder="e.g. VIP2026"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                       className="bg-white border border-[#D1D5DB] px-3 py-1.5 text-xs text-black uppercase outline-none focus:border-[#111827] rounded-[2px]"

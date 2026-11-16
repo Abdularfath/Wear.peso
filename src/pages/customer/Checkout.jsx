@@ -44,7 +44,7 @@ const Checkout = () => {
   const { content } = useSiteContent();
   const navigate = useNavigate();
 
-  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'The 1916 Company';
+  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
   const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
   const storeTagline = storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES';
 
@@ -231,7 +231,7 @@ const Checkout = () => {
   const giftThreshold = Number(settings?.complimentaryGiftThreshold) || 1000;
   const giftName = isRTL
     ? (settings?.complimentaryGiftNameArabic || content?.guarantees?.complimentaryGiftName || 'طقم العناية بالساعات الفاخرة ومحفظة جلدية للسفر')
-    : (settings?.complimentaryGiftName || content?.guarantees?.complimentaryGiftName || "1916 Horology Care Kit & Travel Pouch");
+    : (settings?.complimentaryGiftName || content?.guarantees?.complimentaryGiftName || "[Horology Care Kit & Travel Pouch]");
   const isGiftUnlocked = isGiftActive && effectiveSubtotal >= giftThreshold;
 
   // Total savings calculation
@@ -479,7 +479,7 @@ const Checkout = () => {
               ) : (
                 <div className="flex flex-col items-center justify-center px-2 py-1 bg-black text-white rounded">
                   <span className="font-caslon italic text-[9px] leading-none text-white/90">{content?.branding?.crestPrefix || 'The'}</span>
-                  <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-white my-0.5">{content?.branding?.crestYear || '1916'}</span>
+                  <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-white my-0.5">{content?.branding?.crestYear || 'Store'}</span>
                   <span className="font-caslon italic text-[8.5px] leading-none text-white/90">{content?.branding?.crestSuffix || 'Company'}</span>
                 </div>
               )}

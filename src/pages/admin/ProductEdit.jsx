@@ -39,22 +39,22 @@ const WATCH_CONDITIONS = [
 
 const BOX_AND_PAPERS_OPTIONS = [
   'Original Presentation Box & Guarantee Card',
-  'The 1916 Company Box & Certification Dossier',
+  'Atelier Presentation Box & Certification Dossier',
   'Original Papers Only',
   'Original Presentation Box Only',
   'Watch Only (Certified Authentic)'
 ];
 
 const WARRANTY_OPTIONS = [
-  'The 1916 Company 2-Year Global Mechanical Warranty',
+  '2-Year Global Mechanical Warranty',
   'Manufacturer 5-Year International Warranty Active',
-  'Manufacturer Balance of Warranty + 1916 Company Extension',
+  'Manufacturer Balance of Warranty + Atelier Extension',
   '1-Year Vintage Mechanical Guarantee'
 ];
 
 const WATCH_BADGES = [
   { value: 'none', label: 'None (Standard Display)' },
-  { value: '1916 CERTIFIED PRE-OWNED', label: '🛡️ 1916 Certified Pre-Owned' },
+  { value: 'CERTIFIED PRE-OWNED', label: '🛡️ Certified Pre-Owned' },
   { value: 'UNWORN VAULT SELECTION', label: '✨ Unworn Vault Selection' },
   { value: 'VINTAGE RARITY', label: '👑 Vintage Horology Rarity' },
   { value: 'GRAND COMPLICATION', label: '⚙️ Grand Complication' },
@@ -107,7 +107,7 @@ const ProductEdit = () => {
     // Provenance & Condition
     condition: 'Mint Certified Pre-Owned (9.8/10)',
     boxAndPapers: 'Original Presentation Box & Guarantee Card',
-    warranty: 'The 1916 Company 2-Year Global Mechanical Warranty',
+    warranty: '2-Year Global Mechanical Warranty',
     productionYear: '2023',
     complications: 'Date, Luminescent Indices',
 
@@ -124,7 +124,7 @@ const ProductEdit = () => {
     stockStatus: 'instock',
     status: 'active',
     isVip: false,
-    badge: '1916 CERTIFIED PRE-OWNED',
+    badge: 'CERTIFIED PRE-OWNED',
     isFeatured: false,
     imageUrl: '',
     galleryImages: [],
@@ -242,7 +242,7 @@ const ProductEdit = () => {
               bracelet: prod.bracelet || 'Oystersteel with Oysterclasp & Easylink',
               condition: prod.condition || 'Mint Certified Pre-Owned (9.8/10)',
               boxAndPapers: prod.boxAndPapers || 'Original Presentation Box & Guarantee Card',
-              warranty: prod.warranty || 'The 1916 Company 2-Year Global Mechanical Warranty',
+              warranty: prod.warranty || '2-Year Global Mechanical Warranty',
               productionYear: prod.productionYear || prod.year || '2023',
               complications: prod.complications || 'Date, Luminescent Indices',
               price: prod.price || '',
@@ -254,7 +254,7 @@ const ProductEdit = () => {
               stock: prod.stock || '',
               minimumStockAlert: prod.minimumStockAlert !== undefined ? prod.minimumStockAlert : '1',
               arabicDescription: prod.arabicDescription || '',
-              badge: prod.badge || '1916 CERTIFIED PRE-OWNED',
+              badge: prod.badge || 'CERTIFIED PRE-OWNED',
               isFeatured: Boolean(prod.isFeatured),
               isVip: Boolean(prod.isVip || prod.vip),
               variants: Array.isArray(prod.variants) ? prod.variants : [],
@@ -579,7 +579,7 @@ const ProductEdit = () => {
         stock: parseInt(formData.stock) || 0,
         stockStatus: (parseInt(formData.stock) <= 0) ? 'outofstock' : (formData.stockStatus || 'instock'),
         minimumStockAlert: parseInt(formData.minimumStockAlert) || 1,
-        badge: formData.badge || '1916 CERTIFIED PRE-OWNED',
+        badge: formData.badge || 'CERTIFIED PRE-OWNED',
         isFeatured: Boolean(formData.isFeatured),
         isVip: Boolean(formData.isVip),
         arabicDescription: formData.arabicDescription || '',
@@ -652,7 +652,7 @@ const ProductEdit = () => {
               {isEditMode ? 'Edit Timepiece' : 'Add Luxury Timepiece'}
             </h1>
             <span className="font-blanka text-[10px] tracking-widest text-[#8B5A2B] bg-[#C5A880]/15 px-2.5 py-1 rounded border border-[#C5A880]/30 font-semibold uppercase">
-              THE 1916 COMPANY ARCHIVE
+              STORE ARCHIVE
             </span>
           </div>
           <p className="text-xs text-[#64748B] mt-1">
@@ -1339,7 +1339,7 @@ const ProductEdit = () => {
                     <span className="material-symbols-outlined text-[24px]">cloud_upload</span>
                   </div>
                   <span className="font-blanka text-xs text-[#111111] font-semibold uppercase tracking-wider">Upload Main Watch Photography</span>
-                  <p className="text-[11px] text-[#64748B] max-w-xs mt-1">Authentic 1916 Company studio asset, PNG, JPG, or WEBP (Max 20MB).</p>
+                  <p className="text-[11px] text-[#64748B] max-w-xs mt-1">High-resolution horological studio asset, PNG, JPG, or WEBP (Max 20MB).</p>
                 </>
               )}
             </div>
@@ -1735,12 +1735,12 @@ const ProductEdit = () => {
               {/* Storefront Badge Ribbon */}
               <div className="space-y-1 pt-3 border-t border-[#E5E5E2]">
                 <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
-                  1916 Company Ribbon Badge
+                  Store Ribbon Badge
                 </label>
                 <select
                   disabled={isFormDisabled}
                   name="badge"
-                  value={formData.badge || '1916 CERTIFIED PRE-OWNED'}
+                  value={formData.badge || 'CERTIFIED PRE-OWNED'}
                   onChange={handleChange}
                   className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
                 >

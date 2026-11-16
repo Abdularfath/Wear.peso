@@ -130,7 +130,7 @@ const SiteContentAdmin = () => {
   // Reset confirmation
   const handleResetConfirm = async () => {
     const confirmed = window.confirm(
-      'Are you sure you want to reset all site content and branding back to The 1916 Company master defaults?'
+      'Are you sure you want to reset all site content and branding back to Your Store master base template defaults?'
     );
     if (confirmed) {
       await resetToDefaults();
@@ -391,7 +391,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.identity?.name || ''}
                 onChange={(e) => handleFieldChange('identity', 'name', e.target.value)}
-                placeholder="e.g. The 1916 Company"
+                placeholder="e.g. Your Store"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
               />
               <span className="text-[11px] text-[#777777] mt-1 block">Displayed across headers, checkout, order confirmations, and emails.</span>
@@ -405,7 +405,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.identity?.legalName || ''}
                 onChange={(e) => handleFieldChange('identity', 'legalName', e.target.value)}
-                placeholder="e.g. The 1916 Company & ZSW Watches LLC"
+                placeholder="e.g. [Your Store Legal Name LLC]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
               />
               <span className="text-[11px] text-[#777777] mt-1 block">Used in invoice terms, checkout legal contracts, and terms of service.</span>
@@ -432,7 +432,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.identity?.anniversaryTagline || ''}
                 onChange={(e) => handleFieldChange('identity', 'anniversaryTagline', e.target.value)}
-                placeholder="e.g. Since 1916. Discover 110 Years."
+                placeholder="e.g. [Since 2026 • Discover Our Horological Atelier]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
               />
               <span className="text-[11px] text-[#777777] mt-1 block">Displayed prominently in the top header announcement bar.</span>
@@ -446,7 +446,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.identity?.establishedYear || ''}
                 onChange={(e) => handleFieldChange('identity', 'establishedYear', e.target.value)}
-                placeholder="e.g. 1916"
+                placeholder="e.g. 2026"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
               />
             </div>
@@ -477,7 +477,7 @@ const SiteContentAdmin = () => {
                   type="text"
                   value={formData.identity?.seoTitle || ''}
                   onChange={(e) => handleFieldChange('identity', 'seoTitle', e.target.value)}
-                  placeholder="e.g. Luxury Watches, Jewelry & Pre-Owned Handbags | The 1916 Company"
+                  placeholder="e.g. [Your Store] — Luxury Watches & Certified Pre-Owned Timepieces"
                   className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none"
                 />
               </div>
@@ -490,7 +490,7 @@ const SiteContentAdmin = () => {
                   rows={3}
                   value={formData.identity?.seoDescription || ''}
                   onChange={(e) => handleFieldChange('identity', 'seoDescription', e.target.value)}
-                  placeholder="e.g. Shop luxury watches, fine jewelry, and authenticated pre-owned timepieces..."
+                  placeholder="e.g. [Shop authenticated luxury watches and fine timepieces at Your Store...]"
                   className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm text-[#111111] focus:ring-1 focus:ring-[#111827] focus:border-[#111827] outline-none resize-none"
                 />
               </div>
@@ -515,7 +515,7 @@ const SiteContentAdmin = () => {
           <div className="p-4 rounded-lg bg-[#F8F8F7] border border-[#EAEAEA] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <span className="font-caslon text-base font-bold text-[#111111] block">Primary Header Logo Mode</span>
-              <span className="text-xs text-[#666666]">Choose between the classic 1916 typographic crest or an uploaded custom brand logo image.</span>
+              <span className="text-xs text-[#666666]">Choose between the classic typographic crest or an uploaded custom brand logo image.</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -553,17 +553,17 @@ const SiteContentAdmin = () => {
                     type="text"
                     value={formData.branding?.crestPrefix || ''}
                     onChange={(e) => handleFieldChange('branding', 'crestPrefix', e.target.value)}
-                    placeholder="The"
+                    placeholder="[Your]"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase tracking-wider mb-1">Center Heritage Year</label>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase tracking-wider mb-1">Center Heritage Word</label>
                   <input
                     type="text"
                     value={formData.branding?.crestYear || ''}
                     onChange={(e) => handleFieldChange('branding', 'crestYear', e.target.value)}
-                    placeholder="1916"
+                    placeholder="[Store]"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none font-bold"
                   />
                 </div>
@@ -573,7 +573,7 @@ const SiteContentAdmin = () => {
                     type="text"
                     value={formData.branding?.crestSuffix || ''}
                     onChange={(e) => handleFieldChange('branding', 'crestSuffix', e.target.value)}
-                    placeholder="Company"
+                    placeholder="[Atelier]"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm outline-none"
                   />
                 </div>
@@ -583,9 +583,9 @@ const SiteContentAdmin = () => {
               <div className="flex flex-col items-center justify-center p-4 bg-[#F8F8F7] rounded border border-[#EAEAEA]">
                 <span className="text-[10px] font-blanka uppercase text-gray-400 mb-2 font-bold">Live Crest Preview</span>
                 <div className="flex flex-col items-center justify-center px-4 py-2 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
-                  <span className="font-caslon italic text-[11px] leading-none text-[#555555]">{formData.branding?.crestPrefix || 'The'}</span>
-                  <span className="font-caslon font-bold text-[22px] tracking-tight leading-none text-[#111111] my-0.5">{formData.branding?.crestYear || '1916'}</span>
-                  <span className="font-caslon italic text-[10px] leading-none text-[#555555]">{formData.branding?.crestSuffix || 'Company'}</span>
+                  <span className="font-caslon italic text-[11px] leading-none text-[#555555]">{formData.branding?.crestPrefix || '[Your]'}</span>
+                  <span className="font-caslon font-bold text-[22px] tracking-tight leading-none text-[#111111] my-0.5">{formData.branding?.crestYear || '[Store]'}</span>
+                  <span className="font-caslon italic text-[10px] leading-none text-[#555555]">{formData.branding?.crestSuffix || '[Atelier]'}</span>
                 </div>
               </div>
             </div>
@@ -821,7 +821,7 @@ const SiteContentAdmin = () => {
                 type="email"
                 value={formData.contact?.email || ''}
                 onChange={(e) => handleFieldChange('contact', 'email', e.target.value)}
-                placeholder="clientadvisor@the1916company.com"
+                placeholder="concierge@yourstore.com"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
             </div>
@@ -1129,7 +1129,7 @@ const SiteContentAdmin = () => {
                         type="text"
                         value={slide.badge || ''}
                         onChange={(e) => handleUpdateHeroSlide(idx, 'badge', e.target.value)}
-                        placeholder="e.g. 1916 CERTIFIED CPO"
+                        placeholder="e.g. [CERTIFIED AUTHENTIC]"
                         className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
                       />
                     </div>
@@ -1245,7 +1245,7 @@ const SiteContentAdmin = () => {
                     type="text"
                     value={formData.editorial?.heritageSection?.title || ''}
                     onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'title', e.target.value)}
-                    placeholder="Celebrating Since 1916"
+                    placeholder="[Celebrating Our Heritage]"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
                   />
                 </div>
@@ -1255,7 +1255,7 @@ const SiteContentAdmin = () => {
                     type="text"
                     value={formData.editorial?.heritageSection?.establishedYear || ''}
                     onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'establishedYear', e.target.value)}
-                    placeholder="1916"
+                    placeholder="2026"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-bold"
                   />
                 </div>
@@ -1265,7 +1265,7 @@ const SiteContentAdmin = () => {
                     rows={2}
                     value={formData.editorial?.heritageSection?.description || ''}
                     onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'description', e.target.value)}
-                    placeholder="For over a century, The 1916 Company has delivered peerless authentication..."
+                    placeholder="[Delivering peerless authentication, rare provenance, and personal client advisory...]"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
                   />
                 </div>
@@ -1296,7 +1296,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.guarantees?.defaultBadge || ''}
                 onChange={(e) => handleFieldChange('guarantees', 'defaultBadge', e.target.value)}
-                placeholder="1916 CERTIFIED PRE-OWNED"
+                placeholder="[CERTIFIED PRE-OWNED]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
               />
               <span className="text-[11px] text-[#777777] mt-1 block">Displayed on product cards and product details when no custom badge is set.</span>
@@ -1310,20 +1310,20 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.guarantees?.defaultWarranty || ''}
                 onChange={(e) => handleFieldChange('guarantees', 'defaultWarranty', e.target.value)}
-                placeholder="The 1916 Company 2-Year Global Mechanical Warranty"
+                placeholder="[Your Store 2-Year Global Mechanical Warranty]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
-                Box & Papers Provenance Boilerplate
+                Box &amp; Papers Provenance Boilerplate
               </label>
               <textarea
                 rows={2}
                 value={formData.guarantees?.boxAndPapers || ''}
                 onChange={(e) => handleFieldChange('guarantees', 'boxAndPapers', e.target.value)}
-                placeholder="Accompanied by the manufacturer presentation box, dated guarantee card, user manual..."
+                placeholder="[Accompanied by presentation box, dated certificate of authenticity, user manual...]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none resize-none"
               />
             </div>
@@ -1336,7 +1336,7 @@ const SiteContentAdmin = () => {
                 rows={3}
                 value={formData.guarantees?.certificationProtocol || ''}
                 onChange={(e) => handleFieldChange('guarantees', 'certificationProtocol', e.target.value)}
-                placeholder="Every timepiece acquired by The 1916 Company is subjected to a comprehensive diagnostic..."
+                placeholder="[Every timepiece acquired by Your Store is subjected to a comprehensive diagnostic...]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none resize-none"
               />
             </div>
@@ -1349,7 +1349,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.guarantees?.complimentaryGiftName || ''}
                 onChange={(e) => handleFieldChange('guarantees', 'complimentaryGiftName', e.target.value)}
-                placeholder="1916 Horology Care Kit & Travel Pouch"
+                placeholder="[Horology Care Kit & Travel Pouch]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
             </div>
@@ -1391,7 +1391,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.footer?.newsletterTitle || ''}
                 onChange={(e) => handleFieldChange('footer', 'newsletterTitle', e.target.value)}
-                placeholder="THE 1916 COLLECTOR CIRCLE"
+                placeholder="[THE COLLECTOR CIRCLE]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
               />
             </div>
@@ -1404,7 +1404,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.footer?.newsletterSubtitle || ''}
                 onChange={(e) => handleFieldChange('footer', 'newsletterSubtitle', e.target.value)}
-                placeholder="Subscribe to receive curated allocations, private vault access..."
+                placeholder="[Subscribe to receive curated allocations, private vault access...]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
             </div>
@@ -1417,20 +1417,20 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.footer?.copyright || ''}
                 onChange={(e) => handleFieldChange('footer', 'copyright', e.target.value)}
-                placeholder="© 2026 THE 1916 COMPANY & ZSW_WATCHES. ALL RIGHTS RESERVED."
+                placeholder="© 2026 [YOUR STORE]. ALL RIGHTS RESERVED."
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
-                Independent Retailer & Trademark Legal Disclaimer
+                Independent Retailer &amp; Trademark Legal Disclaimer
               </label>
               <textarea
                 rows={3}
                 value={formData.footer?.legalDisclaimer || ''}
                 onChange={(e) => handleFieldChange('footer', 'legalDisclaimer', e.target.value)}
-                placeholder="The 1916 Company is an independent luxury watch retailer and is not affiliated with Rolex S.A., Patek Philippe..."
+                placeholder="[Your Store is an independent luxury watch retailer and is not affiliated with any brand mentioned...]"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none resize-none"
               />
             </div>
@@ -1445,7 +1445,7 @@ const SiteContentAdmin = () => {
                   type="text"
                   value={formData.footer?.socialLinks?.instagram || ''}
                   onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'instagram', e.target.value)}
-                  placeholder="https://www.instagram.com/the1916company/"
+                  placeholder="https://www.instagram.com/yourstore"
                   className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
                 />
               </div>
@@ -1456,7 +1456,7 @@ const SiteContentAdmin = () => {
                   type="text"
                   value={formData.footer?.socialLinks?.youtube || ''}
                   onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'youtube', e.target.value)}
-                  placeholder="https://www.youtube.com/@the1916company"
+                  placeholder="https://www.youtube.com/@yourstore"
                   className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
                 />
               </div>
@@ -1467,7 +1467,7 @@ const SiteContentAdmin = () => {
                   type="text"
                   value={formData.footer?.socialLinks?.linkedin || ''}
                   onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'linkedin', e.target.value)}
-                  placeholder="https://www.linkedin.com/company/the1916company"
+                  placeholder="https://www.linkedin.com/company/yourstore"
                   className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
                 />
               </div>
@@ -1478,7 +1478,7 @@ const SiteContentAdmin = () => {
                   type="text"
                   value={formData.footer?.socialLinks?.facebook || ''}
                   onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'facebook', e.target.value)}
-                  placeholder="https://www.facebook.com/the1916company"
+                  placeholder="https://www.facebook.com/yourstore"
                   className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
                 />
               </div>
