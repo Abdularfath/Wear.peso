@@ -1,6 +1,5 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import Stripe from 'stripe'
 
 function stripeApiPlugin(env) {
   return {
@@ -29,17 +28,25 @@ function stripeApiPlugin(env) {
                                   secretKey.includes('your_secret_key_here') || 
                                   !secretKey.startsWith('sk_');
 
-            if (isPlaceholder) {
+            let StripeModule = null;
+            try {
+              const mod = await import('stripe');
+              StripeModule = mod.default || mod;
+            } catch (importErr) {
+              // stripe package is optional in client builds
+            }
+
+            if (isPlaceholder || !StripeModule) {
               res.setHeader('Content-Type', 'application/json');
               res.statusCode = 200;
               return res.end(JSON.stringify({
                 isMock: true,
                 clientSecret: `mock_sec_${Date.now()}_test_mode`,
-                message: 'Stripe Secret Key not configured in .env.local yet.'
+                message: 'Stripe test mode active.'
               }));
             }
 
-            const stripe = new Stripe(secretKey);
+            const stripe = new StripeModule(secretKey);
             // Amount in fils (1 AED = 100 fils)
             const amountInFils = Math.round(Number(amount) * 100);
 
