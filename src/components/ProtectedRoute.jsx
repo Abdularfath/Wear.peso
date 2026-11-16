@@ -3,8 +3,8 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
-const ProtectedRoute = ({ requiredRole, requireMasterKey = false }) => {
-    const { currentUser, userRole, loading, isMasterKeyVerified } = useAuth();
+const ProtectedRoute = ({ requiredRole }) => {
+    const { currentUser, userRole, loading } = useAuth();
     const location = useLocation();
 
     // Staging / Demo preview bypass for instant administrative portal access
@@ -34,7 +34,7 @@ const ProtectedRoute = ({ requiredRole, requireMasterKey = false }) => {
         normalizedUserEmail.startsWith('admin@');
 
     // If currentUser is loaded and matches a known admin email, treat as resolved immediately without infinite spinner
-    const resolvedRole = userRole || (isMasterAdminEmailPreCheck ? 'master_admin' : (isStoreAdminEmailPreCheck ? 'store_admin' : null));
+    const resolvedRole = userRole || (isMasterAdminEmailPreCheck || isStoreAdminEmailPreCheck ? 'store_admin' : null);
 
     if (loading || (currentUser && !resolvedRole)) {
         return (
@@ -46,10 +46,6 @@ const ProtectedRoute = ({ requiredRole, requireMasterKey = false }) => {
 
     // 1. Unauthenticated redirects
     if (!currentUser) {
-        if (requireMasterKey || requiredRole === 'master_admin') {
-            return <Navigate to="/master-login" state={{ from: location }} replace />;
-        }
-        
         const isAdminRole = Array.isArray(requiredRole)
             ? requiredRole.some(r => ['admin', 'store_admin', 'master_admin'].includes(r))
             : ['admin', 'store_admin', 'master_admin'].includes(requiredRole);
@@ -57,12 +53,7 @@ const ProtectedRoute = ({ requiredRole, requireMasterKey = false }) => {
         return <Navigate to={isAdminRole ? '/admin/login' : '/login'} state={{ from: location }} replace />;
     }
 
-    // 2. Master Key Verification Gate (Option B)
-    if (requireMasterKey && !isMasterKeyVerified) {
-        return <Navigate to="/master-login" state={{ from: location }} replace />;
-    }
-
-    // 3. Role Authorization Check
+    // 2. Role Authorization Check
     if (requiredRole) {
         const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
         
@@ -78,18 +69,10 @@ const ProtectedRoute = ({ requiredRole, requireMasterKey = false }) => {
             normalizedEmail.startsWith('storeadmin') ||
             normalizedEmail.startsWith('admin@');
 
-        let isAuthorized = false;
-
-        // Dedicated check for Master Studio
-        if (requireMasterKey || allowedRoles.includes('master_admin') && allowedRoles.length === 1) {
-            isAuthorized = (userRole === 'master_admin' || isMasterAdminEmail) && isMasterKeyVerified;
-        } else {
-            // General Store Admin and Customer routes
-            isAuthorized = 
-                allowedRoles.includes(userRole) || 
-                (userRole === 'master_admin' && !allowedRoles.includes('customer')) ||
-                ((isMasterAdminEmail || isStoreAdminEmail) && allowedRoles.some(r => ['admin', 'store_admin', 'master_admin'].includes(r)));
-        }
+        const isAuthorized = 
+            allowedRoles.includes(userRole) || 
+            (userRole === 'master_admin' && !allowedRoles.includes('customer')) ||
+            ((isMasterAdminEmail || isStoreAdminEmail) && allowedRoles.some(r => ['admin', 'store_admin', 'master_admin'].includes(r)));
 
         if (!isAuthorized) {
             const isAdminRoute = allowedRoles.some(r => ['admin', 'store_admin', 'master_admin'].includes(r));

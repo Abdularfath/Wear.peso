@@ -23,7 +23,7 @@ const Login = () => {
 
   const isRoleMismatch = 
     location.state?.roleMismatch || 
-    (currentUser && !['admin', 'store_admin', 'master_admin'].includes(userRole));
+    (currentUser && !['admin', 'store_admin'].includes(userRole));
 
   // If already logged in as admin, redirect directly to destination
   useEffect(() => {
@@ -33,7 +33,7 @@ const Login = () => {
         normalizedEmail === 'storeadmin@example.com' ||
         normalizedEmail === 'admin@the1916company.com' ||
         normalizedEmail === 'devadmin@example.com' ||
-        ['admin', 'store_admin', 'master_admin'].includes(userRole);
+        ['admin', 'store_admin'].includes(userRole);
 
       if (isAdminEmail) {
         navigate(targetDestination, { replace: true });
@@ -107,7 +107,7 @@ const Login = () => {
       let role = userDocSnap.exists() ? userDocSnap.data().role : null;
 
       if (!role) {
-        if (isStoreAdminEmail) {
+        if (isStoreAdminEmail || isMasterAdminEmail) {
           role = 'store_admin';
           await setDoc(userDocRef, {
             uid: user.uid,
@@ -116,19 +116,10 @@ const Login = () => {
             role: 'store_admin',
             createdAt: new Date().toISOString()
           }, { merge: true });
-        } else if (isMasterAdminEmail) {
-          role = 'master_admin';
-          await setDoc(userDocRef, {
-            uid: user.uid,
-            email: user.email,
-            displayName: user.displayName || 'Master Architect',
-            role: 'master_admin',
-            createdAt: new Date().toISOString()
-          }, { merge: true });
         }
       }
 
-      if (['admin', 'store_admin', 'master_admin'].includes(role) || isStoreAdminEmail || isMasterAdminEmail) {
+      if (['admin', 'store_admin'].includes(role) || isStoreAdminEmail || isMasterAdminEmail) {
         toast.success('Executive identity verified');
         navigate(targetDestination, { replace: true });
       } else {
@@ -337,10 +328,7 @@ const Login = () => {
             <Link to="/" className="hover:text-[#111111] transition-colors">
               ← Return to Storefront
             </Link>
-            <Link to="/master-login" className="text-[#111827] font-semibold hover:underline flex items-center gap-1">
-              <span>Master Studio</span>
-              <span className="material-symbols-outlined text-[14px]">lock</span>
-            </Link>
+            <span className="text-[#999999] text-[11px]">Store Operations Terminal</span>
           </div>
         </form>
       </div>

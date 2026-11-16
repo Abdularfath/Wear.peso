@@ -39,8 +39,6 @@ import Products from './pages/admin/Products';
 import Reviews from './pages/admin/Reviews';
 import SiteContentAdmin from './pages/admin/SiteContentAdmin';
 import AdminLogin from './pages/admin/Login';
-import MasterTemplatePortal from './pages/master/MasterTemplatePortal';
-import MasterLogin from './pages/master/MasterLogin';
 import { StoreConfigProvider } from './context/StoreConfigContext';
 
 function App() {
@@ -78,21 +76,11 @@ function App() {
               </Route>
             </Route>
             
-            {/* Master Template Architect Auth Terminal */}
-            <Route path="/master-login" element={<MasterLogin />} />
-
-            {/* Standalone Master Template Studio Portal (Protected: Dual-Gate Option B) */}
-            <Route element={<ProtectedRoute requiredRole="master_admin" requireMasterKey={true} />}>
-              <Route path="/master-template" element={<MasterTemplatePortal />} />
-            </Route>
-            <Route path="/master-studio" element={<Navigate to="/master-template" replace />} />
-            <Route path="/template-portal" element={<Navigate to="/master-template" replace />} />
-            
             {/* Store Operations Admin Portal Without Layout */}
             <Route path="/admin/login" element={<AdminLogin />} />
             
             {/* Store Operations Admin Portal With Layout (Protected) */}
-            <Route element={<ProtectedRoute requiredRole={['admin', 'store_admin', 'master_admin']} />}>
+            <Route element={<ProtectedRoute requiredRole={['admin', 'store_admin']} />}>
               <Route element={<AdminLayout />}>
                 <Route path="/admin" element={<Dashboard />} />
                 <Route path="/admin/products" element={<Products />} />
@@ -103,8 +91,8 @@ function App() {
                 <Route path="/admin/content" element={<Navigate to="/admin/site-content" replace />} />
                 <Route path="/admin/brand" element={<Navigate to="/admin/site-content" replace />} />
                 <Route path="/admin/promotions" element={<Navigate to="/admin/collections" replace />} />
-                <Route path="/admin/store-settings" element={<Navigate to="/master-template" replace />} />
-                <Route path="/admin/theme-studio" element={<Navigate to="/master-template" replace />} />
+                <Route path="/admin/store-settings" element={<Navigate to="/admin/site-content" replace />} />
+                <Route path="/admin/theme-studio" element={<Navigate to="/admin/site-content" replace />} />
                 <Route path="/admin/storefront-settings" element={<Navigate to="/admin/site-content" replace />} />
                 <Route path="/admin/reviews" element={<Reviews />} />
                 <Route path="/admin/customers" element={<Customers />} />
@@ -112,6 +100,12 @@ function App() {
                 <Route path="/admin/orders/:id" element={<OrderDetail />} />
               </Route>
             </Route>
+
+            {/* Legacy Super Admin studio paths safely rerouted to Store Operations Admin */}
+            <Route path="/master-login" element={<Navigate to="/admin/login" replace />} />
+            <Route path="/master-template" element={<Navigate to="/admin" replace />} />
+            <Route path="/master-studio" element={<Navigate to="/admin" replace />} />
+            <Route path="/template-portal" element={<Navigate to="/admin" replace />} />
             
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
