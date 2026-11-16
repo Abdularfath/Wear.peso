@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
-import { DEFAULT_SITE_CONTENT } from '../data/the1916Defaults';
+import { DEFAULT_SITE_CONTENT } from '../data/storeDefaults';
 import toast from 'react-hot-toast';
 
 const STORAGE_KEY = 'site_content_cache';

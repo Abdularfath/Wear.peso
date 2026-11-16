@@ -2,62 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
-/* The 1916 Company Official Web Fonts */
+/* Master Store Horological Web Fonts (Served Locally) */
 @font-face {
   font-display: swap;
   font-family: "Caslon Text Regular Condensed";
   font-style: normal;
-  font-weight: 400;
-  src: url("https://the1916company.imgix.net/fonts/F37CaslonText-RegularCondensed.woff2") format("woff2"),
-       url("https://the1916company.imgix.net/fonts/F37CaslonText-RegularCondensed.woff") format("woff");
+  weight: 400;
+  src: url("/fonts/F37CaslonText-RegularCondensed.woff2") format("woff2"),
+       url("/fonts/F37CaslonText-RegularCondensed.woff") format("woff");
 }
 @font-face {
   font-display: swap;
   font-family: "Blanka Expanded";
   font-style: normal;
   font-weight: 400;
-  src: url("https://the1916company.imgix.net/fonts/F37Blanka-RegularExpanded.woff2") format("woff2"),
-       url("https://the1916company.imgix.net/fonts/F37Blanka-RegularExpanded.woff") format("woff");
+  src: url("/fonts/F37Blanka-RegularExpanded.woff2") format("woff2"),
+       url("/fonts/F37Blanka-RegularExpanded.woff") format("woff");
 }
 @font-face {
   font-display: swap;
   font-family: "Blanka Expanded";
   font-style: normal;
   font-weight: 500;
-  src: url("https://the1916company.imgix.net/fonts/F37Blanka-MediumExpanded.woff2") format("woff2"),
-       url("https://the1916company.imgix.net/fonts/F37Blanka-MediumExpanded.woff") format("woff");
+  src: url("/fonts/F37Blanka-MediumExpanded.woff2") format("woff2"),
+       url("/fonts/F37Blanka-MediumExpanded.woff") format("woff");
 }
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: normal;
   font-weight: 300;
-  src: url("https://the1916company.imgix.net/fonts/F37Blanka-Light.woff2") format("woff2"),
-       url("https://the1916company.imgix.net/fonts/F37Blanka-Light.woff") format("woff");
+  src: url("/fonts/F37Blanka-Light.woff2") format("woff2"),
+       url("/fonts/F37Blanka-Light.woff") format("woff");
 }
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: normal;
   font-weight: 400;
-  src: url("https://the1916company.imgix.net/fonts/F37Blanka-Regular.woff2") format("woff2"),
-       url("https://the1916company.imgix.net/fonts/F37Blanka-Regular.woff") format("woff");
+  src: url("/fonts/F37Blanka-Regular.woff2") format("woff2"),
+       url("/fonts/F37Blanka-Regular.woff") format("woff");
 }
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: normal;
   font-weight: 500;
-  src: url("https://the1916company.imgix.net/fonts/F37Blanka-Medium.woff2") format("woff2"),
-       url("https://the1916company.imgix.net/fonts/F37Blanka-Medium.woff") format("woff");
+  src: url("/fonts/F37Blanka-Medium.woff2") format("woff2"),
+       url("/fonts/F37Blanka-Medium.woff") format("woff");
 }
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: italic;
   font-weight: 400;
-  src: url("https://the1916company.imgix.net/fonts/F37Blanka-RegularItalic.woff2") format("woff2"),
-       url("https://the1916company.imgix.net/fonts/F37Blanka-RegularItalic.woff") format("woff");
+  src: url("/fonts/F37Blanka-RegularItalic.woff2") format("woff2"),
+       url("/fonts/F37Blanka-RegularItalic.woff") format("woff");
 }
 @font-face {
   font-family: 'Caslon Fallback';

@@ -11,7 +11,7 @@
  * 6. Stock & Inventory Logic
  */
 
-import { THE_1916_PRODUCTS } from '../src/data/the1916Products.js';
+import { DEFAULT_PRODUCTS, THE_1916_PRODUCTS } from '../src/data/storeProducts.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -339,7 +339,7 @@ assert(zeroGreenViolations, 'All critical customer and admin UI files have 0 occ
 // ----------------------------------------------------------------------
 console.log('\n11. Testing Unified Brand & Site Content Studio Architecture:');
 
-import { DEFAULT_SITE_CONTENT } from '../src/data/the1916Defaults.js';
+import { DEFAULT_SITE_CONTENT } from '../src/data/storeDefaults.js';
 
 // Test 11.1: Schema completeness
 const requiredContentCategories = ['identity', 'branding', 'contact', 'navigation', 'hero', 'editorial', 'guarantees', 'footer', 'integrations'];
@@ -436,8 +436,8 @@ assert(
 assert(
   adminLoginCode.includes('handleInstantLogin') &&
   adminLoginCode.includes('storeadmin@example.com') &&
-  adminLoginCode.includes('admin@the1916company.com'),
-  'Admin Login contains 1-click instant access buttons for storeadmin and 1916 brand executive'
+  adminLoginCode.includes('admin@yourstore.com'),
+  'Admin Login contains 1-click instant access buttons for storeadmin and store brand executive'
 );
 
 // Test 12.5: Mathematical destination resolver simulation
@@ -1038,6 +1038,106 @@ assert(
   !homeCode.includes('The 1916 Company merges') &&
   homeCode.includes('{content?.identity?.name || \'Your Store\'}'),
   'Home storefront renders dynamic store name with zero hard-coded reference store branding'
+);
+
+// ----------------------------------------------------------------------
+// 21. TESTING REFERENCE DOMAIN PURGE, LOCAL FONTS & DYNAMIC CONTENT ARCHITECTURE
+// ----------------------------------------------------------------------
+console.log('\n21. Testing Reference Domain Purge, Local Fonts & Dynamic Content Architecture:');
+
+// Test 21.1: Local Fonts Verification
+const fontFiles = [
+  'F37CaslonText-RegularCondensed.woff2',
+  'F37CaslonText-RegularCondensed.woff',
+  'F37Blanka-RegularExpanded.woff2',
+  'F37Blanka-RegularExpanded.woff',
+  'F37Blanka-MediumExpanded.woff2',
+  'F37Blanka-MediumExpanded.woff',
+  'F37Blanka-Light.woff2',
+  'F37Blanka-Light.woff',
+  'F37Blanka-Regular.woff2',
+  'F37Blanka-Regular.woff',
+  'F37Blanka-Medium.woff2',
+  'F37Blanka-Medium.woff',
+  'F37Blanka-RegularItalic.woff2',
+  'F37Blanka-RegularItalic.woff'
+];
+const fontsDir = path.join(__dirname, '../public/fonts');
+const allFontsExist = fontFiles.every(f => fs.existsSync(path.join(fontsDir, f)));
+assert(allFontsExist, `All 14 typography font files exist locally in public/fonts/ (woff2 & woff)`);
+
+// Test 21.2: Complete Purge of reference domain
+const filesToCheckForDomain = [
+  path.join(__dirname, '../index.html'),
+  path.join(__dirname, '../src/index.css'),
+  path.join(__dirname, '../src/pages/customer/Home.jsx'),
+  path.join(__dirname, '../src/pages/admin/Login.jsx'),
+  path.join(__dirname, '../src/pages/admin/Dashboard.jsx'),
+  path.join(__dirname, '../src/context/AuthContext.jsx'),
+  path.join(__dirname, '../src/components/ProtectedRoute.jsx'),
+  path.join(__dirname, '../src/config/store.config.js'),
+  path.join(__dirname, '../src/data/storeDefaults.js'),
+  path.join(__dirname, '../src/data/storeProducts.js')
+];
+const domainPurged = filesToCheckForDomain.every(f => {
+  const content = fs.readFileSync(f, 'utf8');
+  return !content.includes('the1916company');
+});
+assert(domainPurged, 'Zero occurrences of reference domain the1916company across code and HTML');
+
+// Test 21.3: Verification of Renamed Data Files
+assert(
+  !fs.existsSync(path.join(__dirname, '../src/data/the1916Defaults.js')) &&
+  !fs.existsSync(path.join(__dirname, '../src/data/the1916Products.js')) &&
+  fs.existsSync(path.join(__dirname, '../src/data/storeDefaults.js')) &&
+  fs.existsSync(path.join(__dirname, '../src/data/storeProducts.js')),
+  'Reference data files successfully renamed to storeDefaults.js and storeProducts.js'
+);
+
+// Test 21.4: store.config.js Presets and Brand Identity
+const storeConfigContent = fs.readFileSync(path.join(__dirname, '../src/config/store.config.js'), 'utf8');
+assert(
+  storeConfigContent.includes("activePreset: 'luxury_atelier'") || storeConfigContent.includes('activePreset: "luxury_atelier"'),
+  'store.config.js configured with luxury_atelier active preset'
+);
+assert(
+  !storeConfigContent.includes('The 1916 Company - Dubai Salon') &&
+  storeConfigContent.includes('Your Store'),
+  'store.config.js purged of legacy store details and points to base template "Your Store"'
+);
+
+// Test 21.5: Dashboard.jsx Dynamic Store and Currency Binding
+const dashboardContent = fs.readFileSync(path.join(__dirname, '../src/pages/admin/Dashboard.jsx'), 'utf8');
+assert(
+  dashboardContent.includes('storeConfig?.identity?.name') &&
+  dashboardContent.includes('storeConfig?.identity?.originCity') &&
+  dashboardContent.includes('currencyCode'),
+  'Dashboard.jsx dynamically binds store name, origin city, and currency from storeConfig and context'
+);
+assert(
+  !dashboardContent.includes("'ZSW_Watches'") &&
+  !dashboardContent.includes('REVENUE (AED)'),
+  'Dashboard.jsx completely free of hardcoded store and currency strings'
+);
+
+// Test 21.6: Dynamic Brands Management in SiteContentAdmin and ProductEdit
+const siteContentAdminContent = fs.readFileSync(path.join(__dirname, '../src/pages/admin/SiteContentAdmin.jsx'), 'utf8');
+const productEditContent = fs.readFileSync(path.join(__dirname, '../src/pages/admin/ProductEdit.jsx'), 'utf8');
+assert(
+  siteContentAdminContent.includes("id: 'brands'") &&
+  siteContentAdminContent.includes('handleAddBrand') &&
+  siteContentAdminContent.includes('handleDeleteBrand'),
+  'SiteContentAdmin includes comprehensive Brands & Maisons tab for dynamic brand management'
+);
+assert(
+  productEditContent.includes('useSiteContent') &&
+  productEditContent.includes('handleQuickAddBrand') &&
+  productEditContent.includes('availableBrands'),
+  'ProductEdit dynamically consumes availableBrands from site content with quick-add functionality'
+);
+assert(
+  homeCode.includes('brandsList.map'),
+  'Home storefront renders dynamic brand houses grid from site content brands list'
 );
 
 // ----------------------------------------------------------------------

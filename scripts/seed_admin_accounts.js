@@ -47,7 +47,7 @@ const ACCOUNTS = [
     key: 'None'
   },
   {
-    email: 'admin@the1916company.com',
+    email: 'admin@yourstore.com',
     password: 'Password123!',
     displayName: '1916 Brand Executive',
     role: 'store_admin',

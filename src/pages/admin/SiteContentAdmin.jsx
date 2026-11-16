@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { uploadImageToCloudinary } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
@@ -6,6 +7,7 @@ import toast from 'react-hot-toast';
 const TABS = [
   { id: 'identity', label: 'Brand & SEO', icon: 'account_balance' },
   { id: 'branding', label: 'Logos & Plaques', icon: 'verified' },
+  { id: 'brands', label: 'Brands & Maisons', icon: 'label' },
   { id: 'contact', label: 'Contact & Lounges', icon: 'storefront' },
   { id: 'navigation', label: 'Header & Search', icon: 'navigation' },
   { id: 'editorial', label: 'Hero & Editorial', icon: 'view_carousel' },
@@ -15,6 +17,9 @@ const TABS = [
 ];
 
 const SiteContentAdmin = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') || 'identity';
+
   const {
     content,
     loading,
@@ -25,7 +30,16 @@ const SiteContentAdmin = () => {
     importConfigJson
   } = useSiteContent();
 
-  const [activeTab, setActiveTab] = useState('identity');
+  const [activeTab, setActiveTabState] = useState(initialTab);
+  const setActiveTab = (tabId) => {
+    setActiveTabState(tabId);
+    setSearchParams(prev => {
+      const p = new URLSearchParams(prev);
+      p.set('tab', tabId);
+      return p;
+    });
+  };
+
   const [formData, setFormData] = useState(content);
   const [isDirty, setIsDirty] = useState(false);
   const [uploadingField, setUploadingField] = useState(null);
@@ -175,6 +189,89 @@ const SiteContentAdmin = () => {
     setFormData(prev => ({
       ...prev,
       contact: { ...prev.contact, lounges: updated }
+    }));
+    setIsDirty(true);
+  };
+
+  // -------------------------------------------------------------
+  // Array Helpers: Brands & Horological Maisons
+  // -------------------------------------------------------------
+  const [brandSearchQuery, setBrandSearchQuery] = useState('');
+  const [newBrandForm, setNewBrandForm] = useState({
+    name: '',
+    origin: 'Switzerland',
+    website: '',
+    initial: '',
+    link: '',
+    isActive: true
+  });
+  const [showAddBrandModal, setShowAddBrandModal] = useState(false);
+
+  const handleAddBrand = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!newBrandForm.name.trim()) {
+      toast.error('Brand name is required.');
+      return;
+    }
+    const cleanName = newBrandForm.name.trim();
+    const cleanInitial = newBrandForm.initial.trim() || cleanName.charAt(0).toUpperCase();
+    const cleanLink = newBrandForm.link.trim() || `/collections?brand=${encodeURIComponent(cleanName)}`;
+    const brandId = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+    const brandEntry = {
+      id: `brand-${brandId}-${Date.now()}`,
+      name: cleanName,
+      origin: newBrandForm.origin.trim() || 'Switzerland',
+      website: newBrandForm.website.trim(),
+      initial: cleanInitial,
+      link: cleanLink,
+      isActive: newBrandForm.isActive !== false
+    };
+
+    setFormData(prev => ({
+      ...prev,
+      brands: [brandEntry, ...(prev.brands || [])]
+    }));
+    setIsDirty(true);
+    setNewBrandForm({
+      name: '',
+      origin: 'Switzerland',
+      website: '',
+      initial: '',
+      link: '',
+      isActive: true
+    });
+    setShowAddBrandModal(false);
+    toast.success(`Brand "${cleanName}" added successfully!`);
+  };
+
+  const handleUpdateBrand = (index, key, val) => {
+    const updated = [...(formData.brands || [])];
+    updated[index] = { ...updated[index], [key]: val };
+    setFormData(prev => ({
+      ...prev,
+      brands: updated
+    }));
+    setIsDirty(true);
+  };
+
+  const handleDeleteBrand = (index) => {
+    const updated = [...(formData.brands || [])];
+    const removed = updated.splice(index, 1);
+    setFormData(prev => ({
+      ...prev,
+      brands: updated
+    }));
+    setIsDirty(true);
+    toast.success(`Removed brand "${removed[0]?.name || ''}"`);
+  };
+
+  const handleToggleBrandActive = (index) => {
+    const updated = [...(formData.brands || [])];
+    updated[index] = { ...updated[index], isActive: !updated[index].isActive };
+    setFormData(prev => ({
+      ...prev,
+      brands: updated
     }));
     setIsDirty(true);
   };
@@ -769,6 +866,256 @@ const SiteContentAdmin = () => {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB: BRANDS & HOROLOGICAL MAISONS PORTFOLIO                    */}
+      {/* ============================================================== */}
+      {activeTab === 'brands' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EAEAEA] pb-5">
+            <div>
+              <h2 className="font-caslon text-xl sm:text-2xl font-bold text-[#111111]">
+                Watchmaker Brands &amp; Maisons Portfolio
+              </h2>
+              <p className="text-xs text-[#666666] font-blanka tracking-wide mt-1">
+                Manage horological manufactures, countries of origin, and catalog availability. Brands added here are dynamically populated across product editing, facet filters, and the storefront.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAddBrandModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#8B5A2B] hover:bg-[#6F441F] text-white rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider transition-colors shadow-xs shrink-0 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">add</span>
+              <span>Add Brand</span>
+            </button>
+          </div>
+
+          {/* Quick Brand Search & Metrics Bar */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-[#F8F8F7] border border-[#EAEAEA] rounded-lg">
+            <div className="relative w-full sm:w-80">
+              <span className="material-symbols-outlined absolute left-3 top-2 text-[#777777] text-[18px]">search</span>
+              <input
+                type="text"
+                placeholder="Search brands by name or country..."
+                value={brandSearchQuery}
+                onChange={(e) => setBrandSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 bg-white border border-[#D5D0C6] rounded text-xs text-[#111111] focus:outline-none focus:border-[#8B5A2B]"
+              />
+            </div>
+            <div className="flex items-center gap-2 text-xs font-blanka font-medium text-[#555555]">
+              <span className="px-2.5 py-1 rounded-full bg-[#DFDDD1] text-[#111111] font-semibold">
+                {(formData.brands || []).filter(b => b.isActive !== false).length} Active
+              </span>
+              <span>/</span>
+              <span>{(formData.brands || []).length} Total Maisons</span>
+            </div>
+          </div>
+
+          {/* New Brand Modal / Form Drawer */}
+          {showAddBrandModal && (
+            <div className="p-5 bg-[#FBF9F5] border-2 border-[#8B5A2B]/40 rounded-xl space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#EAEAEA]">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#8B5A2B]">add_circle</span>
+                  <h3 className="font-caslon text-lg font-bold text-[#111111]">Register New Horology Brand</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddBrandModal(false)}
+                  className="text-gray-400 hover:text-gray-600 text-sm cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Brand Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Richard Mille"
+                    value={newBrandForm.name}
+                    onChange={(e) => setNewBrandForm(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs font-semibold focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Origin / Country
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Switzerland / Germany"
+                    value={newBrandForm.origin}
+                    onChange={(e) => setNewBrandForm(prev => ({ ...prev, origin: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Monogram / Initial
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. RM"
+                    value={newBrandForm.initial}
+                    onChange={(e) => setNewBrandForm(prev => ({ ...prev, initial: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Official Website
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://www.brand.com"
+                    value={newBrandForm.website}
+                    onChange={(e) => setNewBrandForm(prev => ({ ...prev, website: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddBrandModal(false)}
+                  className="px-4 py-2 border border-[#D5D0C6] rounded text-xs font-blanka uppercase text-[#555555] hover:bg-[#EAEAEA] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddBrand}
+                  className="px-5 py-2 bg-[#111111] hover:bg-[#333333] text-white rounded text-xs font-blanka font-semibold uppercase tracking-wider cursor-pointer"
+                >
+                  Confirm &amp; Add Brand
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Brands List Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(formData.brands || [])
+              .map((brand, originalIdx) => ({ brand, originalIdx }))
+              .filter(({ brand }) => {
+                if (!brandSearchQuery.trim()) return true;
+                const q = brandSearchQuery.toLowerCase();
+                return (
+                  (brand.name || '').toLowerCase().includes(q) ||
+                  (brand.origin || '').toLowerCase().includes(q)
+                );
+              })
+              .map(({ brand, originalIdx }) => (
+                <div
+                  key={brand.id || originalIdx}
+                  className={`p-4 rounded-lg border transition-all flex flex-col justify-between gap-3 ${
+                    brand.isActive !== false
+                      ? 'bg-white border-[#EAEAEA] shadow-2xs hover:border-[#8B5A2B]'
+                      : 'bg-[#F9F9F8] border-[#E0E0DE] opacity-70'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-[#DFDDD1] border border-[#D5D1C3] text-[#111111] font-caslon font-bold text-base flex items-center justify-center shrink-0">
+                        {brand.initial || brand.name?.charAt(0) || '★'}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-caslon text-base font-bold text-[#111111] leading-tight">
+                          {brand.name}
+                        </span>
+                        <span className="text-[11px] font-blanka text-[#777777]">
+                          {brand.origin || 'Watchmaking Atelier'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleBrandActive(originalIdx)}
+                        title={brand.isActive !== false ? 'Deactivate brand' : 'Activate brand'}
+                        className={`px-2 py-0.5 rounded text-[10px] font-blanka font-semibold uppercase cursor-pointer ${
+                          brand.isActive !== false
+                            ? 'bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/30'
+                            : 'bg-gray-200 text-gray-600 border border-gray-300'
+                        }`}
+                      >
+                        {brand.isActive !== false ? 'ACTIVE' : 'DISABLED'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBrand(originalIdx)}
+                        title="Delete brand"
+                        className="w-7 h-7 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Inline Edit Fields */}
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#F0F0EE]">
+                    <div>
+                      <label className="block text-[9px] font-blanka uppercase text-[#777777] font-semibold">Name</label>
+                      <input
+                        type="text"
+                        value={brand.name || ''}
+                        onChange={(e) => handleUpdateBrand(originalIdx, 'name', e.target.value)}
+                        className="w-full px-2 py-1 bg-[#FDFDFD] border border-[#E0E0DE] rounded text-[11px] font-medium"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[9px] font-blanka uppercase text-[#777777] font-semibold">Origin</label>
+                      <input
+                        type="text"
+                        value={brand.origin || ''}
+                        onChange={(e) => handleUpdateBrand(originalIdx, 'origin', e.target.value)}
+                        className="w-full px-2 py-1 bg-[#FDFDFD] border border-[#E0E0DE] rounded text-[11px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[9px] font-blanka uppercase text-[#777777] font-semibold">Initial / Crest</label>
+                      <input
+                        type="text"
+                        value={brand.initial || ''}
+                        onChange={(e) => handleUpdateBrand(originalIdx, 'initial', e.target.value)}
+                        className="w-full px-2 py-1 bg-[#FDFDFD] border border-[#E0E0DE] rounded text-[11px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[9px] font-blanka uppercase text-[#777777] font-semibold">Website</label>
+                      <input
+                        type="text"
+                        value={brand.website || ''}
+                        onChange={(e) => handleUpdateBrand(originalIdx, 'website', e.target.value)}
+                        placeholder="https://..."
+                        className="w-full px-2 py-1 bg-[#FDFDFD] border border-[#E0E0DE] rounded text-[11px]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
+
+          {(formData.brands || []).length === 0 && (
+            <div className="text-center py-12 border-2 border-dashed border-[#D5D0C6] rounded-xl">
+              <span className="material-symbols-outlined text-4xl text-gray-400">label_off</span>
+              <p className="mt-2 text-sm font-blanka font-semibold text-[#111111]">No Brands Configured</p>
+              <p className="text-xs text-[#777777] mt-1">Click "Add Brand" above to register your first manufacture.</p>
+            </div>
+          )}
         </div>
       )}
 

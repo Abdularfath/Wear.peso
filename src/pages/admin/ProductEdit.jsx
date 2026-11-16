@@ -3,9 +3,10 @@ import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useCategories } from '../../hooks/useCategories';
 import { useCollections } from '../../hooks/useCollections';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import toast from 'react-hot-toast';
 
-const LUXURY_BRANDS = [
+const DEFAULT_FALLBACK_BRANDS = [
   'Rolex',
   'Patek Philippe',
   'Audemars Piguet',
@@ -28,6 +29,8 @@ const LUXURY_BRANDS = [
   'Blancpain',
   'Other Luxury Watchmaker'
 ];
+
+export const LUXURY_BRANDS = DEFAULT_FALLBACK_BRANDS;
 
 const WATCH_CONDITIONS = [
   'Mint Certified Pre-Owned (9.8/10)',
@@ -80,6 +83,12 @@ const ProductEdit = () => {
   const [imagePreview, setImagePreview] = useState('');
   const [pairingSearch, setPairingSearch] = useState('');
   const [pairingCategory, setPairingCategory] = useState('all');
+
+  // Dynamic Site Content Brands Integration
+  const { content, updateSiteContent } = useSiteContent();
+  const [showQuickAddBrand, setShowQuickAddBrand] = useState(false);
+  const [quickBrandName, setQuickBrandName] = useState('');
+  const [quickBrandOrigin, setQuickBrandOrigin] = useState('Switzerland');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -215,6 +224,53 @@ const ProductEdit = () => {
 
     return result;
   }, [collections, formData.collection]);
+
+  // Compute dynamic brands from Site Content & Brand Studio
+  const availableBrands = useMemo(() => {
+    const configured = (content?.brands || [])
+      .filter(b => b && b.isActive !== false && b.name)
+      .map(b => b.name);
+    const base = configured.length > 0 ? configured : DEFAULT_FALLBACK_BRANDS;
+    const all = Array.from(new Set([...base, formData.brand])).filter(Boolean);
+    return all.sort((a, b) => a.localeCompare(b));
+  }, [content?.brands, formData.brand]);
+
+  const handleQuickAddBrand = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!quickBrandName.trim()) {
+      toast.error('Brand name is required.');
+      return;
+    }
+    const cleanName = quickBrandName.trim();
+    const cleanOrigin = quickBrandOrigin.trim() || 'Switzerland';
+    const brandId = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+    const newBrandObj = {
+      id: `brand-${brandId}-${Date.now()}`,
+      name: cleanName,
+      origin: cleanOrigin,
+      website: '',
+      initial: cleanName.charAt(0).toUpperCase(),
+      link: `/collections?brand=${encodeURIComponent(cleanName)}`,
+      isActive: true
+    };
+
+    const existingBrands = content?.brands || [];
+    const updatedBrands = [...existingBrands, newBrandObj];
+    setFormData(prev => ({ ...prev, brand: cleanName }));
+    setQuickBrandName('');
+    setShowQuickAddBrand(false);
+
+    try {
+      if (updateSiteContent) {
+        await updateSiteContent({ ...content, brands: updatedBrands });
+      }
+      toast.success(`Brand "${cleanName}" added and selected!`);
+    } catch (err) {
+      console.warn('Network sync for new brand pending:', err);
+      toast.success(`Brand "${cleanName}" selected.`);
+    }
+  };
 
   useEffect(() => {
     if (isEditMode) {
@@ -706,9 +762,67 @@ const ProductEdit = () => {
             {/* Brand & Model Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
-                  Manufacture / Brand *
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                    Manufacture / Brand *
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowQuickAddBrand(!showQuickAddBrand)}
+                      className="text-[10px] text-[#8B5A2B] font-blanka font-semibold uppercase hover:underline cursor-pointer"
+                    >
+                      {showQuickAddBrand ? 'Close' : '+ Add Brand'}
+                    </button>
+                    <span className="text-[#CCCCCC]">|</span>
+                    <Link
+                      to="/admin/site-content?tab=brands"
+                      target="_blank"
+                      className="text-[10px] text-[#64748B] font-blanka hover:text-[#111111] hover:underline"
+                    >
+                      Manage
+                    </Link>
+                  </div>
+                </div>
+
+                {showQuickAddBrand && (
+                  <div className="p-3 bg-[#FBF9F5] border border-[#8B5A2B]/30 rounded-lg space-y-2 mb-2 animate-fadeIn">
+                    <div className="text-[10px] font-blanka uppercase text-[#8B5A2B] font-bold">Register New Brand</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Brand Name (e.g. Tudor)"
+                        value={quickBrandName}
+                        onChange={(e) => setQuickBrandName(e.target.value)}
+                        className="px-2.5 py-1.5 bg-white border border-[#D5D0C6] rounded text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Country (e.g. Switzerland)"
+                        value={quickBrandOrigin}
+                        onChange={(e) => setQuickBrandOrigin(e.target.value)}
+                        className="px-2.5 py-1.5 bg-white border border-[#D5D0C6] rounded text-xs"
+                      />
+                    </div>
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowQuickAddBrand(false)}
+                        className="px-2.5 py-1 text-[10px] font-blanka text-[#666666] hover:bg-gray-200 rounded cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleQuickAddBrand}
+                        className="px-3 py-1 text-[10px] font-blanka font-semibold uppercase bg-[#111111] text-white rounded hover:bg-[#333333] cursor-pointer"
+                      >
+                        Save &amp; Select
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <select
                   disabled={isFormDisabled}
                   required
@@ -717,7 +831,7 @@ const ProductEdit = () => {
                   onChange={handleChange}
                   className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
                 >
-                  {LUXURY_BRANDS.map(b => (
+                  {availableBrands.map(b => (
                     <option key={b} value={b}>{b}</option>
                   ))}
                 </select>

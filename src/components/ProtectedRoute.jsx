@@ -29,7 +29,7 @@ const ProtectedRoute = ({ requiredRole }) => {
 
     const isStoreAdminEmailPreCheck = 
         normalizedUserEmail === 'storeadmin@example.com' ||
-        normalizedUserEmail === 'admin@the1916company.com' ||
+        normalizedUserEmail === 'admin@yourstore.com' ||
         normalizedUserEmail.startsWith('storeadmin') ||
         normalizedUserEmail.startsWith('admin@');
 
@@ -65,7 +65,7 @@ const ProtectedRoute = ({ requiredRole }) => {
 
         const isStoreAdminEmail = 
             normalizedEmail === 'storeadmin@example.com' ||
-            normalizedEmail === 'admin@the1916company.com' ||
+            normalizedEmail === 'admin@yourstore.com' ||
             normalizedEmail.startsWith('storeadmin') ||
             normalizedEmail.startsWith('admin@');
 

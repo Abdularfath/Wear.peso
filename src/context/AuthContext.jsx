@@ -57,7 +57,7 @@ export const AuthProvider = ({ children }) => {
                     const normalizedEmail = (user.email || '').toLowerCase().trim();
                     const isStoreAdminEmail =
                         normalizedEmail === 'storeadmin@example.com' ||
-                        normalizedEmail === 'admin@the1916company.com' ||
+                        normalizedEmail === 'admin@yourstore.com' ||
                         normalizedEmail === 'devadmin@example.com' ||
                         normalizedEmail === 'dev.beeyen@gmail.com' ||
                         normalizedEmail.startsWith('storeadmin') ||
@@ -95,7 +95,7 @@ export const AuthProvider = ({ children }) => {
                     const normalizedEmail = (user.email || '').toLowerCase().trim();
                     const isStoreAdminEmail = 
                         normalizedEmail === 'storeadmin@example.com' || 
-                        normalizedEmail === 'admin@the1916company.com' || 
+                        normalizedEmail === 'admin@yourstore.com' || 
                         normalizedEmail === 'devadmin@example.com' || 
                         normalizedEmail.startsWith('storeadmin') ||
                         normalizedEmail.startsWith('admin@') ||

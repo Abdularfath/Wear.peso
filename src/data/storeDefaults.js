@@ -221,5 +221,30 @@ export const DEFAULT_SITE_CONTENT = {
     defaultCurrency: 'USD',
     freeShippingThreshold: 1000,
     shippingNotice: '[Complimentary insured express delivery • Worldwide courier.]'
-  }
+  },
+
+  // 9. Brands & Maisons Portfolio
+  brands: [
+    { id: 'rolex', name: 'Rolex', origin: 'Switzerland', website: 'https://www.rolex.com', initial: 'R', link: '/collections?brand=Rolex', isActive: true },
+    { id: 'patek-philippe', name: 'Patek Philippe', origin: 'Switzerland', website: 'https://www.patek.com', initial: 'P', link: '/collections?brand=Patek+Philippe', isActive: true },
+    { id: 'audemars-piguet', name: 'Audemars Piguet', origin: 'Switzerland', website: 'https://www.audemarspiguet.com', initial: 'AP', link: '/collections?brand=Audemars+Piguet', isActive: true },
+    { id: 'a-lange-sohne', name: 'A. Lange & Söhne', origin: 'Germany', website: 'https://www.alange-soehne.com', initial: 'ALS', link: '/collections?brand=A.+Lange+%26+S%C3%B6hne', isActive: true },
+    { id: 'vacheron-constantin', name: 'Vacheron Constantin', origin: 'Switzerland', website: 'https://www.vacheron-constantin.com', initial: 'VC', link: '/collections?brand=Vacheron+Constantin', isActive: true },
+    { id: 'cartier', name: 'Cartier', origin: 'France', website: 'https://www.cartier.com', initial: 'C', link: '/collections?brand=Cartier', isActive: true },
+    { id: 'omega', name: 'Omega', origin: 'Switzerland', website: 'https://www.omegawatches.com', initial: 'Ω', link: '/collections?brand=Omega', isActive: true },
+    { id: 'breitling', name: 'Breitling', origin: 'Switzerland', website: 'https://www.breitling.com', initial: 'B', link: '/collections?brand=Breitling', isActive: true },
+    { id: 'iwc-schaffhausen', name: 'IWC Schaffhausen', origin: 'Switzerland', website: 'https://www.iwc.com', initial: 'IWC', link: '/collections?brand=IWC+Schaffhausen', isActive: true },
+    { id: 'jaeger-lecoultre', name: 'Jaeger-LeCoultre', origin: 'Switzerland', website: 'https://www.jaeger-lecoultre.com', initial: 'JLC', link: '/collections?brand=Jaeger-LeCoultre', isActive: true },
+    { id: 'tudor', name: 'Tudor', origin: 'Switzerland', website: 'https://www.tudorwatch.com', initial: 'T', link: '/collections?brand=Tudor', isActive: true },
+    { id: 'panerai', name: 'Panerai', origin: 'Italy', website: 'https://www.panerai.com', initial: 'OP', link: '/collections?brand=Panerai', isActive: true },
+    { id: 'richard-mille', name: 'Richard Mille', origin: 'Switzerland', website: 'https://www.richardmille.com', initial: 'RM', link: '/collections?brand=Richard+Mille', isActive: true },
+    { id: 'fp-journe', name: 'F.P. Journe', origin: 'Switzerland', website: 'https://www.fpjourne.com', initial: 'FPJ', link: '/collections?brand=F.P.+Journe', isActive: true },
+    { id: 'grand-seiko', name: 'Grand Seiko', origin: 'Japan', website: 'https://www.grand-seiko.com', initial: 'GS', link: '/collections?brand=Grand+Seiko', isActive: true },
+    { id: 'hublot', name: 'Hublot', origin: 'Switzerland', website: 'https://www.hublot.com', initial: 'H', link: '/collections?brand=Hublot', isActive: true },
+    { id: 'zenith', name: 'Zenith', origin: 'Switzerland', website: 'https://www.zenith-watches.com', initial: 'Z', link: '/collections?brand=Zenith', isActive: true },
+    { id: 'chopard', name: 'Chopard', origin: 'Switzerland', website: 'https://www.chopard.com', initial: 'CH', link: '/collections?brand=Chopard', isActive: true },
+    { id: 'breguet', name: 'Breguet', origin: 'Switzerland', website: 'https://www.breguet.com', initial: 'BR', link: '/collections?brand=Breguet', isActive: true },
+    { id: 'blancpain', name: 'Blancpain', origin: 'Switzerland', website: 'https://www.blancpain.com', initial: 'BP', link: '/collections?brand=Blancpain', isActive: true },
+    { id: 'other', name: 'Other Luxury Watchmaker', origin: 'Global', website: '', initial: '★', link: '/collections', isActive: true }
+  ]
 };

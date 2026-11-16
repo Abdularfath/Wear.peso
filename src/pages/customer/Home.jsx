@@ -85,70 +85,70 @@ const CARTIER_WATCHES = [
     ref: 'WGBA0080',
     price: 17800,
     image: get1916Asset('20260213_010858_457_PM_WGBA0080.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wgba0080/20260213_010858_457_PM_WGBA0080.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20260213_010858_457_PM_WGBA0080.png')
   },
   {
     name: 'Roadster Large Model',
     ref: 'WGRD0012',
     price: 57000,
     image: get1916Asset('20260616_105910_755_AM_WGRD0012_-01.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wgrd0012/20260616_105910_755_AM_WGRD0012_-01.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20260616_105910_755_AM_WGRD0012_-01.png')
   },
   {
     name: 'Roadster Medium Model',
     ref: 'W2RD0009',
     price: 18300,
     image: get1916Asset('20260416_120028_552_PM_W2RD0009.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/w2rd0009/20260416_120028_552_PM_W2RD0009.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20260416_120028_552_PM_W2RD0009.png')
   },
   {
     name: 'Panthère Small Model',
     ref: 'WSPN0013',
     price: 5300,
     image: get1916Asset('20251120_112404_983_AM_WSPN0013.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wspn0013/20251120_112404_983_AM_WSPN0013.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20251120_112404_983_AM_WSPN0013.png')
   },
   {
     name: 'Tank Americaine Small Model',
     ref: 'WSTA0117',
     price: 4600,
     image: get1916Asset('20251208_051153_834_PM_WSTA0117.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wsta0117/20251208_051153_834_PM_WSTA0117.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20251208_051153_834_PM_WSTA0117.png')
   },
   {
     name: 'Ballon Bleu',
     ref: 'WJBB0069',
     price: 39900,
     image: get1916Asset('CRWJBB0069_2.jpg'),
-    cdn: 'https://watchbox-product-cdn.imgix.net/new-goods/CRWJBB0069_2.jpg?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('CRWJBB0069_2.jpg')
   },
   {
     name: 'Santos-Dumont Extra Large Model',
     ref: 'W2SA0034',
     price: 10700,
     image: get1916Asset('20251112_051250_296_PM_W2SA0034.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/w2sa0034/20251112_051250_296_PM_W2SA0034.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20251112_051250_296_PM_W2SA0034.png')
   },
   {
     name: 'Santos Large Model',
     ref: 'WSSA0096',
     price: 9200,
     image: get1916Asset('20251119_044306_000_PM_WSSA0096.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wssa0096/20251119_044306_000_PM_WSSA0096.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20251119_044306_000_PM_WSSA0096.png')
   },
   {
     name: 'Panthère Medium Model',
     ref: 'W3PN0015',
     price: 17000,
     image: get1916Asset('20251120_010044_957_PM_W3PN0015.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/w3pn0015/20251120_010044_957_PM_W3PN0015.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20251120_010044_957_PM_W3PN0015.png')
   },
   {
     name: 'Tank Louis Small Model',
     ref: 'WGTA0342',
     price: 12400,
     image: get1916Asset('20251121_095058_357_AM_WGTA0342.png'),
-    cdn: 'https://the1916company-net.imgix.net/media-manager/prod/upload/customrecord_rsm_im_vsn_list/wgta0342/20251121_095058_357_AM_WGTA0342.png?auto=format%2Ccompress&w=624&h=624&fit=fill'
+    cdn: get1916Asset('20251121_095058_357_AM_WGTA0342.png')
   }
 ];
 
@@ -329,6 +329,24 @@ const Home = () => {
     }
     return SALON_LOCATIONS;
   }, [content?.contact?.lounges]);
+
+  // Dynamic authorized luxury brands list with safe fallback
+  const brandsList = useMemo(() => {
+    if (Array.isArray(content?.brands) && content.brands.length > 0) {
+      const active = content.brands.filter(b => b && b.isActive !== false);
+      if (active.length > 0) {
+        return active.slice(0, 12).map((b) => ({
+          id: b.id || b.name,
+          name: b.name,
+          badge: b.origin ? `${b.origin} Atelier` : 'Authorized Retailer',
+          tagline: b.website ? b.website.replace(/^https?:\/\/(www\.)?/, '') : 'Haute Horlogerie',
+          link: b.link || `/collections?search=${encodeURIComponent(b.name)}`,
+          initial: b.initial || (b.name ? b.name.charAt(0).toUpperCase() : '★')
+        }));
+      }
+    }
+    return AUTHORIZED_BRANDS;
+  }, [content?.brands]);
 
   // Hero carousel state
   const [heroIndex, setHeroIndex] = useState(0);
@@ -1349,7 +1367,7 @@ const Home = () => {
 
           {/* 12-Brand Grid (6 columns desktop, 3 tablet, 2 mobile) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
-            {AUTHORIZED_BRANDS.map((brand) => (
+            {brandsList.map((brand) => (
               <Link
                 key={brand.id}
                 to={brand.link}

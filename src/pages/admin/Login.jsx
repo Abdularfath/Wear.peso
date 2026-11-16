@@ -33,7 +33,7 @@ const Login = () => {
       const normalizedEmail = (currentUser.email || '').toLowerCase().trim();
       const isAdminEmail = 
         normalizedEmail === 'storeadmin@example.com' ||
-        normalizedEmail === 'admin@the1916company.com' ||
+        normalizedEmail === 'admin@yourstore.com' ||
         normalizedEmail === 'devadmin@example.com' ||
         ['admin', 'store_admin'].includes(userRole);
 
@@ -94,7 +94,7 @@ const Login = () => {
 
       const isStoreAdminEmail = 
         normalizedEmail === 'storeadmin@example.com' ||
-        normalizedEmail === 'admin@the1916company.com' ||
+        normalizedEmail === 'admin@yourstore.com' ||
         normalizedEmail.startsWith('storeadmin') ||
         normalizedEmail.startsWith('admin@');
 
@@ -230,7 +230,7 @@ const Login = () => {
 
             <button
               type="button"
-              onClick={() => handleInstantLogin('admin@the1916company.com')}
+              onClick={() => handleInstantLogin('admin@yourstore.com')}
               disabled={loadingForm}
               className="py-3 px-3 rounded-lg bg-[#F4F2EB] hover:bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] text-xs font-blanka font-semibold flex flex-col justify-between transition-colors shadow-xs group cursor-pointer text-left"
             >
@@ -238,7 +238,7 @@ const Login = () => {
                 <span className="material-symbols-outlined text-[16px] text-[#8B5A2B]">verified</span>
                 <span className="text-[11px] uppercase tracking-wider font-bold">Executive Brand Admin</span>
               </div>
-              <span className="text-[10px] text-[#555555] font-mono mt-1">admin@the1916company.com</span>
+              <span className="text-[10px] text-[#555555] font-mono mt-1">admin@yourstore.com</span>
             </button>
           </div>
         </div>
@@ -325,7 +325,7 @@ const Login = () => {
               <span>Pass: <strong className="text-[#111111] font-mono">Password123!</strong></span>
             </div>
             <div className="flex flex-col sm:flex-row sm:justify-between text-[10px] text-[#444444]">
-              <span>Account: <strong className="text-[#111111] font-mono">admin@the1916company.com</strong></span>
+              <span>Account: <strong className="text-[#111111] font-mono">admin@yourstore.com</strong></span>
               <span>Pass: <strong className="text-[#111111] font-mono">Password123!</strong></span>
             </div>
           </div>

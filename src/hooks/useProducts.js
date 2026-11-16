@@ -13,7 +13,7 @@ import {
     orderBy
 } from 'firebase/firestore';
 import { uploadImageToCloudinary } from '../services/cloudinary';
-import { THE_1916_PRODUCTS } from '../data/the1916Products';
+import { DEFAULT_PRODUCTS } from '../data/storeProducts';
 import toast from 'react-hot-toast';
 
 export const isProductOutOfStock = (product) => {
@@ -28,7 +28,7 @@ export const isProductOutOfStock = (product) => {
 };
 
 export const useProducts = () => {
-    const [products, setProducts] = useState(THE_1916_PRODUCTS);
+    const [products, setProducts] = useState(DEFAULT_PRODUCTS);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 

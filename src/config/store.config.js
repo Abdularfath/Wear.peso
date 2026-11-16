@@ -188,9 +188,9 @@ export const formatButtonText = (text, textTransform) => {
 };
 
 export const THEME_PRESETS = {
-  the_1916_luxury: {
-    id: "the_1916_luxury",
-    name: "The 1916 Company Horology Luxury",
+  luxury_atelier: {
+    id: "luxury_atelier",
+    name: "Luxury Horology Atelier",
     description: "Pure white (#FFFFFF) and warm studio ecru (#F4F2EE), midnight noir (#111827) accents, pitch black (#111111) text, and haute horology serif & grotesk typography.",
     universalArchetype: {
       heroStyle: "modern_minimal",
@@ -198,7 +198,7 @@ export const THEME_PRESETS = {
       cardStyle: "clean_minimal"
     },
     colors: {
-      primary: "#111827", // The 1916 Company Midnight Noir
+      primary: "#111827", // Midnight Noir
       primaryHover: "#000000",
       secondary: "#111111", // Jet Black
       accent: "#C5A880", // Warm Champagne Gold
@@ -602,8 +602,8 @@ export const DEFAULT_STORE_CONFIG = {
     }
   },
   theme: {
-    activePreset: "the_1916_luxury",
-    ...THEME_PRESETS.the_1916_luxury
+    activePreset: "luxury_atelier",
+    ...THEME_PRESETS.luxury_atelier
   },
   features: {
     enableColdChainShipping: false,

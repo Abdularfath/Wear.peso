@@ -4,6 +4,8 @@ import { useOrders } from '../../hooks/useOrders';
 import { useProducts } from '../../hooks/useProducts';
 import { useCustomers } from '../../hooks/useCustomers';
 import { useStoreConfig } from '../../context/StoreConfigContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
+import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
@@ -14,10 +16,12 @@ const Dashboard = () => {
   const { products, loading: loadingProducts } = useProducts();
   const { customers, loading: loadingCustomers } = useCustomers();
   const { storeConfig } = useStoreConfig();
+  const { content } = useSiteContent();
+  const { currency } = useLocalization();
 
-  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
-  const originCity = storeConfig?.identity?.originCity || 'DUBAI';
-  const currencyCode = storeConfig?.identity?.defaultCurrency || 'AED';
+  const storeName = storeConfig?.identity?.name || content?.identity?.name || 'Your Store';
+  const originCity = storeConfig?.identity?.originCity || content?.identity?.originCity || '[Your Atelier]';
+  const currencyCode = storeConfig?.identity?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
 
   useEffect(() => {
     const loadData = async () => {
