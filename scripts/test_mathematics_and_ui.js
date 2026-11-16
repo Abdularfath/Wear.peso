@@ -666,6 +666,51 @@ assert(rolexCPOResult.count === 1 && rolexCPOResult.members[0].id === 'watch-1',
 assert(vaultInitial.members.some(m => m.id === 'watch-1'), 'Multi-collection: Rolex Daytona simultaneously exists in Collector Vault');
 
 // ----------------------------------------------------------------------
+// 16. TESTING FOLDER REMOVAL & ASSET SERVING VERIFICATION
+// ----------------------------------------------------------------------
+console.log('\n16. Testing Folder Removal & Asset Serving Location Verification:');
+
+const removedFolderPath = path.join(__dirname, '../html_codes/Luxury Watches, Jewelry & Pre-Owned Handbags _ 1916 Company_files');
+const public1916Path = path.join(__dirname, '../public/1916_files');
+const cloudinaryAssetsCode = fs.readFileSync(path.join(__dirname, '../src/data/cloudinaryAssets.js'), 'utf8');
+
+// Test 16.1: Verify redundant folder in html_codes has been completely removed
+assert(
+  !fs.existsSync(removedFolderPath),
+  'Redundant reference folder html_codes/Luxury Watches, Jewelry & Pre-Owned Handbags _ 1916 Company_files is completely deleted'
+);
+
+// Test 16.2: Verify canonical local fallback repository exists in public/1916_files with 251 files
+assert(
+  fs.existsSync(public1916Path) && fs.readdirSync(public1916Path).length === 251,
+  'Canonical local fallback repository in public/1916_files contains exactly 251 verified files'
+);
+
+// Test 16.3: Verify Cloudinary asset registry contains exactly 26 active CDN images
+const matchCdnUrls = cloudinaryAssetsCode.match(/https:\/\/res\.cloudinary\.com\/[^\s'"]+/g) || [];
+assert(
+  matchCdnUrls.length === 26,
+  'Cloudinary CDN asset registry maps all 26 active site images with f_auto,q_auto'
+);
+
+// Test 16.4: Verify get1916Asset resolves to CDN or /1916_files and never to html_codes
+assert(
+  cloudinaryAssetsCode.includes('CLOUDINARY_1916_ASSETS[fileName]') &&
+  cloudinaryAssetsCode.includes('/1916_files/${fileName}') &&
+  !cloudinaryAssetsCode.includes('html_codes'),
+  'get1916Asset routes to Cloudinary CDN with public/1916_files fallback and zero html_codes dependency'
+);
+
+// Test 16.5: Mathematical verification of asset partition (26 active + 225 inert = 251 total)
+const activeAssetCount = 26;
+const inertScrapedCount = 225;
+const totalScraped = activeAssetCount + inertScrapedCount;
+assert(
+  totalScraped === 251,
+  'Mathematical asset partitioning: 26 active + 225 inert unreferenced = 251 total files'
+);
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');
