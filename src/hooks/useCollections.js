@@ -239,6 +239,110 @@ export const useCollections = () => {
         }
     };
 
+    const assignProductsToCollection = async (colIdOrName, colName, targetProductIds, allProducts = []) => {
+        try {
+            const nameToMatch = colName || colIdOrName;
+            const targetIdSet = new Set(targetProductIds || []);
+            const cleanSlug = slugify(nameToMatch);
+
+            // 1. Resolve or create collection doc in Firestore
+            let targetColDocId = null;
+
+            if (colIdOrName && colIdOrName.length > 5 && !colIdOrName.startsWith('default-') && !colIdOrName.startsWith('product-')) {
+                try {
+                    const docSnap = await getDoc(doc(db, 'collections', colIdOrName));
+                    if (docSnap.exists()) {
+                        targetColDocId = colIdOrName;
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            if (!targetColDocId) {
+                const colSnapshot = await getDocs(collection(db, 'collections'));
+                const matched = colSnapshot.docs.find(d => {
+                    const dData = d.data();
+                    return !dData.isDeleted && (dData.name === nameToMatch || slugify(dData.name) === cleanSlug);
+                });
+                if (matched) {
+                    targetColDocId = matched.id;
+                }
+            }
+
+            const colPayload = {
+                name: nameToMatch,
+                slug: cleanSlug,
+                productIds: Array.from(targetIdSet),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (targetColDocId) {
+                await setDoc(doc(db, 'collections', targetColDocId), colPayload, { merge: true });
+            } else {
+                await setDoc(doc(db, 'collections', cleanSlug), {
+                    ...colPayload,
+                    createdAt: new Date().toISOString()
+                }, { merge: true });
+            }
+
+            // 2. Synchronize affected product documents
+            const productUpdates = [];
+
+            allProducts.forEach(prod => {
+                const currentCollections = Array.isArray(prod.collections)
+                    ? [...prod.collections]
+                    : (prod.collection ? [prod.collection] : []);
+
+                const isCurrentlyInCol = currentCollections.some(c => c && c.toLowerCase() === nameToMatch.toLowerCase()) ||
+                    (prod.collection && prod.collection.toLowerCase() === nameToMatch.toLowerCase()) ||
+                    (prod.category && prod.category.toLowerCase() === nameToMatch.toLowerCase());
+
+                const shouldBeInCol = targetIdSet.has(prod.id);
+
+                if (shouldBeInCol && !isCurrentlyInCol) {
+                    // Add collection tag
+                    const updatedCols = Array.from(new Set([...currentCollections, nameToMatch]));
+                    const docRef = doc(db, 'products', prod.id);
+                    productUpdates.push(
+                        setDoc(docRef, {
+                            ...prod,
+                            collection: prod.collection || nameToMatch,
+                            collections: updatedCols,
+                            updatedAt: new Date().toISOString()
+                        }, { merge: true })
+                    );
+                } else if (!shouldBeInCol && isCurrentlyInCol) {
+                    // Remove collection tag
+                    const updatedCols = currentCollections.filter(c => c && c.toLowerCase() !== nameToMatch.toLowerCase());
+                    const newPrimary = (prod.collection && prod.collection.toLowerCase() === nameToMatch.toLowerCase())
+                        ? (updatedCols[0] || 'Available Now')
+                        : prod.collection;
+                    const docRef = doc(db, 'products', prod.id);
+                    productUpdates.push(
+                        setDoc(docRef, {
+                            ...prod,
+                            collection: newPrimary,
+                            collections: updatedCols,
+                            updatedAt: new Date().toISOString()
+                        }, { merge: true })
+                    );
+                }
+            });
+
+            if (productUpdates.length > 0) {
+                await Promise.all(productUpdates);
+            }
+
+            await fetchCollections();
+            return { success: true, count: targetIdSet.size };
+        } catch (err) {
+            console.error("Error assigning products to collection: ", err);
+            toast.error(`Failed to assign products: ${err.message}`);
+            throw err;
+        }
+    };
+
     useEffect(() => {
         fetchCollections();
     }, []);
@@ -250,7 +354,8 @@ export const useCollections = () => {
         fetchCollections,
         addCollection,
         updateCollection,
-        deleteCollection
+        deleteCollection,
+        assignProductsToCollection
     };
 };
 

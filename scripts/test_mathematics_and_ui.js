@@ -579,6 +579,93 @@ assert(
 );
 
 // ----------------------------------------------------------------------
+// 15. TESTING PRODUCT-TO-COLLECTION ASSIGNMENT & INVENTORY MATHEMATICS
+// ----------------------------------------------------------------------
+console.log('\n15. Testing Product-to-Collection Assignment & Inventory Mathematics:');
+
+const collectionsAdminCode = fs.readFileSync(path.join(__dirname, '../src/pages/admin/CollectionsAdmin.jsx'), 'utf8');
+const useCollectionsCode = fs.readFileSync(path.join(__dirname, '../src/hooks/useCollections.js'), 'utf8');
+const productEditCode = fs.readFileSync(path.join(__dirname, '../src/pages/admin/ProductEdit.jsx'), 'utf8');
+const customerCollectionsCode = fs.readFileSync(path.join(__dirname, '../src/pages/customer/Collections.jsx'), 'utf8');
+
+// Test 15.1: useCollections exports assignProductsToCollection
+assert(
+  useCollectionsCode.includes('assignProductsToCollection') &&
+  useCollectionsCode.includes('setDoc(doc(db, \'collections\''),
+  'useCollections exports assignProductsToCollection with dual Firestore synchronizer'
+);
+
+// Test 15.2: CollectionsAdmin provides '+ Add Products' button and interactive modal
+assert(
+  collectionsAdminCode.includes('+ Add Products') &&
+  collectionsAdminCode.includes('handleOpenAssignProducts') &&
+  collectionsAdminCode.includes('handleSaveProductAssignments') &&
+  collectionsAdminCode.includes('isProductModalOpen'),
+  'CollectionsAdmin features direct "+ Add Products" button and interactive modal'
+);
+
+// Test 15.3: ProductEdit provides multi-collection tags and syncs collections array
+assert(
+  productEditCode.includes('Also Feature in Collections (Multi-Select)') &&
+  productEditCode.includes('allAssignedCollections') &&
+  productEditCode.includes('collections: allAssignedCollections'),
+  'ProductEdit supports multi-collection placement tags and array persistence'
+);
+
+// Test 15.4: Customer Collections storefront filters match multi-collection tags
+assert(
+  customerCollectionsCode.includes('Array.isArray(p.collections) && p.collections.some('),
+  'Customer Collections page filters products across multi-collection arrays'
+);
+
+// Test 15.5: Mathematical Simulation of Collection Inventory Aggregation & Assignment
+function simulateCollectionAggregation(timepieces, targetCollectionName) {
+  const members = timepieces.filter(p => {
+    if (p.collection && p.collection.toLowerCase() === targetCollectionName.toLowerCase()) return true;
+    if (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === targetCollectionName.toLowerCase())) return true;
+    return false;
+  });
+
+  const count = members.length;
+  const totalStock = members.reduce((sum, p) => sum + (p.stock || 1), 0);
+  const totalValue = members.reduce((sum, p) => sum + ((p.price || 0) * (p.stock || 1)), 0);
+
+  return { members, count, totalStock, totalValue };
+}
+
+const mockCatalog = [
+  { id: 'watch-1', name: 'Rolex Daytona', price: 31500, stock: 2, collections: ['Rolex CPO', 'Collector Vault'] },
+  { id: 'watch-2', name: 'Patek 5711', price: 105000, stock: 1, collections: ['Grand Complications', 'Collector Vault'] },
+  { id: 'watch-3', name: 'AP Royal Oak', price: 42000, stock: 2, collections: ['Collector Vault'] },
+  { id: 'watch-4', name: 'Cartier Santos', price: 7900, stock: 3, collections: ['Available Now'] }
+];
+
+// Calculation 1: Collector Vault initial state (3 watches)
+const vaultInitial = simulateCollectionAggregation(mockCatalog, 'Collector Vault');
+assert(vaultInitial.count === 3, 'Mathematical aggregation: Collector Vault count is 3');
+assert(vaultInitial.totalStock === 5, 'Mathematical aggregation: Total stock (2 + 1 + 2) is 5');
+// (31,500 * 2) + (105,000 * 1) + (42,000 * 2) = 63,000 + 105,000 + 84,000 = 252,000
+assert(vaultInitial.totalValue === 252000, 'Mathematical aggregation: Total valuation ($252,000) matches algebraic formula');
+
+// Calculation 2: Removing AP Royal Oak from Collector Vault
+const mockCatalogAfterRemoval = mockCatalog.map(p => {
+  if (p.id === 'watch-3') {
+    return { ...p, collections: [] };
+  }
+  return p;
+});
+const vaultAfterRemoval = simulateCollectionAggregation(mockCatalogAfterRemoval, 'Collector Vault');
+assert(vaultAfterRemoval.count === 2, 'Mathematical reduction: Count decrements from 3 to 2');
+assert(vaultAfterRemoval.totalStock === 3, 'Mathematical reduction: Stock decrements from 5 to 3');
+// 252,000 - (42,000 * 2 = 84,000) = 168,000
+assert(vaultAfterRemoval.totalValue === 168000, 'Mathematical reduction: Valuation ($168,000) reflects subtraction of $84,000');
+
+// Calculation 3: Multi-collection presence without double-counting
+const rolexCPOResult = simulateCollectionAggregation(mockCatalog, 'Rolex CPO');
+assert(rolexCPOResult.count === 1 && rolexCPOResult.members[0].id === 'watch-1', 'Multi-collection: Rolex Daytona exists in Rolex CPO');
+assert(vaultInitial.members.some(m => m.id === 'watch-1'), 'Multi-collection: Rolex Daytona simultaneously exists in Collector Vault');
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');

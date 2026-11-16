@@ -90,6 +90,7 @@ const ProductEdit = () => {
     sku: '',
     category: "Men's Watches",
     collection: 'Available Now',
+    collections: ['Available Now'],
     description: '',
     arabicDescription: '',
 
@@ -228,6 +229,9 @@ const ProductEdit = () => {
               referenceNumber: prod.referenceNumber || '',
               category: prod.category || "Men's Watches",
               collection: prod.collection || 'Available Now',
+              collections: Array.isArray(prod.collections) && prod.collections.length > 0 
+                ? prod.collections 
+                : [prod.collection || 'Available Now'],
               caseSize: prod.caseSize || '40mm',
               caseMaterial: prod.caseMaterial || 'Oystersteel',
               dialColor: prod.dialColor || 'Black Factory Dial',
@@ -545,6 +549,11 @@ const ProductEdit = () => {
 
       const normalizedSku = formData.sku ? formData.sku.trim().toUpperCase() : '';
 
+      const allAssignedCollections = Array.from(new Set([
+        formData.collection,
+        ...(Array.isArray(formData.collections) ? formData.collections : [])
+      ])).filter(Boolean);
+
       const cleanedVariants = Array.isArray(formData.variants)
         ? formData.variants
             .filter(v => (v.weight && String(v.weight).trim()) || (v.nameEn && String(v.nameEn).trim()))
@@ -561,6 +570,8 @@ const ProductEdit = () => {
         ...formData,
         sku: normalizedSku,
         price: p,
+        collection: formData.collection || 'Available Now',
+        collections: allAssignedCollections.length > 0 ? allAssignedCollections : ['Available Now'],
         variants: cleanedVariants,
         costPrice: parseFloat(formData.costPrice) || 0,
         discountPrice: dp || null,
@@ -851,7 +862,53 @@ const ProductEdit = () => {
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-[#64748B]">Curated group (e.g. Rolex CPO, Available Now)</p>
+                <p className="text-[10px] text-[#64748B]">Primary curated group (e.g. Rolex CPO, Available Now)</p>
+
+                {/* Additional Multi-Collection Selector */}
+                <div className="pt-2">
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                      Also Feature in Collections (Multi-Select)
+                    </label>
+                    <span className="text-[10px] text-[#8B5A2B] font-mono">
+                      {(formData.collections || []).length} Selected
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 p-2 bg-[#F8F8F7] rounded-lg border border-[#E5E5E2]">
+                    {availableCollections.map(col => {
+                      const isSelected = (formData.collections || []).includes(col.name) || formData.collection === col.name;
+                      return (
+                        <button
+                          key={col.id}
+                          type="button"
+                          onClick={() => {
+                            const current = new Set(formData.collections || []);
+                            if (formData.collection) current.add(formData.collection);
+                            if (current.has(col.name)) {
+                              if (formData.collection !== col.name) {
+                                current.delete(col.name);
+                              }
+                            } else {
+                              current.add(col.name);
+                            }
+                            setFormData(prev => ({ ...prev, collections: Array.from(current) }));
+                          }}
+                          className={`px-2.5 py-1 rounded text-[11px] font-blanka font-semibold uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs'
+                              : 'bg-white text-[#64748B] border border-[#E5E5E2] hover:border-[#8B5A2B]'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[13px] text-[#8B5A2B]">
+                            {isSelected ? 'check_box' : 'check_box_outline_blank'}
+                          </span>
+                          <span>{col.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[10px] text-[#64748B] mt-1">Check one or more collections to showcase this timepiece in multiple client-facing themes simultaneously.</p>
+                </div>
               </div>
             </div>
 

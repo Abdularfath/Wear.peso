@@ -115,12 +115,17 @@ const Collections = () => {
         (p.brand && p.brand.toLowerCase() === selectedBrand.toLowerCase()) ||
         (p.name && p.name.toLowerCase().includes(selectedBrand.toLowerCase()));
 
-      // Category match
+      // Category & Collection match
       const isAvailableNow = selectedCategory.toLowerCase() === 'available now' || selectedCategory.toLowerCase() === 'available-now';
       const categoryMatches = selectedCategory === 'All' ||
         (isAvailableNow 
-          ? (p.category?.toLowerCase() === 'available now' || !p.stockStatus || p.stockStatus === 'instock' || (Number(p.stock) > 0))
+          ? (p.category?.toLowerCase() === 'available now' || 
+             p.collection?.toLowerCase() === 'available now' ||
+             (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === 'available now')) ||
+             !p.stockStatus || p.stockStatus === 'instock' || (Number(p.stock) > 0))
           : ((p.category && p.category.toLowerCase() === selectedCategory.toLowerCase()) ||
+             (p.collection && p.collection.toLowerCase() === selectedCategory.toLowerCase()) ||
+             (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === selectedCategory.toLowerCase())) ||
              (p.name && p.name.toLowerCase().includes(selectedCategory.toLowerCase())))
         );
 
