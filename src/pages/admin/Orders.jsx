@@ -207,7 +207,7 @@ const Orders = () => {
   const filteredOrders = safeOrders.filter(order => {
     const matchesFilter = filter === 'all' || order.status === filter;
     const matchesSearch = (order.id || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (order.customerInfo?.fullName || '').toLowerCase().includes(searchTerm.toLowerCase());
+                          (order.customerInfo?.fullName || order.shippingAddress?.fullName || '').toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -326,9 +326,9 @@ const Orders = () => {
                     <span className="font-data-mono text-data-mono font-bold text-secondary">#{order.id.slice(0, 8).toUpperCase()}</span>
                     <span className="font-label-caps text-[10px] text-outline">• {new Date(order.createdAt).toLocaleDateString()}</span>
                   </div>
-                  <h3 className="font-title-md text-title-md text-on-surface font-semibold mt-0.5">{order.customerInfo?.fullName || 'Guest User'}</h3>
+                  <h3 className="font-title-md text-title-md text-on-surface font-semibold mt-0.5">{order.customerInfo?.fullName || order.shippingAddress?.fullName || 'Guest User'}</h3>
                   <p className="font-body-sm text-body-sm text-outline flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">pin_drop</span> {order.customerInfo?.emirate || 'UAE'} • {order.customerInfo?.isGift ? 'Gift Wrap' : 'Standard'}
+                    <span className="material-symbols-outlined text-[14px]">pin_drop</span> {order.customerInfo?.emirate || order.shippingAddress?.city || 'UAE'} • {order.customerInfo?.isGift ? 'Gift Wrap' : 'Standard'}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
@@ -350,14 +350,20 @@ const Orders = () => {
                 <div className="flex flex-col">
                   <span className="font-label-caps text-label-caps text-outline">NET VALUE</span>
                   <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                    {order.pricing?.currency && order.pricing?.currency !== 'AED' ? (
-                      <>
-                        <span>{order.pricing.formattedTotal || `${order.pricing.currency} ${(order.pricing.total).toFixed(2)}`}</span>
-                        <span className="text-[10px] text-outline font-normal block font-data-mono">Base: AED {order.pricing?.total?.toFixed(2)}</span>
-                      </>
-                    ) : (
-                      `AED ${order.pricing?.total?.toFixed(2)}`
-                    )}
+                    {(() => {
+                      const rawVal = order.pricing?.total ?? order.total ?? order.totalAmount ?? order.pricing?.amount ?? 0;
+                      const numVal = Number(rawVal) || 0;
+                      const curr = order.pricing?.currency || order.payment?.currency || 'AED';
+                      if (curr !== 'AED') {
+                        return (
+                          <>
+                            <span>{order.pricing?.formattedTotal || `${curr} ${numVal.toFixed(2)}`}</span>
+                            <span className="text-[10px] text-outline font-normal block font-data-mono">Base: AED {numVal.toFixed(2)}</span>
+                          </>
+                        );
+                      }
+                      return `AED ${numVal.toFixed(2)}`;
+                    })()}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

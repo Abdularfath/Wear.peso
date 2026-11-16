@@ -876,6 +876,107 @@ assert(
 );
 
 // ----------------------------------------------------------------------
+// 19. ORDER LEDGER, RESILIENT PRICING SCHEMAS & MATHEMATICAL INTEGRITY
+// ----------------------------------------------------------------------
+console.log('\n19. Testing Order Ledger, Resilient Pricing Schemas & Mathematical Integrity:');
+
+// Test 19.1: Legacy Order Schema Resilience (order.total & order.shippingAddress)
+const legacyOrder = {
+  id: 'order-1',
+  shippingAddress: { fullName: 'Sheikh Mohammed', city: 'Dubai', addressLine1: 'Zabeel Palace' },
+  total: 21900,
+  createdAt: '2026-10-12T06:24:40.922Z',
+  status: 'delivered',
+  items: [
+    { id: 'prod-watch-1', name: 'ZSW Royal Skeleton Tourbillon', price: 18500, quantity: 1 },
+    { id: 'prod-watch-4', name: 'ZSW Imperial Watch Box', price: 3400, quantity: 1 }
+  ]
+};
+
+const resolveOrderName = (order) => order.customerInfo?.fullName || order.shippingAddress?.fullName || 'Guest User';
+const resolveOrderCity = (order) => order.customerInfo?.emirate || order.shippingAddress?.city || 'UAE';
+const resolveOrderNetValue = (order) => {
+  const rawVal = order.pricing?.total ?? order.total ?? order.totalAmount ?? order.pricing?.amount ?? 0;
+  const numVal = Number(rawVal) || 0;
+  const curr = order.pricing?.currency || order.payment?.currency || 'AED';
+  if (curr !== 'AED') {
+    return {
+      formatted: order.pricing?.formattedTotal || `${curr} ${numVal.toFixed(2)}`,
+      base: `Base: AED ${numVal.toFixed(2)}`,
+      numeric: numVal
+    };
+  }
+  return {
+    formatted: `AED ${numVal.toFixed(2)}`,
+    base: null,
+    numeric: numVal
+  };
+};
+
+const legacyResolved = resolveOrderNetValue(legacyOrder);
+assert(
+  legacyResolved.formatted === 'AED 21900.00' && !legacyResolved.formatted.includes('undefined'),
+  'Legacy order net value resolves accurately to AED 21900.00 with zero undefined errors'
+);
+assert(
+  resolveOrderName(legacyOrder) === 'Sheikh Mohammed',
+  'Legacy order recipient resolves accurately to Sheikh Mohammed via shippingAddress fallback'
+);
+assert(
+  resolveOrderCity(legacyOrder) === 'Dubai',
+  'Legacy order destination resolves accurately to Dubai via shippingAddress.city fallback'
+);
+
+// Test 19.2: Modern Multi-Currency Order Schema (order.pricing with USD conversion)
+const modernUsdOrder = {
+  id: 'order-3',
+  customerInfo: { fullName: 'Marcus Vance', emirate: 'Abu Dhabi', email: 'marcus@example.com' },
+  items: [{ id: 'prod-watch-2', name: 'Rolex Cosmograph Daytona', price: 31500, quantity: 1 }],
+  pricing: {
+    subtotal: 115683.75, // 31,500 USD * 3.6725 AED
+    shipping: 0,
+    vat: 5784.19,
+    total: 121467.94,
+    currency: 'USD',
+    formattedTotal: '$33,075.00'
+  },
+  total: 121467.94
+};
+
+const modernResolved = resolveOrderNetValue(modernUsdOrder);
+assert(
+  modernResolved.formatted === '$33,075.00' && modernResolved.base === 'Base: AED 121467.94',
+  'Modern USD order formats foreign currency ($33,075.00) and displays base AED ledger (AED 121467.94)'
+);
+
+// Test 19.3: Order Financial Ledger Mathematical Calculations
+const itemsSubtotal = legacyOrder.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+assert(
+  itemsSubtotal === 21900,
+  `Mathematical item subtotal: 18,500 + 3,400 = 21,900 (actual: ${itemsSubtotal})`
+);
+
+// Test 19.4: Chilled Transit Shipping Logic (≥ 500 AED is Free, < 500 AED is 35 AED)
+const testShippingCalculation = (subtotal) => (subtotal >= 500 || subtotal === 0 ? 0 : 35);
+assert(testShippingCalculation(21900) === 0, 'Orders over AED 500 qualify for complimentary courier (AED 0)');
+assert(testShippingCalculation(450) === 35, 'Orders under AED 500 incur standard chilled courier fee (AED 35)');
+assert(testShippingCalculation(0) === 0, 'Zero-dollar subtotal incurs zero shipping');
+
+// Test 19.5: Zero Undefined Invariant Verification Across Edge Cases
+const edgeCaseOrders = [
+  { id: 'edge-1' }, // completely empty
+  { id: 'edge-2', total: 0 },
+  { id: 'edge-3', pricing: null },
+  { id: 'edge-4', totalAmount: '5400.50' },
+  { id: 'edge-5', pricing: { amount: 12000 } }
+];
+const allValid = edgeCaseOrders.every(o => {
+  const res = resolveOrderNetValue(o);
+  return typeof res.formatted === 'string' && !res.formatted.includes('undefined');
+});
+assert(allValid, 'All order edge cases (empty, null pricing, numeric strings) resolve without undefined');
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');

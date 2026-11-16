@@ -35,8 +35,8 @@ const OrderDetail = () => {
           setTrackingNumber(data.shippingDetails?.trackingNumber || '');
           setTrackingUrl(data.shippingDetails?.trackingUrl || '');
           setDispatchNotes(data.shippingDetails?.dispatchNotes || '');
-          setRecipientPhone(data.customerInfo?.phone || '');
-          setRecipientAddress(data.customerInfo?.address || '');
+          setRecipientPhone(data.customerInfo?.phone || data.shippingAddress?.phone || '');
+          setRecipientAddress(data.customerInfo?.address || data.shippingAddress?.addressLine1 || '');
         }
       } catch (err) {
         toast.error(err?.message || err || "An error occurred");
@@ -123,6 +123,17 @@ const OrderDetail = () => {
   }
 
   const { customerInfo, items, pricing, createdAt, status } = order;
+
+  const itemTotal = (items || []).reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0);
+  const rawTotal = pricing?.total ?? order.total ?? order.totalAmount ?? pricing?.amount ?? itemTotal;
+  const numTotal = Number(rawTotal) || 0;
+  const rawSubtotal = pricing?.subtotal ?? (itemTotal > 0 ? itemTotal : numTotal);
+  const numSubtotal = Number(rawSubtotal) || 0;
+  const rawShipping = pricing?.shipping ?? (numSubtotal >= 500 || numSubtotal === 0 ? 0 : 35);
+  const numShipping = Number(rawShipping) || 0;
+  const rawVat = pricing?.vat ?? (pricing?.vat !== undefined ? pricing.vat : (numTotal > numSubtotal ? Math.max(0, numTotal - numSubtotal - numShipping) : 0));
+  const numVat = Number(rawVat) || 0;
+  const currencyCode = pricing?.currency || order.payment?.currency || 'AED';
 
   return (
     <>
@@ -354,7 +365,7 @@ const OrderDetail = () => {
                   </div>
                   <div>
                     <span className="font-blanka text-label-caps text-outline block mb-0.5">Client Name</span>
-                    <span className="font-caslon text-body-md text-[#111111] font-semibold block">{customerInfo?.fullName}</span>
+                    <span className="font-caslon text-body-md text-[#111111] font-semibold block">{customerInfo?.fullName || order.shippingAddress?.fullName || 'Client'}</span>
                   </div>
                 </div>
                 
@@ -373,7 +384,7 @@ const OrderDetail = () => {
                       placeholder="e.g. +971 50 123 4567" 
                       className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#111827]"
                     />
-                    <span className="font-blanka text-body-sm text-secondary block mt-1">{customerInfo?.email}</span>
+                    <span className="font-blanka text-body-sm text-secondary block mt-1">{customerInfo?.email || order.email || 'concierge@alsultan.ae'}</span>
                   </div>
                 </div>
                 
@@ -385,7 +396,7 @@ const OrderDetail = () => {
                   </div>
                   <div className="flex-1">
                     <span className="font-blanka text-label-caps text-outline block mb-0.5">Destination Manifest</span>
-                    <span className="font-caslon text-body-md text-[#111111] font-semibold block">{customerInfo?.emirate}</span>
+                    <span className="font-caslon text-body-md text-[#111111] font-semibold block">{customerInfo?.emirate || order.shippingAddress?.city || 'Dubai, UAE'}</span>
                     <textarea 
                       rows={2} 
                       value={recipientAddress} 
@@ -429,15 +440,15 @@ const OrderDetail = () => {
               <div className="flex flex-col gap-space-xs font-data-mono text-body-md">
                 <div className="flex justify-between items-center text-outline">
                   <span>Gross Item Total</span>
-                  <span className="text-on-surface">AED {pricing?.subtotal?.toFixed(2)}</span>
+                  <span className="text-on-surface">AED {numSubtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-outline">
                   <span>Chilled Transit Logistics</span>
-                  <span className="text-on-surface">{pricing?.shipping === 0 ? 'FREE' : `AED ${pricing?.shipping?.toFixed(2)}`}</span>
+                  <span className="text-on-surface">{numShipping === 0 ? 'FREE' : `AED ${numShipping.toFixed(2)}`}</span>
                 </div>
                 <div className="flex justify-between items-center text-outline">
                   <span>Federal VAT (5%)</span>
-                  <span className="text-on-surface">AED {pricing?.vat?.toFixed(2)}</span>
+                  <span className="text-on-surface">AED {numVat.toFixed(2)}</span>
                 </div>
                 
                 <div className="h-px bg-surface-container-highest my-space-xs"></div>
@@ -446,12 +457,12 @@ const OrderDetail = () => {
                   <span className="text-secondary">Net Remittance</span>
                   <div className="flex flex-col items-end">
                     <span className="text-on-surface">
-                      {pricing?.currency && pricing?.currency !== 'AED'
-                        ? (pricing.formattedTotal || `${pricing.currency} ${pricing.total?.toFixed(2)}`)
-                        : `AED ${pricing?.total?.toFixed(2)}`}
+                      {currencyCode !== 'AED'
+                        ? (pricing?.formattedTotal || `${currencyCode} ${numTotal.toFixed(2)}`)
+                        : `AED ${numTotal.toFixed(2)}`}
                     </span>
-                    {pricing?.currency && pricing?.currency !== 'AED' && (
-                      <span className="text-xs font-normal text-outline">Base: AED {pricing?.total?.toFixed(2)}</span>
+                    {currencyCode !== 'AED' && (
+                      <span className="text-xs font-normal text-outline">Base: AED {numTotal.toFixed(2)}</span>
                     )}
                   </div>
                 </div>
@@ -460,7 +471,7 @@ const OrderDetail = () => {
                   <div className="mt-2 pt-2 border-t border-surface-container-highest flex flex-col gap-1 text-[11px] text-outline">
                     <div className="flex justify-between items-center">
                       <span className="font-semibold text-secondary">Settlement Currency</span>
-                      <span className="font-mono uppercase font-bold text-secondary">{order.payment.currency || pricing?.currency || 'AED'}</span>
+                      <span className="font-mono uppercase font-bold text-secondary">{order.payment.currency || currencyCode || 'AED'}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="font-semibold text-secondary">Gateway</span>

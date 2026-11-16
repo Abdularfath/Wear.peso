@@ -124,7 +124,7 @@ const OrderSuccess = () => {
             <div className="bg-surface-container-high rounded-[14px] p-4 sm:p-5 flex flex-col gap-space-2xs mt-2">
               <div className="flex justify-between font-body-sm text-body-sm text-charcoal-muted">
                 <span>{isRTL ? 'المجموع الفرعي' : 'Subtotal'}</span>
-                <span>{formatPrice(order.pricing?.subtotal || 0)}</span>
+                <span>{formatPrice(order.pricing?.subtotal ?? (order.total || 0))}</span>
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-charcoal-muted">
                 <span>{isRTL ? 'الشحن والتوصيل' : 'Shipping'}</span>
@@ -136,7 +136,7 @@ const OrderSuccess = () => {
               </div>
               <div className="flex justify-between font-body-md text-body-md font-bold text-charcoal-noir pt-space-2xs">
                 <span>{isRTL ? 'المبلغ الإجمالي' : 'Total Billed Amount'}</span>
-                <span className="text-burgundy-royal">{formatPrice(order.pricing?.total || 0)}</span>
+                <span className="text-burgundy-royal">{formatPrice(order.pricing?.total ?? order.total ?? 0)}</span>
               </div>
               {order.payment && (
                 <div className="flex items-center justify-between font-body-sm text-body-sm pt-space-2xs border-t border-surface-container-highest">

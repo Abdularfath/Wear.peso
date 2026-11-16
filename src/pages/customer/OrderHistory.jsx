@@ -89,7 +89,7 @@ const OrderHistory = () => {
                 <div className="flex items-center gap-space-sm bg-surface-container-low p-4 sm:p-5 rounded-[10px] my-space-sm">
                    <div className="flex flex-col min-w-0 flex-1">
                      <span className="font-label-button text-label-button text-charcoal-noir line-clamp-1">{order.items?.length || 0} {isRTL ? 'منتجات محجوزة' : 'Items Reserved'}</span>
-                     <span className="font-headline-sm text-headline-sm text-burgundy-royal mt-0.5">{formatPrice(order.pricing?.total || 0)}</span>
+                     <span className="font-headline-sm text-headline-sm text-burgundy-royal mt-0.5">{formatPrice(order.pricing?.total ?? order.total ?? 0)}</span>
                    </div>
                 </div>
                 
