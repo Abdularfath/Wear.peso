@@ -274,7 +274,7 @@ const StoreSettings = () => {
             data-testid="publish-changes-btn"
             onClick={handleSaveAll}
             disabled={isPublishing}
-            className="px-5 py-2.5 bg-[#111827] hover:bg-black text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
+            className="px-5 py-2.5 bg-[#8B5A2B] hover:bg-[#6F441F] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[16px]">
               {isPublishing ? 'sync' : 'check_circle'}
@@ -1108,7 +1108,7 @@ const StoreSettings = () => {
                     placeholder="Image URL or upload"
                     className="flex-1 px-3 py-1.5 border rounded-lg text-xs"
                   />
-                  <label className="px-3 py-1.5 bg-[#111827] text-white rounded-lg text-xs font-bold cursor-pointer hover:bg-[#000000] transition-all">
+                  <label className="px-3 py-1.5 bg-[#8B5A2B] text-white rounded-lg text-xs font-bold cursor-pointer hover:bg-[#6F441F] transition-all">
                     {uploadingLogo ? '...' : 'Upload'}
                     <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" disabled={uploadingLogo} />
                   </label>
@@ -1133,7 +1133,7 @@ const StoreSettings = () => {
                     placeholder="Favicon URL"
                     className="flex-1 px-3 py-1.5 border rounded-lg text-xs"
                   />
-                  <label className="px-3 py-1.5 bg-gray-800 text-white rounded-lg text-xs font-bold cursor-pointer hover:bg-black transition-all">
+                  <label className="px-3 py-1.5 bg-[#8B5A2B] text-white rounded-lg text-xs font-bold cursor-pointer hover:bg-[#6F441F] transition-all">
                     {uploadingFavicon ? '...' : 'Upload'}
                     <input type="file" accept="image/*" onChange={handleFaviconUpload} className="hidden" disabled={uploadingFavicon} />
                   </label>

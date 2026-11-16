@@ -266,7 +266,7 @@ const CollectionsAdmin = () => {
 
         <button
           onClick={handleOpenCreate}
-          className="px-4 py-2.5 bg-[#111827] hover:bg-black text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer font-blanka shrink-0"
+          className="px-4 py-2.5 bg-[#8B5A2B] hover:bg-[#6F441F] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer font-blanka shrink-0"
         >
           <span className="material-symbols-outlined text-[18px]">add</span>
           <span>Create Collection</span>
@@ -278,16 +278,16 @@ const CollectionsAdmin = () => {
         {collections.map((col) => (
           <div 
             key={col.id} 
-            className="bg-white rounded-xl border border-[#E5E5E2] hover:border-[#111827]/40 transition-all p-5 shadow-xs flex flex-col justify-between"
+            className="bg-white rounded-xl border border-[#E5E5E2] hover:border-[#8B5A2B]/40 transition-all p-5 shadow-xs flex flex-col justify-between"
           >
             <div>
               <div className="flex items-start justify-between gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#F8F8F7] border border-[#E5E5E2] flex items-center justify-center text-[#111827]">
+                <div className="w-10 h-10 rounded-lg bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B]">
                   <span className="material-symbols-outlined text-[20px]">{col.icon}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {col.isPermanent && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#111827] text-white text-[9px] font-bold uppercase tracking-wider font-blanka">
+                    <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] text-[9px] font-bold uppercase tracking-wider font-blanka">
                       Permanent
                     </span>
                   )}
@@ -435,7 +435,7 @@ const CollectionsAdmin = () => {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-5 py-2 bg-[#111827] hover:bg-black text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-all shadow-xs disabled:opacity-50 cursor-pointer font-blanka"
+                  className="px-5 py-2 bg-[#8B5A2B] hover:bg-[#6F441F] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-all shadow-xs disabled:opacity-50 cursor-pointer font-blanka"
                 >
                   {isSaving ? 'Saving...' : 'Save Collection'}
                 </button>

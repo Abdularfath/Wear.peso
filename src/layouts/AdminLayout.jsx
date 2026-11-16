@@ -138,12 +138,12 @@ const AdminLayout = () => {
               <span className="material-symbols-outlined text-[24px]">menu</span>
             </button>
             
-            {/* The 1916 Company Typographic Crest Logo (Matching Storefront) */}
+            {/* The 1916 Company Typographic Crest Logo (Matching Reference Luxury Ecru) */}
             <Link to="/admin" className="flex items-center gap-2.5 group">
-              <div className="flex flex-col items-center justify-center px-2 py-1 bg-[#111111] text-white rounded shadow-xs">
-                <span className="font-caslon italic text-[9px] leading-none text-white/90">The</span>
-                <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-white my-0.5">1916</span>
-                <span className="font-caslon italic text-[8.5px] leading-none text-white/90">Company</span>
+              <div className="flex flex-col items-center justify-center px-2.5 py-1.5 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
+                <span className="font-caslon italic text-[9px] leading-none text-[#555555]">The</span>
+                <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-[#111111] my-0.5">1916</span>
+                <span className="font-caslon italic text-[8.5px] leading-none text-[#555555]">Company</span>
               </div>
               <div className="flex flex-col text-left">
                 <span className="font-caslon text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight">The 1916 Company</span>
@@ -158,7 +158,7 @@ const AdminLayout = () => {
               to="/admin" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath === '/admin' 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -170,7 +170,7 @@ const AdminLayout = () => {
               to="/admin/products" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/products') 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -183,7 +183,7 @@ const AdminLayout = () => {
               to="/admin/categories" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/categories') 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -196,7 +196,7 @@ const AdminLayout = () => {
               to="/admin/collections" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/collections') 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -209,7 +209,7 @@ const AdminLayout = () => {
               to="/admin/site-content" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/site-content') 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -221,7 +221,7 @@ const AdminLayout = () => {
               to="/admin/orders" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/orders') 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -233,7 +233,7 @@ const AdminLayout = () => {
               to="/admin/customers" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/customers') 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -245,7 +245,7 @@ const AdminLayout = () => {
               to="/admin/reviews" 
               className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/reviews') 
-                  ? 'bg-[#111827] text-white shadow-xs' 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -279,7 +279,7 @@ const AdminLayout = () => {
               >
                 <span className="material-symbols-outlined text-[22px]">notifications</span>
                 {unreadAlertsCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#111827] text-[#C5A880] border border-[#C5A880]/40 text-[10px] font-bold flex items-center justify-center leading-none shadow-sm animate-in zoom-in-75 duration-200">
+                  <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#8B5A2B] text-white border border-[#D5D1C3] text-[10px] font-bold flex items-center justify-center leading-none shadow-sm animate-in zoom-in-75 duration-200">
                     {unreadAlertsCount > 9 ? '9+' : unreadAlertsCount}
                   </span>
                 )}
@@ -293,7 +293,7 @@ const AdminLayout = () => {
                     <div className="flex items-center gap-2">
                       <span className="font-caslon text-base font-semibold text-[#111111]">Alerts &amp; Dispatch</span>
                       {unreadAlertsCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] text-[10px] font-blanka font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] text-[10px] font-blanka font-semibold">
                           {unreadAlertsCount} New
                         </span>
                       )}
@@ -342,7 +342,7 @@ const AdminLayout = () => {
                           >
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                               n.type === 'order' 
-                                ? 'bg-[#111827]/10 text-[#111827]' 
+                                ? 'bg-[#DFDDD1] text-[#8B5A2B]' 
                                 : 'bg-amber-100 text-amber-900'
                             }`}>
                               <span className="material-symbols-outlined text-[17px]">
@@ -387,7 +387,7 @@ const AdminLayout = () => {
                     <Link
                       to="/admin/orders"
                       onClick={() => setIsNotificationsOpen(false)}
-                      className="text-[#111827] hover:underline font-blanka font-bold transition-colors"
+                      className="text-[#8B5A2B] hover:underline font-blanka font-bold transition-colors"
                     >
                       View All Orders →
                     </Link>
@@ -403,7 +403,7 @@ const AdminLayout = () => {
                   setIsProfileOpen(prev => !prev);
                   setIsNotificationsOpen(false);
                 }}
-                className="w-8 h-8 rounded-full bg-[#111827] border border-[#333333] flex items-center justify-center text-white shadow-sm ml-0.5 active:scale-95 transition-transform cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#111111] shadow-sm ml-0.5 active:scale-95 transition-transform cursor-pointer"
                 aria-label="Admin Profile"
               >
                 <span className="material-symbols-outlined text-[17px]">person</span>
@@ -458,35 +458,35 @@ const AdminLayout = () => {
             </div>
             <div className="flex-1 overflow-y-auto py-4 px-2 flex flex-col gap-1">
               <Link to="/admin" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">dashboard</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">dashboard</span>
                 <span className="font-semibold">Dashboard</span>
               </Link>
               <Link to="/admin/products" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">inventory_2</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">inventory_2</span>
                 <span className="font-semibold">Products</span>
               </Link>
               <Link to="/admin/categories" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">category</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">category</span>
                 <span className="font-semibold">Categories</span>
               </Link>
               <Link to="/admin/collections" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">auto_awesome_motion</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">auto_awesome_motion</span>
                 <span className="font-semibold">Collections</span>
               </Link>
               <Link to="/admin/site-content" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">edit_document</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">edit_document</span>
                 <span className="font-semibold">Site Content</span>
               </Link>
               <Link to="/admin/orders" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">receipt_long</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">receipt_long</span>
                 <span className="font-semibold">Orders</span>
               </Link>
               <Link to="/admin/customers" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">person_pin</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">person_pin</span>
                 <span className="font-semibold">Customers</span>
               </Link>
               <Link to="/admin/reviews" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
-                <span className="material-symbols-outlined text-[#111827]">reviews</span>
+                <span className="material-symbols-outlined text-[#8B5A2B]">reviews</span>
                 <span className="font-semibold">Customer Reviews</span>
               </Link>
               <div className="h-px bg-[#EAEAEA] my-2 mx-4"></div>
@@ -514,30 +514,30 @@ const AdminLayout = () => {
       {/* MOBILE BOTTOM NAVIGATION BAR */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 pb-safe bg-white/95 backdrop-blur-xl border-t border-[#EAEAEA] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-around h-16 px-1 font-blanka">
-          <Link to="/admin" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath === '/admin' ? 'text-[#111827] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
+          <Link to="/admin" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath === '/admin' ? 'text-[#8B5A2B] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[20px]">dashboard</span>
             <span className="text-[9px] uppercase tracking-wider">Home</span>
-            {currentPath === '/admin' && <span className="w-1 h-1 rounded-full bg-[#C5A880] mt-0.5"></span>}
+            {currentPath === '/admin' && <span className="w-1 h-1 rounded-full bg-[#8B5A2B] mt-0.5"></span>}
           </Link>
-          <Link to="/admin/products" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/products') ? 'text-[#111827] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
+          <Link to="/admin/products" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/products') ? 'text-[#8B5A2B] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[20px]">inventory_2</span>
             <span className="text-[9px] uppercase tracking-wider">Watches</span>
-            {currentPath.includes('/admin/products') && <span className="w-1 h-1 rounded-full bg-[#C5A880] mt-0.5"></span>}
+            {currentPath.includes('/admin/products') && <span className="w-1 h-1 rounded-full bg-[#8B5A2B] mt-0.5"></span>}
           </Link>
-          <Link to="/admin/categories" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/categories') ? 'text-[#111827] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
+          <Link to="/admin/categories" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/categories') ? 'text-[#8B5A2B] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[20px]">category</span>
             <span className="text-[9px] uppercase tracking-wider">Categories</span>
-            {currentPath.includes('/admin/categories') && <span className="w-1 h-1 rounded-full bg-[#C5A880] mt-0.5"></span>}
+            {currentPath.includes('/admin/categories') && <span className="w-1 h-1 rounded-full bg-[#8B5A2B] mt-0.5"></span>}
           </Link>
-          <Link to="/admin/collections" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/collections') ? 'text-[#111827] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
+          <Link to="/admin/collections" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/collections') ? 'text-[#8B5A2B] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[20px]">auto_awesome_motion</span>
             <span className="text-[9px] uppercase tracking-wider">Collections</span>
-            {currentPath.includes('/admin/collections') && <span className="w-1 h-1 rounded-full bg-[#C5A880] mt-0.5"></span>}
+            {currentPath.includes('/admin/collections') && <span className="w-1 h-1 rounded-full bg-[#8B5A2B] mt-0.5"></span>}
           </Link>
-          <Link to="/admin/orders" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/orders') ? 'text-[#111827] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
+          <Link to="/admin/orders" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath.includes('/admin/orders') ? 'text-[#8B5A2B] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[20px]">receipt_long</span>
             <span className="text-[9px] uppercase tracking-wider">Orders</span>
-            {currentPath.includes('/admin/orders') && <span className="w-1 h-1 rounded-full bg-[#C5A880] mt-0.5"></span>}
+            {currentPath.includes('/admin/orders') && <span className="w-1 h-1 rounded-full bg-[#8B5A2B] mt-0.5"></span>}
           </Link>
         </div>
       </nav>

@@ -250,7 +250,7 @@ const Orders = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="bg-[#111827] text-white px-3.5 py-1.5 rounded-lg shadow-sm hover:bg-[#000000] flex items-center gap-1.5 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer"
+                className="bg-[#8B5A2B] hover:bg-[#6F441F] text-white px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px] text-white">add</span>
                 <span>+ Create Order</span>
@@ -303,10 +303,10 @@ const Orders = () => {
           <button 
             key={status}
             onClick={() => setFilter(status)}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full font-title-md text-body-sm shadow-sm transition-all capitalize flex items-center gap-1.5 ${filter === status ? 'bg-secondary text-on-secondary' : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container'}`}
+            className={`shrink-0 px-3.5 py-1.5 rounded-full font-title-md text-body-sm shadow-xs transition-all capitalize flex items-center gap-1.5 ${filter === status ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] font-bold' : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container border border-outline-variant/30'}`}
           >
             {status}
-            <span className={`text-body-sm ${filter === status ? 'opacity-80' : 'text-outline'}`}>
+            <span className={`text-body-sm ${filter === status ? 'opacity-90 font-bold' : 'text-outline'}`}>
               {status === 'all' ? safeOrders.length : safeOrders.filter(o => o.status === status).length}
             </span>
           </button>
@@ -368,7 +368,7 @@ const Orders = () => {
                   >
                     <span className="material-symbols-outlined text-[18px]">delete</span>
                   </button>
-                  <button onClick={() => navigate(`/admin/orders/${order.id}`)} className="px-3.5 py-2 rounded-lg bg-secondary text-on-secondary font-title-md text-body-sm flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform hover:bg-secondary/95">
+                  <button onClick={() => navigate(`/admin/orders/${order.id}`)} className="px-3.5 py-2 rounded-lg bg-[#8B5A2B] text-white font-title-md text-body-sm flex items-center gap-1.5 shadow-xs active:scale-95 transition-transform hover:bg-[#6F441F]">
                     <span>View Order</span>
                     <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                   </button>
@@ -532,7 +532,7 @@ const Orders = () => {
                         type="button"
                         onClick={handleAddItem}
                         disabled={!selectedProductId}
-                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-4 py-2 sm:py-1.5 bg-[#111827] text-white hover:bg-black rounded-lg text-xs font-semibold uppercase active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs min-h-[36px] sm:min-h-0 font-blanka"
+                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-4 py-2 sm:py-1.5 bg-[#8B5A2B] text-white hover:bg-[#6F441F] rounded-lg text-xs font-semibold uppercase active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs min-h-[36px] sm:min-h-0 font-blanka"
                       >
                         <span className="material-symbols-outlined text-[15px]">add</span>
                         <span>Add Item</span>

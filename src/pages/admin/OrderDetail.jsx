@@ -320,7 +320,7 @@ const OrderDetail = () => {
 
                 {order.complimentaryGift && (
                   <div className="flex gap-space-md p-space-md bg-[#F8F8F7] border border-[#E5E5E5] rounded-xl">
-                    <div className="w-14 h-14 rounded-lg bg-[#111111] text-white flex items-center justify-center shrink-0">
+                    <div className="w-14 h-14 rounded-lg bg-[#DFDDD1] border border-[#D5D1C3] text-[#8B5A2B] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-2xl">card_giftcard</span>
                     </div>
                     <div className="flex-1 flex flex-col justify-between">
@@ -401,7 +401,7 @@ const OrderDetail = () => {
                     type="button"
                     onClick={handleSaveDispatchDetails}
                     disabled={savingDetails}
-                    className="px-3 py-1.5 bg-[#111827] text-white hover:bg-black rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
+                    className="px-3 py-1.5 bg-[#8B5A2B] text-white hover:bg-[#6F441F] rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
                   >
                     <span className="material-symbols-outlined text-[14px]">save</span>
                     <span>{savingDetails ? 'Saving...' : 'Save Recipient Details'}</span>

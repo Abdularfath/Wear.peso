@@ -780,7 +780,7 @@ const StorefrontSettings = () => {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-white bg-[#111827] hover:bg-black shadow-sm font-semibold active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-white bg-[#8B5A2B] hover:bg-[#6F441F] shadow-sm font-semibold active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
           >
             <span className="material-symbols-outlined text-lg">save</span>
             <span>{saving ? 'Saving...' : 'Publish Changes'}</span>
@@ -1396,7 +1396,7 @@ const StorefrontSettings = () => {
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
                 disabled={avatarUploading}
-                className="px-4 py-2 bg-[#111827] hover:bg-black text-[#E5C158] rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 active:scale-95 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-[#8B5A2B] hover:bg-[#6F441F] text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 active:scale-95 cursor-pointer disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-base">cloud_upload</span>
                 <span>{avatarUploading ? 'Uploading...' : 'Upload Photo from PC'}</span>
@@ -2072,7 +2072,7 @@ const StorefrontSettings = () => {
                   type="button"
                   disabled={!selectedDelicacyProductId}
                   onClick={handleImportProductToOfferings}
-                  className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#111827] hover:bg-black disabled:opacity-40 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95"
+                  className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#8B5A2B] hover:bg-[#6F441F] disabled:opacity-40 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95"
                 >
                   <span className="material-symbols-outlined text-sm">download</span>
                   <span>+ Import to Offerings</span>

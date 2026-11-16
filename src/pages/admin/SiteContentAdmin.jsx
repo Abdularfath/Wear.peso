@@ -330,8 +330,8 @@ const SiteContentAdmin = () => {
             disabled={saving}
             className={`px-5 py-2 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-widest flex items-center gap-2 transition-all shadow-sm cursor-pointer ${
               isDirty 
-                ? 'bg-[#111827] text-white hover:bg-black shadow-md' 
-                : 'bg-[#111827]/80 text-white/90 hover:bg-[#111827]'
+                ? 'bg-[#8B5A2B] text-white hover:bg-[#6F441F] shadow-md' 
+                : 'bg-[#8B5A2B]/80 text-white/90 hover:bg-[#8B5A2B]'
             }`}
           >
             {saving ? (
@@ -359,7 +359,7 @@ const SiteContentAdmin = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-[#111827] text-white shadow-xs'
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs'
                   : 'text-[#666666] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
@@ -523,7 +523,7 @@ const SiteContentAdmin = () => {
                 onClick={() => handleFieldChange('branding', 'logoType', 'crest')}
                 className={`px-3 py-1.5 rounded text-xs font-blanka font-bold uppercase tracking-wider transition-all cursor-pointer ${
                   formData.branding?.logoType === 'crest'
-                    ? 'bg-[#111827] text-white shadow-xs'
+                    ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs'
                     : 'bg-white text-[#555555] border border-[#D4D4D4]'
                 }`}
               >
@@ -534,7 +534,7 @@ const SiteContentAdmin = () => {
                 onClick={() => handleFieldChange('branding', 'logoType', 'image')}
                 className={`px-3 py-1.5 rounded text-xs font-blanka font-bold uppercase tracking-wider transition-all cursor-pointer ${
                   formData.branding?.logoType === 'image'
-                    ? 'bg-[#111827] text-white shadow-xs'
+                    ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs'
                     : 'bg-white text-[#555555] border border-[#D4D4D4]'
                 }`}
               >
@@ -582,10 +582,10 @@ const SiteContentAdmin = () => {
               {/* Live Interactive Preview */}
               <div className="flex flex-col items-center justify-center p-4 bg-[#F8F8F7] rounded border border-[#EAEAEA]">
                 <span className="text-[10px] font-blanka uppercase text-gray-400 mb-2 font-bold">Live Crest Preview</span>
-                <div className="flex flex-col items-center justify-center px-4 py-2 bg-[#111111] text-white rounded shadow-xs">
-                  <span className="font-caslon italic text-[11px] leading-none text-white/90">{formData.branding?.crestPrefix || 'The'}</span>
-                  <span className="font-caslon font-bold text-[22px] tracking-tight leading-none text-white my-0.5">{formData.branding?.crestYear || '1916'}</span>
-                  <span className="font-caslon italic text-[10px] leading-none text-white/90">{formData.branding?.crestSuffix || 'Company'}</span>
+                <div className="flex flex-col items-center justify-center px-4 py-2 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
+                  <span className="font-caslon italic text-[11px] leading-none text-[#555555]">{formData.branding?.crestPrefix || 'The'}</span>
+                  <span className="font-caslon font-bold text-[22px] tracking-tight leading-none text-[#111111] my-0.5">{formData.branding?.crestYear || '1916'}</span>
+                  <span className="font-caslon italic text-[10px] leading-none text-[#555555]">{formData.branding?.crestSuffix || 'Company'}</span>
                 </div>
               </div>
             </div>
@@ -606,7 +606,7 @@ const SiteContentAdmin = () => {
                     placeholder="https://... or /logo.png"
                     className="flex-1 px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
                   />
-                  <label className="px-4 py-2.5 bg-[#111827] text-white text-xs font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-black transition-colors flex items-center gap-1.5">
+                  <label className="px-4 py-2.5 bg-[#8B5A2B] text-white text-xs font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-[#6F441F] transition-colors flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
                     <span>Upload</span>
                     <input
@@ -850,7 +850,7 @@ const SiteContentAdmin = () => {
               <button
                 type="button"
                 onClick={handleAddLounge}
-                className="px-3.5 py-1.5 bg-[#111827] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 hover:bg-black transition-all cursor-pointer shadow-xs"
+                className="px-3.5 py-1.5 bg-[#8B5A2B] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 hover:bg-[#6F441F] transition-all cursor-pointer shadow-xs"
               >
                 <span className="material-symbols-outlined text-[16px]">add_location_alt</span>
                 <span>Add Boutique</span>
@@ -1004,13 +1004,13 @@ const SiteContentAdmin = () => {
                 {(formData.navigation?.searchPills || []).map((pill) => (
                   <span
                     key={pill}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111827] text-white text-xs font-blanka tracking-wide"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] text-xs font-blanka tracking-wide"
                   >
                     <span>{pill}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveSearchPill(pill)}
-                      className="hover:text-red-300 transition-colors cursor-pointer"
+                      className="hover:text-red-700 transition-colors cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[14px]">close</span>
                     </button>
@@ -1030,7 +1030,7 @@ const SiteContentAdmin = () => {
                 <button
                   type="button"
                   onClick={handleAddSearchPill}
-                  className="px-3.5 py-2 bg-[#111827] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider hover:bg-black transition-all cursor-pointer"
+                  className="px-3.5 py-2 bg-[#8B5A2B] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider hover:bg-[#6F441F] transition-all cursor-pointer"
                 >
                   Add Chip
                 </button>
@@ -1062,7 +1062,7 @@ const SiteContentAdmin = () => {
               <button
                 type="button"
                 onClick={handleAddHeroSlide}
-                className="px-3.5 py-1.5 bg-[#111827] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 hover:bg-black transition-all cursor-pointer shadow-xs"
+                className="px-3.5 py-1.5 bg-[#8B5A2B] text-white rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 hover:bg-[#6F441F] transition-all cursor-pointer shadow-xs"
               >
                 <span className="material-symbols-outlined text-[16px]">add_photo_alternate</span>
                 <span>Add Hero Slide</span>

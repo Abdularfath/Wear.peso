@@ -660,9 +660,9 @@ const ProductEdit = () => {
           <button 
             disabled={isFormDisabled} 
             type="submit" 
-            className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#111827] hover:bg-black shadow-xs transition-all disabled:opacity-50 font-blanka cursor-pointer"
+            className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#8B5A2B] hover:bg-[#6F441F] shadow-xs transition-all disabled:opacity-50 font-blanka cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px] text-[#C5A880]">verified</span>
+            <span className="material-symbols-outlined text-[16px] text-[#DFDDD1]">verified</span>
             <span>{saving ? 'Cataloging...' : (isEditMode ? 'Save Changes' : 'Create Timepiece')}</span>
           </button>
         </div>
@@ -1136,7 +1136,7 @@ const ProductEdit = () => {
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 shrink-0">
+                <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] shrink-0">
                   {(formData.variants || []).length} Tiers Configured
                 </span>
               </div>
@@ -1148,9 +1148,9 @@ const ProductEdit = () => {
                 type="button"
                 disabled={isFormDisabled}
                 onClick={handleGenerateDefaultVariants}
-                className="px-3 py-1.5 rounded-lg bg-[#111827] text-white hover:bg-black text-xs font-blanka font-medium tracking-wide flex items-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg bg-[#8B5A2B] text-white hover:bg-[#6F441F] text-xs font-blanka font-medium tracking-wide flex items-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-[15px] text-[#C5A880]">bolt</span>
+                <span className="material-symbols-outlined text-[15px] text-[#DFDDD1]">bolt</span>
                 <span>Generate Diameters (36mm / 40mm / 42mm)</span>
               </button>
 
@@ -1278,10 +1278,10 @@ const ProductEdit = () => {
                 </div>
               ) : (
                 <>
-                  <div className="w-12 h-12 rounded-full bg-[#111827]/5 flex items-center justify-center text-[#111827] mb-2">
+                  <div className="w-12 h-12 rounded-full bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B] mb-2">
                     <span className="material-symbols-outlined text-[24px]">cloud_upload</span>
                   </div>
-                  <span className="font-blanka text-xs text-[#111827] font-semibold uppercase tracking-wider">Upload Main Watch Photography</span>
+                  <span className="font-blanka text-xs text-[#111111] font-semibold uppercase tracking-wider">Upload Main Watch Photography</span>
                   <p className="text-[11px] text-[#64748B] max-w-xs mt-1">Authentic 1916 Company studio asset, PNG, JPG, or WEBP (Max 20MB).</p>
                 </>
               )}
@@ -1343,7 +1343,7 @@ const ProductEdit = () => {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3]">
                   {(formData.curatedPairingProductIds || []).length} Selected
                 </span>
                 {(formData.curatedPairingProductIds || []).length > 0 && (
@@ -1401,8 +1401,8 @@ const ProductEdit = () => {
                       onClick={() => togglePairingProduct(p.id)}
                       className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center gap-2 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
-                          : 'bg-white text-[#111827] border-[#E5E5E2] hover:border-[#111827]'
+                          ? 'bg-[#DFDDD1] text-[#111111] border-[#D5D1C3] font-semibold shadow-xs'
+                          : 'bg-white text-[#111111] border-[#E5E5E2] hover:border-[#8B5A2B]'
                       }`}
                     >
                       <div className="w-10 h-10 rounded bg-gray-50 flex items-center justify-center overflow-hidden shrink-0 border border-gray-100">
@@ -1614,7 +1614,7 @@ const ProductEdit = () => {
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider font-blanka ${
                   (formData.stockStatus === 'outofstock' || (formData.stock !== '' && Number(formData.stock) <= 0))
                     ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                    : 'bg-[#111827] text-white'
+                    : 'bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3]'
                 }`}>
                   {(formData.stockStatus === 'outofstock' || (formData.stock !== '' && Number(formData.stock) <= 0)) ? 'Out of Stock' : 'In Vault (Ready)'}
                 </span>
@@ -1767,9 +1767,9 @@ const ProductEdit = () => {
               <button
                 disabled={isFormDisabled}
                 type="submit"
-                className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#111827] hover:bg-black shadow-xs transition-all disabled:opacity-50 w-full justify-center sm:w-auto font-blanka cursor-pointer"
+                className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#8B5A2B] hover:bg-[#6F441F] shadow-xs transition-all disabled:opacity-50 w-full justify-center sm:w-auto font-blanka cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px] text-[#C5A880]">verified</span>
+                <span className="material-symbols-outlined text-[16px] text-[#DFDDD1]">verified</span>
                 <span>{saving ? 'Cataloging...' : (isEditMode ? 'Save Changes' : 'Create Timepiece')}</span>
               </button>
             </div>

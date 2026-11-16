@@ -152,7 +152,7 @@ const Login = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F8F8F7]">
-        <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
+        <div className="w-8 h-8 rounded-full bg-[#8B5A2B] animate-pulse"></div>
       </div>
     );
   }
@@ -163,8 +163,8 @@ const Login = () => {
         
         {/* 1916 Company Luxury Header */}
         <div className="flex flex-col items-center justify-center text-center">
-          <div className="relative w-20 h-20 rounded-xl bg-[#111111] border border-[#E0E0E0] shadow-md p-2 flex items-center justify-center overflow-hidden">
-            <span className="text-white text-3xl font-caslon">1916</span>
+          <div className="relative w-20 h-20 rounded-xl bg-[#DFDDD1] border border-[#D5D1C3] shadow-md p-2 flex items-center justify-center overflow-hidden">
+            <span className="text-[#111111] text-3xl font-caslon font-bold">1916</span>
           </div>
           <div className="mt-4 flex items-center gap-2">
             <span className="w-6 h-[1px] bg-[#C5A880]/60"></span>
@@ -222,26 +222,26 @@ const Login = () => {
               type="button"
               onClick={() => handleInstantLogin('storeadmin@example.com')}
               disabled={loadingForm}
-              className="py-3 px-3 rounded-lg bg-[#111111] hover:bg-black text-white text-xs font-blanka font-semibold flex flex-col justify-between transition-colors shadow-xs group cursor-pointer text-left"
+              className="py-3 px-3 rounded-lg bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] border border-[#D5D1C3] text-xs font-blanka font-semibold flex flex-col justify-between transition-colors shadow-xs group cursor-pointer text-left"
             >
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#C5A880]">admin_panel_settings</span>
+                <span className="material-symbols-outlined text-[16px] text-[#8B5A2B]">admin_panel_settings</span>
                 <span className="text-[11px] uppercase tracking-wider font-bold">Store Admin</span>
               </div>
-              <span className="text-[10px] text-gray-400 font-mono mt-1">storeadmin@example.com</span>
+              <span className="text-[10px] text-[#555555] font-mono mt-1">storeadmin@example.com</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleInstantLogin('admin@the1916company.com')}
               disabled={loadingForm}
-              className="py-3 px-3 rounded-lg bg-[#1F2937] hover:bg-[#111827] text-white text-xs font-blanka font-semibold flex flex-col justify-between transition-colors shadow-xs group cursor-pointer text-left"
+              className="py-3 px-3 rounded-lg bg-[#F4F2EB] hover:bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] text-xs font-blanka font-semibold flex flex-col justify-between transition-colors shadow-xs group cursor-pointer text-left"
             >
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#C5A880]">verified</span>
+                <span className="material-symbols-outlined text-[16px] text-[#8B5A2B]">verified</span>
                 <span className="text-[11px] uppercase tracking-wider font-bold">1916 Brand Admin</span>
               </div>
-              <span className="text-[10px] text-gray-400 font-mono mt-1">admin@the1916company.com</span>
+              <span className="text-[10px] text-[#555555] font-mono mt-1">admin@the1916company.com</span>
             </button>
           </div>
         </div>
@@ -309,7 +309,7 @@ const Login = () => {
           <button 
             type="submit" 
             disabled={loadingForm}
-            className="w-full mt-2 rounded-lg bg-[#111827] text-white hover:bg-black py-3.5 px-4 shadow-sm active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer font-blanka"
+            className="w-full mt-2 rounded-lg bg-[#8B5A2B] text-white hover:bg-[#6F441F] py-3.5 px-4 shadow-sm active:scale-[0.99] transition-transform flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer font-blanka"
           >
             <span className="material-symbols-outlined text-white text-[20px]">shield</span>
             <span className="text-xs font-bold tracking-wider uppercase">

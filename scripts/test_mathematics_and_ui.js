@@ -533,6 +533,52 @@ assert(
 );
 
 // ----------------------------------------------------------------------
+// 14. TESTING FOOTER LUXURY REPLICATION & ADMIN PALETTE HARMONIZATION
+// ----------------------------------------------------------------------
+console.log('\n14. Testing Footer Luxury Replication & Admin Palette Harmonization:');
+
+const footerCode = fs.readFileSync(path.join(__dirname, '../src/components/Footer.jsx'), 'utf8');
+
+// Test 14.1: Footer Warm Linen Palette (#DFDDD1) & Top Merger Bar
+assert(
+  footerCode.includes('#DFDDD1') &&
+  footerCode.includes('The 1916 Company merges') &&
+  footerCode.includes('WatchBox') &&
+  footerCode.includes('Govberg') &&
+  footerCode.includes('Radcliffe') &&
+  footerCode.includes('Hyde Park'),
+  'Footer replicates warm linen #DFDDD1 tone and 1:1 merger proclamation bar'
+);
+
+// Test 14.2: Footer 5-Column Layout & 110 YEARS Emblem
+assert(
+  footerCode.includes('COLLECT WITH US') &&
+  footerCode.includes('ABOUT US') &&
+  footerCode.includes('SERVICES') &&
+  footerCode.includes('SUPPORT') &&
+  footerCode.includes('FOLLOW US') &&
+  footerCode.includes('110') &&
+  footerCode.includes('YEARS'),
+  'Footer features exact 5-column directory topology and "110 YEARS" commemorative emblem'
+);
+
+// Test 14.3: App Store, Google Play Badges & Floating Help Desk
+assert(
+  footerCode.includes('App Store') &&
+  footerCode.includes('Google Play') &&
+  footerCode.includes('HELP DESK'),
+  'Footer includes official mobile app badges and floating concierge Help Desk button'
+);
+
+// Test 14.4: Admin Layout and Dashboard Palette Harmonization
+assert(
+  !dashboardCode.includes('bg-[#111111] px-5 py-3 rounded-[6px]') &&
+  dashboardCode.includes('bg-[#DFDDD1]') &&
+  adminLayoutCode.includes('bg-[#DFDDD1] text-[#111111]'),
+  'Admin Operations ribbons and active navigational pills use #DFDDD1 luxury palette instead of black'
+);
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');

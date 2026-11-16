@@ -113,11 +113,11 @@ const Customers = () => {
       <div className="flex items-center justify-between gap-2 mt-2">
         <div className="flex items-center gap-2">
           <h1 className="font-caslon text-2xl text-[#111111] font-semibold leading-none tracking-tight">Clients CRM</h1>
-          <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 font-blanka text-[9px] uppercase tracking-widest font-bold">VIP REGISTRY</span>
+          <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] font-blanka text-[9px] uppercase tracking-widest font-bold">VIP REGISTRY</span>
         </div>
         <button
           onClick={handleOpenAdd}
-          className="bg-[#111827] hover:bg-black text-white px-4 py-2 rounded-lg shadow-xs flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all cursor-pointer"
+          className="bg-[#8B5A2B] hover:bg-[#6F441F] text-white px-4 py-2 rounded-lg shadow-xs flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all cursor-pointer"
         >
           <span className="material-symbols-outlined text-[16px] text-white">person_add</span>
           <span>+ Add Client</span>
@@ -171,12 +171,12 @@ const Customers = () => {
 
       {loading ? (
         <div className="flex items-center justify-center p-8">
-            <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
+            <div className="w-8 h-8 rounded-full bg-[#8B5A2B] animate-pulse"></div>
         </div>
       ) : filteredCustomers.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           {filteredCustomers.map(customer => (
-            <article key={customer.id} className="bg-white border border-[#EAEAEA] hover:border-[#111827]/40 rounded-xl p-4 shadow-xs space-y-3 transition-all relative">
+            <article key={customer.id} className="bg-white border border-[#EAEAEA] hover:border-[#8B5A2B]/40 rounded-xl p-4 shadow-xs space-y-3 transition-all relative">
               <div className="flex items-start gap-3.5">
                 <div className="w-12 h-12 rounded-full bg-[#F5F5F5] border border-[#E0E0E0] flex items-center justify-center text-[#111111] shrink-0 text-xl font-caslon">
                   {customer.fullName ? customer.fullName[0].toUpperCase() : (customer.email ? customer.email[0].toUpperCase() : 'U')}
@@ -187,8 +187,8 @@ const Customers = () => {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[11px] font-mono tracking-wider text-[#666666] font-semibold uppercase">{customer.uid || customer.id.slice(0, 8)}</span>
                       {customer.vipTier && customer.vipTier !== 'Standard' && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 font-blanka text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5">
-                          <span className="material-symbols-outlined text-[11px] text-[#111827]">diamond</span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] font-blanka text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5">
+                          <span className="material-symbols-outlined text-[11px] text-[#8B5A2B]">diamond</span>
                           {customer.vipTier}
                         </span>
                       )}
@@ -387,7 +387,7 @@ const Customers = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-[#111827] text-white hover:bg-black rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1.5 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
+                  className="px-4 py-2 bg-[#8B5A2B] text-white hover:bg-[#6F441F] rounded-lg text-xs font-semibold uppercase tracking-wider transition-all shadow-xs flex items-center gap-1.5 active:scale-95 disabled:opacity-50 cursor-pointer font-blanka"
                 >
                   <span className="material-symbols-outlined text-[16px] text-white">check</span>
                   <span>{isSubmitting ? 'Saving...' : (modalMode === 'add' ? 'Create Client' : 'Save Changes')}</span>

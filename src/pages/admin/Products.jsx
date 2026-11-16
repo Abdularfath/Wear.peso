@@ -68,12 +68,12 @@ const Products = () => {
         <div className="flex items-center justify-between gap-2 mt-2">
           <div className="flex items-center gap-2">
             <h1 className="font-caslon text-2xl text-[#111111] font-semibold leading-none tracking-tight">Timepieces Master</h1>
-            <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] border border-[#111827]/20 font-blanka text-[9px] uppercase tracking-widest font-bold">1916 VAULT</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] font-blanka text-[9px] uppercase tracking-widest font-bold">1916 VAULT</span>
           </div>
         </div>
         <div className="flex items-center justify-between gap-2 mt-1">
           <div className="flex items-center gap-1.5 text-xs text-[#666666]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#111827]"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8B5A2B]"></span>
             <span className="font-medium text-[#111111]">{safeProducts.length} Registered Timepieces</span>
             <span className="text-[#CCCCCC]">•</span>
             <span className="text-[#ba1a1a] font-semibold flex items-center gap-0.5">
@@ -81,7 +81,7 @@ const Products = () => {
               {safeProducts.filter(p => p.stock <= (p.minimumStockAlert || 5)).length} Low Stock
             </span>
           </div>
-          <button onClick={() => navigate('/admin/products/edit')} className="bg-[#111827] hover:bg-black text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer">
+          <button onClick={() => navigate('/admin/products/edit')} className="bg-[#8B5A2B] hover:bg-[#6F441F] text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer">
             <span className="material-symbols-outlined text-[16px] text-white">add</span>
             <span>+ Add Timepiece</span>
           </button>
@@ -89,7 +89,7 @@ const Products = () => {
       </section>
 
       <div className="flex items-center gap-2 mt-4">
-        <div className="relative flex-1 bg-white border border-[#E5E5E5] focus-within:border-[#111827] rounded-xl px-3 py-2 flex items-center gap-2 shadow-xs transition-all">
+        <div className="relative flex-1 bg-white border border-[#E5E5E5] focus-within:border-[#8B5A2B] rounded-xl px-3 py-2 flex items-center gap-2 shadow-xs transition-all">
           <span className="material-symbols-outlined text-[#777777] text-[18px]">search</span>
           <input 
             className="w-full bg-transparent border-none p-0 text-xs text-[#111111] placeholder:text-[#888888] focus:outline-none focus:ring-0 font-blanka" 
@@ -111,7 +111,7 @@ const Products = () => {
           <button 
             key={cat}
             onClick={() => setCategoryFilter(cat)}
-            className={`px-3.5 py-1.5 rounded-full font-blanka text-xs whitespace-nowrap shadow-xs transition-colors cursor-pointer ${categoryFilter === cat ? 'bg-[#111827] text-white font-semibold' : 'bg-white border border-[#E5E5E5] text-[#333333] hover:border-[#111827]'}`}
+            className={`px-3.5 py-1.5 rounded-full font-blanka text-xs whitespace-nowrap shadow-xs transition-colors cursor-pointer ${categoryFilter === cat ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] font-bold' : 'bg-white border border-[#E5E5E5] text-[#333333] hover:border-[#8B5A2B]'}`}
           >
             {cat}
           </button>
@@ -120,7 +120,7 @@ const Products = () => {
 
       {loading ? (
         <div className="flex items-center justify-center p-12">
-            <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
+            <div className="w-8 h-8 rounded-full bg-[#8B5A2B] animate-pulse"></div>
         </div>
       ) : filteredProducts.length > 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
@@ -225,7 +225,7 @@ const Products = () => {
           <p className="font-blanka text-xs text-[#666666] max-w-xs mt-1 leading-relaxed">
             {searchTerm ? 'We could not find any timepieces matching your query or active criteria.' : 'Your vault has no registered items. Add your first certified luxury timepiece.'}
           </p>
-          <button onClick={() => searchTerm ? setSearchTerm('') : navigate('/admin/products/edit')} className="mt-4 px-5 py-2.5 bg-[#111827] hover:bg-black text-white font-blanka text-xs uppercase font-medium tracking-wider rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer">
+          <button onClick={() => searchTerm ? setSearchTerm('') : navigate('/admin/products/edit')} className="mt-4 px-5 py-2.5 bg-[#8B5A2B] hover:bg-[#6F441F] text-white font-blanka text-xs uppercase font-medium tracking-wider rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer">
             {searchTerm ? 'Reset All Filters' : '+ Register First Timepiece'}
           </button>
         </div>

@@ -54,7 +54,7 @@ const Reviews = () => {
             <h1 className="font-caslon text-2xl text-[#111111] font-semibold tracking-tight">
               Review Moderation & Feedback
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-[#111827]/10 text-[#111827] font-blanka text-[10px] uppercase font-bold tracking-widest border border-[#111827]/20">
+            <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] font-blanka text-[10px] uppercase font-bold tracking-widest border border-[#D5D1C3]">
               CONNOISSEUR LOG
             </span>
           </div>
