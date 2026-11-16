@@ -13,6 +13,8 @@ const Products = () => {
   const [categoryFilter, setCategoryFilter] = useState(searchParams.get('category') || 'All');
   const navigate = useNavigate();
 
+  const safeProducts = Array.isArray(products) ? products : [];
+
   const categoryTabs = useMemo(() => {
     const defaults = ['Rolex CPO', 'Tourbillons', 'Chronographs', 'Automatic', 'Limited Edition', 'Watch Accessories'];
     const deletedSlugs = new Set(
@@ -23,13 +25,13 @@ const Products = () => {
     const activeCustom = (firestoreCategories || [])
       .filter(c => !c.isDeleted && c.name)
       .map(c => c.name);
-    const productCats = products.map(p => p.category).filter(Boolean);
+    const productCats = safeProducts.map(p => p.category).filter(Boolean);
     const activeDefaults = defaults.filter(d => !deletedSlugs.has(d.toLowerCase()));
     const combined = Array.from(new Set([...activeDefaults, ...activeCustom, ...productCats]));
     return ['All', ...combined];
-  }, [firestoreCategories, products]);
+  }, [firestoreCategories, safeProducts]);
 
-  const filteredProducts = products.filter(p => {
+  const filteredProducts = safeProducts.filter(p => {
     const matchesSearch = p.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           p.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           p.brand?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -72,11 +74,11 @@ const Products = () => {
         <div className="flex items-center justify-between gap-2 mt-1">
           <div className="flex items-center gap-1.5 text-xs text-[#666666]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#111827]"></span>
-            <span className="font-medium text-[#111111]">{products.length} Registered Timepieces</span>
+            <span className="font-medium text-[#111111]">{safeProducts.length} Registered Timepieces</span>
             <span className="text-[#CCCCCC]">•</span>
             <span className="text-[#ba1a1a] font-semibold flex items-center gap-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#ba1a1a] animate-pulse"></span>
-              {products.filter(p => p.stock <= (p.minimumStockAlert || 5)).length} Low Stock
+              {safeProducts.filter(p => p.stock <= (p.minimumStockAlert || 5)).length} Low Stock
             </span>
           </div>
           <button onClick={() => navigate('/admin/products/edit')} className="bg-[#111827] hover:bg-black text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer">

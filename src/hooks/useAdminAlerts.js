@@ -75,5 +75,30 @@ export const useAdminAlerts = () => {
         };
     }, []);
 
-    return alerts;
+    const dismissAlert = (id) => {
+        setAlerts(prev => (prev || []).filter(a => a.id !== id));
+    };
+
+    const markAlertAsRead = (id) => {
+        // Handled locally via cache in AdminLayout
+    };
+
+    const safeAlerts = alerts || [];
+
+    // Return object with iterable fallback for maximum interoperability
+    const result = {
+        alerts: safeAlerts,
+        unreadCount: safeAlerts.length,
+        dismissAlert,
+        markAlertAsRead,
+        length: safeAlerts.length,
+        filter: (...args) => safeAlerts.filter(...args),
+        map: (...args) => safeAlerts.map(...args),
+        forEach: (...args) => safeAlerts.forEach(...args),
+        [Symbol.iterator]() {
+            return safeAlerts[Symbol.iterator]();
+        }
+    };
+
+    return result;
 };

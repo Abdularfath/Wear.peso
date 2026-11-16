@@ -14,7 +14,9 @@ const Reviews = () => {
     fetchAdminReviews();
   }, []);
 
-  const filteredReviews = allAdminReviews.filter((rev) => {
+  const safeReviews = Array.isArray(allAdminReviews) ? allAdminReviews : [];
+
+  const filteredReviews = safeReviews.filter((rev) => {
     // Star filter
     if (starFilter !== 'all' && rev.rating !== Number(starFilter)) return false;
 

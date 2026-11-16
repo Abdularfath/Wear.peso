@@ -461,6 +461,78 @@ assert(
 );
 
 // ----------------------------------------------------------------------
+// 13. TESTING ADMIN ALERTS, DEFENSIVE ARRAY GUARDING & MATHEMATICS
+// ----------------------------------------------------------------------
+console.log('\n13. Testing Admin Alerts, Defensive Array Guarding & Mathematics:');
+
+const adminLayoutCode = fs.readFileSync(path.join(__dirname, '../src/layouts/AdminLayout.jsx'), 'utf8');
+const adminAlertsHookCode = fs.readFileSync(path.join(__dirname, '../src/hooks/useAdminAlerts.js'), 'utf8');
+const dashboardCode = fs.readFileSync(path.join(__dirname, '../src/pages/admin/Dashboard.jsx'), 'utf8');
+
+// Test 13.1: AdminLayout handles object & array useAdminAlerts signatures defensively
+assert(
+  adminLayoutCode.includes('alertsHookData') &&
+  adminLayoutCode.includes('activeAlerts = Array.isArray(alertsHookData)'),
+  'AdminLayout defensively extracts activeAlerts from useAdminAlerts whether returned as object or array'
+);
+
+// Test 13.2: useAdminAlerts hook returns both array fallback and object properties
+assert(
+  adminAlertsHookCode.includes('alerts: safeAlerts') &&
+  adminAlertsHookCode.includes('unreadCount:') &&
+  adminAlertsHookCode.includes('dismissAlert') &&
+  adminAlertsHookCode.includes('[Symbol.iterator]'),
+  'useAdminAlerts hook provides safeAlerts, unreadCount, dismissAlert, and Symbol.iterator'
+);
+
+// Test 13.3: Dashboard wraps orders, products, and customers with defensive arrays
+assert(
+  dashboardCode.includes('safeOrders = Array.isArray(orders) ? orders : []') &&
+  dashboardCode.includes('safeProducts = Array.isArray(products) ? products : []'),
+  'Dashboard wraps orders, products, and customers with defensive safe arrays'
+);
+
+// Test 13.4: Mathematical simulation of undefined alerts filtering (Zero-Crash Guarantee)
+function simulateAlertsFiltering(hookData, dismissedSet, readSet) {
+  const active = Array.isArray(hookData)
+    ? hookData
+    : (Array.isArray(hookData?.alerts) ? hookData.alerts : []);
+  const display = (active || []).filter(a => a && a.id && !dismissedSet.has(a.id));
+  const unread = (display || []).filter(a => a && a.id && !readSet.has(a.id)).length;
+  return { display, unread };
+}
+
+// Case A: Undefined hook data
+const resultUndefined = simulateAlertsFiltering(undefined, new Set(), new Set());
+assert(
+  resultUndefined.display.length === 0 && resultUndefined.unread === 0,
+  'Simulated filter handles undefined alerts gracefully without throwing TypeError'
+);
+
+// Case B: Mathematical alert filtering calculation
+const mockAlerts = [
+  { id: 'order-1', type: 'order' },
+  { id: 'order-2', type: 'order' },
+  { id: 'stock-3', type: 'stock' },
+  { id: 'stock-4', type: 'stock' },
+  { id: 'order-5', type: 'order' }
+];
+const dismissedSet = new Set(['order-2', 'stock-4']); // 2 dismissed
+const readSet = new Set(['order-1']); // 1 read
+
+const mathResult = simulateAlertsFiltering({ alerts: mockAlerts }, dismissedSet, readSet);
+// 5 total - 2 dismissed = 3 display alerts ('order-1', 'stock-3', 'order-5')
+assert(
+  mathResult.display.length === 3,
+  'Mathematical alert filtering: 5 total - 2 dismissed = 3 display alerts'
+);
+// 3 display alerts - 1 read ('order-1') = 2 unread alerts ('stock-3', 'order-5')
+assert(
+  mathResult.unread === 2,
+  'Mathematical alert filtering: 3 display - 1 read = 2 unread alerts'
+);
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');

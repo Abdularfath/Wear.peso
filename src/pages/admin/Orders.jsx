@@ -202,10 +202,12 @@ const Orders = () => {
     }
   };
 
-  const filteredOrders = orders.filter(order => {
+  const safeOrders = Array.isArray(orders) ? orders : [];
+
+  const filteredOrders = safeOrders.filter(order => {
     const matchesFilter = filter === 'all' || order.status === filter;
-    const matchesSearch = order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          order.customerInfo?.fullName?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (order.id || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (order.customerInfo?.fullName || '').toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -273,13 +275,13 @@ const Orders = () => {
               <span className="material-symbols-outlined text-[20px]">local_shipping</span>
             </div>
             <div className="flex flex-col">
-              <span className="font-body-md text-body-md font-semibold text-on-surface">{orders.length} Orders Total</span>
+              <span className="font-body-md text-body-md font-semibold text-on-surface">{safeOrders.length} Orders Total</span>
               <span className="font-label-caps text-label-caps text-outline tracking-wider">MUMBAI & DUBAI CONSOLE</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container">
             <span className="material-symbols-outlined text-[14px]">notification_important</span>
-            <span className="font-data-mono text-data-mono font-bold">{orders.filter(o => o.status === 'pending').length} Action Req.</span>
+            <span className="font-data-mono text-data-mono font-bold">{safeOrders.filter(o => o.status === 'pending').length} Action Req.</span>
           </div>
         </div>
       </div>
@@ -305,7 +307,7 @@ const Orders = () => {
           >
             {status}
             <span className={`text-body-sm ${filter === status ? 'opacity-80' : 'text-outline'}`}>
-              {status === 'all' ? orders.length : orders.filter(o => o.status === status).length}
+              {status === 'all' ? safeOrders.length : safeOrders.filter(o => o.status === status).length}
             </span>
           </button>
         ))}

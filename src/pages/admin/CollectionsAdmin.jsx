@@ -97,11 +97,14 @@ const CollectionsAdmin = () => {
       stats[c].totalValue += ((p.price || 0) * (p.stock || 1));
     });
 
+    const safeFirestoreCols = Array.isArray(firestoreCollections) ? firestoreCollections : [];
+    const safeProducts = Array.isArray(products) ? products : [];
+
     const deleted = new Set(
-      firestoreCollections.filter(c => c.isDeleted).map(c => slugify(c.slug || c.name))
+      safeFirestoreCols.filter(c => c.isDeleted).map(c => slugify(c.slug || c.name))
     );
 
-    const fromDb = firestoreCollections
+    const fromDb = safeFirestoreCols
       .filter(c => !c.isDeleted)
       .map(c => {
         const meta = defaultCollectionMeta[c.name] || {};
@@ -111,7 +114,7 @@ const CollectionsAdmin = () => {
         let totalValue = stats[c.name]?.totalValue || 0;
 
         if (isPerm && count === 0) {
-          const inStock = products.filter(p => !p.stockStatus || p.stockStatus === 'instock');
+          const inStock = safeProducts.filter(p => !p.stockStatus || p.stockStatus === 'instock');
           count = inStock.length;
           stock = inStock.reduce((acc, p) => acc + (p.stock || 1), 0);
           totalValue = inStock.reduce((acc, p) => acc + ((p.price || 0) * (p.stock || 1)), 0);
@@ -145,7 +148,7 @@ const CollectionsAdmin = () => {
         let totalValue = stats[name]?.totalValue || 0;
 
         if (isPerm && count === 0) {
-          const inStock = products.filter(p => !p.stockStatus || p.stockStatus === 'instock');
+          const inStock = safeProducts.filter(p => !p.stockStatus || p.stockStatus === 'instock');
           count = inStock.length;
           stock = inStock.reduce((acc, p) => acc + (p.stock || 1), 0);
           totalValue = inStock.reduce((acc, p) => acc + ((p.price || 0) * (p.stock || 1)), 0);

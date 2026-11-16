@@ -54,17 +54,21 @@ const Dashboard = () => {
       return typeof val === 'number' ? val : (parseFloat(val) || 0);
     };
 
-    const todaysOrders = orders.filter(o => {
+    const safeOrders = Array.isArray(orders) ? orders : [];
+    const safeProducts = Array.isArray(products) ? products : [];
+    const safeCustomers = Array.isArray(customers) ? customers : [];
+
+    const todaysOrders = safeOrders.filter(o => {
       const d = getOrderDate(o);
       return d && d >= today && o.status !== 'cancelled';
     });
 
     const todaysSales = todaysOrders.reduce((sum, o) => sum + getOrderTotal(o), 0);
 
-    const pendingOrders = orders.filter(o => o.status === 'pending');
-    const completedOrders = orders.filter(o => o.status === 'delivered' || o.status === 'completed');
+    const pendingOrders = safeOrders.filter(o => o.status === 'pending');
+    const completedOrders = safeOrders.filter(o => o.status === 'delivered' || o.status === 'completed');
 
-    const lowStockProducts = products.filter(p => {
+    const lowStockProducts = safeProducts.filter(p => {
       if (p.stock === undefined || p.stock === null || p.stock === '') return false;
       const stock = Number(p.stock);
       if (isNaN(stock)) return false;
@@ -75,12 +79,12 @@ const Dashboard = () => {
     });
 
     return {
-      totalOrders: orders.length,
+      totalOrders: safeOrders.length,
       todaysOrders: todaysOrders.length,
       todaysSales,
       pendingOrders: pendingOrders.length,
       completedOrders: completedOrders.length,
-      totalCustomers: customers.length,
+      totalCustomers: safeCustomers.length,
       lowStockProducts
     };
   }, [orders, products, customers]);

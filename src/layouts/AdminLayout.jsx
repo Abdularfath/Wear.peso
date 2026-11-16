@@ -18,12 +18,13 @@ const AdminLayout = () => {
   const originCity = storeConfig?.identity?.originCity || 'DUBAI';
 
   // Real-time Firestore & LocalStorage synchronized alerts
-  const { 
-    alerts: activeAlerts, 
-    unreadCount, 
-    dismissAlert: dismissAlertHook, 
-    markAlertAsRead 
-  } = useAdminAlerts();
+  const alertsHookData = useAdminAlerts();
+  const activeAlerts = Array.isArray(alertsHookData)
+    ? alertsHookData
+    : (Array.isArray(alertsHookData?.alerts) ? alertsHookData.alerts : []);
+  const unreadCount = typeof alertsHookData?.unreadCount === 'number' ? alertsHookData.unreadCount : activeAlerts.length;
+  const dismissAlertHook = typeof alertsHookData?.dismissAlert === 'function' ? alertsHookData.dismissAlert : () => {};
+  const markAlertAsRead = typeof alertsHookData?.markAlertAsRead === 'function' ? alertsHookData.markAlertAsRead : () => {};
 
   // Notification sound & Local Dismissed cache
   const [dismissedAlertIds, setDismissedAlertIds] = useState(() => {
@@ -61,9 +62,9 @@ const AdminLayout = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Filter out locally dismissed alerts
-  const displayAlerts = activeAlerts.filter(a => !dismissedAlertIds.has(a.id));
-  const unreadAlertsCount = displayAlerts.filter(a => !readAlertIds.has(a.id)).length;
+  // Filter out locally dismissed alerts with defensive checks
+  const displayAlerts = (activeAlerts || []).filter(a => a && a.id && !dismissedAlertIds.has(a.id));
+  const unreadAlertsCount = (displayAlerts || []).filter(a => a && a.id && !readAlertIds.has(a.id)).length;
 
   const dismissAlert = (id, e) => {
     if (e) e.stopPropagation();
@@ -80,7 +81,7 @@ const AdminLayout = () => {
   };
 
   const handleMarkAllRead = () => {
-    const allActiveIds = activeAlerts.map(a => a.id);
+    const allActiveIds = (activeAlerts || []).map(a => a?.id).filter(Boolean);
     const updated = new Set([...readAlertIds, ...allActiveIds]);
     setReadAlertIds(updated);
     try {
@@ -91,7 +92,7 @@ const AdminLayout = () => {
   };
 
   const handleClearAll = () => {
-    const allActiveIds = activeAlerts.map(a => a.id);
+    const allActiveIds = (activeAlerts || []).map(a => a?.id).filter(Boolean);
     const updated = new Set([...dismissedAlertIds, ...allActiveIds]);
     setDismissedAlertIds(updated);
     try {
@@ -329,7 +330,7 @@ const AdminLayout = () => {
                         <p className="font-blanka text-xs text-[#777777] mt-0.5">No unhandled orders or stock alerts.</p>
                       </div>
                     ) : (
-                      displayAlerts.map(n => {
+                      (displayAlerts || []).map(n => {
                         const isUnread = !readAlertIds.has(n.id);
                         return (
                           <div 

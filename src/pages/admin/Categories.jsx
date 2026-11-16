@@ -96,11 +96,13 @@ const Categories = () => {
       productStats[cName].stock += (p.stock || 0);
     });
 
+    const safeFirestoreCats = Array.isArray(firestoreCategories) ? firestoreCategories : [];
+
     const deletedSlugs = new Set(
-      firestoreCategories.filter(c => c.isDeleted).map(c => slugify(c.slug || c.name))
+      safeFirestoreCats.filter(c => c.isDeleted).map(c => slugify(c.slug || c.name))
     );
     
-    const allCats = firestoreCategories
+    const allCats = safeFirestoreCats
       .filter(c => !c.isDeleted)
       .map(c => {
         const meta = defaultCategoryMeta[c.name] || {};
