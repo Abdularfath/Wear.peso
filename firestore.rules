@@ -115,13 +115,12 @@ service cloud.firestore {
          ('role' in data ? data.role : ('userRole' in data ? data.userRole : 'customer')));
     }
 
-    // Verify whether the caller possesses verified administrative privileges
+    // Verify whether the caller possesses verified administrative privileges from database or token claims
     function isAdmin() {
       return isSignedIn() && (
         getUserRole() in ['admin', 'store_admin', 'master_admin'] ||
         (request.auth.token != null && 'role' in request.auth.token && request.auth.token.role in ['admin', 'store_admin', 'master_admin']) ||
-        (request.auth.token != null && 'userRole' in request.auth.token && request.auth.token.userRole in ['admin', 'store_admin', 'master_admin']) ||
-        ('email' in request.auth.token && request.auth.token.email in ['devadmin@example.com', 'storeadmin@example.com'])
+        (request.auth.token != null && 'userRole' in request.auth.token && request.auth.token.userRole in ['admin', 'store_admin', 'master_admin'])
       );
     }
 

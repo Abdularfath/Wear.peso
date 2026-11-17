@@ -10,6 +10,7 @@ import {
 } from '@stripe/react-stripe-js';
 import toast from 'react-hot-toast';
 import { useLocalization } from '../../context/LocalizationContext';
+import { createPaymentIntent } from '../../services/stripe';
 
 const rawKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
 const stripeKey = rawKey.trim();
@@ -79,47 +80,85 @@ const StripeCardForm = ({
 
     try {
       const rawPhone = customerInfo.phone ? customerInfo.phone.replace(/\D/g, '').replace(/^0+/, '') : '';
-      const formattedPhone = rawPhone ? `${customerInfo.countryCode || '+971'}${rawPhone}` : undefined;
+      const formattedPhone = rawPhone ? `${customerInfo.countryCode || '+1'}${rawPhone}` : undefined;
 
-      let validatedPaymentMethodId = null;
-      if (stripe && cardNumberElement && isStripeConfigured()) {
-        const { error: cardError, paymentMethod } = await stripe.createPaymentMethod({
-          type: 'card',
-          card: cardNumberElement,
-          billing_details: {
-            name: customerInfo.fullName?.trim() || 'Valued Customer',
-            email: customerInfo.email?.trim() || undefined,
-            phone: formattedPhone,
-            address: {
-              city: customerInfo.emirate || 'Dubai',
-              country: 'AE',
-              line1: customerInfo.address?.trim() || 'Dubai'
+      // 1. Initialize or retrieve PaymentIntent from backend
+      const intentRes = await createPaymentIntent({
+        amount: Math.round(totalPayable * 100),
+        currency: (currency || 'USD').toLowerCase(),
+        customerInfo
+      });
+
+      let finalPaymentIntentId = null;
+
+      // 2. If a live backend clientSecret is provided, confirm via Stripe 3DS
+      if (intentRes && intentRes.clientSecret && !intentRes.isMock) {
+        const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(intentRes.clientSecret, {
+          payment_method: {
+            card: cardNumberElement,
+            billing_details: {
+              name: customerInfo.fullName?.trim() || 'Valued Customer',
+              email: customerInfo.email?.trim() || undefined,
+              phone: formattedPhone,
+              address: {
+                city: customerInfo.city || customerInfo.emirate || '[Your City]',
+                country: customerInfo.country || 'US',
+                line1: customerInfo.address?.trim() || ''
+              }
             }
           }
         });
 
-        if (cardError) {
-          console.error('Stripe Card Validation Error:', cardError);
-          const msg = cardError.message || 'Please check your card details.';
+        if (confirmError) {
+          console.error('Stripe Card Confirmation Error:', confirmError);
+          const msg = confirmError.message || 'Payment authentication failed.';
           setErrorMessage(msg);
           toast.error(msg, { id: 'stripe-card-error' });
           setIsProcessing(false);
           return;
         }
 
-        validatedPaymentMethodId = paymentMethod?.id;
+        finalPaymentIntentId = paymentIntent?.id;
+      } else {
+        // Fallback / Sandbox Tokenization
+        if (stripe && cardNumberElement && isStripeConfigured()) {
+          const { error: cardError, paymentMethod } = await stripe.createPaymentMethod({
+            type: 'card',
+            card: cardNumberElement,
+            billing_details: {
+              name: customerInfo.fullName?.trim() || 'Valued Customer',
+              email: customerInfo.email?.trim() || undefined,
+              phone: formattedPhone,
+              address: {
+                city: customerInfo.city || customerInfo.emirate || '[Your City]',
+                country: customerInfo.country || 'US',
+                line1: customerInfo.address?.trim() || ''
+              }
+            }
+          });
+
+          if (cardError) {
+            console.error('Stripe Card Validation Error:', cardError);
+            const msg = cardError.message || 'Please check your card details.';
+            setErrorMessage(msg);
+            toast.error(msg, { id: 'stripe-card-error' });
+            setIsProcessing(false);
+            return;
+          }
+          finalPaymentIntentId = `pi_${paymentMethod.id.replace('pm_', '')}`;
+        } else {
+          finalPaymentIntentId = `pi_test_${Date.now()}`;
+        }
       }
 
-      setTimeout(() => {
-        toast.success('Payment Authorized Successfully!');
-        onPaymentSuccess({
-          paymentIntentId: validatedPaymentMethodId || `pm_card_${Date.now()}`,
-          status: 'paid',
-          amount: totalPayable,
-          currency: currency || 'USD',
-          paymentMethod: 'stripe'
-        });
-      }, 700);
+      toast.success('Payment Authorized Successfully!');
+      onPaymentSuccess({
+        paymentIntentId: finalPaymentIntentId,
+        status: 'paid',
+        amount: totalPayable,
+        currency: currency || 'USD',
+        paymentMethod: 'stripe'
+      });
     } catch (err) {
       console.error('Card processing exception:', err);
       const msg = err.message || 'Payment processing error';

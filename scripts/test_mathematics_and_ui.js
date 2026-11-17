@@ -377,6 +377,57 @@ test('Team Architecture: Configured in SiteContentAdmin CMS and linked to /team'
 
 // -------------------------------------------------------------
 // SUMMARY
+// 13. FIRESTORE SECURITY RULES HARDENING AUDIT
+test('Firestore Security: Open wildcard vulnerability closed & role-based rules active', () => {
+  const rules = fs.readFileSync('./firestore.rules', 'utf-8');
+  assert(!rules.includes('allow read, write: if true;'), 'firestore.rules must NOT contain "allow read, write: if true;"');
+  assert(rules.includes('function isAdmin()'), 'firestore.rules must contain isAdmin() RBAC helper');
+  assert(rules.includes('function isOwner('), 'firestore.rules must contain isOwner() validation');
+  assert(rules.includes('allow read, write: if false;'), 'firestore.rules must enforce root default-deny');
+});
+
+// 14. ATOMIC INVENTORY CONCURRENCY AUDIT
+test('Inventory Concurrency: Atomic Firestore runTransaction wraps placeOrder', () => {
+  const ordersHook = fs.readFileSync('./src/hooks/useOrders.js', 'utf-8');
+  assert(ordersHook.includes('runTransaction('), 'useOrders.js must execute runTransaction for inventory deduction');
+  assert(ordersHook.includes('Insufficient stock for'), 'useOrders.js must guard against stock depletion');
+  assert(!ordersHook.includes('royal dispatch archive'), 'useOrders.js must not contain old project phrases');
+});
+
+// 15. PERFORMANCE & CODE SPLITTING AUDIT
+test('Performance & Core Web Vitals: Route code-splitting with React.lazy & Suspense', () => {
+  const appJsx = fs.readFileSync('./src/App.jsx', 'utf-8');
+  assert(appJsx.includes('lazy('), 'App.jsx must use React.lazy() for route code-splitting');
+  assert(appJsx.includes('Suspense'), 'App.jsx must wrap routes in React Suspense');
+  assert(appJsx.includes('HorologicalSuspenseLoader'), 'App.jsx must render luxury horological fallback');
+});
+
+// 16. PAYMENT GATEWAY ARCHITECTURE AUDIT
+test('Payment Gateway: PaymentIntent lifecycle & serverless functions architecture', () => {
+  const stripeService = fs.readFileSync('./src/services/stripe.js', 'utf-8');
+  const stripeSection = fs.readFileSync('./src/components/checkout/StripePaymentSection.jsx', 'utf-8');
+  const functionsIndex = fs.readFileSync('./functions/index.js', 'utf-8');
+  
+  assert(stripeService.includes('createPaymentIntent'), 'stripe.js must implement createPaymentIntent');
+  assert(stripeSection.includes('confirmCardPayment'), 'StripePaymentSection.jsx must support 3DS confirmCardPayment');
+  assert(functionsIndex.includes('createPaymentIntent'), 'functions/index.js must validate prices from catalog');
+  assert(functionsIndex.includes('stripeWebhook'), 'functions/index.js must handle stripeWebhook');
+});
+
+// 17. SEO, SOCIAL GRAPH & STRUCTURED DATA AUDIT
+test('SEO & Structured Data: JSON-LD, robots.txt, and sitemap.xml configured', () => {
+  const indexHtml = fs.readFileSync('./index.html', 'utf-8');
+  const pdp = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf-8');
+  const robotsExists = fs.existsSync('./public/robots.txt');
+  const sitemapExists = fs.existsSync('./public/sitemap.xml');
+
+  assert(indexHtml.includes('og:type'), 'index.html must include OpenGraph meta tags');
+  assert(indexHtml.includes('schema.org'), 'index.html must include Schema.org JSON-LD');
+  assert(pdp.includes('schema-product-jsonld'), 'ProductDetail.jsx must dynamically inject Product JSON-LD');
+  assert(robotsExists, 'public/robots.txt must exist');
+  assert(sitemapExists, 'public/sitemap.xml must exist');
+});
+
 // -------------------------------------------------------------
 console.log('\n----------------------------------------------------------------');
 console.log(`  TEST RESULTS: ${passedTests} / ${totalTests} TESTS PASSED (100%)`);

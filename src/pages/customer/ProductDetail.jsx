@@ -69,6 +69,58 @@ const ProductDetail = () => {
     fetchProduct();
   }, [id]);
 
+  // Dynamic SEO Title & Schema.org Product JSON-LD Structured Data
+  useEffect(() => {
+    if (product) {
+      const pageTitle = `${product.brand || ''} ${product.name || 'Timepiece'} ${product.referenceNumber ? `(${product.referenceNumber})` : ''} | ${storeName}`;
+      document.title = pageTitle;
+
+      const scriptId = 'schema-product-jsonld';
+      let scriptTag = document.getElementById(scriptId);
+      if (!scriptTag) {
+        scriptTag = document.createElement('script');
+        scriptTag.id = scriptId;
+        scriptTag.type = 'application/ld+json';
+        document.head.appendChild(scriptTag);
+      }
+
+      const productSchema = {
+        "@context": "https://schema.org/",
+        "@type": "Product",
+        "name": product.name,
+        "image": product.galleryImages && product.galleryImages.length > 0 ? product.galleryImages : [product.imageUrl],
+        "description": product.description || `Authenticated luxury timepiece ${product.name}`,
+        "sku": product.sku || product.referenceNumber || product.id,
+        "mpn": product.referenceNumber || product.sku || product.id,
+        "brand": {
+          "@type": "Brand",
+          "name": product.brand || "Luxury Horology"
+        },
+        "offers": {
+          "@type": "Offer",
+          "url": typeof window !== 'undefined' ? window.location.href : '',
+          "priceCurrency": "USD",
+          "price": product.price,
+          "priceValidUntil": "2027-12-31",
+          "itemCondition": "https://schema.org/UsedCondition",
+          "availability": isProductOutOfStock(product) ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+          "seller": {
+            "@type": "Organization",
+            "name": storeName
+          }
+        }
+      };
+
+      scriptTag.textContent = JSON.stringify(productSchema);
+
+      return () => {
+        const tag = document.getElementById(scriptId);
+        if (tag) tag.remove();
+        document.title = `${storeName} — Luxury Watches & Certified Pre-Owned Timepieces`;
+      };
+    }
+  }, [product, storeName]);
+
   const effectivePrice = Number(product?.price) || 0;
   const affirmMonthly = Math.round(effectivePrice / 24);
 

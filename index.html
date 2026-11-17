@@ -7,7 +7,44 @@
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" name="viewport">
     <title>Your Store — Luxury Watches &amp; Certified Pre-Owned Timepieces</title>
     <meta name="description" content="[Shop authenticated luxury watches and fine timepieces at Your Store. Explore curated collector collections and expert horological service.]">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Your Store — Luxury Watches &amp; Certified Pre-Owned Timepieces">
+    <meta property="og:description" content="[Shop authenticated luxury watches and fine timepieces at Your Store. Explore curated collector collections and expert horological service.]">
     <meta property="og:image" content="https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Your Store — Luxury Watches &amp; Certified Pre-Owned Timepieces">
+    <meta name="twitter:description" content="[Shop authenticated luxury watches and fine timepieces at Your Store. Explore curated collector collections and expert horological service.]">
+    <meta name="twitter:image" content="https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg">
+
+    <!-- Schema.org Organization & WebSite JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://zsw-watches-dev1.web.app/#organization",
+          "name": "Your Store",
+          "url": "https://zsw-watches-dev1.web.app",
+          "logo": "https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://zsw-watches-dev1.web.app/#website",
+          "url": "https://zsw-watches-dev1.web.app",
+          "name": "Your Store — Luxury Watches & Certified Pre-Owned Timepieces",
+          "publisher": {
+            "@id": "https://zsw-watches-dev1.web.app/#organization"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://zsw-watches-dev1.web.app/collections?search={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+    </script>
     
     <!-- Local Horological Brand Typography Preloads -->
     <link rel="preload" href="/fonts/F37Blanka-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">

@@ -1,0 +1,11 @@
+# Robots.txt for ZSW Watches Master Web Store
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /account
+Disallow: /account/*
+Disallow: /checkout
+Disallow: /cart
+
+Sitemap: https://zsw-watches-dev1.web.app/sitemap.xml
