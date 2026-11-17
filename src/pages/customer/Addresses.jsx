@@ -172,27 +172,27 @@ const Addresses = () => {
     ))
 )}
 </div>
-{/* Transit Cold-Chain Specifications Module */}
+{/* Transit Security Specifications Module */}
 <div className="mb-space-xl">
 <div className="p-space-md rounded-[14px] bg-cream-parchment shadow-sm">
 <div className="flex items-center justify-between mb-space-sm">
 <div className="flex items-center gap-space-xs">
-<span className="material-symbols-outlined text-burgundy-royal text-[22px]">thermostat</span>
-<span className="font-title-editorial text-title-editorial text-burgundy-royal">Active Cold-Chain Protocol</span>
+<span className="material-symbols-outlined text-burgundy-royal text-[22px]">shield</span>
+<span className="font-title-editorial text-title-editorial text-burgundy-royal">Insured Armored Courier Protocol</span>
 </div>
-<span className="px-2 py-0.5 rounded-[10px] bg-burgundy-royal text-gold-radiant font-label-caps text-label-caps">18°C Controlled</span>
+<span className="px-2 py-0.5 rounded-[10px] bg-burgundy-royal text-gold-radiant font-label-caps text-label-caps">100% Insured</span>
 </div>
 <p className="font-body-sm text-body-sm text-charcoal-espresso mb-space-md">
-        Every organic Sidr honey batch and delicate gold-leaf date presentation box is transported in dedicated luxury climate-sealed conditions.
+        Every certified luxury timepiece and horological collector presentation box is transported in dedicated armored, insured, and tamper-sealed security conditions.
       </p>
 <div className="space-y-space-xs">
 {/* Setting 1 */}
 <div className="p-space-sm rounded-[10px] bg-surface-container-lowest flex items-center justify-between">
 <div className="flex items-center gap-space-sm min-w-0">
-<span className="material-symbols-outlined text-gold-antique text-[20px]">directions_car</span>
+<span className="material-symbols-outlined text-gold-antique text-[20px]">security</span>
 <div className="min-w-0">
-<span className="font-body-md text-body-md text-charcoal-noir font-medium block truncate">Mercedes-Benz Sprinter Cold-Chain</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted block">Calibrated constant 18°C hygroscopic balance</span>
+<span className="font-body-md text-body-md text-charcoal-noir font-medium block truncate">Dedicated Armored Courier Vehicle</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted block">Direct insured escort to your residence or private bank vault</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-burgundy-royal text-[20px]">check_circle</span>
@@ -202,8 +202,8 @@ const Addresses = () => {
 <div className="flex items-center gap-space-sm min-w-0">
 <span className="material-symbols-outlined text-gold-antique text-[20px]">dry_cleaning</span>
 <div className="min-w-0">
-<span className="font-body-md text-body-md text-charcoal-noir font-medium block truncate">White-Glove Uniformed Chauffeur</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted block">Majlis etiquette &amp; velvet-tray presentation</span>
+<span className="font-body-md text-body-md text-charcoal-noir font-medium block truncate">White-Glove Uniformed Courier</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted block">Identity verification &amp; certified handover presentation</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-burgundy-royal text-[20px]">check_circle</span>

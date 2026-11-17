@@ -273,6 +273,108 @@ test('Dynamic Currency: Zero hardcoded AED in ProductEdit, Products, and Order v
   assert(!collectionsAdminFile.includes('USD ${Number(p.price'), 'CollectionsAdmin must not have hardcoded USD $');
 });
 
+test('Customer Storefront: Zero currency selection dropdowns or options in User Portal', () => {
+  const headerFile = fs.readFileSync('./src/components/Header.jsx', 'utf8');
+  const footerFile = fs.readFileSync('./src/components/Footer.jsx', 'utf8');
+
+  // Header must not contain currency selection dropdown
+  assert(!headerFile.includes('CURRENCY_LIST'), 'Header must not contain CURRENCY_LIST');
+  assert(!headerFile.includes('isCurrencyDropdownOpen'), 'Header must not have isCurrencyDropdownOpen state');
+  assert(!headerFile.includes('currencyDropdownRef'), 'Header must not have currencyDropdownRef');
+  assert(!headerFile.includes('setCurrency('), 'Header must not allow customers to call setCurrency');
+
+  // Footer must not contain Region & Currency selector
+  assert(!footerFile.includes('REGION & CURRENCY') && !footerFile.includes('REGION &amp; CURRENCY'), 'Footer must not have REGION & CURRENCY block');
+  assert(!footerFile.includes('isCurrencyDropdownOpen'), 'Footer must not have isCurrencyDropdownOpen state');
+  assert(!footerFile.includes('setCurrency('), 'Footer must not allow customers to call setCurrency');
+});
+
+// -------------------------------------------------------------
+// 8. DATABASE-DRIVEN AUTHENTICATION & ZERO HARDCODED CREDENTIALS
+// -------------------------------------------------------------
+test('Authentication: Zero hardcoded admin credentials in AuthContext, ProtectedRoute, and Login', () => {
+  const authContextFile = fs.readFileSync('./src/context/AuthContext.jsx', 'utf8');
+  const protectedRouteFile = fs.readFileSync('./src/components/ProtectedRoute.jsx', 'utf8');
+  const loginFile = fs.readFileSync('./src/pages/admin/Login.jsx', 'utf8');
+
+  // AuthContext checks
+  assert(!authContextFile.includes('devadmin@example.com'), 'AuthContext must not hardcode devadmin@example.com');
+  assert(!authContextFile.includes('storeadmin@example.com'), 'AuthContext must not hardcode storeadmin@example.com');
+  assert(!authContextFile.includes('admin@yourstore.com'), 'AuthContext must not hardcode admin@yourstore.com');
+  assert(!authContextFile.includes('dev.beeyen@gmail.com'), 'AuthContext must not hardcode personal email addresses');
+
+  // ProtectedRoute checks
+  assert(!protectedRouteFile.includes('devadmin@example.com'), 'ProtectedRoute must not hardcode devadmin@example.com');
+  assert(!protectedRouteFile.includes('storeadmin@example.com'), 'ProtectedRoute must not hardcode storeadmin@example.com');
+  assert(!protectedRouteFile.includes('isMasterAdminEmail'), 'ProtectedRoute must not use hardcoded email checks');
+  assert(!protectedRouteFile.includes('isStoreAdminEmail'), 'ProtectedRoute must not use hardcoded email checks');
+
+  // Login checks
+  assert(!loginFile.includes("useState('storeadmin@example.com')"), 'Login.jsx must not pre-fill hardcoded email state');
+  assert(!loginFile.includes("useState('Password123!')"), 'Login.jsx must not pre-fill hardcoded password state');
+  assert(!loginFile.includes('devadmin@example.com'), 'Login.jsx must not hardcode devadmin@example.com');
+  assert(!loginFile.includes('admin@yourstore.com'), 'Login.jsx must not hardcode admin@yourstore.com');
+});
+
+// -------------------------------------------------------------
+// 9. ZERO OLD STORE DETAILS & ZERO AL SULTAN AUDIT
+// -------------------------------------------------------------
+test('Store Identity: Zero "Al Sultan" or old project details in config, defaults, or settings', () => {
+  const storeConfigFile = fs.readFileSync('./src/config/store.config.js', 'utf8');
+  const storeDefaultsFile = fs.readFileSync('./src/data/storeDefaults.js', 'utf8');
+  const storefrontSettingsFile = fs.readFileSync('./src/hooks/useStorefrontSettings.js', 'utf8');
+  const cartContextFile = fs.readFileSync('./src/context/CartContext.jsx', 'utf8');
+
+  // Check Al Sultan
+  assert(!storeConfigFile.toLowerCase().includes('al sultan'), 'store.config.js must not contain "Al Sultan"');
+  assert(!storeConfigFile.includes('alsultan_preset'), 'store.config.js must not contain "alsultan_preset"');
+  assert(!storeDefaultsFile.includes('alsultan_preset'), 'storeDefaults.js must not contain "alsultan_preset"');
+  assert(!storefrontSettingsFile.toLowerCase().includes('alsultan'), 'useStorefrontSettings.js must not contain "alsultan"');
+  assert(!cartContextFile.toLowerCase().includes('al_sultan'), 'CartContext.jsx must not contain "al_sultan"');
+});
+
+// -------------------------------------------------------------
+// 10. ADMIN NAVIGATION: ONLY LOGO VISIBLE (ZERO HARDCODED ADMIN/CITY TEXT)
+// -------------------------------------------------------------
+test('Admin Navigation Bar: Only logo visible in top bar, zero hardcoded administration/city text', () => {
+  const adminLayoutFile = fs.readFileSync('./src/layouts/AdminLayout.jsx', 'utf8');
+
+  assert(!adminLayoutFile.includes('ADMINISTRATION •'), 'AdminLayout must not display ADMINISTRATION • in top bar');
+  assert(!adminLayoutFile.includes('originCity'), 'AdminLayout must not use originCity in top bar');
+});
+
+// -------------------------------------------------------------
+// 11. DATABASE-DRIVEN COLLECTIONS & BRANDS
+// -------------------------------------------------------------
+test('Collections & Brands: Database-driven resolution, zero hardcoded fallbacks', () => {
+  const collectionsAdminFile = fs.readFileSync('./src/pages/admin/CollectionsAdmin.jsx', 'utf8');
+  const homeFile = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf8');
+
+  // CollectionsAdmin must not synthesize virtual in-memory defaults
+  assert(!collectionsAdminFile.includes('isVirtual: true'), 'CollectionsAdmin.jsx must not synthesize virtual default collections');
+  assert(!collectionsAdminFile.includes('default-${s}'), 'CollectionsAdmin.jsx must not create synthetic default IDs');
+
+  // Home must not have static AUTHORIZED_BRANDS
+  assert(!homeFile.includes('const AUTHORIZED_BRANDS'), 'Home.jsx must not contain static AUTHORIZED_BRANDS array');
+});
+
+// -------------------------------------------------------------
+// 12. TEAM CMS & STOREFRONT INTEGRATION
+// -------------------------------------------------------------
+test('Team Architecture: Configured in SiteContentAdmin CMS and linked to /team', () => {
+  const siteContentFile = fs.readFileSync('./src/pages/admin/SiteContentAdmin.jsx', 'utf8');
+  const appFile = fs.readFileSync('./src/App.jsx', 'utf8');
+  const footerFile = fs.readFileSync('./src/components/Footer.jsx', 'utf8');
+  const teamFile = fs.readFileSync('./src/pages/customer/Team.jsx', 'utf8');
+
+  assert(siteContentFile.includes("id: 'team'"), 'SiteContentAdmin must include team tab');
+  assert(siteContentFile.includes('handleAddTeamMember'), 'SiteContentAdmin must support adding team members');
+  assert(siteContentFile.includes('handleDeleteTeamMember'), 'SiteContentAdmin must support deleting team members');
+  assert(appFile.includes('path="/team"'), 'App.jsx must register /team route');
+  assert(footerFile.includes('to="/team"'), 'Footer must link "Our Team" to /team');
+  assert(teamFile.includes('useSiteContent'), 'Team.jsx must load dynamic team members from CMS');
+});
+
 // -------------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------------

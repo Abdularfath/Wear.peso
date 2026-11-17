@@ -15,7 +15,7 @@ export const DEFAULT_SITE_CONTENT = {
     anniversaryTagline: '[Since 2026 • Discover Our Horological Atelier]',
     anniversaryText: 'ATELIER',
     establishedYear: '2026',
-    originCity: '[Your City • Geneva • Dubai]',
+    originCity: '[Your City]',
     defaultCurrency: 'USD',
     seoTitle: '[Your Store] — Luxury Watches & Certified Pre-Owned Timepieces',
     seoDescription: '[Shop authenticated luxury watches and fine timepieces at Your Store. Explore curated collector collections and expert horological service.]'
@@ -217,7 +217,7 @@ export const DEFAULT_SITE_CONTENT = {
   // 8. Integrations & Shipping Defaults
   integrations: {
     cloudinaryCloudName: 'dwbrabkha',
-    cloudinaryUploadPreset: 'alsultan_preset',
+    cloudinaryUploadPreset: 'store_preset',
     defaultCurrency: 'USD',
     freeShippingThreshold: 1000,
     shippingNotice: '[Complimentary insured express delivery • Worldwide courier.]'
@@ -246,5 +246,39 @@ export const DEFAULT_SITE_CONTENT = {
     { id: 'breguet', name: 'Breguet', origin: 'Switzerland', website: 'https://www.breguet.com', initial: 'BR', link: '/collections?brand=Breguet', isActive: true },
     { id: 'blancpain', name: 'Blancpain', origin: 'Switzerland', website: 'https://www.blancpain.com', initial: 'BP', link: '/collections?brand=Blancpain', isActive: true },
     { id: 'other', name: 'Other Luxury Watchmaker', origin: 'Global', website: '', initial: '★', link: '/collections', isActive: true }
+  ],
+
+  // 10. Horological Leadership & Client Advisory Team
+  team: [
+    {
+      id: 'team-1',
+      name: '[Managing Director]',
+      role: '[Head of Haute Horlogerie & Curation]',
+      bio: '[Specializing in high-complication mechanical timepieces, independent watchmakers, and private provenance verification.]',
+      email: 'advisory@yourstore.com',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop',
+      displayOrder: 1,
+      isActive: true
+    },
+    {
+      id: 'team-2',
+      name: '[Master Horologist]',
+      role: '[Chief Watchmaker & Head of Diagnostics]',
+      bio: '[Certified master watchmaker overseeing timing precision, escapement regulation, and archival restoration.]',
+      email: 'atelier@yourstore.com',
+      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop',
+      displayOrder: 2,
+      isActive: true
+    },
+    {
+      id: 'team-3',
+      name: '[Senior Client Advisor]',
+      role: '[Private Client Services & Acquisitions]',
+      bio: '[Dedicated advisor facilitating private viewings, collector portfolio curation, and insured worldwide delivery.]',
+      email: 'concierge@yourstore.com',
+      image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop',
+      displayOrder: 3,
+      isActive: true
+    }
   ]
 };

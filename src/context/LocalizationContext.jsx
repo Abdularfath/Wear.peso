@@ -54,7 +54,7 @@ export const LocalizationProvider = ({ children }) => {
         const adminCurr = parsed?.integrations?.defaultCurrency || parsed?.identity?.defaultCurrency;
         if (adminCurr && CURRENCY_RATES[adminCurr]) return adminCurr;
       }
-      const saved = localStorage.getItem('store_currency') || localStorage.getItem('al_sultan_currency');
+      const saved = localStorage.getItem('store_currency');
       if (saved && CURRENCY_RATES[saved]) return saved;
     } catch (e) {
       // fallback
@@ -76,11 +76,9 @@ export const LocalizationProvider = ({ children }) => {
           const adminCurr = liveData?.integrations?.defaultCurrency || liveData?.identity?.defaultCurrency;
           if (adminCurr && CURRENCY_RATES[adminCurr]) {
             setStoreDefaultCurrency(adminCurr);
-            // Sync active storefront currency with admin portal setting unless customer actively toggled
-            if (!userOverriddenRef.current) {
-              setCurrencyState(adminCurr);
-              localStorage.setItem('store_currency', adminCurr);
-            }
+            // Storefront currency is strictly locked to Admin Portal configuration
+            setCurrencyState(adminCurr);
+            localStorage.setItem('store_currency', adminCurr);
           }
         }
       }, (err) => {

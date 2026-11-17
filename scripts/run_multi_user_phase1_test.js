@@ -42,7 +42,7 @@ async function runPhase1Tests() {
     const customerAEmail = "devcustomer@example.com";
     const customerAPassword = "Password123!";
     
-    const customerBEmail = `connoisseur_b_${runId}@alsultan-luxe.com`;
+    const customerBEmail = `connoisseur_b_${runId}@example.com`;
     const customerBPassword = "Password123!";
     
     const adminEmail = "devadmin@example.com";
@@ -147,15 +147,15 @@ async function runPhase1Tests() {
                 customerEmail: customerAEmail,
                 customerName: "Dev Customer",
                 items: [
-                    { id: "prod-honey-1", name: "Royal Yemeni Sidr Honey", price: 450, quantity: 1 }
+                    { id: "prod-watch-1", name: "Audemars Piguet Royal Oak Chronograph", price: 44950, quantity: 1 }
                 ],
-                total: 450,
+                total: 44950,
                 status: "pending",
                 shippingAddress: {
-                    fullName: "Customer A Royal Suite",
-                    addressLine1: "Villa 101, Al-Safah Boulevard",
-                    city: "Dubai",
-                    country: "UAE"
+                    fullName: "Customer A Suite",
+                    addressLine1: "101 Grand Avenue",
+                    city: "Geneva",
+                    country: "Switzerland"
                 },
                 createdAt: new Date().toISOString()
             });
@@ -244,15 +244,15 @@ async function runPhase1Tests() {
                 customerEmail: customerBEmail,
                 customerName: "Lord Connoisseur B",
                 items: [
-                    { id: "prod-dates-1", name: "Imperial Medjool Dates Stuffed with Pecan", price: 195, quantity: 2 }
+                    { id: "prod-watch-2", name: "Cartier Santos de Cartier Large Model", price: 7750, quantity: 1 }
                 ],
-                total: 390,
+                total: 7750,
                 status: "pending",
                 shippingAddress: {
-                    fullName: "Lord Connoisseur B",
-                    addressLine1: "Penthouse 402, Palm Jumeirah",
-                    city: "Dubai",
-                    country: "UAE"
+                    fullName: "Collector B",
+                    addressLine1: "Penthouse 402, High Street",
+                    city: "London",
+                    country: "UK"
                 },
                 createdAt: new Date().toISOString()
             });

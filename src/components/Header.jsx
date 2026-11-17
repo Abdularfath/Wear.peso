@@ -3,16 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
-import { useLocalization } from '../context/LocalizationContext';
 import { useSiteContent } from '../hooks/useSiteContent';
-
-const CURRENCY_LIST = [
-  { code: 'USD', flag: '🇺🇸', label: 'USD ($)' },
-  { code: 'AED', flag: '🇦🇪', label: 'AED (AED)' },
-  { code: 'EUR', flag: '🇪🇺', label: 'EUR (€)' },
-  { code: 'GBP', flag: '🇬🇧', label: 'GBP (£)' },
-  { code: 'SAR', flag: '🇸🇦', label: 'SAR (SAR)' }
-];
 
 const Header = () => {
   const navigate = useNavigate();
@@ -20,21 +11,18 @@ const Header = () => {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { currentUser, userProfile, userRole, isStoreAdmin, signOut, logout } = useAuth();
-  const { currency, setCurrency } = useLocalization();
   const { content } = useSiteContent();
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState(null); // 'preowned' | 'watches' | 'rolex' | 'patek'
-  const [isCurrencyDropdownOpen, setIsCurrencyDropdownOpen] = useState(false);
   const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
 
   const searchInputRef = useRef(null);
-  const currencyDropdownRef = useRef(null);
   const accountDropdownRef = useRef(null);
   const megaMenuTimeoutRef = useRef(null);
 
@@ -65,9 +53,6 @@ const Header = () => {
   // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (currencyDropdownRef.current && !currencyDropdownRef.current.contains(e.target)) {
-        setIsCurrencyDropdownOpen(false);
-      }
       if (accountDropdownRef.current && !accountDropdownRef.current.contains(e.target)) {
         setIsAccountDropdownOpen(false);
       }
@@ -148,39 +133,6 @@ const Header = () => {
                 <span className="material-symbols-outlined text-[17px]">search</span>
                 <span className="hidden sm:inline">Search</span>
               </button>
-
-              {/* Currency Selector */}
-              <div className="relative" ref={currencyDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-                  className="flex items-center gap-1 hover:text-black transition-colors cursor-pointer"
-                >
-                  <span>{currency}</span>
-                  <span className="material-symbols-outlined text-[14px]">expand_more</span>
-                </button>
-
-                {isCurrencyDropdownOpen && (
-                  <div className="absolute right-0 mt-1.5 w-32 bg-white border border-[#E5E5E5] shadow-xl z-50 py-1">
-                    {CURRENCY_LIST.map((curr) => (
-                      <button
-                        key={curr.code}
-                        type="button"
-                        onClick={() => {
-                          setCurrency(curr.code);
-                          setIsCurrencyDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left hover:bg-[#F6F6F6] cursor-pointer transition-colors ${
-                          currency === curr.code ? 'font-bold text-[#111827]' : 'text-[#333333]'
-                        }`}
-                      >
-                        <span>{curr.flag}</span>
-                        <span>{curr.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
 
               {/* Account */}
               <div className="relative" ref={accountDropdownRef}>

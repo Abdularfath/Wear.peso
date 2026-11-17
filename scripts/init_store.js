@@ -89,7 +89,7 @@ async function main() {
   // 3. Cloudinary
   console.log('\n--- Cloudinary Media Configuration ---');
   const cloudName = getArg('--cloudinary-cloud') || await askQuestion('6. Cloudinary Cloud Name (Press Enter to keep existing)', 'dwbrabkha');
-  const uploadPreset = getArg('--cloudinary-preset') || await askQuestion('7. Cloudinary Upload Preset (Unsigned)', 'alsultan_preset');
+  const uploadPreset = getArg('--cloudinary-preset') || await askQuestion('7. Cloudinary Upload Preset (Unsigned)', 'store_preset');
 
   // 4. Firebase
   console.log('\n--- Firebase Backend Configuration ---');

@@ -37,8 +37,9 @@ async function getAccessToken() {
 }
 
 async function checkSourceLocation(token) {
+  const targetProject = process.env.VITE_FIREBASE_PROJECT_ID || 'zsw-watches-dev1';
   try {
-    const res = await fetch('https://firestore.googleapis.com/v1/projects/al-sultan-webstore-57ede/databases/(default)', {
+    const res = await fetch(`https://firestore.googleapis.com/v1/projects/${targetProject}/databases/(default)`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.ok) {

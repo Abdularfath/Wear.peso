@@ -1,7 +1,7 @@
 /**
  * BATCH ASSET UPLOADER TO CLOUDINARY
  * Uploads all 26 authentic storefront images from public/1916_files and public/
- * to Cloudinary (cloud: dwbrabkha, preset: alsultan_preset).
+ * to Cloudinary (cloud: dwbrabkha, preset: store_preset).
  * Generates src/data/cloudinaryAssets.js containing CDN URLs with automatic f_auto,q_auto optimizations.
  */
 
@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 
 const CLOUD_NAME = 'dwbrabkha';
-const UPLOAD_PRESET = 'alsultan_preset';
+const UPLOAD_PRESET = 'store_preset';
 
 const ASSETS_TO_UPLOAD = [
   '202506_Walnut_5_3d4ebfef5a.png',

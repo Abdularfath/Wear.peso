@@ -15,7 +15,6 @@ const AdminLayout = () => {
   const currentPath = location.pathname;
 
   const { storeConfig } = useStoreConfig();
-  const originCity = storeConfig?.identity?.originCity || 'DUBAI';
 
   // Real-time Firestore & LocalStorage synchronized alerts
   const alertsHookData = useAdminAlerts();
@@ -138,31 +137,23 @@ const AdminLayout = () => {
               <span className="material-symbols-outlined text-[24px]">menu</span>
             </button>
             
-            {/* Dynamic Store Typographic Logo & Brand Title */}
-            <Link to="/admin" className="flex items-center gap-2.5 group">
+            {/* Dynamic Store Logo Only */}
+            <Link to="/admin" className="flex items-center group">
               {storeConfig?.identity?.logoUrl ? (
-                <div className="flex items-center justify-center p-1 bg-white border border-[#D5D1C3] rounded shadow-xs max-w-[130px] h-9">
+                <div className="flex items-center justify-center p-1 bg-white border border-[#D5D1C3] rounded shadow-xs max-w-[150px] h-10">
                   <img
                     src={storeConfig.identity.logoUrl}
-                    alt={storeConfig?.identity?.name || 'Your Store'}
+                    alt={storeConfig?.identity?.name || 'Your Store Logo'}
                     className="h-full w-auto object-contain"
                   />
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center px-2.5 py-1.5 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
+                <div className="flex flex-col items-center justify-center px-3 py-1.5 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
                   <span className="font-caslon italic text-[9px] leading-none text-[#555555]">Your</span>
                   <span className="font-caslon font-bold text-[16px] tracking-tight leading-none text-[#111111] my-0.5">Store</span>
                   <span className="font-caslon italic text-[8.5px] leading-none text-[#555555]">Atelier</span>
                 </div>
               )}
-              <div className="flex flex-col text-left">
-                <span className="font-caslon text-[1.15rem] leading-none font-semibold text-[#111111] tracking-tight">
-                  {storeConfig?.identity?.name || 'Your Store'}
-                </span>
-                <span className="text-[9px] font-bold text-[#8B5A2B] tracking-[0.16em] uppercase mt-0.5 font-blanka">
-                  ADMINISTRATION • {originCity}
-                </span>
-              </div>
             </Link>
           </div>
 

@@ -414,11 +414,13 @@ const ProductEdit = () => {
       setImageUploading(true);
 
       try {
+        const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
+        const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
         const uploadFormData = new FormData();
         uploadFormData.append('file', file);
-        uploadFormData.append('upload_preset', 'alsultan_preset');
+        uploadFormData.append('upload_preset', uploadPreset);
 
-        const response = await fetch('https://api.cloudinary.com/v1_1/dwbrabkha/image/upload', {
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
           method: 'POST',
           body: uploadFormData,
         });
@@ -449,11 +451,13 @@ const ProductEdit = () => {
 
       setGalleryUploading(true);
       try {
+        const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
+        const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
         const uploadFormData = new FormData();
         uploadFormData.append('file', file);
-        uploadFormData.append('upload_preset', 'alsultan_preset');
+        uploadFormData.append('upload_preset', uploadPreset);
 
-        const response = await fetch('https://api.cloudinary.com/v1_1/dwbrabkha/image/upload', {
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
           method: 'POST',
           body: uploadFormData,
         });

@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { useLocalization } from '../context/LocalizationContext';
 import { useSiteContent } from '../hooks/useSiteContent';
 
 const Footer = () => {
-  const { language, currency, setCurrency } = useLocalization();
   const { content } = useSiteContent();
   const [email, setEmail] = useState('');
-  const [isCurrencyDropdownOpen, setIsCurrencyDropdownOpen] = useState(false);
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -19,17 +16,6 @@ const Footer = () => {
     toast.success(`Thank you for subscribing to ${content?.identity?.name || 'our'} collections.`);
     setEmail('');
   };
-
-  const countries = [
-    { country: 'India', flag: '🇮🇳', currency: 'USD' },
-    { country: 'United Arab Emirates', flag: '🇦🇪', currency: 'AED' },
-    { country: 'United States', flag: '🇺🇸', currency: 'USD' },
-    { country: 'United Kingdom', flag: '🇬🇧', currency: 'GBP' },
-    { country: 'European Union', flag: '🇪🇺', currency: 'EUR' },
-    { country: 'Saudi Arabia', flag: '🇸🇦', currency: 'SAR' },
-  ];
-
-  const currentCountry = countries.find(c => c.currency === currency) || countries[0];
 
   return (
     <footer className="w-full bg-[#DFDDD1] text-[#111111] font-sans border-t border-[#D5D1C3] relative">
@@ -125,48 +111,6 @@ const Footer = () => {
                 SUBSCRIBE
               </button>
             </form>
-
-            {/* Region & Currency Selector */}
-            <div className="mt-7 pt-2 relative">
-              <h5 className="font-blanka text-[10px] font-bold tracking-[0.16em] uppercase text-[#111111] mb-2">
-                REGION &amp; CURRENCY
-              </h5>
-              <button
-                type="button"
-                onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-                className="w-full inline-flex items-center justify-between px-3.5 py-2 bg-transparent border border-[#888888] rounded-[2px] text-xs font-medium text-[#111111] cursor-pointer hover:border-[#111111] transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-base">{currentCountry.flag}</span>
-                  <span className="text-[12px]">{currentCountry.country} - {currentCountry.currency}</span>
-                </div>
-                <span className="material-symbols-outlined text-[18px] text-[#555555]">
-                  {isCurrencyDropdownOpen ? 'arrow_drop_up' : 'arrow_drop_down'}
-                </span>
-              </button>
-
-              {isCurrencyDropdownOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#D5D1C3] rounded shadow-lg py-1 z-30 animate-in fade-in duration-100">
-                  {countries.map(c => (
-                    <button
-                      key={c.country}
-                      type="button"
-                      onClick={() => {
-                        setCurrency(c.currency);
-                        setIsCurrencyDropdownOpen(false);
-                      }}
-                      className="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between hover:bg-[#F4F2EB] text-[#111111] transition-colors"
-                    >
-                      <span className="flex items-center gap-2">
-                        <span>{c.flag}</span>
-                        <span>{c.country}</span>
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold text-[#8B5A2B]">{c.currency}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
 
           {/* Column 2: ABOUT US */}
@@ -175,8 +119,8 @@ const Footer = () => {
               ABOUT US
             </h4>
             <ul className="flex flex-col gap-2.5 text-[12.5px] text-[#444444]">
-              <li><Link to="/collections" className="hover:text-[#111111] hover:underline transition-colors">Our Story</Link></li>
-              <li><Link to="/collections" className="hover:text-[#111111] hover:underline transition-colors">Our Team</Link></li>
+              <li><Link to="/about" className="hover:text-[#111111] hover:underline transition-colors">Our Story</Link></li>
+              <li><Link to="/team" className="hover:text-[#111111] hover:underline transition-colors">Our Team</Link></li>
               <li><Link to="/collections" className="hover:text-[#111111] hover:underline transition-colors">Locations</Link></li>
               <li><Link to="/collections" className="hover:text-[#111111] hover:underline transition-colors">Careers</Link></li>
               <li><Link to="/collections" className="hover:text-[#111111] hover:underline transition-colors">Press</Link></li>

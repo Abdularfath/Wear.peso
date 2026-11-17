@@ -16,7 +16,7 @@ export const UNIVERSAL_HERO_STYLES = [
     id: "luxury_editorial",
     name: "Luxury Editorial (Split Promo)",
     description: "Classic high-fashion split stage with large feature banner, dual side promo cards, antique gold accents, and serif headings.",
-    badge: "Al Sultan Default"
+    badge: "Editorial Master"
   },
   {
     id: "modern_minimal",
@@ -249,7 +249,7 @@ export const THEME_PRESETS = {
 
   royal_luxury: {
     id: "royal_luxury",
-    name: "Al Sultan Royal Luxury",
+    name: "Master Royal Luxury",
     description: "Deep royal burgundy, antique burnished gold, and alabaster cream with elegant serif typography and editorial split hero.",
     universalArchetype: {
       heroStyle: "luxury_editorial",
@@ -584,15 +584,15 @@ export const DEFAULT_STORE_CONFIG = {
     legalName: "[Your Store Legal Name LLC]",
     tagline: "[Your Store Tagline — The Premier Destination for Luxury Timepieces]",
     establishedYear: "2026",
-    originCity: "[Your City • Geneva • Dubai]",
-    region: "Global & UAE",
+    originCity: "[Your City]",
+    region: "Global",
     logoUrl: "https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg",
     faviconUrl: "https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg",
     defaultCurrency: "USD",
     contactEmail: "concierge@yourstore.com",
     contactPhone: "[+1 (800) 000-0000]",
-    whatsappNumber: "+971 50 000 0000",
-    physicalAddress: "[123 Luxury Boulevard, New York, NY | DIFC Gate Village, Dubai | Rue du Rhône, Geneva]",
+    whatsappNumber: "+1 800 000 0000",
+    physicalAddress: "[Your Store Address, Your City]",
     socialLinks: {
       instagram: "https://instagram.com/yourstore",
       facebook: "https://facebook.com/yourstore",
@@ -617,10 +617,10 @@ export const DEFAULT_STORE_CONFIG = {
   shipping: {
     freeShippingThreshold: 1000,
     standardShippingFee: 50,
-    shippingNoticeEn: "Complimentary insured delivery across UAE • Worldwide express courier."
+    shippingNoticeEn: "Complimentary insured delivery • Worldwide express courier."
   },
   cloudinary: {
     cloudName: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLOUDINARY_CLOUD_NAME) || "dwbrabkha",
-    uploadPreset: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLOUDINARY_UPLOAD_PRESET) || "alsultan_preset"
+    uploadPreset: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLOUDINARY_UPLOAD_PRESET) || "store_preset"
   }
 };

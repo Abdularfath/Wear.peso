@@ -266,16 +266,16 @@ const Login = () => {
             <span className="font-label-button text-label-button tracking-wider text-pure-white uppercase">AUTHENTICATE &amp; ENTER PORTAL</span>
           </button>
         </form>
-        {/* Royal Vault Visual Interlude: Handcrafted Dates & Honey Vitrine */}
-        <button type="button" onClick={() => toast('Please authenticate to access the tasting protocol.')} className="w-full text-left rounded-[14px] overflow-hidden bg-surface-container-lowest shadow-sm p-space-sm flex items-center gap-space-sm hover:bg-surface-container-low transition-colors cursor-pointer">
-          <div className="w-16 h-16 rounded-[10px] bg-surface-container-low shrink-0 overflow-hidden relative">
-            <img className="w-full h-full object-cover" data-alt="Exquisite luxury wooden presentation box lined with velvet displaying gold-leaf stuffed organic Medjool dates and pure amber Sidr honey jar on warm silk background, regal boutique styling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCo4hgbuYzaRdJ-B1nmxnYv1IF16wcFpd0JGHbH8nb3KDbNfrxhbs6TDVU14mRZ_M37cv4ipPHN2_mgDWXnyfGPCoWTeXLNu1t-wPGtRgO7P_yYCF9TfG-YSTmtc8uOvnIWjENDNAwumcjb5PoAvL4XpHswkQmhQBxY0LUJ1mO_3Z9jslKcTfW3y5uNfO1Vph0OSvRglIAutx7JEy2Lg1W-tDmd73ZMT6RuvPODzeOkARxNP2iwd-dl1A" />
-            <div className="absolute inset-0 bg-burgundy-deep/10"></div>
+        {/* Private Horology Vault Visual Interlude */}
+        <button type="button" onClick={() => toast('Please authenticate to access private vault allocations.')} className="w-full text-left rounded-[14px] overflow-hidden bg-surface-container-lowest shadow-sm p-space-sm flex items-center gap-space-sm hover:bg-surface-container-low transition-colors cursor-pointer">
+          <div className="w-16 h-16 rounded-[10px] bg-surface-container-low shrink-0 overflow-hidden relative flex items-center justify-center">
+            <span className="material-symbols-outlined text-burgundy-royal text-[28px]">lock_open</span>
+            <div className="absolute inset-0 bg-burgundy-deep/5"></div>
           </div>
           <div className="min-w-0 flex-1">
-            <span className="font-label-caps text-[10px] text-gold-antique tracking-widest uppercase block">Member Exclusives</span>
+            <span className="font-label-caps text-[10px] text-gold-antique tracking-widest uppercase block">Collector Exclusives</span>
             <p className="font-title-editorial text-title-editorial text-burgundy-royal truncate">{storeName} Private Horology Vault</p>
-            <p className="font-body-sm text-[11px] text-charcoal-muted line-clamp-1">Complimentary tasting protocol reserved for registered dignitaries.</p>
+            <p className="font-body-sm text-[11px] text-charcoal-muted line-clamp-1">Certified timepieces reserved for authenticated collectors.</p>
           </div>
           <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
         </button>

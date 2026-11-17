@@ -8,6 +8,7 @@ const TABS = [
   { id: 'identity', label: 'Brand & SEO', icon: 'account_balance' },
   { id: 'branding', label: 'Logos & Plaques', icon: 'verified' },
   { id: 'brands', label: 'Brands & Maisons', icon: 'label' },
+  { id: 'team', label: 'Team & Leadership', icon: 'groups' },
   { id: 'contact', label: 'Contact & Lounges', icon: 'storefront' },
   { id: 'navigation', label: 'Header & Search', icon: 'navigation' },
   { id: 'editorial', label: 'Hero & Editorial', icon: 'view_carousel' },
@@ -274,6 +275,107 @@ const SiteContentAdmin = () => {
       brands: updated
     }));
     setIsDirty(true);
+  };
+
+  // -------------------------------------------------------------
+  // Team & Leadership Management Helpers
+  // -------------------------------------------------------------
+  const [showAddTeamModal, setShowAddTeamModal] = useState(false);
+  const [teamSearch, setTeamSearch] = useState('');
+  const [newTeamMember, setNewTeamMember] = useState({
+    name: '',
+    role: '',
+    bio: '',
+    email: '',
+    image: '',
+    displayOrder: 1,
+    isActive: true
+  });
+  const [teamUploading, setTeamUploading] = useState(false);
+
+  const handleAddTeamMember = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!newTeamMember.name.trim()) {
+      toast.error('Team member name is required.');
+      return;
+    }
+    const memberEntry = {
+      id: `team-${Date.now()}`,
+      name: newTeamMember.name.trim(),
+      role: newTeamMember.role.trim() || 'Client Advisor',
+      bio: newTeamMember.bio.trim(),
+      email: newTeamMember.email.trim() || 'advisory@yourstore.com',
+      image: newTeamMember.image.trim() || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop',
+      displayOrder: Number(newTeamMember.displayOrder) || (formData.team || []).length + 1,
+      isActive: newTeamMember.isActive !== false
+    };
+
+    setFormData(prev => ({
+      ...prev,
+      team: [...(prev.team || []), memberEntry]
+    }));
+    setIsDirty(true);
+    setNewTeamMember({
+      name: '',
+      role: '',
+      bio: '',
+      email: '',
+      image: '',
+      displayOrder: (formData.team || []).length + 2,
+      isActive: true
+    });
+    setShowAddTeamModal(false);
+    toast.success(`Team member "${memberEntry.name}" added successfully!`);
+  };
+
+  const handleUpdateTeamMember = (index, key, val) => {
+    const updated = [...(formData.team || [])];
+    updated[index] = { ...updated[index], [key]: val };
+    setFormData(prev => ({
+      ...prev,
+      team: updated
+    }));
+    setIsDirty(true);
+  };
+
+  const handleDeleteTeamMember = (index) => {
+    const updated = [...(formData.team || [])];
+    const removed = updated.splice(index, 1);
+    setFormData(prev => ({
+      ...prev,
+      team: updated
+    }));
+    setIsDirty(true);
+    toast.success(`Removed team member "${removed[0]?.name || ''}"`);
+  };
+
+  const handleToggleTeamActive = (index) => {
+    const updated = [...(formData.team || [])];
+    updated[index] = { ...updated[index], isActive: !updated[index].isActive };
+    setFormData(prev => ({
+      ...prev,
+      team: updated
+    }));
+    setIsDirty(true);
+  };
+
+  const handleTeamMemberPhotoUpload = async (e, index = null) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setTeamUploading(true);
+    try {
+      const url = await uploadImageToCloudinary(file);
+      if (index !== null) {
+        handleUpdateTeamMember(index, 'image', url);
+      } else {
+        setNewTeamMember(prev => ({ ...prev, image: url }));
+      }
+      toast.success('Portrait uploaded successfully!');
+    } catch (err) {
+      toast.error('Upload failed: ' + err.message);
+    } finally {
+      setTeamUploading(false);
+    }
   };
 
   // -------------------------------------------------------------
@@ -1141,6 +1243,307 @@ const SiteContentAdmin = () => {
       )}
 
       {/* ============================================================== */}
+      {/* TAB: HOROLOGICAL LEADERSHIP & ADVISORY TEAM                    */}
+      {/* ============================================================== */}
+      {activeTab === 'team' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EAEAEA] pb-5">
+            <div>
+              <h2 className="font-caslon text-xl sm:text-2xl font-bold text-[#111111]">
+                Horological Leadership &amp; Advisory Team
+              </h2>
+              <p className="text-xs text-[#666666] font-blanka tracking-wide mt-1">
+                Manage executive leadership, master watchmakers, and private client advisors. Team profiles are stored in the CMS database and displayed on the storefront.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAddTeamModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#8B5A2B] hover:bg-[#6F441F] text-white rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider transition-colors shadow-xs shrink-0 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">person_add</span>
+              <span>Add Team Member</span>
+            </button>
+          </div>
+
+          {/* Search & Statistics Bar */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#FAF8F5] p-3.5 rounded-lg border border-[#E8E4DC]">
+            <div className="relative flex-1 max-w-md">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">
+                search
+              </span>
+              <input
+                type="text"
+                value={teamSearch}
+                onChange={(e) => setTeamSearch(e.target.value)}
+                placeholder="Search team by name, title, or role..."
+                className="w-full pl-9 pr-3 py-1.5 bg-white border border-[#D5D0C6] rounded text-xs text-[#111111] focus:outline-none focus:border-[#8B5A2B]"
+              />
+            </div>
+            <div className="flex items-center gap-3 text-xs font-blanka text-[#666666] justify-end">
+              <span className="px-2.5 py-1 bg-[#EAE6DC] rounded text-[#8B5A2B] font-semibold">
+                {(formData.team || []).filter(t => t.isActive !== false).length} Active
+              </span>
+              <span>{(formData.team || []).length} Total Members</span>
+            </div>
+          </div>
+
+          {/* New Team Member Form Drawer */}
+          {showAddTeamModal && (
+            <div className="p-5 bg-[#FBF9F5] border-2 border-[#8B5A2B]/40 rounded-xl space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#EAEAEA]">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#8B5A2B]">person_add</span>
+                  <h3 className="font-caslon text-lg font-bold text-[#111111]">Register New Team Profile</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddTeamModal(false)}
+                  className="text-gray-400 hover:text-gray-600 text-sm cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Master Watchmaker"
+                    value={newTeamMember.name}
+                    onChange={(e) => setNewTeamMember(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs font-semibold focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Role / Title *
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Head of Haute Horlogerie & Curation"
+                    value={newTeamMember.role}
+                    onChange={(e) => setNewTeamMember(prev => ({ ...prev, role: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Direct Email
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="advisory@yourstore.com"
+                    value={newTeamMember.email}
+                    onChange={(e) => setNewTeamMember(prev => ({ ...prev, email: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Biography / Specialization
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Specializing in grand complications and private client provenance..."
+                    value={newTeamMember.bio}
+                    onChange={(e) => setNewTeamMember(prev => ({ ...prev, bio: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Portrait Photo URL
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      placeholder="https://..."
+                      value={newTeamMember.image}
+                      onChange={(e) => setNewTeamMember(prev => ({ ...prev, image: e.target.value }))}
+                      className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                    />
+                    <label className="px-3 py-2 bg-[#8B5A2B] text-white rounded text-xs cursor-pointer hover:bg-[#6F441F] transition-colors shrink-0 flex items-center">
+                      <span className="material-symbols-outlined text-[16px]">upload</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleTeamMemberPhotoUpload(e)}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddTeamModal(false)}
+                  className="px-4 py-2 border border-[#D4D4D4] rounded text-xs font-blanka uppercase text-[#555555] hover:bg-gray-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddTeamMember}
+                  disabled={teamUploading}
+                  className="px-5 py-2 bg-[#8B5A2B] hover:bg-[#6F441F] text-white rounded text-xs font-blanka font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  {teamUploading ? 'Uploading...' : 'Save Member to CMS'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Team Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {(formData.team || [])
+              .map((member, originalIdx) => ({ member, originalIdx }))
+              .filter(({ member }) => {
+                if (!teamSearch.trim()) return true;
+                const q = teamSearch.toLowerCase().trim();
+                return (
+                  member.name?.toLowerCase().includes(q) ||
+                  member.role?.toLowerCase().includes(q) ||
+                  member.bio?.toLowerCase().includes(q) ||
+                  member.email?.toLowerCase().includes(q)
+                );
+              })
+              .map(({ member, originalIdx }) => (
+                <div
+                  key={member.id || originalIdx}
+                  className={`flex flex-col bg-[#FAF9F6] border rounded-lg p-4 transition-all shadow-2xs relative ${
+                    member.isActive !== false ? 'border-[#E0DCD3]' : 'border-dashed border-gray-300 opacity-60'
+                  }`}
+                >
+                  <div className="flex items-start gap-3.5 mb-3">
+                    {/* Portrait Avatar */}
+                    <div className="relative w-16 h-16 rounded-full overflow-hidden bg-gray-200 border border-[#D5D0C6] shrink-0 group">
+                      <img
+                        src={member.image || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop'}
+                        alt={member.name}
+                        className="w-full h-full object-cover"
+                      />
+                      <label className="absolute inset-0 bg-black/50 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                        <span className="material-symbols-outlined text-[16px]">photo_camera</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handleTeamMemberPhotoUpload(e, originalIdx)}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-blanka font-semibold text-[#8B5A2B] uppercase tracking-wider">
+                          Order #{member.displayOrder || originalIdx + 1}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleTeamActive(originalIdx)}
+                            title={member.isActive !== false ? 'Deactivate' : 'Activate'}
+                            className={`p-1 rounded cursor-pointer transition-colors ${
+                              member.isActive !== false
+                                ? 'text-green-700 hover:bg-green-100'
+                                : 'text-gray-400 hover:bg-gray-200'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[16px]">
+                              {member.isActive !== false ? 'check_circle' : 'do_not_disturb_on'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTeamMember(originalIdx)}
+                            title="Delete Team Member"
+                            className="p-1 rounded text-red-500 hover:bg-red-50 cursor-pointer transition-colors"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <input
+                        type="text"
+                        value={member.name}
+                        onChange={(e) => handleUpdateTeamMember(originalIdx, 'name', e.target.value)}
+                        className="w-full font-caslon font-bold text-base text-[#111111] bg-transparent border-b border-transparent hover:border-[#CCCCCC] focus:border-[#8B5A2B] focus:bg-white px-1 py-0.5 rounded transition-colors"
+                        placeholder="Member Name"
+                      />
+                      <input
+                        type="text"
+                        value={member.role}
+                        onChange={(e) => handleUpdateTeamMember(originalIdx, 'role', e.target.value)}
+                        className="w-full text-xs font-blanka font-semibold text-[#8B5A2B] bg-transparent border-b border-transparent hover:border-[#CCCCCC] focus:border-[#8B5A2B] focus:bg-white px-1 py-0.5 rounded transition-colors uppercase tracking-wider"
+                        placeholder="Role / Title"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Bio & Email */}
+                  <div className="space-y-2 mt-auto text-xs">
+                    <div>
+                      <label className="text-[10px] font-blanka uppercase text-[#777777] font-semibold">Biography</label>
+                      <textarea
+                        rows={2}
+                        value={member.bio || ''}
+                        onChange={(e) => handleUpdateTeamMember(originalIdx, 'bio', e.target.value)}
+                        placeholder="Brief bio or horological specialization..."
+                        className="w-full px-2 py-1 bg-white border border-[#E0E0DE] rounded text-xs font-sans text-[#333333] focus:outline-none focus:border-[#8B5A2B]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[10px] font-blanka uppercase text-[#777777] font-semibold">Email</label>
+                        <input
+                          type="email"
+                          value={member.email || ''}
+                          onChange={(e) => handleUpdateTeamMember(originalIdx, 'email', e.target.value)}
+                          placeholder="advisory@yourstore.com"
+                          className="w-full px-2 py-1 bg-white border border-[#E0E0DE] rounded text-[11px] font-sans"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-blanka uppercase text-[#777777] font-semibold">Order</label>
+                        <input
+                          type="number"
+                          value={member.displayOrder || originalIdx + 1}
+                          onChange={(e) => handleUpdateTeamMember(originalIdx, 'displayOrder', parseInt(e.target.value) || 1)}
+                          className="w-full px-2 py-1 bg-white border border-[#E0E0DE] rounded text-[11px] font-sans"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
+
+          {(formData.team || []).length === 0 && (
+            <div className="text-center py-12 border-2 border-dashed border-[#D5D0C6] rounded-xl">
+              <span className="material-symbols-outlined text-4xl text-gray-400">group_off</span>
+              <p className="mt-2 text-sm font-blanka font-semibold text-[#111111]">No Team Profiles Configured</p>
+              <p className="text-xs text-[#777777] mt-1">Click "Add Team Member" above to register your master watchmakers and client advisors.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ============================================================== */}
       {/* TAB 3: CONTACT CHANNELS & GLOBAL BOUTIQUES                     */}
       {/* ============================================================== */}
       {activeTab === 'contact' && (
@@ -1875,7 +2278,7 @@ const SiteContentAdmin = () => {
                 type="text"
                 value={formData.integrations?.cloudinaryUploadPreset || ''}
                 onChange={(e) => handleFieldChange('integrations', 'cloudinaryUploadPreset', e.target.value)}
-                placeholder="alsultan_preset"
+                placeholder="store_preset"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
             </div>

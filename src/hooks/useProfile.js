@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 
 export const useProfile = () => {
     const { currentUser } = useAuth();
-    const storageKey = currentUser ? `al_sultan_profile_${currentUser.uid}` : 'al_sultan_profile_guest';
+    const storageKey = currentUser ? `store_profile_${currentUser.uid}` : 'store_profile_guest';
 
     const getStoredProfile = () => {
         try {

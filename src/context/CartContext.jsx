@@ -12,8 +12,8 @@ export const CartProvider = ({ children }) => {
 
     // Storage key scoped to user ID when logged in, or guest key when logged out
     const currentKey = !authLoading && currentUser?.uid 
-        ? `al_sultan_cart_${currentUser.uid}` 
-        : (!authLoading ? 'al_sultan_cart_guest' : null);
+        ? `store_cart_${currentUser.uid}` 
+        : (!authLoading ? 'store_cart_guest' : null);
 
     const [cartItems, setCartItems] = useState([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
@@ -115,7 +115,7 @@ export const CartProvider = ({ children }) => {
 
     const [appliedCoupon, setAppliedCoupon] = useState(() => {
         try {
-            const saved = localStorage.getItem('al_sultan_applied_coupon');
+            const saved = localStorage.getItem('store_applied_coupon');
             return saved ? JSON.parse(saved) : null;
         } catch {
             return null;
@@ -125,9 +125,9 @@ export const CartProvider = ({ children }) => {
     useEffect(() => {
         try {
             if (appliedCoupon) {
-                localStorage.setItem('al_sultan_applied_coupon', JSON.stringify(appliedCoupon));
+                localStorage.setItem('store_applied_coupon', JSON.stringify(appliedCoupon));
             } else {
-                localStorage.removeItem('al_sultan_applied_coupon');
+                localStorage.removeItem('store_applied_coupon');
             }
         } catch (e) {
             // ignore

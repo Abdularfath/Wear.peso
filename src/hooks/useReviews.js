@@ -13,48 +13,48 @@ import {
 } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 
-// Curated verified royal customer reviews for Al Sultan luxury products
+// Curated verified horological collector reviews for authenticated luxury timepieces
 const DEFAULT_REVIEWS = [
   {
     id: 'seed-rev-1',
-    userName: 'H.E. Tariq Al-Nuaimi',
-    userLocation: 'Dubai, UAE',
+    userName: 'Alexander M.',
+    userLocation: 'Zurich, Switzerland',
     rating: 5,
-    title: 'The Pinnacle of Wild Sidr Honey',
-    comment: 'Exceptional viscosity and a rich, smoky butterscotch finish. Having sampled rare honeys across Yemen and the Mediterranean, Al Sultan’s Do’ani reserve stands in an imperial class of its own. Chilled delivery was impeccably punctual.',
+    title: 'Flawless Authenticity & Chronometer Regulation',
+    comment: 'The timepiece arrived with complete provenance documentation and matched laboratory timing specifications within +1 sec/day. Impeccable white-glove insured delivery.',
     date: '3 days ago',
     verified: true,
     helpfulCount: 14
   },
   {
     id: 'seed-rev-2',
-    userName: 'Lady Eleanor Vance',
-    userLocation: 'Emirates Hills, Dubai',
+    userName: 'Eleanor V.',
+    userLocation: 'London, UK',
     rating: 5,
-    title: 'Sublime Purity & Artisanal Decanter',
-    comment: 'The heavy crystal decanter and hand-dipped wax seal feel like a museum piece. The aroma of wild Ziziphus blossoms fills the room the moment it is opened. An irreplaceable centerpiece for our morning tea service.',
+    title: 'Pristine Collector Condition & Provenance',
+    comment: 'The unpolished bevels and chamfers on this reference are completely factory-original. The bespoke presentation box and certified paperwork exceeded expectations.',
     date: '1 week ago',
     verified: true,
     helpfulCount: 9
   },
   {
     id: 'seed-rev-3',
-    userName: 'Dr. Faisal Al-Sabah',
-    userLocation: 'Kuwait / Dubai Hub',
+    userName: 'Dr. Faisal Al-S.',
+    userLocation: 'Geneva Atelier Client',
     rating: 5,
-    title: 'Certified Medicinal Grade Quality',
-    comment: 'Independent laboratory testing confirmed moisture below 15.5% and high enzymatic activity. You can immediately taste the absence of heat treatment. True raw nectar preserved according to royal standards.',
+    title: 'Certified Master Horologist Inspection',
+    comment: 'Independent horological diagnostic report accompanied the piece. Pressure tested and amplitude measured at 305 degrees. World-class luxury watchmaking standards.',
     date: '2 weeks ago',
     verified: true,
     helpfulCount: 21
   },
   {
     id: 'seed-rev-4',
-    userName: 'Fatima Al-Marzouqi',
-    userLocation: 'Abu Dhabi, UAE',
-    rating: 4,
-    title: 'Exquisite Gifting Presentation',
-    comment: 'Ordered as an anniversary diplomatic gift. The velvet box packaging and gold calligraphy card impressed our guests immensely. A truly luxurious experience from start to finish.',
+    userName: 'Marcus K.',
+    userLocation: 'New York, USA',
+    rating: 5,
+    title: 'Exquisite Packaging & Dedicated Concierge',
+    comment: 'Purchased for a milestone anniversary. Dedicated concierge liaison provided real-time tracking and insured secure courier escort. Exceptional experience.',
     date: '3 weeks ago',
     verified: true,
     helpfulCount: 6

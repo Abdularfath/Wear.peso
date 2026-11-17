@@ -389,7 +389,7 @@ const OrderDetail = () => {
                       placeholder="e.g. +971 50 123 4567" 
                       className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2.5 py-1 text-xs font-mono text-[#111111] focus:outline-none focus:border-[#111827]"
                     />
-                    <span className="font-blanka text-body-sm text-secondary block mt-1">{customerInfo?.email || order.email || 'concierge@alsultan.ae'}</span>
+                    <span className="font-blanka text-body-sm text-secondary block mt-1">{customerInfo?.email || order.email || 'concierge@yourstore.com'}</span>
                   </div>
                 </div>
                 

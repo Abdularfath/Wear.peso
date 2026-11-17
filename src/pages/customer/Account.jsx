@@ -280,47 +280,47 @@ const Account = () => {
 </div>
 <span className="material-symbols-outlined text-gold-burnished">neurology</span>
 </div>
-{/* Assigned Master Sommelier Card */}
+{/* Assigned Master Horologist Card */}
 <div className="p-space-sm rounded-[14px] bg-cream-parchment flex items-center justify-between">
 <div className="flex items-center space-x-space-sm">
-<div className="w-12 h-12 rounded-full bg-surface-container-highest overflow-hidden shrink-0">
-<img className="w-full h-full object-cover" data-alt="Refined senior Arabian master honey sommelier dressed in immaculate formal attire in a luxury tasting room in Dubai, warm amber and gold studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCr64uQxIx3bScnjELrqiXAlqOTvH1rmvtNPB5lzYnyYiLoEzS-a762QLp1yOa7th1JirfiDmbrQJDY3tI0JG_poj3EBnScpImfqJL3MixSD9rOTRJDPYJ2u-culJba-yUZRKD0U84VqLlIQtowBONkAWV1dxpurhpGQrACbKKIpykrIFnOlgH-AzdtUQ1He1_kiZYGRvbGe6noHMATWaHqedr0kEi9s2nMLpGe25u6hcaX7VknMKiO-g" />
+<div className="w-12 h-12 rounded-full bg-surface-container-highest overflow-hidden shrink-0 flex items-center justify-center">
+<span className="material-symbols-outlined text-burgundy-royal text-[24px]">watch</span>
 </div>
 <div className="flex flex-col">
-<span className="font-label-caps text-label-caps text-gold-burnished uppercase">Private Master Sommelier</span>
-<span className="font-title-editorial text-title-editorial text-charcoal-noir">H.E. Tareq Al-Husseini</span>
+<span className="font-label-caps text-label-caps text-gold-burnished uppercase">Dedicated Master Horologist</span>
+<span className="font-title-editorial text-title-editorial text-charcoal-noir">Master Horologist Liaison</span>
 <span className="font-body-sm text-body-sm text-burgundy-royal flex items-center gap-space-2xs">
 <span className="w-1.5 h-1.5 rounded-full bg-gold-radiant inline-block"></span> Direct Encrypted Line
           </span>
 </div>
 </div>
-<button aria-label="Call Sommelier" onClick={() => toast.success('Connecting to Master Sommelier via Encrypted Protocol...')} className="w-9 h-9 rounded-full bg-burgundy-royal text-pure-white flex items-center justify-center hover:bg-burgundy-deep shadow-sm">
+<button aria-label="Contact Concierge" onClick={() => toast.success('Connecting to Master Horologist Concierge...')} className="w-9 h-9 rounded-full bg-burgundy-royal text-pure-white flex items-center justify-center hover:bg-burgundy-deep shadow-sm">
 <span className="material-symbols-outlined text-[18px]">call</span>
 </button>
 </div>
-{/* Taste Profile Metrics */}
+{/* Horological Preference Parameters */}
 <div className="space-y-space-xs">
-<span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">Curated Palate Parameters</span>
+<span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">Horological Parameters &amp; Complications</span>
 <div className="flex flex-wrap gap-space-2xs">
   {userData?.selectedPalates && userData.selectedPalates.length > 0 ? (
     userData.selectedPalates.map((palate, idx) => (
       <span key={idx} className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-        <span className="material-symbols-outlined text-[14px] text-gold-burnished">psychiatry</span> {palate}
+        <span className="material-symbols-outlined text-[14px] text-gold-burnished">watch</span> {palate}
       </span>
     ))
   ) : (
     <>
       <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">psychiatry</span> Smoky Thyme Notes
+      <span className="material-symbols-outlined text-[14px] text-gold-burnished">watch</span> Perpetual Calendar
               </span>
       <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">cookie</span> Caramelized Butterscotch
+      <span className="material-symbols-outlined text-[14px] text-gold-burnished">schedule</span> High-Beat 36,000 vph
               </span>
       <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">opacity</span> Viscosity &gt; 82° Brix
+      <span className="material-symbols-outlined text-[14px] text-gold-burnished">verified</span> Chronometer Regulated
               </span>
       <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">ac_unit</span> Winter Sidr Harvests Only
+      <span className="material-symbols-outlined text-[14px] text-gold-burnished">diamond</span> Platinum &amp; White Gold
               </span>
     </>
   )}
@@ -531,13 +531,13 @@ const Account = () => {
 </div>
 <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
 </Link>
-{/* Action: Harvest Alerts */}
+{/* Action: Allocation Alerts */}
 <Link to="/account/profile" className="w-full p-space-sm rounded-[14px] hover:bg-surface-container-low transition-colors flex items-center justify-between">
 <div className="flex items-center space-x-space-sm">
 <span className="material-symbols-outlined text-charcoal-muted text-[20px]">notifications_active</span>
 <div className="flex flex-col">
-<span className="font-title-editorial text-title-editorial text-charcoal-noir">Private Harvest Alerts</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Immediate SMS dispatch on rare honey extractions</span>
+<span className="font-title-editorial text-title-editorial text-charcoal-noir">Private Allocation Alerts</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted">Immediate SMS dispatch on rare vintage and discontinued references</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
@@ -556,7 +556,7 @@ const Account = () => {
       Sign Out of Sovereign Portal
     </button>
 <p className="font-body-sm text-body-sm text-outline">
-      {storeName} Client Lounge • Encrypted Sovereign Session ID #{shortUid}-DXB
+      {storeName} Client Lounge • Encrypted Sovereign Session ID #{shortUid}-SECURE
     </p>
 </div>
 </div>

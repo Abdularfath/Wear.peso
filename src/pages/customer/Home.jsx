@@ -201,24 +201,6 @@ const SEASONAL_SHOWCASES = [
 ];
 
 // =========================================================================
-// 5. AUTHORIZED LUXURY HOUSES (From Section 28 __brands in Reference HTML)
-// =========================================================================
-const AUTHORIZED_BRANDS = [
-  { id: 'rolex', name: 'Rolex', badge: 'Official Jeweler & CPO', tagline: 'Oyster Perpetual & Professional', link: '/collections?search=Rolex', initial: '♛' },
-  { id: 'patek', name: 'Patek Philippe', badge: 'Authorized Retailer', tagline: 'Geneva Seal Pedigree', link: '/collections?search=Patek', initial: '✤' },
-  { id: 'tudor', name: 'Tudor', badge: 'Authorized Retailer', tagline: 'Born To Dare', link: '/collections?search=Tudor', initial: '🛡' },
-  { id: 'cartier', name: 'Cartier', badge: 'Maison Partner', tagline: 'Haute Horlogerie & Joaillerie', link: '/collections?search=Cartier', initial: 'C' },
-  { id: 'audemars', name: 'Audemars Piguet', badge: 'Vault Collection', tagline: 'Royal Oak & Offshore', link: '/collections?search=Audemars', initial: 'AP' },
-  { id: 'de-bethune', name: 'De Bethune', badge: 'Independent Partner', tagline: 'Modern Chronometry', link: '/collections?search=De%20Bethune', initial: 'DB' },
-  { id: 'fp-journe', name: 'F.P. Journe', badge: 'Independent Master', tagline: 'Invenit et Fecit', link: '/collections?search=Journe', initial: 'FP' },
-  { id: 'vacheron', name: 'Vacheron Constantin', badge: 'Authorized Partner', tagline: 'Continuous since 1755', link: '/collections?search=Vacheron', initial: 'VC' },
-  { id: 'moser', name: 'H. Moser & Cie', badge: 'Independent Partner', tagline: 'Very Rare Manufacture', link: '/collections?search=Moser', initial: 'HM' },
-  { id: 'iwc', name: 'IWC Schaffhausen', badge: 'Authorized Partner', tagline: 'Engineered for Men', link: '/collections?search=IWC', initial: 'IWC' },
-  { id: 'jaeger', name: 'Jaeger-LeCoultre', badge: 'Authorized Partner', tagline: 'Watchmaker of Watchmakers', link: '/collections?search=Jaeger', initial: 'JLC' },
-  { id: 'grand-seiko', name: 'Grand Seiko', badge: 'Authorized Partner', tagline: 'The Nature of Time', link: '/collections?search=Seiko', initial: 'GS' }
-];
-
-// =========================================================================
 // 6. GLOBAL PHYSICAL SALONS & LOUNGES (From Section 30 in Reference HTML)
 // =========================================================================
 const SALON_LOCATIONS = [
@@ -330,22 +312,20 @@ const Home = () => {
     return SALON_LOCATIONS;
   }, [content?.contact?.lounges]);
 
-  // Dynamic authorized luxury brands list with safe fallback
+  // Dynamic authorized luxury brands list retrieved from CMS
   const brandsList = useMemo(() => {
     if (Array.isArray(content?.brands) && content.brands.length > 0) {
       const active = content.brands.filter(b => b && b.isActive !== false);
-      if (active.length > 0) {
-        return active.slice(0, 12).map((b) => ({
-          id: b.id || b.name,
-          name: b.name,
-          badge: b.origin ? `${b.origin} Atelier` : 'Authorized Retailer',
-          tagline: b.website ? b.website.replace(/^https?:\/\/(www\.)?/, '') : 'Haute Horlogerie',
-          link: b.link || `/collections?search=${encodeURIComponent(b.name)}`,
-          initial: b.initial || (b.name ? b.name.charAt(0).toUpperCase() : '★')
-        }));
-      }
+      return active.slice(0, 16).map((b) => ({
+        id: b.id || b.name,
+        name: b.name,
+        badge: b.origin ? `${b.origin} Atelier` : 'Authorized Retailer',
+        tagline: b.website ? b.website.replace(/^https?:\/\/(www\.)?/, '') : 'Haute Horlogerie',
+        link: b.link || `/collections?search=${encodeURIComponent(b.name)}`,
+        initial: b.initial || (b.name ? b.name.charAt(0).toUpperCase() : '★')
+      }));
     }
-    return AUTHORIZED_BRANDS;
+    return [];
   }, [content?.brands]);
 
   // Hero carousel state

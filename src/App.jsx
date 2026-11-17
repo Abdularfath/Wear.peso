@@ -26,6 +26,7 @@ import OrderHistory from './pages/customer/OrderHistory';
 import OrderSuccess from './pages/customer/OrderSuccess';
 import Addresses from './pages/customer/Addresses';
 import Account from './pages/customer/Account';
+import Team from './pages/customer/Team';
 
 // Admin Pages
 import Dashboard from './pages/admin/Dashboard';
@@ -61,6 +62,8 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/team" element={<Team />} />
+              <Route path="/about" element={<Team />} />
               {/* Legacy routes redirected to collections */}
               <Route path="/concierge" element={<Navigate to="/collections" replace />} />
               <Route path="/gift-box" element={<Navigate to="/collections" replace />} />

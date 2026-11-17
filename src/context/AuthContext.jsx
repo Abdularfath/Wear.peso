@@ -53,57 +53,27 @@ export const AuthProvider = ({ children }) => {
                         }
                     }
 
-                    // 3. Known Admin/Developer Email Whitelist Fallback
-                    const normalizedEmail = (user.email || '').toLowerCase().trim();
-                    const isStoreAdminEmail =
-                        normalizedEmail === 'storeadmin@example.com' ||
-                        normalizedEmail === 'admin@yourstore.com' ||
-                        normalizedEmail === 'devadmin@example.com' ||
-                        normalizedEmail === 'dev.beeyen@gmail.com' ||
-                        normalizedEmail.startsWith('storeadmin') ||
-                        normalizedEmail.startsWith('admin@') ||
-                        normalizedEmail.startsWith('devadmin');
-
+                    // Role is strictly retrieved from the database (users collection in Firestore)
                     if (!role) {
-                        if (isStoreAdminEmail) {
-                            role = 'store_admin';
-                        } else {
-                            role = 'customer';
-                        }
+                        role = 'customer';
                         profileData = {
                             uid: user.uid,
                             email: user.email,
-                            displayName: user.displayName || (isStoreAdminEmail ? 'Store Operations Admin' : 'Customer'),
-                            role: role,
+                            displayName: user.displayName || 'Customer',
+                            role: 'customer',
                             createdAt: new Date().toISOString()
                         };
                         try {
                             await setDoc(docRef, profileData, { merge: true });
-                        } catch (e) {}
-                    } else if (isStoreAdminEmail && role === 'customer') {
-                        role = 'store_admin';
-                        profileData = { ...profileData, role: 'store_admin' };
-                        try {
-                            await setDoc(docRef, { role: 'store_admin' }, { merge: true });
                         } catch (e) {}
                     }
 
                     setUserRole(role);
                     setUserProfile(profileData || { uid: user.uid, email: user.email, role: role });
                 } catch (error) {
-                    console.error("Error fetching user role:", error.message || error);
-                    const normalizedEmail = (user.email || '').toLowerCase().trim();
-                    const isStoreAdminEmail = 
-                        normalizedEmail === 'storeadmin@example.com' || 
-                        normalizedEmail === 'admin@yourstore.com' || 
-                        normalizedEmail === 'devadmin@example.com' || 
-                        normalizedEmail.startsWith('storeadmin') ||
-                        normalizedEmail.startsWith('admin@') ||
-                        normalizedEmail.startsWith('devadmin');
-
-                    const fallbackRole = isStoreAdminEmail ? 'store_admin' : 'customer';
-                    setUserRole(fallbackRole);
-                    setUserProfile({ uid: user.uid, email: user.email, role: fallbackRole });
+                    console.error("Error fetching user role from database:", error.message || error);
+                    setUserRole("customer");
+                    setUserProfile({ uid: user.uid, email: user.email, role: "customer" });
                 }
             } else {
                 setUserRole(null);

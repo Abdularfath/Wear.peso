@@ -1,6 +1,11 @@
 /**
- * ADMIN & MASTER ACCOUNT INITIALIZER
- * Provisions devadmin@example.com (master_admin) and storeadmin@example.com (store_admin)
+ * DYNAMIC ADMINISTRATOR ACCOUNT PROVISIONER
+ * Provisions or updates an administrator account in Firebase Auth and Firestore.
+ * 
+ * Usage:
+ *   node scripts/seed_admin_accounts.js [email] [password] [role] [displayName]
+ * Or via environment variables:
+ *   ADMIN_EMAIL=admin@store.com ADMIN_PASSWORD=Secret! node scripts/seed_admin_accounts.js
  */
 
 import { initializeApp } from 'firebase/app';
@@ -13,7 +18,8 @@ import {
 import { 
   getFirestore, 
   doc, 
-  setDoc 
+  setDoc,
+  getDoc 
 } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -29,48 +35,32 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const ACCOUNTS = [
-  {
-    email: 'devadmin@example.com',
-    password: 'Password123!',
-    displayName: 'Master Architect',
-    role: 'master_admin',
-    portal: 'Master Template Studio (/master-login)',
-    key: 'MASTER_STUDIO_KEY_2026'
-  },
-  {
-    email: 'storeadmin@example.com',
-    password: 'Password123!',
-    displayName: 'Store Operations Admin',
-    role: 'store_admin',
-    portal: 'Store Operations Admin Portal (/admin/login)',
-    key: 'None'
-  },
-  {
-    email: 'admin@yourstore.com',
-    password: 'Password123!',
-    displayName: '1916 Brand Executive',
-    role: 'store_admin',
-    portal: '1916 Company Executive Terminal (/admin/login)',
-    key: 'None'
-  }
-];
+const targetEmail = process.env.ADMIN_EMAIL || process.argv[2] || 'storeadmin@example.com';
+const targetPassword = process.env.ADMIN_PASSWORD || process.argv[3] || 'Password123!';
+const targetRole = process.env.ADMIN_ROLE || process.argv[4] || 'store_admin';
+const targetDisplayName = process.env.ADMIN_NAME || process.argv[5] || 'Store Operations Administrator';
 
-async function seedAccount(account) {
-  console.log(`\nProcessing: ${account.email} (${account.role})...`);
+async function seedAccount(email, password, role, displayName) {
+  console.log(`\n======================================================`);
+  console.log(`  PROVISIONING ADMINISTRATOR IN DATABASE`);
+  console.log(`  Email:       ${email}`);
+  console.log(`  Role:        ${role}`);
+  console.log(`  DisplayName: ${displayName}`);
+  console.log(`======================================================\n`);
+
   let user = null;
 
   try {
-    const cred = await signInWithEmailAndPassword(auth, account.email, account.password);
+    const cred = await signInWithEmailAndPassword(auth, email, password);
     user = cred.user;
     console.log(`  ✓ Existing user authenticated in Firebase Auth (UID: ${user.uid})`);
   } catch (err) {
     if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
       try {
         console.log(`  Creating new user in Firebase Auth...`);
-        const newCred = await createUserWithEmailAndPassword(auth, account.email, account.password);
+        const newCred = await createUserWithEmailAndPassword(auth, email, password);
         user = newCred.user;
-        await updateProfile(user, { displayName: account.displayName });
+        await updateProfile(user, { displayName });
         console.log(`  ✓ User created successfully in Firebase Auth (UID: ${user.uid})`);
       } catch (createErr) {
         console.error(`  ✗ Failed to create user:`, createErr.message);
@@ -84,43 +74,30 @@ async function seedAccount(account) {
 
   if (user) {
     try {
-      await setDoc(doc(db, 'users', user.uid), {
+      const userRef = doc(db, 'users', user.uid);
+      await setDoc(userRef, {
         uid: user.uid,
-        email: account.email,
-        displayName: account.displayName,
-        role: account.role,
+        email: email,
+        displayName: displayName,
+        role: role,
         updatedAt: new Date().toISOString()
       }, { merge: true });
-      console.log(`  ✓ Firestore role set to "${account.role}" for UID ${user.uid}`);
+
+      const verified = await getDoc(userRef);
+      console.log(`  ✓ Firestore verified: UID ${user.uid} assigned role "${verified.data()?.role}" in database.`);
     } catch (dbErr) {
       console.error(`  ✗ Failed to update Firestore role:`, dbErr.message);
     }
   }
 }
 
-async function main() {
-  console.log('===============================================================');
-  console.log('   PROVISIONING MASTER & STORE ADMIN ACCOUNTS IN FIREBASE      ');
-  console.log('===============================================================');
-
-  for (const acc of ACCOUNTS) {
-    await seedAccount(acc);
-  }
-
-  console.log('\n===============================================================');
-  console.log('CREDENTIAL SUMMARY:');
-  for (const acc of ACCOUNTS) {
-    console.log(`- ${acc.portal}`);
-    console.log(`  Email:    ${acc.email}`);
-    console.log(`  Password: ${acc.password}`);
-    console.log(`  Role:     ${acc.role}`);
-    console.log(`  Key:      ${acc.key}`);
-  }
-  console.log('===============================================================\n');
+async function run() {
+  await seedAccount(targetEmail, targetPassword, targetRole, targetDisplayName);
+  console.log(`\nProvisioning completed successfully.\n`);
   process.exit(0);
 }
 
-main().catch((err) => {
-  console.error(err);
+run().catch(err => {
+  console.error("Script failed:", err);
   process.exit(1);
 });

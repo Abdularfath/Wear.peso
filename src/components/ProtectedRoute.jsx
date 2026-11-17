@@ -21,22 +21,7 @@ const ProtectedRoute = ({ requiredRole }) => {
         return <Outlet />;
     }
 
-    const normalizedUserEmail = (currentUser?.email || '').toLowerCase().trim();
-    const isMasterAdminEmailPreCheck = 
-        normalizedUserEmail === 'devadmin@example.com' ||
-        normalizedUserEmail === 'dev.beeyen@gmail.com' ||
-        normalizedUserEmail.startsWith('devadmin');
-
-    const isStoreAdminEmailPreCheck = 
-        normalizedUserEmail === 'storeadmin@example.com' ||
-        normalizedUserEmail === 'admin@yourstore.com' ||
-        normalizedUserEmail.startsWith('storeadmin') ||
-        normalizedUserEmail.startsWith('admin@');
-
-    // If currentUser is loaded and matches a known admin email, treat as resolved immediately without infinite spinner
-    const resolvedRole = userRole || (isMasterAdminEmailPreCheck || isStoreAdminEmailPreCheck ? 'store_admin' : null);
-
-    if (loading || (currentUser && !resolvedRole)) {
+    if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-[#F8F8F7]">
                 <div className="w-8 h-8 rounded-full bg-[#111827] animate-pulse"></div>
@@ -53,26 +38,14 @@ const ProtectedRoute = ({ requiredRole }) => {
         return <Navigate to={isAdminRole ? '/admin/login' : '/login'} state={{ from: location }} replace />;
     }
 
-    // 2. Role Authorization Check
+    // 2. Role Authorization Check (strictly verified from database)
     if (requiredRole) {
         const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
-        
-        const normalizedEmail = (currentUser.email || '').toLowerCase().trim();
-        const isMasterAdminEmail = 
-            normalizedEmail === 'devadmin@example.com' ||
-            normalizedEmail === 'dev.beeyen@gmail.com' ||
-            normalizedEmail.startsWith('devadmin');
-
-        const isStoreAdminEmail = 
-            normalizedEmail === 'storeadmin@example.com' ||
-            normalizedEmail === 'admin@yourstore.com' ||
-            normalizedEmail.startsWith('storeadmin') ||
-            normalizedEmail.startsWith('admin@');
 
         const isAuthorized = 
             allowedRoles.includes(userRole) || 
             (userRole === 'master_admin' && !allowedRoles.includes('customer')) ||
-            ((isMasterAdminEmail || isStoreAdminEmail) && allowedRoles.some(r => ['admin', 'store_admin', 'master_admin'].includes(r)));
+            (['admin', 'store_admin'].includes(userRole) && allowedRoles.some(r => ['admin', 'store_admin'].includes(r)));
 
         if (!isAuthorized) {
             const isAdminRoute = allowedRoles.some(r => ['admin', 'store_admin', 'master_admin'].includes(r));

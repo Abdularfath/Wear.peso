@@ -19,8 +19,8 @@ const Dashboard = () => {
   const { content } = useSiteContent();
   const { currency } = useLocalization();
 
-  const storeName = storeConfig?.identity?.name || content?.identity?.name || 'Your Store';
-  const originCity = storeConfig?.identity?.originCity || content?.identity?.originCity || '[Your Atelier]';
+  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
+  const originCity = content?.identity?.originCity || storeConfig?.identity?.originCity || '';
   const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || storeConfig?.identity?.defaultCurrency || currency || 'USD';
 
   useEffect(() => {
@@ -114,7 +114,7 @@ const Dashboard = () => {
         <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#8B5A2B] animate-pulse"></span>
           <p className="text-[11px] font-blanka font-semibold uppercase text-[#111111] tracking-[0.16em]">
-            LIVE STORE OPERATIONS • {storeName.toUpperCase()} &amp; {originCity.toUpperCase()} DISPATCH
+            LIVE STORE OPERATIONS • {storeName.toUpperCase()}{originCity ? ` • ${originCity.toUpperCase()}` : ''}
           </p>
         </div>
         <span className="text-[10px] font-blanka font-semibold text-[#8B5A2B] uppercase tracking-wider hidden sm:inline">
@@ -250,7 +250,7 @@ const Dashboard = () => {
                 <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#DFDDD1] group-hover:text-[#111111] transition-colors">
                   <span className="material-symbols-outlined text-[18px]">inventory_2</span>
                 </div>
-                <span className="font-caslon text-base font-normal text-[#111111]">Timepiece Catalog</span>
+                <span className="font-caslon text-base font-normal text-[#111111]">Product Catalog</span>
                 <span className="text-[11px] font-blanka text-[#777777]">Manage inventory &amp; stock</span>
               </Link>
 
@@ -284,7 +284,7 @@ const Dashboard = () => {
               
               {stats.lowStockProducts.length === 0 ? (
                 <div className="p-6 text-center text-xs font-blanka text-[#777777]">
-                  All timepiece inventory stocks are healthy.
+                  All product inventory stocks are healthy.
                 </div>
               ) : (
                 <div className="flex flex-col gap-2.5 max-h-[380px] overflow-y-auto pr-1">

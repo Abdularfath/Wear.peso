@@ -178,43 +178,6 @@ const CollectionsAdmin = () => {
         };
       });
 
-    const existingSlugs = new Set(fromDb.map(c => c.slug));
-    const defaults = Object.keys(defaultCollectionMeta);
-    
-    defaults.forEach(name => {
-      const s = slugify(name);
-      if (!existingSlugs.has(s) && !deleted.has(s)) {
-        const meta = defaultCollectionMeta[name] || {};
-        const isPerm = Boolean(meta.isPermanent);
-        const detectedProductIds = stats[name]?.productIds || [];
-        let count = detectedProductIds.length;
-        let stock = stats[name]?.stock || 0;
-        let totalValue = stats[name]?.totalValue || 0;
-
-        if (isPerm && count === 0) {
-          const inStock = safeProducts.filter(p => !p.stockStatus || p.stockStatus === 'instock');
-          count = inStock.length;
-          stock = inStock.reduce((acc, p) => acc + (p.stock || 1), 0);
-          totalValue = inStock.reduce((acc, p) => acc + ((p.price || 0) * (p.stock || 1)), 0);
-        }
-
-        fromDb.push({
-          id: `default-${s}`,
-          name,
-          icon: meta.icon || 'watch',
-          subtitle: meta.subtitle || '',
-          image: '',
-          slug: s,
-          isPermanent: isPerm,
-          isVirtual: true,
-          productIds: detectedProductIds,
-          count,
-          stock,
-          totalValue
-        });
-      }
-    });
-
     return fromDb;
   }, [firestoreCollections, products]);
 

@@ -132,8 +132,8 @@ const Orders = () => {
         customerInfo: {
           fullName: orderCustomer.fullName.trim(),
           phone: orderCustomer.phone.trim(),
-          email: orderCustomer.email.trim() || 'concierge@alsultan.ae',
-          emirate: orderCustomer.emirate || 'Dubai',
+          email: orderCustomer.email.trim() || 'concierge@yourstore.com',
+          city: orderCustomer.city || orderCustomer.emirate || 'Global',
           address: orderCustomer.address.trim(),
           isGift: Boolean(orderCustomer.isGift)
         },
