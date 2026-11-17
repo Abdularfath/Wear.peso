@@ -11,7 +11,7 @@ const ProductCard = ({ product }) => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice, language } = useLocalization();
+  const { formatPrice } = useLocalization();
   const { content } = useSiteContent();
   const [imgHovered, setImgHovered] = useState(false);
 
@@ -41,18 +41,18 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) {
-      toast.error(language === 'AR' ? 'عذراً، هذه القطعة محجوزة حالياً' : 'This timepiece is currently reserved.');
+      toast.error('This timepiece is currently reserved.');
       return;
     }
     addToCart(product, 1);
-    toast.success(`${product.name} ${language === 'AR' ? 'أضيفت إلى حقيبتك' : 'added to your vault bag'}`);
+    toast.success(`${product.name} added to your vault bag`);
   };
 
   const handleBuyNow = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) {
-      toast.error(language === 'AR' ? 'عذراً، هذه القطعة محجوزة حالياً' : 'This timepiece is currently reserved.');
+      toast.error('This timepiece is currently reserved.');
       return;
     }
     addToCart(product, 1);

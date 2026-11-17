@@ -92,7 +92,6 @@ const ProductEdit = () => {
 
   const [formData, setFormData] = useState({
     name: '',
-    arabicName: '',
     brand: 'Rolex',
     model: '',
     referenceNumber: '',
@@ -101,7 +100,6 @@ const ProductEdit = () => {
     collection: 'Available Now',
     collections: ['Available Now'],
     description: '',
-    arabicDescription: '',
 
     // Horology Technical Specifications
     caseSize: '40mm',
@@ -309,7 +307,6 @@ const ProductEdit = () => {
               discountEndDate: prod.discountEndDate || '',
               stock: prod.stock || '',
               minimumStockAlert: prod.minimumStockAlert !== undefined ? prod.minimumStockAlert : '1',
-              arabicDescription: prod.arabicDescription || '',
               badge: prod.badge || 'CERTIFIED PRE-OWNED',
               isFeatured: Boolean(prod.isFeatured),
               isVip: Boolean(prod.isVip || prod.vip),
@@ -478,21 +475,18 @@ const ProductEdit = () => {
         id: `var-36mm-${Date.now()}`,
         weight: '36mm',
         nameEn: '36mm Classic Midsize',
-        nameAr: '٣٦ مم الحجم الكلاسيكي',
         price: baseP > 0 ? Math.round(baseP * 0.95) : 0
       },
       {
         id: `var-40mm-${Date.now()}`,
         weight: '40mm',
         nameEn: '40mm Contemporary Standard',
-        nameAr: '٤٠ مم الحجم المعاصر القياسي',
         price: baseP > 0 ? Math.round(baseP) : 0
       },
       {
         id: `var-42mm-${Date.now()}`,
         weight: '42mm',
         nameEn: '42mm Grand Presence',
-        nameAr: '٤٢ مم الحجم الرياضي الكبير',
         price: baseP > 0 ? Math.round(baseP * 1.08) : 0
       }
     ];
@@ -513,7 +507,6 @@ const ProductEdit = () => {
           id: `var-${Date.now()}`,
           weight: '',
           nameEn: '',
-          nameAr: '',
           price: ''
         }
       ]
@@ -617,7 +610,6 @@ const ProductEdit = () => {
               id: v.id || `var-${Date.now()}-${i}`,
               weight: String(v.weight || '').trim(),
               nameEn: String(v.nameEn || v.weight || '').trim(),
-              nameAr: String(v.nameAr || '').trim() || String(v.nameEn || v.weight || '').trim(),
               price: parseFloat(v.price) || 0
             }))
         : [];
@@ -638,7 +630,6 @@ const ProductEdit = () => {
         badge: formData.badge || 'CERTIFIED PRE-OWNED',
         isFeatured: Boolean(formData.isFeatured),
         isVip: Boolean(formData.isVip),
-        arabicDescription: formData.arabicDescription || '',
         galleryImages: Array.isArray(formData.galleryImages) ? formData.galleryImages : [],
         curatedPairingProductIds: Array.isArray(formData.curatedPairingProductIds) ? formData.curatedPairingProductIds : [],
         updatedAt: new Date().toISOString()
@@ -871,23 +862,6 @@ const ProductEdit = () => {
               />
             </div>
 
-            {/* Arabic Listing Title */}
-            <div className="space-y-1">
-              <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
-                Listing Title (Arabic)
-              </label>
-              <input 
-                disabled={isFormDisabled} 
-                name="arabicName" 
-                value={formData.arabicName} 
-                onChange={handleChange} 
-                dir="rtl" 
-                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none transition-colors text-right" 
-                placeholder="رولكس صبمارينر ديت ستانلس ستيل مع إطار سيراميك أسود" 
-                type="text" 
-              />
-            </div>
-
             {/* Reference Number & SKU */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
@@ -1039,23 +1013,6 @@ const ProductEdit = () => {
                 rows="3" 
                 className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none transition-colors resize-none leading-relaxed" 
                 placeholder="The Rolex Submariner Date reference 126610LN features an updated 41mm Oystersteel case, unidirectional black Cerachrom bezel, and Rolex's state-of-the-art automatic calibre 3235 with a 70-hour power reserve."
-              ></textarea>
-            </div>
-
-            {/* Editorial Story (Arabic) */}
-            <div className="space-y-1">
-              <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
-                Narrative Story (Arabic)
-              </label>
-              <textarea 
-                disabled={isFormDisabled} 
-                name="arabicDescription" 
-                value={formData.arabicDescription} 
-                onChange={handleChange} 
-                dir="rtl" 
-                rows="2" 
-                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none transition-colors resize-none leading-relaxed text-right" 
-                placeholder="تتميز ساعة رولكس صبمارينر ديت بإطار سيراكروم الأسود المقاوم للخدش، ومحرك أوتوماتيكي متطور مع احتياطي طاقة ٧٠ ساعة..."
               ></textarea>
             </div>
           </div>

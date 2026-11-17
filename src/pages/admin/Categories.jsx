@@ -14,37 +14,30 @@ const slugify = (text) => {
 
 const defaultCategoryMeta = {
   'Men\'s Watches': { 
-    arabicName: 'ساعات رجالية فاخرة', 
     icon: 'watch', 
     subtitle: 'Classic & Sports Executive Timepieces for Men' 
   },
   'Women\'s Watches': { 
-    arabicName: 'ساعات نسائية راقية', 
     icon: 'diamond', 
     subtitle: 'High Jewelry & Refined Petite Proportions for Women' 
   },
   'Chronographs': { 
-    arabicName: 'كرونوغراف رياضي دقيق', 
     icon: 'timer', 
     subtitle: 'Precision Timing Stopwatches & Motorsport Heritage' 
   },
   'Grand Complications': { 
-    arabicName: 'التعقيدات الكبرى الفاخرة', 
     icon: 'timelapse', 
     subtitle: 'Perpetual Calendars, Minute Repeaters & Tourbillon Escapements' 
   },
   'Automatic & Mechanical': { 
-    arabicName: 'ساعات ميكانيكية ذاتية التعبئة', 
     icon: 'settings', 
     subtitle: 'High-Beat Self-Winding In-House Calibres' 
   },
   'Watch Winders & Cases': { 
-    arabicName: 'خزائن وأجهزة تدوير الساعات', 
     icon: 'inventory_2', 
     subtitle: 'Precision Automated Rotor Winders & Leather Vault Trays' 
   },
   'Straps & Accessories': { 
-    arabicName: 'أحزمة وملحقات الساعات', 
     icon: 'style', 
     subtitle: 'Alligator Leather, Oysterflex Rubber & Deployant Clasps' 
   }
@@ -76,7 +69,6 @@ const Categories = () => {
   const [modalMode, setModalMode] = useState('create');
   const [editingCatId, setEditingCatId] = useState(null);
   const [catName, setCatName] = useState('');
-  const [catArabicName, setCatArabicName] = useState('');
   const [catIcon, setCatIcon] = useState('watch');
   const [catSubtitle, setCatSubtitle] = useState('');
   const [catImage, setCatImage] = useState('');
@@ -112,7 +104,6 @@ const Categories = () => {
         return {
           id: c.id,
           name: c.name,
-          arabicName: c.arabicName || meta.arabicName || '',
           icon: c.icon || meta.icon || 'watch',
           subtitle: c.subtitle || meta.subtitle || '',
           image: c.image || '',
@@ -134,7 +125,6 @@ const Categories = () => {
         allCats.push({
           id: `default-${cleanS}`,
           name: cName,
-          arabicName: meta.arabicName || '',
           icon: meta.icon || 'watch',
           subtitle: meta.subtitle || '',
           image: '',
@@ -153,7 +143,6 @@ const Categories = () => {
     setModalMode('create');
     setEditingCatId(null);
     setCatName('');
-    setCatArabicName('');
     setCatIcon('watch');
     setCatSubtitle('');
     setCatImage('');
@@ -165,7 +154,6 @@ const Categories = () => {
     setModalMode('edit');
     setEditingCatId(cat.id);
     setCatName(cat.name);
-    setCatArabicName(cat.arabicName || '');
     setCatIcon(cat.icon || 'watch');
     setCatSubtitle(cat.subtitle || '');
     setCatImage(cat.image || '');
@@ -187,7 +175,6 @@ const Categories = () => {
     try {
       const payload = {
         name: cleanName,
-        arabicName: catArabicName.trim(),
         icon: catIcon,
         subtitle: catSubtitle.trim(),
         image: catImage.trim(),
@@ -274,11 +261,6 @@ const Categories = () => {
                 <h3 className="font-caslon text-lg font-semibold text-[#111827]">
                   {cat.name}
                 </h3>
-                {cat.arabicName && (
-                  <p className="font-caslon text-xs text-[#8B5A2B] mt-0.5" dir="rtl">
-                    {cat.arabicName}
-                  </p>
-                )}
                 <p className="text-xs text-[#64748B] mt-2 line-clamp-2 leading-relaxed">
                   {cat.subtitle || 'Product category feature.'}
                 </p>
@@ -334,20 +316,6 @@ const Categories = () => {
                     if (modalMode === 'create') setCatSlug(slugify(e.target.value));
                   }}
                   placeholder="e.g. Men's Luxury Watches"
-                  className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
-                />
-              </div>
-
-              <div>
-                <label className="font-blanka uppercase text-[10px] font-bold text-[#475569] block mb-1">
-                  Arabic Name (عربي)
-                </label>
-                <input
-                  type="text"
-                  dir="rtl"
-                  value={catArabicName}
-                  onChange={(e) => setCatArabicName(e.target.value)}
-                  placeholder="مثال: ساعات رجالية فاخرة"
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
                 />
               </div>

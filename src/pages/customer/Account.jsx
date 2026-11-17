@@ -10,7 +10,7 @@ import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const Account = () => {
-  const { isRTL, language } = useLocalization();
+  const { formatPrice } = useLocalization();
   const { logout, currentUser } = useAuth();
   const { profile } = useProfile();
   const { addresses, addAddress, deleteAddress, setDefaultAddress, loading: addressesLoading } = useAddresses();
@@ -137,7 +137,7 @@ const Account = () => {
 
   return (
     <>
-<div dir={isRTL ? 'rtl' : 'ltr'} className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-space-lg pt-3 md:pt-6 pb-12">
+<div dir="ltr" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-space-lg pt-3 md:pt-6 pb-12">
 {/* Sovereign VIP Credential Card (Tactile Burgundy & Foil) */}
 <div className="relative w-full rounded-[14px] bg-burgundy-royal text-pure-white p-space-lg shadow-2xl overflow-hidden border border-gold-border/40">
 {/* Subtle Guilloché Geometric Watermark */}
@@ -161,7 +161,7 @@ const Account = () => {
 </div>
 </div>
 <span className="px-space-xs py-space-2xs rounded-[10px] bg-gold-burnished/20 text-gold-radiant font-label-caps text-label-caps uppercase tracking-wider font-bold border border-gold-border/30">
-          Active • نشط
+          Active
         </span>
 </div>
 {/* Patron Name & Title */}
@@ -201,7 +201,7 @@ const Account = () => {
     <span className="font-medium">{currentUser?.email}</span>
   </span>
   <span className="text-gold-border/60">•</span>
-  <span className="font-headline-sm text-sm text-gold-burnished font-semibold">راعي ملكي ممتاز</span>
+  <span className="font-headline-sm text-sm text-gold-burnished font-semibold">Distinguished VIP Member</span>
 </div>
 </div>
 {/* Member Tenure & Security Chip */}
@@ -275,7 +275,7 @@ const Account = () => {
 <div className="w-2 h-6 rounded-full bg-burgundy-royal"></div>
 <div>
 <h2 className="font-headline-sm text-headline-sm text-charcoal-noir">Palate &amp; Sensory Archive</h2>
-<span className="font-body-sm text-body-sm text-charcoal-muted">سجل الذائقة الملكية</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted">VIP Horology Portfolio</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-gold-burnished">neurology</span>
@@ -553,7 +553,7 @@ const Account = () => {
 {/* Sign-out & Security Footer Note */}
 <div className="w-full text-center pb-space-lg space-y-space-xs">
 <button onClick={handleLogout} type="button" className="font-label-button text-label-button text-charcoal-muted hover:text-burgundy-royal transition-colors">
-      Sign Out of Sovereign Portal (تسجيل الخروج)
+      Sign Out of Sovereign Portal
     </button>
 <p className="font-body-sm text-body-sm text-outline">
       {storeName} Client Lounge • Encrypted Sovereign Session ID #{shortUid}-DXB
@@ -582,8 +582,8 @@ const Account = () => {
                   <h3 className="font-headline-sm text-headline-sm text-pure-white font-bold leading-tight">
                     Register Protocol Address
                   </h3>
-                  <p className="text-xs text-gold-radiant font-arabic mt-0.5">
-                    تسجيل عنوان القصر أو مقر الضيافة الملكي
+                  <p className="text-xs text-gold-radiant mt-0.5">
+                    Register your residence or office address
                   </p>
                 </div>
               </div>
@@ -617,7 +617,7 @@ const Account = () => {
               {/* Emirate / City */}
               <div className="space-y-1.5">
                 <label className="block font-label-caps text-xs uppercase tracking-wider text-charcoal-muted font-bold">
-                  Emirate / الإمارة <span className="text-rose-600">*</span>
+                  Emirate / Region <span className="text-rose-600">*</span>
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {['Dubai', 'Abu Dhabi', 'Sharjah'].map((c) => (

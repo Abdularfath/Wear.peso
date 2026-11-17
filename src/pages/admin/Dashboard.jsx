@@ -136,7 +136,6 @@ const Dashboard = () => {
                   <span className="text-[10px] font-blanka font-semibold text-[#666666] uppercase tracking-[0.16em]">
                     Today's Gross Sales
                   </span>
-                  <span className="text-[10px] text-[#777777] font-sans">مبيعات اليوم الإجمالية</span>
                 </div>
               </div>
               <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#2E7D32]/10 border border-[#2E7D32]/30 text-[#2E7D32] text-[10px] font-blanka font-semibold tracking-wider">

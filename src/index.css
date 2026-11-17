@@ -223,22 +223,7 @@ input[type="password"]::-ms-clear {
   display: none;
 }
 
-/* RTL Arabic Typography Enhancement */
-[dir="rtl"] {
-  font-family: 'Amiri', 'Manrope', serif, sans-serif;
-  text-align: right;
-}
 
-[dir="rtl"] h1, 
-[dir="rtl"] h2, 
-[dir="rtl"] h3, 
-[dir="rtl"] h4, 
-[dir="rtl"] .font-headline-sm, 
-[dir="rtl"] .font-headline-md, 
-[dir="rtl"] .font-headline-lg, 
-[dir="rtl"] .font-display-hero {
-  font-family: 'Amiri', 'Aref Ruqaa', serif;
-}
 
 /* Master Store Semantic Utility Helpers */
 .bg-theme-primary { background-color: var(--theme-primary) !important; }

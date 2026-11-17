@@ -66,13 +66,12 @@ export const CartProvider = ({ children }) => {
             setIsCartOpen(true);
         } else {
             // Option 1: Silent add with sleek non-blocking notification toast
-            const isRTL = document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar';
-            const displayName = (isRTL && product.arabicName) ? product.arabicName : (product.name || 'Royal Item');
+            const displayName = product.name || 'Timepiece';
 
             toast.custom((t) => (
                 <div 
                     className={`${t.visible ? 'animate-in fade-in slide-in-from-top-4' : 'animate-out fade-out'} max-w-sm w-full bg-surface-bright shadow-2xl rounded-2xl pointer-events-auto border border-gold-border/40 p-3 flex items-center justify-between gap-3 text-charcoal-noir`}
-                    dir={isRTL ? 'rtl' : 'ltr'}
+                    dir="ltr"
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-300">
@@ -81,7 +80,7 @@ export const CartProvider = ({ children }) => {
                         <div className="min-w-0">
                             <p className="text-xs font-bold text-burgundy-royal truncate">{displayName}</p>
                             <p className="text-[11px] text-charcoal-muted truncate">
-                                {isRTL ? 'تمت الإضافة إلى حقيبتك الملكية' : 'Added to Imperial Bag'}
+                                Added to Bag
                             </p>
                         </div>
                     </div>
@@ -93,7 +92,7 @@ export const CartProvider = ({ children }) => {
                         }}
                         className="px-3 py-1.5 bg-burgundy-royal hover:bg-burgundy-deep text-cream-alabaster text-xs font-bold font-label-caps uppercase tracking-wider rounded-lg shrink-0 transition-all shadow-xs active:scale-95 cursor-pointer touch-manipulation"
                     >
-                        {isRTL ? 'عرض الحقيبة' : 'View Bag'}
+                        View Bag
                     </button>
                 </div>
             ), { duration: 3200, position: 'top-center' });

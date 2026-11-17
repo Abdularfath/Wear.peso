@@ -124,7 +124,7 @@ The user can easily reset their search context.
 - [ ] Verify the URL updates to include `?category=Dates%20%26%20Sweets`
 - [ ] Verify the product list filters instantly to show only matching items
 - [ ] Verify the total items counter updates to reflect the new filtered count
-- [ ] Click the "All Houses • الكل" tab
+- [ ] Click the "All Houses • [EN]" tab
 - [ ] Verify the `category` parameter is stripped from the URL and the full list returns
 
 **Expected Result:**

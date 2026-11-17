@@ -175,7 +175,7 @@ const OrderDetail = () => {
                 <h1 className="font-headline-lg-mobile sm:font-headline-lg text-headline-lg-mobile sm:text-headline-lg text-on-surface font-semibold tracking-tight">Order Details</h1>
                 <span className="font-headline-sm text-headline-sm text-primary-container font-serif">#{order.id.slice(0,8).toUpperCase()}</span>
               </div>
-              <p className="font-body-sm text-body-sm text-secondary font-medium tracking-wide">تفاصيل الطلب • Flagship Sovereign Consignment</p>
+              <p className="font-body-sm text-body-sm text-secondary font-medium tracking-wide">Order Information • Sovereign Consignment</p>
             </div>
             <div className="flex items-center gap-space-md text-on-surface-variant font-data-mono text-data-mono mt-1 sm:mt-0">
               <span className="flex items-center gap-1">

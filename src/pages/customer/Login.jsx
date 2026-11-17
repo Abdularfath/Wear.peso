@@ -10,7 +10,7 @@ import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const Login = () => {
-  const { language, setLanguage, isRTL } = useLocalization();
+  const { formatPrice } = useLocalization();
   const { settings } = useStorefrontSettings();
   const { storeConfig } = useStoreConfig();
   const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
@@ -93,7 +93,7 @@ const Login = () => {
               {storeName} CLIENT LOUNGE
             </h1>
             <p className="font-title-editorial text-title-editorial text-gold-burnished leading-tight mb-space-2xs">
-              بوابة النخبة والبروتوكول الملكي
+              Exclusive VIP &amp; Horology Portal
             </p>
             <p className="font-body-sm text-body-sm text-charcoal-muted max-w-[280px]">
               Authenticate via Diplomatic VIP Pass or verified patron credentials.
@@ -103,11 +103,11 @@ const Login = () => {
           <div className="grid grid-cols-2 w-full p-1 mt-space-md rounded-[14px] bg-surface-container-low">
             <button className="py-2 px-space-xs rounded-[10px] bg-surface-container-lowest text-burgundy-royal shadow-sm transition-all duration-200" id="tab-login">
               <span className="font-label-button text-label-button block font-bold">VIP Portal</span>
-              <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">تسجيل دخول الأعضاء</span>
+              <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">Member Sign In</span>
             </button>
             <Link to="/signup" className="py-2 px-space-xs rounded-[10px] text-charcoal-muted transition-all duration-200 text-center hover:bg-surface-container-lowest hover:text-burgundy-royal" id="tab-register">
               <span className="font-label-button text-label-button block">Create Pass</span>
-              <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">طلب عضوية ملكية</span>
+              <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">Request Membership</span>
             </Link>
           </div>
         </div>
@@ -118,7 +118,7 @@ const Login = () => {
               <span className="material-symbols-outlined text-gold-antique text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified_user</span>
               <div>
                 <span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider block">Federated Identity</span>
-                <span className="font-title-editorial text-title-editorial text-burgundy-royal">الهوية الرقمية الموحدة</span>
+                <span className="font-title-editorial text-title-editorial text-burgundy-royal">Verified Digital ID</span>
               </div>
             </div>
             <span className="px-2 py-0.5 rounded-full bg-gold-fill-soft text-gold-antique font-label-caps text-[10px] tracking-wider font-bold">INSTANT</span>
@@ -130,7 +130,7 @@ const Login = () => {
               </div>
               <div className="text-left">
                 <span className="font-label-button text-label-button block text-pure-white tracking-wide">Sign in with UAE PASS</span>
-                <span className="font-body-sm text-[11px] text-gold-radiant block leading-none mt-0.5">تسجيل الدخول بالهوية الرقمية</span>
+                <span className="font-body-sm text-[11px] text-gold-radiant block leading-none mt-0.5">Instant Digital ID Login</span>
               </div>
             </div>
             <span className="material-symbols-outlined text-gold-radiant text-[20px]">arrow_forward</span>
@@ -143,7 +143,7 @@ const Login = () => {
           <div className="relative flex py-1 items-center justify-center">
             <div className="grow h-px bg-surface-container-high"></div>
             <span className="shrink mx-3 font-label-caps text-[10px] text-charcoal-muted uppercase tracking-widest bg-surface-container-low px-space-xs py-0.5 rounded-full">
-              Or Sovereign Vault Pass • المرور الملكي
+              Or Sovereign Vault Pass
             </span>
             <div className="grow h-px bg-surface-container-high"></div>
           </div>
@@ -180,7 +180,7 @@ const Login = () => {
                 <label className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
                   Email Address
                 </label>
-                <span className="font-body-sm text-[11px] text-charcoal-muted">البريد الإلكتروني</span>
+                <span className="font-body-sm text-[11px] text-charcoal-muted">Verified Email</span>
               </div>
               <div className="flex rounded-[14px] bg-surface-container-low overflow-hidden focus-within:bg-pure-white focus-within:shadow-sm transition-all duration-150">
                 <div className="flex items-center gap-1.5 px-space-sm bg-surface-container text-charcoal-noir">
@@ -196,7 +196,7 @@ const Login = () => {
                 <label className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
                   Contact Mobile
                 </label>
-                <span className="font-body-sm text-[11px] text-charcoal-muted">رقم الهاتف</span>
+                <span className="font-body-sm text-[11px] text-charcoal-muted">Mobile Number</span>
               </div>
               <div className="flex gap-2 items-center">
                 <CountryCodeSelector
@@ -234,7 +234,7 @@ const Login = () => {
                 Vault Keycode / Passcode
               </label>
               <button className="font-body-sm text-[11px] text-burgundy-royal hover:underline" type="button" onClick={() => toast.success('Password recovery initiated. Check your email.')}>
-                استعادة الرمز (Forgot?)
+                Forgot Passcode?
               </button>
             </div>
             <div className="relative flex rounded-[14px] bg-surface-container-low overflow-hidden focus-within:bg-pure-white focus-within:shadow-sm transition-all duration-150">
@@ -264,7 +264,6 @@ const Login = () => {
           <button type="submit" disabled={loadingForm} className="w-full rounded-[14px] bg-burgundy-royal text-pure-white py-3.5 px-space-md shadow-md active:scale-[0.99] transition-transform flex items-center justify-center gap-space-xs disabled:opacity-70" id="submit-btn">
             <span className="material-symbols-outlined text-gold-radiant text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>shield</span>
             <span className="font-label-button text-label-button tracking-wider text-pure-white uppercase">AUTHENTICATE &amp; ENTER PORTAL</span>
-            <span className="font-title-editorial text-gold-radiant text-sm ml-1">دخول المجلس</span>
           </button>
         </form>
         {/* Royal Vault Visual Interlude: Handcrafted Dates & Honey Vitrine */}
@@ -309,7 +308,7 @@ const Login = () => {
                 <span className="font-label-button text-label-button text-burgundy-royal font-bold tracking-wide">{vipHotline}</span>
               </div>
             </div>
-            <span className="font-body-sm text-body-sm text-gold-burnished font-medium">مساعد التشريفات</span>
+            <span className="font-body-sm text-body-sm text-gold-burnished font-medium">Concierge Assistance</span>
           </a>
         </div>
         {/* Interactive Feedback Toast (Hidden by default) */}
@@ -319,27 +318,13 @@ const Login = () => {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-label-button text-label-button text-pure-white leading-tight">Sovereign Vault Authenticated</p>
-            <p className="font-body-sm text-[11px] text-gold-radiant leading-tight">مرحباً بكم في مجلس السلطان</p>
+            <p className="font-body-sm text-[11px] text-gold-radiant leading-tight">Welcome to your Sovereign Portal</p>
           </div>
         </div>
-        {/* Language & Diplomatic Footnote */}
+        {/* Diplomatic Footnote */}
         <div className="flex flex-col items-center justify-center space-y-space-2xs pt-space-xs pb-space-md text-center">
-          <div className="inline-flex items-center gap-space-xs p-1 rounded-full bg-surface-container-high">
-            <button
-              type="button"
-              onClick={() => { setLanguage('EN'); toast.success('Language switched to English (INTL)'); }}
-              className={`px-space-xs py-0.5 rounded-full font-label-caps text-[10px] cursor-pointer transition-all ${language === 'EN' ? 'bg-surface-container-lowest text-burgundy-royal shadow-sm font-bold' : 'text-charcoal-muted hover:text-charcoal-noir'}`}>
-              ENGLISH (INTL)
-            </button>
-            <button
-              type="button"
-              onClick={() => { setLanguage('AR'); toast.success('تم تحويل اللغة إلى العربية (دبي)'); }}
-              className={`px-space-xs py-0.5 rounded-full font-label-caps text-[10px] cursor-pointer transition-all ${language === 'AR' ? 'bg-surface-container-lowest text-burgundy-royal shadow-sm font-bold' : 'text-charcoal-muted hover:text-charcoal-noir'}`}>
-              العربية (دبي)
-            </button>
-          </div>
           <p className="font-body-sm text-[11px] text-charcoal-muted max-w-[280px]">
-            {storeName} • Curated Luxury Watches &amp; Timepieces • Dubai, UAE
+            {storeName} • Curated Luxury Watches &amp; Timepieces
           </p>
         </div>
       </div>

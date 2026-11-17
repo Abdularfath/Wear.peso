@@ -141,7 +141,6 @@ export const useCategories = () => {
 
             const payload = {
                 name: updatedData.name,
-                arabicName: updatedData.arabicName || '',
                 icon: updatedData.icon || 'category',
                 subtitle: updatedData.subtitle || '',
                 slug: cleanSlug,

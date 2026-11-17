@@ -8,10 +8,10 @@ import { useSiteContent } from '../hooks/useSiteContent';
 
 const CURRENCY_LIST = [
   { code: 'USD', flag: '🇺🇸', label: 'USD ($)' },
-  { code: 'AED', flag: '🇦🇪', label: 'AED (د.إ)' },
+  { code: 'AED', flag: '🇦🇪', label: 'AED (AED)' },
   { code: 'EUR', flag: '🇪🇺', label: 'EUR (€)' },
   { code: 'GBP', flag: '🇬🇧', label: 'GBP (£)' },
-  { code: 'SAR', flag: '🇸🇦', label: 'SAR (ر.س)' }
+  { code: 'SAR', flag: '🇸🇦', label: 'SAR (SAR)' }
 ];
 
 const Header = () => {
@@ -20,7 +20,7 @@ const Header = () => {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { currentUser, userProfile, userRole, isStoreAdmin, signOut, logout } = useAuth();
-  const { language, setLanguage, currency, setCurrency, isRTL } = useLocalization();
+  const { currency, setCurrency } = useLocalization();
   const { content } = useSiteContent();
 
   // Search state

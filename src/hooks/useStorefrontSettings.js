@@ -5,11 +5,8 @@ import toast from 'react-hot-toast';
 
 const DEFAULT_SETTINGS = {
   bannerBadge: 'LIMITED RESERVE BATCH',
-  bannerBadgeArabic: 'دفعة ملكية محدودة',
   bannerTitle: 'Royal Ramadan & Eid Imperial Reserve',
-  bannerTitleArabic: 'المجموعة الإمبراطورية لشهر رمضان والعيد',
   bannerDescription: 'Raw Royal Do\'an Sidr Honey paired with 24k Edible Gold Leaf and Ambergris Infused Attar. Packaged in a hand-carved mahogany chest.',
-  bannerDescriptionArabic: 'عسل سدر دوعني ملكي خام مع رقائق الذهب عيار 24 ودهن عنبر فاخر في صندوق خشبي منحوت يدوياً.',
   dealProductId: '',
   dealPrice: 750,
   originalPrice: 920,
@@ -21,7 +18,6 @@ const DEFAULT_SETTINGS = {
   countdownMinutes: 28,
   countdownSeconds: 45,
   tickerAnnouncement: 'ROYAL DISPATCH: FREE REFRIGERATED COLD-CHAIN DELIVERY ACROSS DUBAI & ABU DHABI ON ORDERS ABOVE AED 500',
-  tickerAnnouncementArabic: 'توصيل مبرد مجاني في مركبات مخصصة لجميع مناطق دبي وأبوظبي للطلبات فوق 500 درهم',
   isTickerActive: true,
   freeShippingThreshold: 500,
   isChilledTransitActive: true,
@@ -30,14 +26,11 @@ const DEFAULT_SETTINGS = {
   isComplimentaryGiftActive: true,
   complimentaryGiftThreshold: 500,
   complimentaryGiftName: 'Royal Do\'an Sidr Honey Tasting Flacon (50g)',
-  complimentaryGiftNameArabic: 'قارورة تذوق عسل السدر الدوعني الملكي (50 جم)',
   vipHotline: '+971 4 800 SULTAN',
   whatsappNumber: '+971 50 123 4567',
   conciergeEmail: 'concierge@alsultan.ae',
   flagshipAddress: 'Boulevard Plaza Tower 1, Downtown Dubai',
-  flagshipAddressArabic: 'برج بوليفارد بلازا 1، وسط مدينة دبي',
   productShippingNotice: 'Dubai: Same-day chilled courier | UAE: Next morning delivery.',
-  productShippingNoticeArabic: 'دبي: توصيل مبرد في نفس اليوم | الإمارات: توصيل خلال 24 ساعة.',
   curatedPairingProductIds: [],
   wishlistPairingProductIds: [],
   sommelierName: 'H.E. Tareq Al-Husseini',
@@ -51,22 +44,16 @@ const DEFAULT_SETTINGS = {
     {
       id: 'salon-1',
       nameEn: 'The Dubai Mall Flagship',
-      nameAr: 'متجر دبي مول الرئيسي',
       locationEn: 'Fashion Avenue, Ground Level',
-      locationAr: 'جناح الأزياء (فاشن أفينيو)، الطابق الأرضي',
       hoursEn: 'Daily: 10:00 AM – 12:00 AM',
-      hoursAr: 'يومياً: 10:00 صباحاً – 12:00 منتصف الليل',
       phone: '+971 4 362 7500',
       isActive: true
     },
     {
       id: 'salon-2',
       nameEn: 'Mall of the Emirates Salon',
-      nameAr: 'صالون مول الإمارات',
       locationEn: 'VIP Grand Hall, Level 1',
-      locationAr: 'القاعة الكبرى للشخصيات الهامة، الطابق الأول',
       hoursEn: 'Daily: 10:00 AM – 11:00 PM',
-      hoursAr: 'يومياً: 10:00 صباحاً – 11:00 مساءً',
       phone: '+971 4 409 9000',
       isActive: true
     }
@@ -76,69 +63,57 @@ const DEFAULT_SETTINGS = {
     {
       id: 'concierge_tasting',
       name: 'Private Honey Tasting Flight',
-      nameAr: 'جلسة تذوق العسل الملكي الخاصة',
       price: 250,
       shippingCharge: 0,
       category: 'Concierge',
       badge: 'FLAGSHIP EXPERIENCE',
       locationEn: 'Dubai Mall Honeycomb Vitrine / VIP Villa',
-      locationAr: 'واجهة دبي مول أو القصور الخاصة',
       descriptionEn: "A multi-sensory guided flight of 5 rare, unpasteurized harvests led by Senior Sommelier. Includes Do'ani Reserve & Wild Mountain Samar. Booking fee is fully credited toward cellar purchases.",
-      descriptionAr: "رحلة حسية فاخرة لتذوق 5 من أندر محاصيل العسل الخام بإشراف كبير السقاة. يشمل سدر دوعني ملكي وسمر جبلي بري.",
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB3KBRbT2oUkXELwSwY9YjJZ-fIUizNBnTSIRaK3k6DB7K-BXZwwSKdyTkfrsfQ52g4NsAUun33HP9bEwRV21LdL1zwPbk69NoftCiPRyehhH4I-5aZQLFOI3DO2wQzLbBysK581ZDcWDbQMu5FVLp3l_SDsBsgotKQkXGUxROL0GIMUagCvfnWTl1qsP2nKdv4uMkVNrl0yd3eehEux9H-OvWNMWvTXzJ9OTnC1RQ6FOslS_0UHsP1Ww',
       isActive: true
     },
     {
       id: 'concierge_calligraphy',
       name: 'Bespoke Diwani Calligraphy & Wax Seal',
-      nameAr: 'بطاقات الإهداء بالخط الديواني المذهب والختم الشمعي',
       price: 75,
       shippingCharge: 0,
       category: 'Concierge',
       badge: 'Complimentary with Trunks',
       subtitleEn: 'Imperial Stationery',
-      subtitleAr: 'بطاقات الإهداء بالخط الديواني المذهب',
       descriptionEn: 'Inscribed by our Dubai resident Master of Arabic Calligraphy in 24-karat gold dust ink. Each missive is sealed with hot burgundy sealing wax stamped with the Sultanic emblem.',
-      descriptionAr: 'مخطوطة بيد خطاط البلاط في دبي بحبر مذهب عيار 24 قيراطاً ومختومة بالشمع العنابي الساخن بشعار السلطان.',
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCHJb4xfzPqtEVs6RQt4JkMF9-4PcEwqMuMJTQWeHJtPxfAa1LNriXY79upnEiViaWtBV9ZMlLC1JJzaukjo2Y8GLxePtoywt_ll2DrZbABHori_3zrUnDWDBA696EiUSSrFHYanhkycLUQzu0Qm8XKJgcQlj2vYrGeZakwGyC24K06SQTnlpNwn3ZNDERomwuOdHtNjFlHObnMyDlgVuVUHjCxxQegqBmcuFVj5iFpUO4qPNSJ0-RWow',
       isActive: true
     },
     {
       id: 'concierge_diplomatic',
       name: 'The Diplomatic Coffret',
-      nameAr: 'صندوق المراسم الدبلوماسية',
       price: 1250,
       shippingCharge: 0,
       category: 'Concierge',
       badge: 'BESTSELLER PROTOCOL',
       descriptionEn: "Includes 500g Crystal Decanter Wadi Do'an Sidr, 24k Gold Honey Wand, Premier Stuffed Medjool Box (16pcs), Damascus Pistachio Baklava & Personalized Gold Diwani Card.",
-      descriptionAr: "دورق كريستالي 500 جم من عسل سدر دوعن، ملعقة غرف مذهبة عيار 24، علبة تمر مجدول محشو (16 حبة)، بقلاوة فستق دمشقية، وبطاقة ديوانية مذهبة.",
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAREnQImJsNdn-dkjD4m22pYjPo7axdIEcK3mwCFD1leXrqZCMdxgC11CEZpa2GjNfEsG3JgxfM8k_CPZJBkx8mhRFUQu0D7iDB59qfCGBdJI_aH8WQc813J8dEEOI7tAtek8wy7H2iSZKfRnF6OmqDwFRnoA8aPvw8I0fFJdoxegIP87TQmjrAzN3uN68IL5CwfTJ_h52a8Z7YQVLVjs8BcEKryXEglKSmelwsCoMi6A59iA-_1Dq5yw',
       isActive: true
     },
     {
       id: 'concierge_ramadan',
       name: 'Royal Ramadan & Eid Majlis Hamper',
-      nameAr: 'سلة المجلس الإمبراطوري لرمضان والعيد',
       price: 2100,
       shippingCharge: 50,
       category: 'Concierge',
       badge: 'IMPERIAL HAMPER',
       descriptionEn: '3 Royal Honeys (Sidr, Samar, White Acacia), Grand Cru Date Pralines, Silver-embossed serving tray.',
-      descriptionAr: '3 أنواع عسل ملكي (سدر، سمر، أكاسيا بيضاء)، برالين تمر فاخر، وصينية تقديم فضية منقوشة.',
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAvj-01afO3kMEBeghwc2tmn8iKS7VCc3RTTZ54i0BkGb5Y0niN3S4sR4tPXF7ZRLC09HfjXVbOBba4VKsgr6uZStwHxxAeVyDk0TNhzlZuKefPcyiZ42mj80aqXP6PfnkMkz4FeAzasf3OBMQ3d9eJfIkWTHMF406otNP7vsbPTpEjk_y9fHG9u5g8b8dxQ6H91mad6GcuGPz5dLgvkisKJw13SLso-xGuNO0bUE0kHl42QVSEW1d5MQ',
       isActive: true
     },
     {
       id: 'concierge_sovereign',
       name: 'The Sovereign Flight Trio',
-      nameAr: 'ثلاثية العسل النادرة',
       price: 450,
       shippingCharge: 0,
       category: 'Concierge',
       badge: 'CELLAR VINTAGE',
       descriptionEn: "3 x 150g cellar vintages: Yemeni Sidr 2024, Hadhramaut Samar, and Kirghiz Alpine White Crest.",
-      descriptionAr: "3 قوارير عسل معتق (150 جم): سدر يمني 2024، سمر حضرمي، وعسل الزهور الجبلية البيضاء.",
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBUGDCsX0WM60YwOXZ0uNQJhOBHGJrngpYoT_3s-o1wzIQ884YWXuxUzRauOvZu3-CX49Au7-a5yVTGtygwBGSf7gjQxiQlUJW525jzmEYSLK09ZDVx3AXBjPuBvGLhtcvLeDrlPjLlzLBvW8NJAA8-RhfQRTxtbMGBnt9R5LX-8mZSlfSYjmlBtc0S7HnKbo5Sygh0GJ24V14TsS4wbukzaHRZc6Clqga-OvprzFv_z2VppJK9UuLxMA',
       isActive: true
     }
@@ -149,7 +124,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'burgundy',
       name: 'The Royal Burgundy Leatherette',
-      nameAr: 'صندوق المخمل الملكي العنابي',
       price: 210,
       capacity: 4,
       shippingCharge: 0,
@@ -159,7 +133,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'emerald',
       name: 'Imperial Emerald Coffret',
-      nameAr: 'صندوق الزمرد الإمبراطوري',
       price: 255,
       capacity: 3,
       shippingCharge: 0,
@@ -169,7 +142,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'heritage',
       name: 'Heritage Mother-of-Pearl Chest',
-      nameAr: 'صندوق الصدف التراثي الفاخر',
       price: 420,
       capacity: 5,
       shippingCharge: 50,
@@ -181,7 +153,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'c1',
       name: "Sidr Do'ani Honey (250g)",
-      nameAr: "عسل سدر دوعني فاخر (250 جم)",
       price: 140,
       type: "Berth 01 • Pure Nectar",
       portionSize: "250g Glass Flacon",
@@ -191,7 +162,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'c2',
       name: "Medjool Pistachio & Orange",
-      nameAr: "تمر مجدول بالفستق وقشر البرتقال",
       price: 135,
       type: "Berth 02 • Dates",
       portionSize: "12-pc Medjool Tray",
@@ -201,7 +171,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'c3',
       name: "Damascus Walnut Baklava",
-      nameAr: "بقلاوة دمشقية فاخرة بالجوز",
       price: 135,
       type: "Berth 03 • Pastry",
       portionSize: "8-pc Damascus Box",
@@ -211,7 +180,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'c4',
       name: "Grand Cru Date Pralines (8pcs)",
-      nameAr: "برالين التمر الفاخر (8 قطع)",
       price: 150,
       type: "Berth 04 • Pralines",
       portionSize: "8-pc Praline Box",
@@ -221,7 +189,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'c5',
       name: "Wild Mountain Samar Reserve (250g)",
-      nameAr: "عسل السمر الجبلي النادر (250 جم)",
       price: 165,
       type: "Berth 05 • Rare Nectar",
       portionSize: "250g Glass Flacon",
@@ -231,7 +198,6 @@ const DEFAULT_SETTINGS = {
     {
       id: 'c6',
       name: "Royal Almond & Cardamom Stuffed Medjool",
-      nameAr: "مجدول ملكي محشو باللوز والهيل",
       price: 140,
       type: "Berth 06 • Stuffed Medjool",
       portionSize: "12-pc Medjool Tray",
@@ -244,49 +210,37 @@ const DEFAULT_SETTINGS = {
     {
       id: 'tile-1',
       titleEn: "Royal Sidr Honey",
-      titleAr: "عسل السدر الملكي",
       subtitleEn: "Wadi Do'an & Hajar Mountains",
-      subtitleAr: "وادي دوعن وجبال الحجر",
       image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAvpEqUrl0sHaa3alVAavez7_loYkF7PE7NRWOkKYFjKocAHGrYytSVRFgF7F23teZymrIn9XO4fB7T3wLjjbJIREh6Tg5InaBIRl1mNVF-aUSmXj0deQ8VMg0n3wtF1PPMYRdlfYQYB_tovjngn0hWf_QOp-YoZK8Bz5IAjCWMvYB29mNMmPdW48M6z6cnzxTAxLYqEyjZT4fAFN-6giV9ZELxl40uh5bNJQd6PHN8IScQBczkjjeNOg",
       link: "/collections?category=Honey",
       badgeEn: "100% Raw Reserve",
-      badgeAr: "محصول خام 100%",
       isActive: true
     },
     {
       id: 'tile-2',
       titleEn: "Gourmet Dates & Baklava",
-      titleAr: "تمور محشوة وبقلاوة",
       subtitleEn: "Stuffed Medjool & Turkish Pistachio",
-      subtitleAr: "مجدول فاخر وفستق حلبي",
       image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDBOIypwyyq-CAJ339_MyE9NL1bEw8NFJEXmAdZiLOyiCmLTQg5hbhEw6opf7vrO54wbqoew2FFfjW-hXGyOSQGHZAJbf6gNx0kSyjbhmMiu1T1DTDqlYd0UqyhqOk9yBin6faN6Y3J3MoTUtBo3re198nyMS414FdYiZhbdjBdC-JvinIcjN6KHQKbpy5vW6pRj3Gm9Yo3W8enY0RIXlzKTB-fvp5QvoaqWn3ltWbT0c1FHeH36SbSQg",
       link: "/collections?category=Dates%20%26%20Sweets",
       badgeEn: "Fresh Baked Daily",
-      badgeAr: "طازج يومياً",
       isActive: true
     },
     {
       id: 'tile-3',
       titleEn: "Bespoke Gift Coffrets",
-      titleAr: "صناديق هدايا ملكية",
       subtitleEn: "Velvet Interiors & Gold Monograms",
-      subtitleAr: "مخمل فاخر وحروف ذهبية",
       image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCIJ-xkHU13iTXAL7EmS_a58SsLjws2xFav1QXQaS2YWu_STlAzuGmytrKOTuTZPXMLwdIGC-RyGgoOo_y8QM5Ge00owAF_JRCU89fXwem0ROyIg7pBXvATvWBogj8syPYY9x1JOW0f41kNB1fiiIHu2vgqVbpu9crhvDtNun4StFpZFaN_cmXzS_4CkSV-A7tu72GPJrYO0uNjTc21qZ4bc-fyIhCyF9f72EeJ93SDqNb1sTYe3573Ug",
       link: "/gift-box",
       badgeEn: "Custom Calligraphy",
-      badgeAr: "خط عربي مذهب",
       isActive: true
     },
     {
       id: 'tile-4',
       titleEn: "Grand Cru Chocolates",
-      titleAr: "شوكولاتة جراند كرو",
       subtitleEn: "Artisan Dubai Pralines & Truffles",
-      subtitleAr: "برالين وترافل يدوي في دبي",
       image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCi1uqtzLkhzEXLTYTaBNJFTazDqmSy9gO7K4ahIAHd1bgqqJeMLoLsvoGUJUhhgQkqQKOkFw8GUM98kS9SZ4h20lF2Xg3eTy3TJymrj8aGTp9yCQZO7eQzl5_tqPvkO6auIFwcje7gF86j8P29p0d3RnyQwRRSNwCFOxwPXjgrtZT1fTqzM_eWmx_B9ZNUF8lsM0sqqh6UR0Jftg0BPzKLpSECZYpNVSZyRdRshcgmfVmtfP1QSvOmfw",
       link: "/collections?category=Dates%20%26%20Sweets&search=Chocolate",
       badgeEn: "Pure Cacao",
-      badgeAr: "كاكاو نقي",
       isActive: true
     }
   ],
@@ -295,9 +249,7 @@ const DEFAULT_SETTINGS = {
     {
       id: 'nav-1',
       titleEn: 'Royal Sidr',
-      titleAr: 'عسل سدر دوعني',
       subtitleEn: "Do'ani",
-      subtitleAr: 'دوعني ملكي',
       image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAvpEqUrl0sHaa3alVAavez7_loYkF7PE7NRWOkKYFjKocAHGrYytSVRFgF7F23teZymrIn9XO4fB7T3wLjjbJIREh6Tg5InaBIRl1mNVF-aUSmXj0deQ8VMg0n3wtF1PPMYRdlfYQYB_tovjngn0hWf_QOp-YoZK8Bz5IAjCWMvYB29mNMmPdW48M6z6cnzxTAxLYqEyjZT4fAFN-6giV9ZELxl40uh5bNJQd6PHN8IScQBczkjjeNOg',
       link: '/collections?category=Honey',
       badge: '',
@@ -306,9 +258,7 @@ const DEFAULT_SETTINGS = {
     {
       id: 'nav-2',
       titleEn: 'Stuffed Dates',
-      titleAr: 'تمور محشوة فاخرة',
       subtitleEn: 'Medjool Reserve',
-      subtitleAr: 'مجدول ملكي',
       image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAREnQImJsNdn-dkjD4m22pYjPo7axdIEcK3mwCFD1leXrqZCMdxgC11CEZpa2GjNfEsG3JgxfM8k_CPZJBkx8mhRFUQu0D7iDB59qfCGBdJI_aH8WQc813J8dEEOI7tAtek8wy7H2iSZKfRnF6OmqDwFRnoA8aPvw8I0fFJdoxegIP87TQmjrAzN3uN68IL5CwfTJ_h52a8Z7YQVLVjs8BcEKryXEglKSmelwsCoMi6A59iA-_1Dq5yw',
       link: '/collections?category=Dates%20%26%20Sweets',
       badge: '',
@@ -317,9 +267,7 @@ const DEFAULT_SETTINGS = {
     {
       id: 'nav-3',
       titleEn: 'Baklava',
-      titleAr: 'بقلاوة تركية',
       subtitleEn: 'Hand-Rolled',
-      subtitleAr: 'صناعة يدوية',
       image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAvj-01afO3kMEBeghwc2tmn8iKS7VCc3RTTZ54i0BkGb5Y0niN3S4sR4tPXF7ZRLC09HfjXVbOBba4VKsgr6uZStwHxxAeVyDk0TNhzlZuKefPcyiZ42mj80aqXP6PfnkMkz4FeAzasf3OBMQ3d9eJfIkWTHMF406otNP7vsbPTpEjk_y9fHG9u5g8b8dxQ6H91mad6GcuGPz5dLgvkisKJw13SLso-xGuNO0bUE0kHl42QVSEW1d5MQ',
       link: '/collections?category=Dates%20%26%20Sweets',
       badge: '',
@@ -328,9 +276,7 @@ const DEFAULT_SETTINGS = {
     {
       id: 'nav-4',
       titleEn: 'Prestige Box',
-      titleAr: 'صندوق الهدايا الملكي',
       subtitleEn: 'Atelier Gifting',
-      subtitleAr: 'أتيليه الإهداء',
       image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCIJ-xkHU13iTXAL7EmS_a58SsLjws2xFav1QXQaS2YWu_STlAzuGmytrKOTuTZPXMLwdIGC-RyGgoOo_y8QM5Ge00owAF_JRCU89fXwem0ROyIg7pBXvATvWBogj8syPYY9x1JOW0f41kNB1fiiIHu2vgqVbpu9crhvDtNun4StFpZFaN_cmXzS_4CkSV-A7tu72GPJrYO0uNjTc21qZ4bc-fyIhCyF9f72EeJ93SDqNb1sTYe3573Ug',
       link: '/gift-box',
       badge: 'HOT',
@@ -339,9 +285,7 @@ const DEFAULT_SETTINGS = {
     {
       id: 'nav-5',
       titleEn: 'VIP Concierge',
-      titleAr: 'الكونسيرج الخاص',
       subtitleEn: 'Royal Protocol',
-      subtitleAr: 'بروتوكول دبلوماسي',
       image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB3KBRbT2oUkXELwSwY9YjJZ-fIUizNBnTSIRaK3k6DB7K-BXZwwSKdyTkfrsfQ52g4NsAUun33HP9bEwRV21LdL1zwPbk69NoftCiPRyehhH4I-5aZQLFOI3DO2wQzLbBysK581ZDcWDbQMu5FVLp3l_SDsBsgotKQkXGUxROL0GIMUagCvfnWTl1qsP2nKdv4uMkVNrl0yd3eehEux9H-OvWNMWvTXzJ9OTnC1RQ6FOslS_0UHsP1Ww',
       link: '/concierge',
       badge: '',
@@ -350,9 +294,7 @@ const DEFAULT_SETTINGS = {
     {
       id: 'nav-6',
       titleEn: 'Limited Reserve',
-      titleAr: 'المحاصيل النادرة',
       subtitleEn: 'Imperial Cellar',
-      subtitleAr: 'مختارات ملكية',
       image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBUGDCsX0WM60YwOXZ0uNQJhOBHGJrngpYoT_3s-o1wzIQ884YWXuxUzRauOvZu3-CX49Au7-a5yVTGtygwBGSf7gjQxiQlUJW525jzmEYSLK09ZDVx3AXBjPuBvGLhtcvLeDrlPjLlzLBvW8NJAA8-RhfQRTxtbMGBnt9R5LX-8mZSlfSYjmlBtc0S7HnKbo5Sygh0GJ24V14TsS4wbukzaHRZc6Clqga-OvprzFv_z2VppJK9UuLxMA',
       link: '/collections',
       badge: 'SALE',

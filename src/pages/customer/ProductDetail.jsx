@@ -17,7 +17,7 @@ const ProductDetail = () => {
   const { reviews, submitReview } = useReviews(id);
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice, t, isRTL } = useLocalization();
+  const { formatPrice, t } = useLocalization();
   const { content } = useSiteContent();
 
   const [product, setProduct] = useState(null);
@@ -82,7 +82,7 @@ const ProductDetail = () => {
       }
       addToCart(product, 1);
       setIsAdded(true);
-      toast.success(isRTL ? 'تمت إضافة الساعة إلى حقيبة المقتنيات' : 'Timepiece added to your vault bag');
+      toast.success('Timepiece added to your vault bag');
       setTimeout(() => setIsAdded(false), 2000);
     }
   };
@@ -153,16 +153,16 @@ const ProductDetail = () => {
     return (
       <div className="min-h-[70vh] bg-white flex flex-col items-center justify-center p-8 text-center text-[#111111]">
         <span className="material-symbols-outlined text-[54px] text-gray-400 mb-3">watch</span>
-        <h2 className="font-caslon text-2xl mb-2">{isRTL ? 'الساعة غير متوفرة' : 'Timepiece Not Found'}</h2>
+        <h2 className="font-caslon text-2xl mb-2">Timepiece Not Found</h2>
         <p className="text-[#666666] text-sm max-w-md mb-6">{error || 'This reference is no longer available in our active certified vault.'}</p>
         <Link to="/collections" className="px-8 py-3 bg-[#111111] text-white font-semibold text-xs uppercase tracking-widest hover:bg-[#333333] transition-colors rounded-[2px]">
-          {isRTL ? 'تصفح المجموعة المعتمدة' : 'Explore Certified Vault'}
+          Explore Certified Vault
         </Link>
       </div>
     );
   }
 
-  const primaryTitle = isRTL && product.arabicName ? product.arabicName : product.name;
+  const primaryTitle = product.name;
   const brandName = product.brand || content?.identity?.name || '[YOUR STORE]';
   const refNum = product.referenceNumber || product.sku || 'REF-VAULT';
   const gallery = getProductGallery(product);
@@ -174,7 +174,7 @@ const ProductDetail = () => {
     .slice(0, 4);
 
   return (
-    <div className="bg-white text-[#111111] min-h-screen pt-2 pb-24 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="bg-white text-[#111111] min-h-screen pt-2 pb-24 font-sans" dir="ltr">
       {/* Horological Breadcrumb */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 text-xs text-[#777777] border-b border-[#EAEAEA] flex items-center gap-2">
         <Link to="/" className="hover:text-black transition-colors">{t('home') || 'Home'}</Link>
@@ -354,7 +354,7 @@ const ProductDetail = () => {
                   className="w-full py-3.5 font-bold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm rounded-[2px] bg-[#111111] hover:bg-black text-white"
                 >
                   <span className="material-symbols-outlined text-base">shopping_bag</span>
-                  <span>{isRTL ? 'شراء فوري' : 'BUY NOW'}</span>
+                  <span>BUY NOW</span>
                 </button>
                 <button
                   type="button"
@@ -363,7 +363,7 @@ const ProductDetail = () => {
                   className="w-full py-3.5 bg-white hover:bg-[#F6F6F6] text-[#111111] border border-[#111111] font-bold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 rounded-[2px]"
                 >
                   <span className="material-symbols-outlined text-base">add_box</span>
-                  <span>{isAdded ? (isRTL ? 'تمت الإضافة' : 'ADDED TO VAULT') : (isRTL ? 'إضافة إلى الحقيبة' : 'ADD TO VAULT')}</span>
+                  <span>{isAdded ? 'ADDED TO VAULT' : 'ADD TO VAULT'}</span>
                 </button>
               </div>
 
@@ -554,7 +554,7 @@ const ProductDetail = () => {
                 <div>
                   <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-2">Historical Context & Reference Significance</h3>
                   <p className="text-[#555555] text-sm leading-relaxed">
-                    {getLocalizedDescription(product, isRTL)}
+                    {getLocalizedDescription(product)}
                   </p>
                 </div>
 

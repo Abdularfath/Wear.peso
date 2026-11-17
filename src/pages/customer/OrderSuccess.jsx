@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 const OrderSuccess = () => {
   const { id } = useParams();
   const { getOrderById } = useOrders();
-  const { formatPrice, language, isRTL } = useLocalization();
+  const { formatPrice } = useLocalization();
   const { storeConfig } = useStoreConfig();
   const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
   const [order, setOrder] = useState(null);
@@ -54,19 +54,19 @@ const OrderSuccess = () => {
 
   return (
     <>
-      <div dir={isRTL ? 'rtl' : 'ltr'} className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-32 flex flex-col space-y-space-md">
+      <div dir="ltr" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-32 flex flex-col space-y-space-md">
         <section className="py-space-xs">
           <div className="bg-burgundy-royal text-on-primary rounded-[14px] p-space-lg shadow-md relative overflow-hidden">
             <div className="relative z-10 flex flex-col gap-space-xs">
               <h1 className="font-headline-md text-headline-md text-pure-white leading-tight">
-                {isRTL ? `تم تأكيد طلبك من ${storeName}` : `${storeName} Order Confirmed`}
+                {`${storeName} Order Confirmed`}
               </h1>
               <p className="font-headline-sm text-headline-sm text-gold-radiant leading-none">
-                {isRTL ? 'شكراً لثقتكم واختياركم لنا' : 'Order Received Successfully'}
+                Order Received Successfully
               </p>
               <div className="flex flex-wrap items-center justify-between gap-space-2xs mt-space-xs pt-space-xs bg-burgundy-deep/60 px-space-sm py-space-xs rounded-[10px]">
                 <div className="flex flex-col">
-                  <span className="font-label-caps text-label-caps text-surface-container-high uppercase">{isRTL ? 'الرقم المرجعي للطلب' : 'Imperial Reference'}</span>
+                  <span className="font-label-caps text-label-caps text-surface-container-high uppercase">Imperial Reference</span>
                   <span className="font-body-md text-body-md font-semibold text-pure-white truncate max-w-[200px]">#{order.id}</span>
                 </div>
               </div>
@@ -77,8 +77,8 @@ const OrderSuccess = () => {
         <section className="py-space-xs">
           <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-md flex flex-col gap-space-sm">
             <div className="flex items-center justify-between">
-              <h2 className="font-title-editorial text-title-editorial text-charcoal-noir">{isRTL ? 'محتويات الشحنة' : 'Consignment Contents'}</h2>
-              <span className="font-label-caps text-label-caps text-gold-burnished uppercase">{order.items?.length || 0} {isRTL ? 'منتجات' : 'Items'}</span>
+              <h2 className="font-title-editorial text-title-editorial text-charcoal-noir">Consignment Contents</h2>
+              <span className="font-label-caps text-label-caps text-gold-burnished uppercase">{order.items?.length || 0} Items</span>
             </div>
             
             {order.items?.map((item, idx) => (
@@ -100,7 +100,7 @@ const OrderSuccess = () => {
                     </div>
                   </div>
                   <div className="flex items-center justify-between pt-space-2xs">
-                    <span className="font-label-caps text-label-caps text-charcoal-muted">{isRTL ? 'الكمية:' : 'Qty:'} {item.quantity}</span>
+                    <span className="font-label-caps text-label-caps text-charcoal-muted">Qty: {item.quantity}</span>
                   </div>
                 </div>
               </div>
@@ -111,38 +111,38 @@ const OrderSuccess = () => {
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-[18px] text-gold-burnished">card_giftcard</span>
                   <div>
-                    <span className="font-semibold text-burgundy-royal block">{isRTL ? 'هدية ملكية إضافية' : 'Complimentary Royal Gift'}</span>
+                    <span className="font-semibold text-burgundy-royal block">Complimentary Royal Gift</span>
                     <span className="text-charcoal-noir text-[11px]">{order.complimentaryGift.name}</span>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold text-[10px] uppercase">
-                  {isRTL ? 'مجاناً' : 'FREE'}
+                  FREE
                 </span>
               </div>
             )}
 
             <div className="bg-surface-container-high rounded-[14px] p-4 sm:p-5 flex flex-col gap-space-2xs mt-2">
               <div className="flex justify-between font-body-sm text-body-sm text-charcoal-muted">
-                <span>{isRTL ? 'المجموع الفرعي' : 'Subtotal'}</span>
+                <span>Subtotal</span>
                 <span>{formatPrice(order.pricing?.subtotal ?? (order.total || 0))}</span>
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-charcoal-muted">
-                <span>{isRTL ? 'الشحن والتوصيل' : 'Shipping'}</span>
+                <span>Shipping</span>
                 <span>{formatPrice(order.pricing?.shipping || 0)}</span>
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-charcoal-muted">
-                <span>{isRTL ? 'ضريبة القيمة المضافة (5%)' : 'UAE VAT (5%)'}</span>
+                <span>UAE VAT (5%)</span>
                 <span>{formatPrice(order.pricing?.vat || 0)}</span>
               </div>
               <div className="flex justify-between font-body-md text-body-md font-bold text-charcoal-noir pt-space-2xs">
-                <span>{isRTL ? 'المبلغ الإجمالي' : 'Total Billed Amount'}</span>
+                <span>Total Billed Amount</span>
                 <span className="text-burgundy-royal">{formatPrice(order.pricing?.total ?? order.total ?? 0)}</span>
               </div>
               {order.payment && (
                 <div className="flex items-center justify-between font-body-sm text-body-sm pt-space-2xs border-t border-surface-container-highest">
                   <span className="flex items-center gap-1 text-emerald-700 font-medium">
                     <span className="material-symbols-outlined text-[16px]">verified</span>
-                    <span>{isRTL ? 'تم تأكيد الدفع بنجاح' : 'Payment Confirmed'} ({order.payment.method?.includes('stripe') ? 'Stripe UAE' : order.payment.method})</span>
+                    <span>Payment Confirmed ({order.payment.method?.includes('stripe') ? 'Stripe UAE' : order.payment.method})</span>
                   </span>
                   <span className="font-mono text-[11px] text-charcoal-muted">
                     {order.payment.paymentIntentId?.slice(0, 18)}...
@@ -157,7 +157,7 @@ const OrderSuccess = () => {
           <div className="bg-surface-container-high rounded-[14px] p-space-md flex flex-col gap-space-sm">
             <div className="flex items-center justify-between">
               <div>
-                <span className="font-label-caps text-label-caps text-gold-burnished uppercase">{isRTL ? 'حالة الطلب' : 'Order Status'}</span>
+                <span className="font-label-caps text-label-caps text-gold-burnished uppercase">Order Status</span>
                 <h3 className="font-headline-sm text-headline-sm text-burgundy-royal capitalize">{order.status || 'Pending'}</h3>
               </div>
               <span className="material-symbols-outlined text-gold-antique text-[24px]">workspace_premium</span>
@@ -165,7 +165,7 @@ const OrderSuccess = () => {
             <div className="grid grid-cols-2 gap-space-xs">
               <Link to="/collections" className="min-h-[44px] px-space-sm py-space-xs rounded-[14px] bg-burgundy-royal text-on-primary flex items-center justify-center gap-space-2xs shadow-sm hover:bg-burgundy-deep">
                 <span className="material-symbols-outlined text-[18px] text-gold-radiant">shopping_basket</span>
-                <span className="font-label-button text-label-button text-pure-white">{isRTL ? 'مواصلة التسوق' : 'Continue Shopping'}</span>
+                <span className="font-label-button text-label-button text-pure-white">Continue Shopping</span>
               </Link>
             </div>
           </div>

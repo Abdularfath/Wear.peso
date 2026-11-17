@@ -169,7 +169,7 @@ All internal dashboard routes connect to their respective sub-pages accurately.
 ### TC-009 — Logout Flow
 
 - [ ] Scroll to the bottom of the page
-- [ ] Click "Sign Out of Sovereign Portal (تسجيل الخروج)"
+- [ ] Click "Sign Out of Sovereign Portal ([EN] [EN])"
 - [ ] Verify the `logout` function from `useAuth` is called
 - [ ] Verify the user is navigated to `/login`
 - [ ] Verify the session is destroyed (e.g., attempting to go back to `/account` should trigger a route guard redirect if implemented)

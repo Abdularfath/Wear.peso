@@ -30,8 +30,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "100 Meters / 330 Feet",
     bracelet: "Oyster 3-Piece Flat Links with Oysterlock & Easylink 5mm",
     description: "The Rolex Cosmograph Daytona Ref. 116500LN with white dial—frequently celebrated by collectors as the \"Panda\"—is an icon of motorsport luxury. Featuring a scratchproof monobloc Cerachrom ceramic bezel and in-house Calibre 4130 with vertical clutch engagement.",
-    arabicName: "رولكس كوزموغراف ديتونا باندا",
-    arabicDescription: "ساعة رولكس كوزموغراف ديتونا 116500LN بالميناء الأبيض الشهير وإطار السيراميك الأسود المقاوم للخدش، مع محرك كاليبر 4130 الأوتوماتيكي فائق الدقة.",
     imageUrl: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1600&auto=format&fit=crop",
@@ -69,8 +67,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "120 Meters / 400 Feet",
     bracelet: "Integrated Nautilus Steel Bracelet with Fold-Over Clasp",
     description: "Designed by legendary horologist Gérald Genta, the Patek Philippe Nautilus Ref. 5711/1A represents the absolute zenith of luxury sports watch design. Equipped with the upgraded Calibre 26-330 with hacking seconds.",
-    arabicName: "باتيك فيليب نوتيلوس ميناء أزرق",
-    arabicDescription: "ساعة باتيك فيليب نوتيلوس 5711/1A المصنوعة من الفولاذ مع ميناء أزرق أفقي كلاسيكي، تمثل قمة صناعة الساعات الفاخرة الرياضية في العالم.",
     imageUrl: "https://images.unsplash.com/photo-1547996160-71dfabb1a7b1?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1547996160-71dfabb1a7b1?q=80&w=1600&auto=format&fit=crop",
@@ -107,8 +103,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "50 Meters",
     bracelet: "Royal Oak Integrated Stainless Steel Bracelet with AP Folding Clasp",
     description: "The Audemars Piguet Royal Oak Chronograph combines the geometric brilliance of Genta's octagonal silhouette with a high-performance column-wheel chronograph calibre. The blue 'Grande Tapisserie' dial delivers spellbinding light reflections.",
-    arabicName: "أوديمار بيغيه رويال أوك كرونوغراف",
-    arabicDescription: "ساعة أوديمار بيغيه رويال أوك كرونوغراف 41 ملم بميناء أزرق بنمط غراند تابيسري وإطار ثماني الأضلاع ببراغي الذهب الأبيض.",
     imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1600&auto=format&fit=crop",
@@ -145,8 +139,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "30 Meters",
     bracelet: "Shiny Chocolate Brown Alligator Strap with Platinum Fold-Over Clasp",
     description: "The pinnacle of Geneva high horology: Patek Philippe Ref. 5270P unites a column-wheel chronograph with instantaneous 30-minute counter and a complete perpetual calendar with moonphase and day/night indication, encased in solid 950 platinum.",
-    arabicName: "باتيك فيليب جراند كومبليكيشن بلاتين تقويم دائم",
-    arabicDescription: "تحفة صناعة الساعات السويسرية الراقية: باتيك فيليب 5270P من البلاتين الخالص 950 بميناء السالمون الملكي، تجمع بين الكرونوغراف والتقويم الدائم ومراحل القمر.",
     imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1600&auto=format&fit=crop",
@@ -183,8 +175,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "300 Meters / 1,000 Feet",
     bracelet: "Oyster Bracelet with Glidelock Fine-Adjustment Clasp",
     description: "The quintessential diver's watch: the reference 126610LN features Rolex's latest Generation Calibre 3235 movement, a redesigned 41mm case with slimmer lugs, and the iconic black Cerachrom bezel.",
-    arabicName: "رولكس سابمارينر ديت 41 ملم",
-    arabicDescription: "ساعة الغوص الأشهر عالمياً: رولكس سابمارينر 126610LN بمقاومة ماء حتى 300 متر، إطار سيراكروم خزفي أسود ومحرك كاليبر 3235 باحتياطي طاقة 70 ساعة.",
     imageUrl: "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?q=80&w=1600&auto=format&fit=crop"
@@ -220,8 +210,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "30 Meters",
     bracelet: "Midnight Navy Alligator Strap with Tantalum Pin Buckle",
     description: "Conceived by master independent horologist François-Paul Journe, the Chronomètre Bleu is revered for its mysterious mirror-polished chrome blue dial and ultra-dense tantalum case with full solid 18k rose gold movement.",
-    arabicName: "إف بي جورن كرونوميتر بلو تانتالوم",
-    arabicDescription: "تحفة الساعات المستقلة من المبتكر فرانسوا بول جورن: علبة نادرة من التانتالوم فائق الصلابة ومحرك مصنوع بالكامل من الذهب الوردي عيار 18 قيراط.",
     imageUrl: "https://images.unsplash.com/photo-1526045612212-70caf35c14df?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1526045612212-70caf35c14df?q=80&w=1600&auto=format&fit=crop",
@@ -258,8 +246,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "30 Meters",
     bracelet: "Black Hand-Stitched Alligator Strap with 18k White Gold Buckle",
     description: "Saxon watchmaking perfection: A. Lange & Söhne's iconic off-center dial, outsize date, and realistic celestial moon phase with continuous 24-hour day/night disk crafted with laser-cut gold stars.",
-    arabicName: "إيه لانغيه أند زونه لانغيه 1 مراحل القمر",
-    arabicDescription: "دقة صناعة الساعات السكسونية الفاخرة: علبة من الذهب الأبيض عيار 18 قيراط وميناء فضي غير متماثل مع التاريخ المزدوج وعرض مراحل القمر والليل والنهار.",
     imageUrl: "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?q=80&w=1600&auto=format&fit=crop"
@@ -295,8 +281,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "150 Meters / 500 Feet",
     bracelet: "Quick-Change Interoperable Steel Bracelet, Blue Rubber & Alligator Straps",
     description: "Bearing the prestigious Hallmark of Geneva (Poinçon de Genève), the Overseas Dual Time 7900V features a second time-zone display, AM/PM indicator, and date indicator synchronized with local time.",
-    arabicName: "فاشيرون كونستانتين أوفرسيز دوال تايم",
-    arabicDescription: "ساعة فاشيرون كونستانتين أوفرسيز الحائزة على ختم جنيف المرموق بميناء أزرق لامع ونظام تبديل الأساور السريع بين الفولاذ والمطاط والجلد.",
     imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1600&auto=format&fit=crop"
@@ -332,8 +316,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "100 Meters / 330 Feet",
     bracelet: "Steel Bracelet with \"SmartLink\" Sizing & \"QuickSwitch\" Interchangeability",
     description: "The world's first modern wristwatch, created in 1904 by Louis Cartier for pioneer aviator Alberto Santos-Dumont. The current generation features SmartLink tool-less sizing and 100m water resistance.",
-    arabicName: "كارتييه سانتوس الموديل الكبير",
-    arabicDescription: "أول ساعة يد حديثة في التاريخ: كارتييه سانتوس دي كارتييه بإطار المسامير الأيقوني وميناء الأرقام الرومانية مع نظام سمارت لينك لتعديل المقاس فورياً.",
     imageUrl: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1524805444758-089113d48a6d?q=80&w=1600&auto=format&fit=crop"
@@ -369,8 +351,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "50 Meters",
     bracelet: "Five-Arched-Links-Per-Row Brushed & Polished Steel Bracelet",
     description: "The official spaceflight watch qualified by NASA for all manned missions since 1965. Features the Co-Axial Master Chronometer Calibre 3861 with sapphire crystal front and exhibition caseback displaying the finished movement.",
-    arabicName: "أوميغا سبيدماستر مون ووتش بروفيشنال",
-    arabicDescription: "الساعة الأسطورية المعتمدة لرحلات الفضاء والهبوط على القمر: أوميغا سبيدماستر بروفيشنال بمحرك كواكسيال ماستر كرونوميتر 3861 المقاوم للمجالات المغناطيسية.",
     imageUrl: "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?q=80&w=1600&auto=format&fit=crop"
@@ -406,8 +386,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "30 Meters",
     bracelet: "Extra-Supple Alligator Leather Strap with Titanium Pin Buckle",
     description: "Winner of the Grand Prix d'Horlogerie de Genève. Features De Bethune's patented floating lugs that contour dynamically to the wrist, a blued meteorite dial forged from an ancient meteorite, and a 6-day twin-barrel power reserve.",
-    arabicName: "دي بيتون DB28XP نيزك التيتانيوم",
-    arabicDescription: "قمة الابتكار المعاصر: ساعة دي بيتون بتصميم المقابض العائمة الحائزة على براءة اختراع، وميناء مصنوع من نيزك حقيقي مع احتياطي طاقة 6 أيام كاملة.",
     imageUrl: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1600&auto=format&fit=crop"
@@ -443,8 +421,6 @@ export const DEFAULT_PRODUCTS = [
     waterResistance: "Dust & Magnetism Shielded",
     bracelet: "Self-Adjusting Memory Foam Watch Pillows (Fits 34mm - 52mm)",
     description: "The Precision Dual Watch Winder provides state-of-the-art programmable rotation cycles (650 to 1800 TPD) with clockwise, counter-clockwise, and bidirectional modes to maintain perpetual calendars and automatic complications.",
-    arabicName: "صندوق تدوير الساعات الأوتوماتيكية المزدوج الفاخر",
-    arabicDescription: "صندوق تدوير فاخر لساعتين أوتوماتيكيتين بطلاء البيانو الأسود اللامع وبطانة مخملية ناعمة مع محركات يابانية صامتة ومبرمجة لجميع أنواع الساعات.",
     imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
     galleryImages: [
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop"

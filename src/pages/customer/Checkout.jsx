@@ -38,7 +38,7 @@ const Checkout = () => {
   const { currentUser, logout } = useAuth();
   const { profile } = useProfile();
   const { addresses, addAddress } = useAddresses();
-  const { currency, formatPrice, isRTL } = useLocalization();
+  const { currency, formatPrice } = useLocalization();
   const { settings } = useStorefrontSettings();
   const { storeConfig } = useStoreConfig();
   const { content } = useSiteContent();
@@ -229,9 +229,7 @@ const Checkout = () => {
 
   const isGiftActive = settings?.isComplimentaryGiftActive ?? true;
   const giftThreshold = Number(settings?.complimentaryGiftThreshold) || 1000;
-  const giftName = isRTL
-    ? (settings?.complimentaryGiftNameArabic || content?.guarantees?.complimentaryGiftName || 'طقم العناية بالساعات الفاخرة ومحفظة جلدية للسفر')
-    : (settings?.complimentaryGiftName || content?.guarantees?.complimentaryGiftName || "[Horology Care Kit & Travel Pouch]");
+  const giftName = settings?.complimentaryGiftName || content?.guarantees?.complimentaryGiftName || 'Complimentary Horological Care Kit & Leather Travel Pouch';
   const isGiftUnlocked = isGiftActive && effectiveSubtotal >= giftThreshold;
 
   // Total savings calculation
@@ -392,7 +390,7 @@ const Checkout = () => {
         items: checkoutItems,
         complimentaryGift: isGiftUnlocked ? {
           name: giftName,
-          nameArabic: settings?.complimentaryGiftNameArabic || '',
+          
           threshold: giftThreshold
         } : null,
         pricing: {
@@ -468,7 +466,7 @@ const Checkout = () => {
   }
 
   return (
-    <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F8F7] text-gray-800 font-sans antialiased pb-24">
+    <div dir="ltr" className="min-h-screen bg-[#F8F8F7] text-gray-800 font-sans antialiased pb-24">
       {/* 1. Flipkart / Amazon Minimal Trust Header */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -496,11 +494,11 @@ const Checkout = () => {
               className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#111827] transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">shopping_bag</span>
-              <span>{isRTL ? 'العودة إلى السلة' : 'Back to Cart'}</span>
+              <span>Back to Cart</span>
             </Link>
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-sm bg-gray-50 border border-gray-200 text-gray-600 text-xs">
               <span className="material-symbols-outlined text-[16px] text-slate-700">verified_user</span>
-              <span className="font-semibold">{isRTL ? 'دفع آمن ١٠٠٪' : '100% Safe & Secure'}</span>
+              <span className="font-semibold">{'100% Safe & Secure'}</span>
             </div>
           </div>
         </div>
@@ -514,13 +512,11 @@ const Checkout = () => {
             <div className="flex items-center gap-2 min-w-0">
               <span className="material-symbols-outlined text-amber-700 text-lg shrink-0">bolt</span>
               <span className="truncate">
-                {isRTL
-                  ? 'أنت تكمل عملية الشراء المباشر لهذا المنتج فقط. عناصر سلتك الأخرى محفوظة بأمان.'
-                  : 'Direct Checkout: You are purchasing this item directly. Any other items in your bag remain safely saved.'}
+                {'Direct Checkout: You are purchasing this item directly. Any other items in your bag remain safely saved.'}
               </span>
             </div>
             <Link to="/cart" className="text-xs font-bold text-[#111827] hover:underline shrink-0">
-              {isRTL ? 'عرض السلة الكاملة' : 'View Full Bag'}
+              {'View Full Bag'}
             </Link>
           </div>
         )}
@@ -539,7 +535,7 @@ const Checkout = () => {
                   </span>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
                     <span className="font-bold text-xs uppercase text-gray-500 tracking-wider">
-                      {isRTL ? 'تسجيل الدخول' : 'LOGIN'}
+                      {'LOGIN'}
                     </span>
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="material-symbols-outlined text-slate-700 text-[18px] shrink-0">check_circle</span>
@@ -566,7 +562,7 @@ const Checkout = () => {
                     }}
                     className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#111827] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    {isRTL ? 'تغيير' : 'CHANGE'}
+                    {'CHANGE'}
                   </button>
                 </div>
               </div>
@@ -577,16 +573,14 @@ const Checkout = () => {
                     1
                   </span>
                   <h3 className="font-bold text-sm tracking-wider uppercase">
-                    {isRTL ? 'تسجيل الدخول أو إنشاء حساب' : '1. LOGIN OR SIGN UP'}
+                    {'1. LOGIN OR SIGN UP'}
                   </h3>
                 </div>
                 <div className="p-5 sm:p-6 flex flex-col gap-4">
                   <div className="flex items-start gap-3 text-sm text-gray-600">
                     <span className="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">lock</span>
                     <p className="leading-relaxed">
-                      {isRTL
-                        ? 'يتطلب المتجر تسجيل الدخول لضمان أمان وتوثيق طلبك ومتابعة الشحن.'
-                        : 'Sign in or create an account to view saved addresses and track your order in real-time.'}
+                      {'Sign in or create an account to view saved addresses and track your order in real-time.'}
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -595,14 +589,14 @@ const Checkout = () => {
                       state={{ from: { pathname: '/checkout' } }}
                       className="px-6 py-2.5 bg-[#111827] hover:bg-[#000000] text-white text-center font-bold text-xs uppercase tracking-wider rounded-sm transition-all shadow-xs"
                     >
-                      {isRTL ? 'تسجيل الدخول' : 'Sign In'}
+                      {'Sign In'}
                     </Link>
                     <Link
                       to="/signup"
                       state={{ from: { pathname: '/checkout' } }}
                       className="px-6 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 text-center font-bold text-xs uppercase tracking-wider rounded-sm transition-all shadow-xs"
                     >
-                      {isRTL ? 'إنشاء حساب جديد' : 'Create New Account'}
+                      {'Create New Account'}
                     </Link>
                   </div>
                 </div>
@@ -619,7 +613,7 @@ const Checkout = () => {
                       2
                     </span>
                     <h3 className="font-bold text-sm tracking-wider uppercase">
-                      {isRTL ? 'عنوان التوصيل' : 'Delivery Address'}
+                      {'Delivery Address'}
                     </h3>
                   </div>
                 </div>
@@ -676,7 +670,7 @@ const Checkout = () => {
                                   }}
                                   className="w-full sm:w-auto px-6 h-10 bg-[#111827] hover:bg-[#000000] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs self-end sm:self-center cursor-pointer shrink-0"
                                 >
-                                  {isRTL ? 'التوصيل هنا' : 'DELIVER HERE'}
+                                  {'DELIVER HERE'}
                                 </button>
                               )}
                             </div>
@@ -688,7 +682,7 @@ const Checkout = () => {
                       <div className="p-4 sm:p-5 bg-gray-50 border border-gray-200 rounded-sm grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {isRTL ? 'اسم المستلم' : 'Recipient Name *'}
+                            {'Recipient Name *'}
                           </label>
                           <input
                             type="text"
@@ -701,7 +695,7 @@ const Checkout = () => {
                         </div>
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {isRTL ? 'رقم الهاتف المتحرك' : 'Mobile Phone *'}
+                            {'Mobile Phone *'}
                           </label>
                           <div className="flex gap-2">
                             <CountryCodeSelector
@@ -727,7 +721,7 @@ const Checkout = () => {
                         className="p-3.5 border border-dashed border-gray-300 hover:border-[#111827] hover:bg-gray-50 rounded-sm text-xs font-bold text-[#111827] flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[18px]">add</span>
-                        <span>{isRTL ? '+ إضافة عنوان جديد' : '+ ADD A NEW ADDRESS'}</span>
+                        <span>+ ADD A NEW ADDRESS</span>
                       </button>
                     </div>
                   )}
@@ -737,21 +731,21 @@ const Checkout = () => {
                     <form onSubmit={handleSaveAndDeliverNewAddress} className="flex flex-col gap-3.5 bg-gray-50 p-5 rounded-sm border border-gray-200">
                       <div className="flex items-center justify-between pb-2 border-b border-gray-200">
                         <span className="font-bold text-xs uppercase text-gray-700 tracking-wider">
-                          {isRTL ? 'تفاصيل العنوان الجديد' : 'Add New Delivery Address'}
+                          {'Add New Delivery Address'}
                         </span>
                         <button
                           type="button"
                           onClick={() => setIsAddingNewAddress(false)}
                           className="text-xs text-gray-500 hover:text-gray-800 font-semibold cursor-pointer"
                         >
-                          {isRTL ? 'إلغاء' : 'Cancel'}
+                          {'Cancel'}
                         </button>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {isRTL ? 'الاسم الكامل *' : 'Full Name *'}
+                            {'Full Name *'}
                           </label>
                           <input
                             required
@@ -765,7 +759,7 @@ const Checkout = () => {
 
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {isRTL ? 'رقم الهاتف المتحرك *' : '10-digit Mobile Number *'}
+                            {'10-digit Mobile Number *'}
                           </label>
                           <div className="flex gap-2">
                             <CountryCodeSelector
@@ -787,7 +781,7 @@ const Checkout = () => {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {isRTL ? 'الإمارة / المدينة *' : 'Emirate / City *'}
+                            {'Emirate / City *'}
                           </label>
                           <select
                             value={newAddressForm.emirate}
@@ -806,7 +800,7 @@ const Checkout = () => {
 
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {isRTL ? 'نوع العنوان' : 'Address Type'}
+                            {'Address Type'}
                           </label>
                           <div className="flex gap-4 pt-1">
                             <label className="flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer">
@@ -835,7 +829,7 @@ const Checkout = () => {
 
                       <div className="flex flex-col gap-1">
                         <label className="text-[11px] font-bold text-gray-600 uppercase">
-                          {isRTL ? 'العنوان التفصيلي (الفيلا / المبنى، الشارع) *' : 'Detailed Address (Flat, House no., Building, Street) *'}
+                          {'Detailed Address (Flat, House no., Building, Street) *'}
                         </label>
                         <textarea
                           required
@@ -852,14 +846,14 @@ const Checkout = () => {
                           type="submit"
                           className="px-6 py-2.5 bg-[#111827] hover:bg-[#000000] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer"
                         >
-                          {isRTL ? 'حفظ والتوصيل هنا' : 'SAVE AND DELIVER HERE'}
+                          {'SAVE AND DELIVER HERE'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setIsAddingNewAddress(false)}
                           className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 cursor-pointer"
                         >
-                          {isRTL ? 'إلغاء' : 'Cancel'}
+                          {'Cancel'}
                         </button>
                       </div>
                     </form>
@@ -877,7 +871,7 @@ const Checkout = () => {
                   </span>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
                     <span className="font-bold text-xs uppercase text-gray-500 tracking-wider">
-                      {isRTL ? 'عنوان التوصيل' : 'DELIVERY ADDRESS'}
+                      {'DELIVERY ADDRESS'}
                     </span>
                     {activeStep > 2 && (
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -896,7 +890,7 @@ const Checkout = () => {
                     onClick={() => setActiveStep(2)}
                     className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#111827] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   >
-                    {isRTL ? 'تغيير' : 'CHANGE'}
+                    {'CHANGE'}
                   </button>
                 )}
               </div>
@@ -911,7 +905,7 @@ const Checkout = () => {
                       3
                     </span>
                     <h3 className="font-bold text-sm tracking-wider uppercase">
-                      {isRTL ? `ملخص الطلب (${checkoutItems.length} منتجات)` : `Order Summary (${checkoutItems.length} Items)`}
+                      {`Order Summary (${checkoutItems.length} Items)`}
                     </h3>
                   </div>
                 </div>
@@ -933,7 +927,7 @@ const Checkout = () => {
                         {/* Details */}
                         <div className="flex-1 min-w-0 flex flex-col gap-1">
                           <h4 className="font-semibold text-sm text-gray-900 leading-snug">
-                            {isRTL && item.arabicName ? item.arabicName : item.name}
+                            {item.name}
                           </h4>
                           <span className="text-xs text-gray-500">
                             {formatPrice(item.price)} each
@@ -966,7 +960,7 @@ const Checkout = () => {
                               onClick={() => handleRemoveCheckoutItem(item.id)}
                               className="text-xs font-bold text-gray-500 hover:text-red-700 uppercase tracking-wider cursor-pointer"
                             >
-                              {isRTL ? 'إزالة' : 'REMOVE'}
+                              {'REMOVE'}
                             </button>
 
                             {Number(item.shippingCharge) > 0 ? (
@@ -975,7 +969,7 @@ const Checkout = () => {
                               </span>
                             ) : (
                               <span className="text-[11px] text-slate-800 font-semibold bg-[#F8F8F7] px-2 py-0.5 rounded-sm border border-slate-200">
-                                {isRTL ? 'شحن مجاني' : 'Free Delivery'}
+                                {'Free Delivery'}
                               </span>
                             )}
                           </div>
@@ -996,7 +990,7 @@ const Checkout = () => {
                     <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-sm flex items-center gap-2.5 text-xs text-amber-900">
                       <span className="material-symbols-outlined text-[20px] text-amber-700">featured_seasonal_and_gifts</span>
                       <div>
-                        <span className="font-bold">{isRTL ? 'هدية مميزة مع هذا الطلب: ' : 'Complimentary Gift Unlocked: '}</span>
+                        <span className="font-bold">Complimentary Gift Unlocked: </span>
                         <span>{giftName}</span>
                       </div>
                     </div>
@@ -1006,9 +1000,7 @@ const Checkout = () => {
                   <div className="p-3.5 bg-gray-50 border border-gray-200 rounded-sm text-xs text-gray-600 flex items-center gap-2">
                     <span className="material-symbols-outlined text-[18px] text-gray-500">mail</span>
                     <span>
-                      {isRTL 
-                        ? `سيتم إرسال إشعار تأكيد الطلب إلى: ${formData.email || currentUser?.email}` 
-                        : `Order confirmation notification will be sent to: ${formData.email || currentUser?.email}`}
+                      {`Order confirmation notification will be sent to: ${formData.email || currentUser?.email}`}
                     </span>
                   </div>
 
@@ -1019,7 +1011,7 @@ const Checkout = () => {
                       onClick={() => setActiveStep(4)}
                       className="w-full sm:w-auto px-10 h-12 bg-[#111827] hover:bg-[#000000] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
                     >
-                      <span>{isRTL ? 'متابعة للدفع' : 'CONTINUE'}</span>
+                      <span>CONTINUE</span>
                       <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                     </button>
                   </div>
@@ -1036,7 +1028,7 @@ const Checkout = () => {
                   </span>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
                     <span className="font-bold text-xs uppercase text-gray-500 tracking-wider">
-                      {isRTL ? 'ملخص الطلب' : 'ORDER SUMMARY'}
+                      {'ORDER SUMMARY'}
                     </span>
                     {activeStep > 3 && (
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -1055,7 +1047,7 @@ const Checkout = () => {
                     onClick={() => setActiveStep(3)}
                     className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#111827] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   >
-                    {isRTL ? 'تغيير' : 'CHANGE'}
+                    {'CHANGE'}
                   </button>
                 )}
               </div>
@@ -1082,14 +1074,14 @@ const Checkout = () => {
             <div className="bg-white border border-gray-200 rounded-sm shadow-xs overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-200">
                 <h3 className="font-bold text-xs uppercase tracking-wider text-gray-500">
-                  {isRTL ? 'تفاصيل السعر' : 'PRICE DETAILS'}
+                  {'PRICE DETAILS'}
                 </h3>
               </div>
 
               <div className="p-5 flex flex-col gap-3.5 text-xs">
                 {/* Items Total */}
                 <div className="flex justify-between items-center text-gray-700">
-                  <span>{isRTL ? `السعر (${checkoutItems.length} منتجات)` : `Price (${checkoutItems.length} items)`}</span>
+                  <span>{`Price (${checkoutItems.length} items)`}</span>
                   <span className="font-semibold">{formatPrice(itemsSubtotal)}</span>
                 </div>
 
@@ -1107,7 +1099,7 @@ const Checkout = () => {
                 {/* Shipping Fee */}
                 {productShippingTotal > 0 && (
                   <div className="flex justify-between items-center text-gray-700">
-                    <span>{isRTL ? 'رسوم الشحن العادي' : 'Standard Shipping'}</span>
+                    <span>Standard Shipping</span>
                     <span className="font-semibold">{formatPrice(productShippingTotal)}</span>
                   </div>
                 )}
@@ -1116,12 +1108,12 @@ const Checkout = () => {
                 {isChilledTransitActive && (
                   <div className="flex justify-between items-center text-gray-700">
                     <span className="flex items-center gap-1">
-                      <span>{isRTL ? 'الشحن المصفح والمؤمن' : 'Insured Armored Courier'}</span>
+                      <span>Insured Armored Courier</span>
                       <span className="material-symbols-outlined text-[13px] text-[#C5A880]">security</span>
                     </span>
                     {effectiveChilledTransitCost === 0 ? (
                       <span className="text-slate-800 font-bold uppercase">
-                        {isRTL ? 'مجاني' : 'FREE'}
+                        {'FREE'}
                       </span>
                     ) : (
                       <div className="flex items-center gap-1.5 font-semibold">
@@ -1139,7 +1131,7 @@ const Checkout = () => {
                 {/* Complimentary Gift */}
                 {isGiftActive && (
                   <div className="flex justify-between items-center text-gray-700">
-                    <span>{isRTL ? 'هدية مميزة' : 'Complimentary Gift'}</span>
+                    <span>Complimentary Gift</span>
                     <span className={`font-bold uppercase ${isGiftUnlocked ? 'text-slate-800' : 'text-gray-400'}`}>
                       {isGiftUnlocked ? 'FREE' : `Over ${formatPrice(giftThreshold)}`}
                     </span>
@@ -1148,7 +1140,7 @@ const Checkout = () => {
 
                 {/* VAT (5%) */}
                 <div className="flex justify-between items-center text-gray-700">
-                  <span>{isRTL ? 'ضريبة القيمة المضافة (5%)' : 'UAE VAT (5%)'}</span>
+                  <span>{'UAE VAT (5%)'}</span>
                   <span className="font-semibold">{formatPrice(vat)}</span>
                 </div>
 
@@ -1156,7 +1148,7 @@ const Checkout = () => {
 
                 {/* Total Amount */}
                 <div className="flex justify-between items-center text-sm font-bold text-gray-900 pt-1">
-                  <span>{isRTL ? 'المبلغ الإجمالي للدفع' : 'Total Amount Payable'}</span>
+                  <span>Total Amount Payable</span>
                   <span className="text-base text-[#111827]">{formatPrice(totalPayable)}</span>
                 </div>
 
@@ -1165,9 +1157,7 @@ const Checkout = () => {
                   <div className="p-3 bg-[#F8F8F7] border border-slate-200 rounded-sm text-slate-900 text-xs font-semibold flex items-center gap-1.5 mt-1">
                     <span className="material-symbols-outlined text-[16px] text-slate-800">savings</span>
                     <span>
-                      {isRTL 
-                        ? `ستوفر ${formatPrice(totalSavings)} على هذا الطلب!` 
-                        : `You will save ${formatPrice(totalSavings)} on this order!`}
+                      {`You will save ${formatPrice(totalSavings)} on this order!`}
                     </span>
                   </div>
                 )}
@@ -1190,7 +1180,7 @@ const Checkout = () => {
                       }}
                       className="text-xs font-bold text-red-600 hover:text-red-800 uppercase tracking-wider cursor-pointer ml-2"
                     >
-                      {isRTL ? 'إزالة' : 'REMOVE'}
+                      {'REMOVE'}
                     </button>
                   </div>
                 ) : (
@@ -1199,14 +1189,14 @@ const Checkout = () => {
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder={isRTL ? 'أدخل كود الخصم' : 'Enter Coupon Code'}
+                      placeholder={'Enter Coupon Code'}
                       className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#111827] font-mono uppercase"
                     />
                     <button
                       type="submit"
                       className="px-4 py-2 bg-[#111827] hover:bg-[#000000] text-white text-xs font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
                     >
-                      {isRTL ? 'تطبيق' : 'APPLY'}
+                      {'APPLY'}
                     </button>
                   </form>
                 )}

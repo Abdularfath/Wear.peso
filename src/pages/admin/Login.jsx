@@ -165,7 +165,7 @@ const Login = () => {
           </div>
           <div className="mt-4 flex items-center gap-2">
             <span className="w-6 h-[1px] bg-[#C5A880]/60"></span>
-            <span className="font-caslon text-[#8B5A2B] text-sm font-normal">بوابة إدارة الساعات المعتمدة</span>
+            <span className="font-caslon text-[#8B5A2B] text-sm font-normal">Certified Timepiece Administration</span>
             <span className="w-6 h-[1px] bg-[#C5A880]/60"></span>
           </div>
           <div className="mt-2 flex flex-col items-center">

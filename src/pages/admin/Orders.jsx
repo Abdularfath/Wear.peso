@@ -82,7 +82,6 @@ const Orders = () => {
         {
           id: prod.id,
           name: prod.name,
-          arabicName: prod.arabicName || '',
           price: Number(prod.price) || 0,
           quantity: Number(selectedProductQty) || 1,
           imageUrl: prod.imageUrl || '',
@@ -263,7 +262,7 @@ const Orders = () => {
           </div>
           <div className="flex items-center justify-between text-on-surface-variant">
             <p className="font-body-sm text-body-sm text-outline flex items-center gap-1">
-              <span>إدارة الطلبات والتوصيل المبرد</span>
+              <span>Order Management & Armored Logistics</span>
               <span className="text-[10px]">• GCC & India Network</span>
             </p>
           </div>

@@ -6,12 +6,12 @@ import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
 
 const HONORIFIC_OPTIONS = [
-  { value: 'Mr.', label: 'السيد • Mr.', regex: /^(Mr\.?|السيد)\s*/i },
-  { value: 'Mrs.', label: 'السيدة • Mrs.', regex: /^(Mrs\.?|السيدة)\s*/i },
-  { value: 'Dr.', label: 'دكتور • Dr.', regex: /^(Dr\.?|دكتور)\s*/i },
-  { value: 'Sheikh', label: 'سمو • Sheikh', regex: /^(Sheikh|سمو|الشيخ)\s*/i },
-  { value: 'Excellency', label: 'سعادة • Excellency', regex: /^(Excellency|سعادة)\s*/i },
-  { value: 'H.E.', label: 'معالي • H.E.', regex: /^(H\.E\.?|معالي)\s*/i },
+  { value: 'Mr.', label: 'Mr.', regex: /^(Mr\.?)\s*/i },
+  { value: 'Mrs.', label: 'Mrs.', regex: /^(Mrs\.?)\s*/i },
+  { value: 'Dr.', label: 'Dr.', regex: /^(Dr\.?)\s*/i },
+  { value: 'Sheikh', label: 'Sheikh', regex: /^(Sheikh)\s*/i },
+  { value: 'Excellency', label: 'Excellency', regex: /^(Excellency)\s*/i },
+  { value: 'H.E.', label: 'H.E.', regex: /^(H\.E\.?)\s*/i },
 ];
 
 const getHonorificFromName = (fullName) => {
@@ -36,96 +36,91 @@ const getBaseName = (fullName) => {
   return cleaned;
 };
 
-const SENSORY_NOTE_OPTIONS = [
+const HOROLOGY_PREFERENCES = [
   {
-    id: 'smoky_sidr',
-    name: 'Smoky Hadramaut Sidr',
-    ar: 'عسل سدر دوعني مدخن ونادر',
-    icon: 'workspace_premium',
+    id: 'grand_complications',
+    name: 'Grand Complications',
+    desc: 'Tourbillons, Minute Repeaters & Perpetual Calendars',
+    icon: 'watch',
     defaultChecked: true
   },
   {
-    id: 'caramelized_butterscotch',
-    name: 'Caramelized Butterscotch Notes',
-    ar: 'نكهات الكراميل والزبدة المكرملة',
-    icon: 'cookie',
+    id: 'vintage_archives',
+    name: 'Vintage & Historical Archive Pieces',
+    desc: 'Rare references from mid-century Swiss ateliers',
+    icon: 'history_edu',
     defaultChecked: true
   },
   {
-    id: 'viscosity_82_brix',
-    name: 'Viscosity > 82° Brix Concentration',
-    ar: 'كثافة شتوية مركزة عالية اللزوجة',
-    icon: 'opacity',
+    id: 'chronographs',
+    name: 'Sports & Racing Chronographs',
+    desc: 'Daytona, Speedmaster & Precision Tachymeters',
+    icon: 'timer',
     defaultChecked: true
   },
   {
-    id: 'medjool_pistachio',
-    name: 'Oasis Stuffed Medjool with Pistachio',
-    ar: 'تمر مجدول محشو بالفستق الحلبي المقرمش',
-    icon: 'spa',
+    id: 'independent_maisons',
+    name: 'Independent Haute Horlogerie',
+    desc: 'F.P. Journe, De Bethune, MB&F & Atelier Craft',
+    icon: 'stars',
     defaultChecked: true
   },
   {
-    id: 'damascus_rose',
-    name: 'Damascus Rose Rahat Lokum',
-    ar: 'راحة الحلقوم بالورد الدمشقي العطري',
-    icon: 'filter_vintage',
+    id: 'gemset_jewelry',
+    name: 'High Jewelry & Gem-Set Bezels',
+    desc: 'Baguette diamonds, emeralds & bespoke stones',
+    icon: 'diamond',
     defaultChecked: false
   },
   {
-    id: 'wild_samar',
-    name: 'Wild Samar & Mountain Acacia',
-    ar: 'عسل السمر الجبلي والأكاسيا البرية',
-    icon: 'landscape',
+    id: 'modern_materials',
+    name: 'Advanced Materials & Titanium',
+    desc: 'Carbon composite, ceramic & grade 5 titanium',
+    icon: 'architecture',
     defaultChecked: false
   }
 ];
 
 export const CALLIGRAPHY_OPTIONS = [
   {
-    id: 'Royal Diwani Jali',
-    name: 'Royal Diwani Jali',
-    arabicName: 'خط ديواني جلي مذهب',
-    tag: 'Active Protocol',
-    fontFamily: "'Aref Ruqaa', 'Amiri', serif",
-    icon: 'draw',
-    description: 'Celestial flourishes, fluid interlocking curves & gold dust flourishes.',
-    defaultSalutation: "With the highest esteem, appreciation, and warm brotherly regards. Bestowed from the Al Sultan Grand Reserve.\nبأسمى آيات التقدير والاعتزاز الأخوي الصادق، ممهوراً بالذهب الخالص من المحمية السلطانية الكبرى."
-  },
-  {
-    id: 'Classic Thuluth',
-    name: 'Classic Thuluth',
-    arabicName: 'خط الثلث الملكي الأصيل',
-    tag: 'Monumental Decree',
-    fontFamily: "'Amiri', serif",
-    icon: 'history_edu',
-    description: 'Stately monumental strokes traditionally reserved for sovereign decrees and royal banquets.',
-    defaultSalutation: "Dedicated with sovereign honor, eternal gratitude, and imperial distinction.\nإهداء بموفور الإجلال والتقدير السامي، ممهوراً بالشرف الملكي والرفعة والاعتزاز الدائم."
-  },
-  {
-    id: 'Imperial Kufic',
-    name: 'Imperial Kufic',
-    arabicName: 'خط كوفي هندسي مذهب',
-    tag: 'Andalusian Geometric',
-    fontFamily: "'Reem Kufi', sans-serif",
-    icon: 'architecture',
-    description: 'Architectural balance and geometric majesty rooted in early Abbasid and Andalusian royal seals.',
-    defaultSalutation: "In the name of venerable brotherhood, enduring heritage, and sovereign allegiance.\nعربون مودة ووفاء دائم على عهد الأصالة والتراث الإمبراطوري العريق ودوام المحبة."
-  },
-  {
-    id: 'Naskh Diplomatic',
-    name: 'Naskh Diplomatic',
-    arabicName: 'خط النسخ الدبلوماسي الرفيع',
+    id: 'Classic Roman Serif',
+    name: 'Classic Roman Serif',
     tag: 'Chancery Standard',
-    fontFamily: "'Amiri', serif",
+    fontFamily: "'Playfair Display', serif",
     icon: 'edit_note',
-    description: 'Pristine clarity, rhythmic balance, and refined diplomatic chancery prestige.',
-    defaultSalutation: "Presented with the most distinguished diplomatic compliments and highest fraternal regards.\nمع أطيب التحيات الدبلوماسية الرسمية وأسمى آيات الاحترام والتقدير الأخوي المستمر."
+    description: 'Timeless Roman serif characters with sharp serifs and refined proportions.',
+    defaultSalutation: "With the highest esteem and enduring appreciation. Bestowed from the Master Vault Collection."
+  },
+  {
+    id: 'Modern Linear Sans',
+    name: 'Modern Linear Sans',
+    tag: 'Architectural',
+    fontFamily: "'Inter', sans-serif",
+    icon: 'architecture',
+    description: 'Clean geometric lines and Swiss modernist clarity for contemporary timepieces.',
+    defaultSalutation: "Presented in honor of enduring milestones and distinguished excellence."
+  },
+  {
+    id: 'Atelier Script Monogram',
+    name: 'Atelier Script Monogram',
+    tag: 'Traditional Script',
+    fontFamily: "'Playfair Display', serif",
+    icon: 'draw',
+    description: 'Flowing cursive script with classical flourishes for heirloom pocket and caseback engravings.',
+    defaultSalutation: "Dedicated with sovereign honor, lasting gratitude, and heartfelt distinction."
+  },
+  {
+    id: 'Monumental Roman Capitals',
+    name: 'Monumental Roman Capitals',
+    tag: 'Vault Archive',
+    fontFamily: "'Cinzel', serif",
+    icon: 'history_edu',
+    description: 'Stately capital letterforms inspired by ancient imperial lapidary inscriptions.',
+    defaultSalutation: "In recognition of exceptional achievement and lifetime dedication to perfection."
   }
 ];
 
 const ProfileEdit = () => {
-  const { isRTL, language } = useLocalization();
   const { currentUser } = useAuth();
   const { profile, loading, updateProfileData } = useProfile();
 
@@ -136,22 +131,22 @@ const ProfileEdit = () => {
   const [name, setName] = useState(initialBase ? `${initialHonorific} ${initialBase}`.trim() : (currentUser?.displayName || ''));
   const [email] = useState(currentUser?.email || '');
   const [phone, setPhone] = useState('');
-  const [calligraphy, setCalligraphy] = useState('Royal Diwani Jali');
+  const [calligraphy, setCalligraphy] = useState('Classic Roman Serif');
   const [salutation, setSalutation] = useState(
-    "With the highest esteem, appreciation, and warm brotherly regards. Bestowed from the Al Sultan Grand Reserve.\nبأسمى آيات التقدير والاعتزاز الأخوي الصادق."
+    "With the highest esteem and enduring appreciation. Bestowed from the Master Vault Collection."
   );
   const [giftPackaging, setGiftPackaging] = useState(true);
   const [faceId, setFaceId] = useState(false);
 
-  // Connoisseur Palate & Sensory Matrix state
+  // Connoisseur Horological Preferences
   const [sensoryNotes, setSensoryNotes] = useState([
-    'smoky_sidr',
-    'caramelized_butterscotch',
-    'viscosity_82_brix',
-    'medjool_pistachio'
+    'grand_complications',
+    'vintage_archives',
+    'chronographs',
+    'independent_maisons'
   ]);
 
-  // Harvest Alerts & Telematics state
+  // Dispatch Alerts & Telematics state
   const [telematicsAlerts, setTelematicsAlerts] = useState({
     smsPriority: true,
     liveTelematics: true,
@@ -239,101 +234,73 @@ const ProfileEdit = () => {
     const targetOption = CALLIGRAPHY_OPTIONS.find(opt => opt.id === selectedId);
     if (!targetOption) return;
 
-    // If salutation is empty or matches any default template, switch to the chosen hand's template
-    const isMatchingAnyDefault = !salutation || CALLIGRAPHY_OPTIONS.some(
-      opt => opt.defaultSalutation.trim() === salutation.trim()
-    );
-
-    if (isMatchingAnyDefault) {
+    const isCurrentCustom = !CALLIGRAPHY_OPTIONS.some(opt => opt.defaultSalutation === salutation);
+    if (!isCurrentCustom || !salutation) {
       setSalutation(targetOption.defaultSalutation);
     }
   };
 
-  const handleApplyTemplate = (targetOption) => {
-    if (targetOption) {
-      setSalutation(targetOption.defaultSalutation);
-      toast.success(`${targetOption.name} Inscription Template Applied`);
-    }
-  };
-
-  const selectedCalligraphyOption = CALLIGRAPHY_OPTIONS.find(opt => opt.id === calligraphy) || CALLIGRAPHY_OPTIONS[0];
-
-  const handleImageUpload = async (e) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file');
-      return;
-    }
+
     if (file.size > 2 * 1024 * 1024) {
-      alert('Image must be less than 2MB');
+      toast.error('Image must be under 2MB.');
       return;
     }
-    setUploading(true);
+
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('upload_preset', 'alsultan_preset');
-
-      const response = await fetch('https://api.cloudinary.com/v1_1/dwbrabkha/image/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to upload image to Cloudinary');
-      }
-
-      const data = await response.json();
-      const url = data.secure_url;
-      await updateProfileData({ photoURL: url });
-      setPhotoURL(url);
+      setUploading(true);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoURL(reader.result);
+        setUploading(false);
+      };
+      reader.readAsDataURL(file);
     } catch (err) {
-      toast.error(err?.message || err || "An error occurred");
       console.error(err);
-      alert('Failed to upload image');
-    } finally {
+      toast.error('Failed to upload image.');
       setUploading(false);
     }
   };
 
   const handleSave = async () => {
-    setSaving(true);
+    if (!currentUser?.uid) return;
     try {
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        throw new Error("Failed to save patron dossier: Network connection is offline.");
-      }
-      await updateProfileData({
-        displayName: name,
-        phone,
+      setSaving(true);
+      const updatedData = {
+        displayName: name.trim(),
         honorific,
+        phone: phone.trim(),
         calligraphy,
-        salutation,
+        salutation: salutation.trim(),
         giftPackaging,
         faceId,
         sensoryNotes,
-        telematicsAlerts
-      });
+        telematicsAlerts,
+        photoURL
+      };
+
+      await updateProfileData(updatedData);
+
       setToastVisible(true);
       setTimeout(() => setToastVisible(false), 3000);
     } catch (err) {
-      const errorMessage = err?.message || "An error occurred while saving.";
-      toast.error(errorMessage);
-      setTimeout(() => {
-        alert(errorMessage);
-      }, 50);
+      console.error(err);
+      toast.error('Failed to save preferences.');
     } finally {
       setSaving(false);
     }
   };
 
-  const getInitials = (nameStr) => {
-    if (!nameStr) return 'AS';
-    const base = getBaseName(nameStr) || nameStr;
-    const parts = base.split(' ').filter(Boolean);
-    if (parts.length === 0) return 'AS';
-    return parts.map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  const getInitials = (text) => {
+    if (!text) return 'VP';
+    const parts = text.split(' ').filter(Boolean);
+    if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    return parts[0].slice(0, 2).toUpperCase();
   };
+
+  const selectedOption = CALLIGRAPHY_OPTIONS.find(opt => opt.id === calligraphy) || CALLIGRAPHY_OPTIONS[0];
 
   if (loading) return (
     <div className="flex justify-center p-20">
@@ -343,7 +310,7 @@ const ProfileEdit = () => {
 
   return (
     <>
-      <div dir={isRTL ? 'rtl' : 'ltr'} className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-32 flex flex-col">
+      <div dir="ltr" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-32 flex flex-col">
         {/* Subtle Ambient Glow Element */}
         <div className="relative px-gutter-mobile py-space-md flex flex-col gap-space-lg max-w-[480px] mx-auto w-full">
           {/* Top Sub-Header & Navigation */}
@@ -352,7 +319,6 @@ const ProfileEdit = () => {
               <Link to="/account" className="inline-flex items-center gap-space-2xs text-charcoal-espresso hover:text-burgundy-royal transition-colors py-space-2xs">
                 <span className="material-symbols-outlined text-[18px] text-gold-antique">arrow_back</span>
                 <span className="font-label-button text-label-button tracking-wider text-burgundy-royal">Back to VIP Portal</span>
-                <span className="font-body-sm text-body-sm text-gold-antique ml-space-2xs">| العودة للمجلس</span>
               </Link>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-burgundy-subtle shadow-sm">
                 <span className="material-symbols-outlined text-gold-antique text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
@@ -362,17 +328,14 @@ const ProfileEdit = () => {
             <div className="flex items-center gap-space-2xs mt-space-2xs">
               <span className="material-symbols-outlined text-gold-burnished text-[16px]">verified_user</span>
               <span className="font-label-caps text-label-caps uppercase text-gold-burnished tracking-widest font-semibold">
-                IMPERIAL REGISTRY • ملف العضوية الملكية
+                IMPERIAL REGISTRY • PATRON DOSSIER
               </span>
             </div>
             <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-burgundy-royal font-headline-md tracking-tight leading-snug">
               Edit Patron Dossier &amp; Preferences
             </h1>
-            <p className="font-headline-sm text-headline-sm text-charcoal-muted leading-tight">
-              تعديل الملف الشخصي والذائقة الملكية
-            </p>
             <p className="font-body-sm text-body-sm text-charcoal-muted mt-space-2xs">
-              Curate your sovereign identity, sensory tasting matrix, diplomatic calligraphic seals, and biometric access.
+              Curate your collector identity, horological preferences, presentation seals, and security access.
             </p>
           </div>
 
@@ -398,577 +361,237 @@ const ProfileEdit = () => {
               </div>
               <label className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-cream-parchment text-burgundy-royal flex items-center justify-center shadow-md hover:bg-gold-antique hover:text-pure-white transition-all cursor-pointer" title="Change Seal / Portrait">
                 <span className="material-symbols-outlined text-[15px]">photo_camera</span>
-                <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
+                <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
               </label>
             </div>
-            <div className="flex flex-col min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-                <span className="font-label-caps text-label-caps text-gold-burnished uppercase font-semibold">Authenticated Sovereign</span>
-              </div>
-              <h2 className="font-title-editorial text-title-editorial text-charcoal-noir truncate mt-0.5">
-                {name || 'Guest Patron'}
+            <div className="flex flex-col min-w-0">
+              <span className="font-label-caps text-label-caps uppercase text-gold-burnished tracking-widest font-semibold">Certified Patron</span>
+              <h2 className="font-headline-sm text-headline-sm text-charcoal-noir font-serif tracking-wide truncate">
+                {name || 'Distinguished Patron'}
               </h2>
-              <p className="font-body-sm text-body-sm text-charcoal-muted truncate">
-                {email}
-              </p>
-              <span className="font-label-caps text-[10px] text-charcoal-muted mt-1 tracking-wider uppercase">
-                UAE PASS Verified • Diplomatic Vault
-              </span>
+              <span className="font-body-sm text-[11px] text-charcoal-muted mt-0.5 truncate">{email}</span>
             </div>
           </div>
 
-          {/* SECTION 1: Sovereign Identity & Honorifics */}
-          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm flex flex-col gap-space-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-gold-antique text-[20px]">badge</span>
-                <div>
-                  <h3 className="font-title-editorial text-title-editorial text-burgundy-royal">
-                    Sovereign Identity &amp; Honorifics
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-charcoal-muted">الهوية والألقاب الرسمية</p>
-                </div>
+          {/* SECTION 1: IDENTITY & TITLES */}
+          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm space-y-space-md">
+            <div className="flex items-center justify-between pb-space-xs border-b border-surface-container">
+              <div className="flex items-center gap-space-2xs">
+                <span className="material-symbols-outlined text-gold-burnished text-[18px]">badge</span>
+                <h3 className="font-title-editorial text-title-editorial text-charcoal-noir">Identity &amp; Official Honorifics</h3>
               </div>
-              <span className="material-symbols-outlined text-gold-antique/60 text-[18px]">verified</span>
+              <span className="font-label-caps text-[10px] text-gold-burnished uppercase font-bold tracking-wider">Required</span>
             </div>
 
-            {/* Protocol Honorific Selector Pills */}
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <label className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                  Protocol Honorific • اللقب البروتوكولي
-                </label>
-                <span className="font-label-caps text-[10px] text-gold-burnished font-semibold uppercase">
-                  Active: {honorific}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-2" id="honorificSelector">
-                {HONORIFIC_OPTIONS.map(item => (
+            {/* Honorific selector */}
+            <div className="space-y-space-2xs">
+              <label className="block font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">
+                Protocol Honorific
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {HONORIFIC_OPTIONS.map(opt => (
                   <button
-                    key={item.value}
-                    id={`honorific-${item.value.replace(/[^a-zA-Z]/g, '')}`}
-                    onClick={() => handleHonorificChange(item.value)}
-                    className={`px-3 py-2 rounded-[10px] font-label-button text-label-button transition-all text-center flex items-center justify-center gap-1 ${
-                      honorific === item.value
-                        ? 'bg-burgundy-royal text-pure-white shadow-md ring-1 ring-gold-radiant/40'
-                        : 'bg-surface-container-low text-charcoal-espresso hover:bg-surface-container-high'
-                    }`}
+                    key={opt.value}
                     type="button"
+                    onClick={() => handleHonorificChange(opt.value)}
+                    className={`py-2 px-2.5 rounded-[10px] text-xs font-semibold text-center transition-all cursor-pointer border ${
+                      honorific === opt.value
+                        ? 'bg-burgundy-royal text-pure-white border-burgundy-royal shadow-xs'
+                        : 'bg-surface-container-low text-charcoal-noir border-surface-container-high hover:border-gold-burnished'
+                    }`}
                   >
-                    {honorific === item.value && (
-                      <span className="material-symbols-outlined text-[15px] text-gold-radiant">check</span>
-                    )}
-                    <span>{item.label}</span>
+                    {opt.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Legal Protocol Name Field */}
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between">
-                <label className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                  Full Protocol Name • الاسم في المراسلات الرسمية
-                </label>
-                <span className="font-label-caps text-[10px] text-gold-burnished font-semibold uppercase">
-                  Synced with Honorific
-                </span>
-              </div>
-              <div className="relative flex items-center bg-surface-container-low rounded-[14px] px-3 py-2.5 shadow-inner">
-                <input
-                  id="protocolFullNameInput"
-                  className="bg-transparent text-charcoal-noir font-body-md text-body-md w-full focus:outline-none pr-8 font-medium"
-                  type="text"
-                  value={name}
-                  onChange={handleNameChange}
-                  placeholder="e.g. Sheikh Tariq Al Mansoori"
-                />
-                <span className="material-symbols-outlined text-gold-antique text-[18px] absolute right-3 pointer-events-none">edit</span>
-              </div>
-              <p className="font-body-sm text-[11px] text-charcoal-muted mt-0.5">
-                Selecting a protocol honorific updates the official salutation prefix automatically.
-              </p>
-            </div>
-
-            {/* Diplomatic Contact Details */}
-            <div className="grid grid-cols-1 gap-space-sm pt-1">
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <label className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                    Diplomatic Mobile &amp; WhatsApp
-                  </label>
-                  <span className="font-label-caps text-[10px] text-gold-burnished font-semibold uppercase flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[12px] text-gold-burnished">verified</span> Verified UAE PASS
-                  </span>
-                </div>
-                <div className="flex items-center bg-surface-container-low rounded-[14px] px-3 py-2.5">
-                  <span className="material-symbols-outlined text-charcoal-muted text-[18px] mr-2">phone_iphone</span>
-                  <input
-                    className="bg-transparent text-charcoal-noir font-body-md text-body-md w-full focus:outline-none"
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+971 50 123 4567"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                  Private Dossier Email • البريد الخاص
-                </label>
-                <div className="flex items-center bg-surface-container-low rounded-[14px] px-3 py-2.5">
-                  <span className="material-symbols-outlined text-charcoal-muted text-[18px] mr-2">mark_email_read</span>
-                  <input
-                    disabled
-                    className="bg-transparent text-charcoal-muted font-body-md text-body-md w-full focus:outline-none opacity-70"
-                    type="email"
-                    value={email}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* SECTION 2: Connoisseur Palate & Sensory Matrix */}
-          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm flex flex-col gap-space-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-gold-antique text-[20px]">temp_preferences_custom</span>
-                <div>
-                  <h3 className="font-title-editorial text-title-editorial text-burgundy-royal">
-                    Connoisseur Palate &amp; Sensory Matrix
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-charcoal-muted">مصفوفة الذائقة الحسية وخيارات التذوق</p>
-                </div>
-              </div>
-              <span className="material-symbols-outlined text-gold-antique text-[18px]">local_bar</span>
-            </div>
-            <div className="bg-burgundy-subtle rounded-[10px] p-3">
-              <p className="font-body-sm text-body-sm text-charcoal-espresso">
-                <span className="font-semibold text-burgundy-royal">Sommelier Calibration:</span> Seasonal honey extractions and limited date reserves are dispatched strictly aligned to your chosen flavor profile.
-              </p>
-            </div>
-
-            {/* Interactive Multi-Select Taste Chips */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                  Active Sensory Notes • النوتات المعتمدة
-                </span>
-                <span className="font-label-caps text-[10px] text-gold-burnished font-semibold uppercase">
-                  {sensoryNotes.length} of {SENSORY_NOTE_OPTIONS.length} Selected
-                </span>
-              </div>
-              <div className="flex flex-col gap-2" id="sensoryNotesGrid">
-                {SENSORY_NOTE_OPTIONS.map((note) => {
-                  const isChecked = sensoryNotes.includes(note.id);
-                  return (
-                    <label
-                      key={note.id}
-                      htmlFor={`sensory-${note.id}`}
-                      className={`flex items-center justify-between p-3 rounded-[10px] cursor-pointer transition-all border ${
-                        isChecked
-                          ? 'bg-cream-parchment border-gold-antique/30 shadow-sm'
-                          : 'bg-surface-container-low border-transparent hover:bg-surface-container-high opacity-85'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <input
-                          id={`sensory-${note.id}`}
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggleSensoryNote(note.id)}
-                          className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer"
-                        />
-                        <div className="flex flex-col">
-                          <span className={`font-label-button text-label-button ${isChecked ? 'text-burgundy-royal font-medium' : 'text-charcoal-espresso'}`}>
-                            {note.name}
-                          </span>
-                          <span className="font-body-sm text-[11px] text-charcoal-muted">
-                            {note.ar}
-                          </span>
-                        </div>
-                      </div>
-                      <span className={`material-symbols-outlined text-[18px] ${isChecked ? 'text-gold-antique' : 'text-charcoal-muted'}`}>
-                        {note.icon}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Assigned Sommelier Card */}
-            <div className="bg-surface-container-high rounded-[14px] p-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <img
-                  className="w-12 h-12 rounded-full object-cover flex-shrink-0 shadow-sm"
-                  data-alt="Close up regal studio portrait of Grand Master Sommelier Tareq Al Husseini in bespoke luxury Arabian attire warm studio rim lighting champagne gold tones"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmdA6jjVfM9XcfKXB6P9rDTvGPIQC89eF94suox3-jqgNnMXMU-8eORsv3ZHoQMUxdc83doqEQicXGUmU-tyxQbSwppKaEDJDTCne30lRhSLCeJn7eSEqmR70AqoQ1-C-rc0OrNwLPCzD7b-8Xedq4ZlXrWNa2yuvgCSeNXhBqK_9LI2bfryrc50L_x3qQMyv0I6FzrPCnY8lMQ7JC5tYytxrcB9Bc0scF3sXlGTojGo4QYjpbzrTVBQ"
-                  alt="Sommelier Tareq"
-                />
-                <div className="flex flex-col min-w-0">
-                  <span className="font-label-caps text-[10px] text-gold-burnished uppercase font-semibold">Assigned Master Sommelier</span>
-                  <span className="font-title-editorial text-body-md text-burgundy-royal truncate">H.E. Tareq Al-Husseini</span>
-                  <span className="font-body-sm text-[11px] text-charcoal-muted">كبير خبراء العسل والتذوق السلطاني</span>
-                </div>
-              </div>
-              <button className="flex-shrink-0 px-3 py-1.5 rounded-[10px] bg-burgundy-royal text-pure-white font-label-caps text-[11px] uppercase tracking-wider hover:bg-burgundy-deep shadow-sm" type="button">
-                Re-Consult
-              </button>
-            </div>
-          </div>
-
-          {/* SECTION 3: Diplomatic Gifting & Calligraphy Protocols */}
-          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm flex flex-col gap-space-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-gold-antique text-[20px]">draw</span>
-                <div>
-                  <h3 className="font-title-editorial text-title-editorial text-burgundy-royal">
-                    Diplomatic Gifting &amp; Calligraphy
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-charcoal-muted">بروتوكولات الإهداء والخط العربي المذهب</p>
-                </div>
-              </div>
-              <span className="material-symbols-outlined text-gold-antique text-[18px]">card_giftcard</span>
-            </div>
-
-            {/* Default Calligraphy Script Selector */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <label className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                  Preferred Calligraphic Hand • نوع الخط الرسمي
-                </label>
-                <span className="font-label-caps text-[10px] text-gold-burnished font-medium">
-                  {selectedCalligraphyOption.name}
-                </span>
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {CALLIGRAPHY_OPTIONS.map((opt) => {
-                  const isSelected = calligraphy === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      onClick={() => handleSelectCalligraphy(opt.id)}
-                      className={`flex flex-col p-3.5 rounded-[14px] text-left transition-all cursor-pointer relative overflow-hidden border ${
-                        isSelected
-                          ? 'bg-burgundy-royal text-pure-white border-gold-antique/60 shadow-md ring-1 ring-gold-antique/40'
-                          : 'bg-surface-container-low text-charcoal-espresso border-gold-antique/10 hover:bg-surface-container-high hover:border-gold-antique/30'
-                      }`}
-                      type="button"
-                    >
-                      <div className="flex items-center justify-between w-full">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`material-symbols-outlined text-[18px] transition-colors ${
-                              isSelected ? 'text-gold-radiant' : 'text-charcoal-muted/60'
-                            }`}
-                          >
-                            {isSelected ? 'check_circle' : 'radio_button_unchecked'}
-                          </span>
-                          <span
-                            className={`font-label-button text-[13px] font-semibold tracking-wide ${
-                              isSelected ? 'text-gold-radiant' : 'text-charcoal-noir'
-                            }`}
-                          >
-                            {opt.name}
-                          </span>
-                        </div>
-                        <span
-                          className={`font-label-caps text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[6px] ${
-                            isSelected
-                              ? 'bg-gold-antique/20 text-gold-radiant font-semibold'
-                              : 'bg-charcoal-muted/10 text-charcoal-muted'
-                          }`}
-                        >
-                          {isSelected ? 'Active Protocol' : 'Alternative'}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between w-full mt-2">
-                        <span
-                          className={`text-[15px] font-semibold transition-colors ${
-                            isSelected ? 'text-cream-alabaster' : 'text-charcoal-espresso'
-                          }`}
-                          style={{ fontFamily: opt.fontFamily }}
-                        >
-                          {opt.arabicName}
-                        </span>
-                        <span
-                          className={`material-symbols-outlined text-[16px] ${
-                            isSelected ? 'text-gold-antique' : 'text-charcoal-muted/50'
-                          }`}
-                        >
-                          {opt.icon}
-                        </span>
-                      </div>
-
-                      <p
-                        className={`font-body-sm text-[10.5px] mt-1.5 leading-snug line-clamp-2 ${
-                          isSelected ? 'text-cream-alabaster/80' : 'text-charcoal-muted'
-                        }`}
-                      >
-                        {opt.description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Standard Salutation Template */}
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between flex-wrap gap-1">
-                <label className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                  Default Salutation Inscription • ديباجة الإهداء الافتراضية
-                </label>
-                <button
-                  type="button"
-                  onClick={() => handleApplyTemplate(selectedCalligraphyOption)}
-                  className="font-label-caps text-[10px] text-gold-burnished hover:text-burgundy-royal flex items-center gap-1 font-semibold cursor-pointer transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[14px]">auto_fix_high</span>
-                  Apply {selectedCalligraphyOption.name} Inscription
-                </button>
-              </div>
-              <textarea
-                value={salutation}
-                onChange={(e) => setSalutation(e.target.value)}
-                style={{ fontFamily: selectedCalligraphyOption.fontFamily }}
-                className="bg-cream-parchment text-charcoal-noir text-[14px] rounded-[14px] p-3.5 focus:outline-none focus:ring-1 focus:ring-gold-antique resize-none leading-relaxed border border-gold-antique/30 shadow-xs transition-all"
-                rows="3"
-                dir="auto"
-                placeholder="Type bespoke royal salutation inscription..."
+            {/* Full Name */}
+            <div className="space-y-space-2xs">
+              <label className="block font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">
+                Full Protocol Name
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={handleNameChange}
+                placeholder="Full Legal Name"
+                className="w-full px-3.5 py-2.5 rounded-[14px] bg-surface-container-low border border-surface-container-high focus:border-gold-burnished focus:bg-pure-white text-charcoal-noir font-body-md text-sm outline-none transition-all"
               />
             </div>
 
-            {/* Live Diplomatic Parchment Calligraphy Preview */}
-            <div className="bg-cream-parchment rounded-[14px] p-4 border border-gold-antique/35 shadow-inner flex flex-col gap-3 relative overflow-hidden">
-              <div className="flex items-center justify-between border-b border-gold-antique/20 pb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-burgundy-royal text-gold-radiant flex items-center justify-center shadow-xs">
-                    <span className="material-symbols-outlined text-[14px]">workspace_premium</span>
-                  </div>
-                  <span className="font-label-caps text-[10px] text-gold-burnished tracking-widest uppercase font-semibold">
-                    Live Calligraphic Parchment Preview • معاينة الخط المذهب
-                  </span>
-                </div>
-                <span className="font-label-caps text-[9px] px-2 py-0.5 rounded-full bg-burgundy-royal text-gold-radiant font-medium tracking-wider shadow-2xs">
-                  {selectedCalligraphyOption.name}
-                </span>
-              </div>
+            {/* Mobile Contact */}
+            <div className="space-y-space-2xs">
+              <label className="block font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">
+                Direct Mobile Contact
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                placeholder="+971 50 123 4567"
+                className="w-full px-3.5 py-2.5 rounded-[14px] bg-surface-container-low border border-surface-container-high focus:border-gold-burnished focus:bg-pure-white text-charcoal-noir font-body-md text-sm outline-none transition-all"
+              />
+            </div>
+          </div>
 
-              {/* Inscription Body */}
-              <div className="flex flex-col py-0.5">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-label-caps text-[10px] text-charcoal-muted tracking-wider">
-                    PATRON DOSSIER: <span className="text-burgundy-royal font-semibold">{name || 'Distinguished Patron'}</span>
-                  </span>
-                  <span className="font-label-caps text-[9px] text-gold-antique uppercase font-semibold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-gold-radiant animate-pulse"></span>
-                    24K Gold Embellished
-                  </span>
-                </div>
-
-                <div 
-                  className="text-burgundy-royal text-[15px] sm:text-[16px] leading-relaxed p-3.5 bg-pure-white/70 rounded-[10px] border border-gold-antique/20 text-right whitespace-pre-wrap shadow-2xs"
-                  style={{ fontFamily: selectedCalligraphyOption.fontFamily }}
-                  dir="auto"
-                >
-                  {salutation || selectedCalligraphyOption.defaultSalutation}
-                </div>
+          {/* SECTION 2: HOROLOGY PREFERENCES */}
+          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm space-y-space-md">
+            <div className="flex items-center justify-between pb-space-xs border-b border-surface-container">
+              <div className="flex items-center gap-space-2xs">
+                <span className="material-symbols-outlined text-gold-burnished text-[18px]">watch</span>
+                <h3 className="font-title-editorial text-title-editorial text-charcoal-noir">Horological Collecting Matrix</h3>
               </div>
-
-              {/* Bottom Sovereign Seal & Provenance */}
-              <div className="flex items-center justify-between pt-1 border-t border-gold-antique/20 text-[10px] text-charcoal-muted">
-                <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-gold-antique text-[14px]">verified</span>
-                  <span className="font-body-sm text-[10.5px]">Royal Atelier • Dubai Sovereign Chancery</span>
-                </div>
-                <span className="font-label-caps text-[9px] text-gold-burnished uppercase tracking-wider font-semibold">
-                  Hand-Inscribed Seal
-                </span>
-              </div>
+              <span className="font-label-caps text-[10px] text-gold-burnished uppercase font-bold tracking-wider">Curated</span>
             </div>
 
-            {/* Default Gift Packaging Preference Toggle */}
-            <label className="flex items-center justify-between p-3 rounded-[10px] bg-surface-container-low hover:bg-surface-container-high cursor-pointer transition-colors">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-gold-antique text-[22px]">inventory</span>
-                <div className="flex flex-col">
-                  <span className="font-label-button text-label-button text-burgundy-royal">Velvet Keepsake Casket with 24K Wax Seal</span>
-                  <span className="font-body-sm text-[11px] text-charcoal-muted">صندوق المخمل الملكي المختوم بالشمع المذهب</span>
+            <div className="grid grid-cols-1 gap-2.5">
+              {HOROLOGY_PREFERENCES.map(pref => {
+                const isChecked = sensoryNotes.includes(pref.id);
+                return (
+                  <label
+                    key={pref.id}
+                    onClick={() => toggleSensoryNote(pref.id)}
+                    className={`flex items-start gap-3 p-3 rounded-[12px] border cursor-pointer transition-all ${
+                      isChecked
+                        ? 'bg-cream-parchment/60 border-gold-burnished/50 shadow-2xs'
+                        : 'bg-surface-container-low border-surface-container-high hover:border-gold-burnished/30'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-gold-burnished text-[20px] mt-0.5 shrink-0">
+                      {pref.icon}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <span className="font-semibold text-xs text-charcoal-noir block leading-tight">
+                        {pref.name}
+                      </span>
+                      <span className="text-[11px] text-charcoal-muted leading-relaxed block mt-0.5">
+                        {pref.desc}
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => {}}
+                      className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer mt-1"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* SECTION 3: PRESENTATION & ENGRAVING */}
+          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm space-y-space-md">
+            <div className="flex items-center justify-between pb-space-xs border-b border-surface-container">
+              <div className="flex items-center gap-space-2xs">
+                <span className="material-symbols-outlined text-gold-burnished text-[18px]">draw</span>
+                <h3 className="font-title-editorial text-title-editorial text-charcoal-noir">Engraving &amp; Caseback Style</h3>
+              </div>
+              <span className="font-label-caps text-[10px] text-gold-burnished uppercase font-bold tracking-wider">Atelier</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {CALLIGRAPHY_OPTIONS.map(opt => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleSelectCalligraphy(opt.id)}
+                  className={`p-3 rounded-[12px] text-left border flex flex-col justify-between transition-all cursor-pointer ${
+                    calligraphy === opt.id
+                      ? 'bg-burgundy-royal text-pure-white border-burgundy-royal shadow-xs'
+                      : 'bg-surface-container-low text-charcoal-noir border-surface-container-high hover:border-gold-burnished'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px] mb-1 text-gold-radiant">
+                    {opt.icon}
+                  </span>
+                  <span className="font-bold text-xs">{opt.name}</span>
+                  <span className={`text-[10px] mt-1 ${calligraphy === opt.id ? 'text-pure-white/80' : 'text-charcoal-muted'}`}>
+                    {opt.tag}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Inscription Salutation */}
+            <div className="space-y-space-2xs">
+              <label className="block font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">
+                Default Inscription Salutation
+              </label>
+              <textarea
+                rows={3}
+                value={salutation}
+                onChange={e => setSalutation(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-[14px] bg-surface-container-low border border-surface-container-high focus:border-gold-burnished focus:bg-pure-white text-charcoal-noir font-body-md text-xs outline-none transition-all"
+              />
+            </div>
+
+            {/* Velvet Coffret Toggle */}
+            <label className="flex items-center justify-between p-3 rounded-[12px] bg-surface-container-low border border-surface-container-high cursor-pointer">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-gold-burnished text-[20px]">inventory_2</span>
+                <div>
+                  <span className="font-bold text-xs text-charcoal-noir block">Presentation Coffret Packaging</span>
+                  <span className="text-[11px] text-charcoal-muted">High-gloss lacquered presentation box and wax seal</span>
                 </div>
               </div>
               <input
-                checked={giftPackaging}
-                onChange={(e) => setGiftPackaging(e.target.checked)}
-                className="accent-burgundy-royal w-5 h-5 rounded cursor-pointer"
                 type="checkbox"
+                checked={giftPackaging}
+                onChange={e => setGiftPackaging(e.target.checked)}
+                className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer"
               />
             </label>
           </div>
 
-          {/* SECTION 4: Security, Passcode & Biometrics */}
-          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm flex flex-col gap-space-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-gold-antique text-[20px]">encrypted</span>
+          {/* SECTION 4: NOTIFICATIONS & TELEMATICS */}
+          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm space-y-space-md">
+            <div className="flex items-center justify-between pb-space-xs border-b border-surface-container">
+              <div className="flex items-center gap-space-2xs">
+                <span className="material-symbols-outlined text-gold-burnished text-[18px]">notifications_active</span>
+                <h3 className="font-title-editorial text-title-editorial text-charcoal-noir">Concierge Dispatch Alerts</h3>
+              </div>
+              <span className="font-label-caps text-[10px] text-gold-burnished uppercase font-bold tracking-wider">Encrypted</span>
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="flex items-center justify-between p-3 rounded-[12px] bg-surface-container-low border border-surface-container-high cursor-pointer">
                 <div>
-                  <h3 className="font-title-editorial text-title-editorial text-burgundy-royal">
-                    Security, Passcode &amp; Biometrics
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-charcoal-muted">الأمان والرمز السري والتحقق الحيوي</p>
-                </div>
-              </div>
-              <span className="material-symbols-outlined text-gold-burnished text-[18px]">lock</span>
-            </div>
-
-            {/* Change Sovereign Vault Passcode */}
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between">
-                <label className="font-label-caps text-label-caps uppercase text-charcoal-muted font-semibold tracking-wider">
-                  Sovereign Vault Passcode • الرمز السري للطلبات
-                </label>
-                <button className="font-label-caps text-[11px] uppercase text-burgundy-royal tracking-wider hover:underline" type="button">
-                  Update Passcode
-                </button>
-              </div>
-              <div className="flex items-center justify-between bg-surface-container-low rounded-[14px] px-3 py-2.5">
-                <div className="flex items-center gap-2 text-charcoal-noir text-[20px] tracking-widest">
-                  <span>••••</span>
-                  <span>••••</span>
-                </div>
-                <span className="material-symbols-outlined text-gold-antique text-[18px]">key</span>
-              </div>
-            </div>
-
-            {/* Face ID / Biometric Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-[10px] bg-surface-container-low">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-gold-antique text-[22px]">fingerprint</span>
-                <div className="flex flex-col">
-                  <span className="font-label-button text-label-button text-charcoal-noir">Sovereign Face ID / Biometric Active</span>
-                  <span className="font-body-sm text-[11px] text-charcoal-muted">التعرف البيومتري الفوري للطلبات الحصرية</span>
-                </div>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  checked={faceId}
-                  onChange={(e) => setFaceId(e.target.checked)}
-                  className="sr-only peer"
-                  type="checkbox"
-                />
-                <div className="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-pure-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-pure-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-burgundy-royal"></div>
-              </label>
-            </div>
-
-            {/* Linked Sovereign Identity */}
-            <div className="flex items-center justify-between p-3 rounded-[10px] bg-burgundy-subtle">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-gold-burnished text-[20px]">shield</span>
-                <div className="flex flex-col">
-                  <span className="font-label-button text-label-button text-burgundy-royal">UAE PASS Sovereign ID Linked</span>
-                  <span className="font-body-sm text-[11px] text-charcoal-muted">الهوية الرقمية موثقة ومعتمدة بالكامل</span>
-                </div>
-              </div>
-              <span className="material-symbols-outlined text-gold-antique text-[20px]">verified</span>
-            </div>
-          </div>
-
-          {/* SECTION 5: Protocol Communications & Harvest Alerts */}
-          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm flex flex-col gap-space-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-gold-antique text-[20px]">notifications_active</span>
-                <div>
-                  <h3 className="font-title-editorial text-title-editorial text-burgundy-royal">
-                    Harvest Alerts &amp; Telematics
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-charcoal-muted">تنبيهات المواسم والحجز الاستباقي</p>
-                </div>
-              </div>
-              <span className="material-symbols-outlined text-gold-antique text-[18px]">hive</span>
-            </div>
-            <div className="flex flex-col gap-3" id="harvestAlertsContainer">
-              {/* Toggle 1: First Monofloral Extraction */}
-              <label
-                htmlFor="alert-sms-priority"
-                className={`flex items-center justify-between p-3 rounded-[10px] cursor-pointer transition-colors border ${
-                  telematicsAlerts.smsPriority
-                    ? 'bg-cream-parchment/70 border-gold-antique/30'
-                    : 'bg-surface-container-low border-transparent hover:bg-surface-container-high'
-                }`}
-              >
-                <div className="flex flex-col pr-2">
-                  <span className={`font-label-button text-label-button ${telematicsAlerts.smsPriority ? 'text-burgundy-royal font-medium' : 'text-charcoal-noir'}`}>
-                    First Monofloral Extraction SMS Priority
-                  </span>
-                  <span className="font-body-sm text-[11px] text-charcoal-muted">
-                    إشعار فوري لقطفة السدر الأولى (محدودة بـ 20 إناء)
-                  </span>
+                  <span className="font-bold text-xs text-charcoal-noir block">Vault Allocation Priority SMS</span>
+                  <span className="text-[11px] text-charcoal-muted">Immediate alert when rare references become available</span>
                 </div>
                 <input
-                  id="alert-sms-priority"
                   type="checkbox"
                   checked={telematicsAlerts.smsPriority}
                   onChange={() => toggleAlert('smsPriority')}
-                  className="accent-burgundy-royal w-5 h-5 rounded cursor-pointer"
+                  className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer"
                 />
               </label>
 
-              {/* Toggle 2: Chilled Courier Live Telematics */}
-              <label
-                htmlFor="alert-telematics"
-                className={`flex items-center justify-between p-3 rounded-[10px] cursor-pointer transition-colors border ${
-                  telematicsAlerts.liveTelematics
-                    ? 'bg-cream-parchment/70 border-gold-antique/30'
-                    : 'bg-surface-container-low border-transparent hover:bg-surface-container-high'
-                }`}
-              >
-                <div className="flex flex-col pr-2">
-                  <span className={`font-label-button text-label-button ${telematicsAlerts.liveTelematics ? 'text-burgundy-royal font-medium' : 'text-charcoal-noir'}`}>
-                    Chilled Courier Transit Live Telematics
-                  </span>
-                  <span className="font-body-sm text-[11px] text-charcoal-muted">
-                    تتبع حراري حي لشاحنات النقل المبردة الفاخرة
-                  </span>
+              <label className="flex items-center justify-between p-3 rounded-[12px] bg-surface-container-low border border-surface-container-high cursor-pointer">
+                <div>
+                  <span className="font-bold text-xs text-charcoal-noir block">Live Armored Courier Telematics</span>
+                  <span className="text-[11px] text-charcoal-muted">Real-time GPS tracking for active transit handovers</span>
                 </div>
                 <input
-                  id="alert-telematics"
                   type="checkbox"
                   checked={telematicsAlerts.liveTelematics}
                   onChange={() => toggleAlert('liveTelematics')}
-                  className="accent-burgundy-royal w-5 h-5 rounded cursor-pointer"
+                  className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer"
                 />
               </label>
 
-              {/* Toggle 3: Pre-Reservation Guarantee */}
-              <label
-                htmlFor="alert-pre-reservation"
-                className={`flex items-center justify-between p-3 rounded-[10px] cursor-pointer transition-colors border ${
-                  telematicsAlerts.preReservation
-                    ? 'bg-cream-parchment/70 border-gold-antique/30'
-                    : 'bg-surface-container-low border-transparent hover:bg-surface-container-high'
-                }`}
-              >
-                <div className="flex flex-col pr-2">
-                  <span className={`font-label-button text-label-button ${telematicsAlerts.preReservation ? 'text-burgundy-royal font-medium' : 'text-charcoal-noir'}`}>
-                    Ramadan &amp; Eid Pre-Reservation Guarantee
-                  </span>
-                  <span className="font-body-sm text-[11px] text-charcoal-muted">
-                    أولوية حجز تمور المجدول الفاخرة قبل الأعياد
-                  </span>
+              <label className="flex items-center justify-between p-3 rounded-[12px] bg-surface-container-low border border-surface-container-high cursor-pointer">
+                <div>
+                  <span className="font-bold text-xs text-charcoal-noir block">Private Exhibition Invitations</span>
+                  <span className="text-[11px] text-charcoal-muted">Exclusive previews for annual salon events</span>
                 </div>
                 <input
-                  id="alert-pre-reservation"
                   type="checkbox"
                   checked={telematicsAlerts.preReservation}
                   onChange={() => toggleAlert('preReservation')}
-                  className="accent-burgundy-royal w-5 h-5 rounded cursor-pointer"
+                  className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer"
                 />
               </label>
             </div>
@@ -984,15 +607,15 @@ const ProfileEdit = () => {
               type="button"
             >
               <span className="material-symbols-outlined text-gold-radiant text-[20px]">save</span>
-              <span className="tracking-wider">{saving ? 'SAVING...' : 'SAVE PATRON DOSSIER • حفظ التعديلات والبروتوكول'}</span>
+              <span className="tracking-wider">{saving ? 'SAVING...' : 'SAVE PATRON DOSSIER'}</span>
             </button>
             <Link className="text-center py-2 text-charcoal-muted hover:text-burgundy-royal font-label-button text-label-button transition-colors" to="/account">
-              Discard Changes • إلغاء التغييرات
+              Discard Changes
             </Link>
             {/* Security & Provenance Note */}
             <div className="text-center px-space-xs mt-space-2xs">
               <p className="font-label-caps text-[10px] text-charcoal-muted leading-relaxed">
-                All patron dossiers are encrypted under 256-bit sovereign protocols. Changes reflect immediately across luxury concierge vitrines and private harvest reserves.
+                All patron dossiers are encrypted under 256-bit sovereign protocols. Changes reflect immediately across luxury concierge vitrines and private vault reserves.
               </p>
             </div>
           </div>
@@ -1005,7 +628,7 @@ const ProfileEdit = () => {
           </div>
           <div className="flex flex-col min-w-0">
             <span className="font-label-button text-label-button text-gold-radiant">Patron Dossier Updated</span>
-            <span className="font-body-sm text-[11px] text-cream-parchment">تم تحديث تفضيلات الذائقة والبروتوكول بنجاح</span>
+            <span className="font-body-sm text-[11px] text-cream-parchment">Your preferences and protocols were updated successfully.</span>
           </div>
         </div>
       </div>

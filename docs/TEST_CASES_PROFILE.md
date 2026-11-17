@@ -174,7 +174,7 @@ Errors are caught, loading states are reset, and the user is informed of the fai
 
 - [ ] Make modifications to the form
 - [ ] Scroll to the bottom Action Buttons section
-- [ ] Click "Discard Changes • إلغاء التغييرات"
+- [ ] Click "Discard Changes • [EN] [EN]"
 - [ ] Verify the user is navigated back to `/account` without saving
 
 **Expected Result:**

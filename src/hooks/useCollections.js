@@ -146,7 +146,6 @@ export const useCollections = () => {
 
             const payload = {
                 name: updatedData.name,
-                arabicName: updatedData.arabicName || '',
                 icon: updatedData.icon || 'watch',
                 subtitle: updatedData.subtitle || '',
                 slug: cleanSlug,

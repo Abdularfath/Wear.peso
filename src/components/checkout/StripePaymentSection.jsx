@@ -1,48 +1,54 @@
 import React, { useState } from 'react';
-import { 
-  Elements, 
-  CardNumberElement, 
-  CardExpiryElement, 
-  CardCvcElement, 
-  useStripe, 
-  useElements 
+import { loadStripe } from '@stripe/stripe-js';
+import {
+  Elements,
+  CardNumberElement,
+  CardExpiryElement,
+  CardCvcElement,
+  useStripe,
+  useElements
 } from '@stripe/react-stripe-js';
-import { stripePromise, isStripeConfigured } from '../../services/stripe';
-import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
+import { useLocalization } from '../../context/LocalizationContext';
 
-// Element input styling matching clean standard e-commerce look
+const rawKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
+const stripeKey = rawKey.trim();
+
+export const isStripeConfigured = () => {
+  return typeof stripeKey === 'string' && 
+         (stripeKey.startsWith('pk_test_') || stripeKey.startsWith('pk_live_')) && 
+         stripeKey.length > 20;
+};
+
+const stripePromise = isStripeConfigured() ? loadStripe(stripeKey) : null;
+
 const elementOptions = {
   style: {
     base: {
       fontSize: '14px',
-      color: '#1f2937',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-      fontWeight: '500',
+      color: '#111827',
+      fontFamily: 'system-ui, -apple-system, sans-serif',
       '::placeholder': {
-        color: '#9ca3af',
-        fontWeight: '400'
+        color: '#9CA3AF'
       }
     },
     invalid: {
-      color: '#dc2626',
-      iconColor: '#dc2626'
+      color: '#DC2626'
     }
   }
 };
 
-// Inner Form component that manages the 3 dedicated Card inputs
 const StripeCardForm = ({ 
   totalPayable, 
   onPaymentSuccess, 
   isProcessing, 
-  setIsProcessing, 
+  setIsProcessing,
   customerInfo,
   validateCustomerInfo
 }) => {
   const stripe = useStripe();
   const elements = useElements();
-  const { formatPrice, isRTL } = useLocalization();
+  const { formatPrice } = useLocalization();
   const [errorMessage, setErrorMessage] = useState(null);
 
   const handleSubmit = async (e) => {
@@ -105,7 +111,7 @@ const StripeCardForm = ({
       }
 
       setTimeout(() => {
-        toast.success(isRTL ? 'تم تأكيد الدفع بنجاح!' : 'Payment Authorized Successfully!');
+        toast.success('Payment Authorized Successfully!');
         onPaymentSuccess({
           paymentIntentId: validatedPaymentMethodId || `pm_card_${Date.now()}`,
           status: 'paid',
@@ -130,7 +136,7 @@ const StripeCardForm = ({
         {/* Card Number */}
         <div className="flex flex-col gap-1">
           <label className="text-xs font-semibold text-gray-700 flex items-center justify-between">
-            <span>{isRTL ? 'رقم البطاقة' : 'Card Number'}</span>
+            <span>Card Number</span>
             <span className="text-[11px] text-gray-500 font-mono">Visa • Mastercard • Amex</span>
           </label>
           <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
@@ -142,7 +148,7 @@ const StripeCardForm = ({
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-gray-700">
-              {isRTL ? 'تاريخ الانتهاء' : 'Valid Thru'} (MM/YY)
+              Valid Thru (MM/YY)
             </label>
             <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
               <CardExpiryElement options={elementOptions} />
@@ -150,7 +156,7 @@ const StripeCardForm = ({
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-gray-700">
-              {isRTL ? 'رمز الأمان' : 'CVV'}
+              CVV
             </label>
             <div className="p-2.5 bg-white rounded-sm border border-gray-300 focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
               <CardCvcElement options={elementOptions} />
@@ -176,7 +182,7 @@ const StripeCardForm = ({
         </div>
       )}
 
-      {/* Flipkart / Amazon style Pay Button */}
+      {/* Pay Button */}
       <button
         type="submit"
         disabled={!stripe || isProcessing}
@@ -186,9 +192,7 @@ const StripeCardForm = ({
           {isProcessing ? 'hourglass_top' : 'lock'}
         </span>
         <span>
-          {isProcessing 
-            ? (isRTL ? 'جاري المعالجة...' : 'Processing...') 
-            : `${isRTL ? 'دفع' : 'PAY'} ${formatPrice(totalPayable)}`}
+          {isProcessing ? 'Processing...' : `PAY ${formatPrice(totalPayable)}`}
         </span>
       </button>
     </form>
@@ -206,7 +210,7 @@ const StripePaymentSection = ({
   isActive = true,
   stepNumber = 4
 }) => {
-  const { formatPrice, isRTL } = useLocalization();
+  const { formatPrice } = useLocalization();
   // Store policy: Online payment options disabled/invisible, Cash on Delivery (COD) only
   const ENABLE_ONLINE_PAYMENT = false;
   const [selectedMethod, setSelectedMethod] = useState('cod'); // 'cod' | 'card' | 'apple_pay' | 'simulate'
@@ -221,7 +225,7 @@ const StripePaymentSection = ({
     }
     setIsProcessing(true);
     setTimeout(() => {
-      toast.success(isRTL ? 'تمت الموافقة على الدفع التجريبي بنجاح' : 'Test Payment Authorized Successfully');
+      toast.success('Test Payment Authorized Successfully');
       onPaymentSuccess({
         paymentIntentId: `pi_test_simulated_${Date.now()}`,
         status: 'paid',
@@ -242,7 +246,7 @@ const StripePaymentSection = ({
     }
     setIsProcessing(true);
     setTimeout(() => {
-      toast.success(isRTL ? 'تم تأكيد طلبك مع الدفع عند الاستلام!' : 'Order Placed with Cash on Delivery!');
+      toast.success('Order Placed with Cash on Delivery!');
       onPaymentSuccess({
         paymentIntentId: `cod_${Date.now()}`,
         status: 'pending_cod',
@@ -262,14 +266,14 @@ const StripePaymentSection = ({
             {stepNumber}
           </span>
           <span className="font-bold text-sm tracking-wide uppercase text-gray-500">
-            {isRTL ? 'خيارات الدفع' : 'Payment Options'}
+            Payment Options
           </span>
         </div>
       </div>
     );
   }
 
-  // 2. Active Strip (Flipkart / Amazon Stepped Accordion)
+  // 2. Active Strip (Stepped Accordion)
   return (
     <div className="bg-white border border-gray-200 rounded-sm shadow-xs overflow-hidden">
       {/* Step Header */}
@@ -279,13 +283,13 @@ const StripePaymentSection = ({
             {stepNumber}
           </span>
           <h3 className="font-bold text-sm tracking-wider uppercase font-blanka">
-            {isRTL ? 'خيارات الدفع' : 'Payment Options'}
+            Payment Options
           </h3>
         </div>
         <div className="flex items-center gap-1.5 text-xs text-white/90">
           <span className="material-symbols-outlined text-[16px] text-[#C5A880]">lock</span>
           <span className="text-[11px] font-medium tracking-wide">
-            {isRTL ? 'تشفير آمن ٢٥٦-بت' : '100% Safe & Secure'}
+            100% Safe & Secure
           </span>
         </div>
       </div>
@@ -305,14 +309,14 @@ const StripePaymentSection = ({
               />
               <div className="flex items-center justify-between flex-1">
                 <span className="font-semibold text-sm text-gray-800">
-                  {isRTL ? 'بطاقة الائتمان / الخصم' : 'Credit / Debit / ATM Card'}
+                  Credit / Debit / ATM Card
                 </span>
                 <span className="text-xs text-gray-500 font-medium">Visa • Mastercard • Amex</span>
               </div>
             </label>
 
             {selectedMethod === 'card' && (
-              <div className="mt-3 ltr:pl-7 rtl:pr-7">
+              <div className="mt-3 pl-7">
                 {stripePromise && isStripeConfigured() ? (
                   <Elements stripe={stripePromise}>
                     <StripeCardForm 
@@ -327,9 +331,7 @@ const StripePaymentSection = ({
                 ) : (
                   <div className="p-3 bg-gray-50 border border-gray-200 rounded-sm flex flex-col gap-2">
                     <p className="text-xs text-gray-600">
-                      {isRTL 
-                        ? 'بيئة الدفع الآمنة نشطة. اضغط لتأكيد العملية التجريبية.'
-                        : 'Secure Test Gateway Active. Click below to authorize your test transaction.'}
+                      Secure Test Gateway Active. Click below to authorize your test transaction.
                     </p>
                     <button
                       type="button"
@@ -341,9 +343,7 @@ const StripePaymentSection = ({
                         {isProcessing ? 'hourglass_top' : 'task_alt'}
                       </span>
                       <span>
-                        {isProcessing 
-                          ? (isRTL ? 'جاري المعالجة...' : 'Processing...') 
-                          : `${isRTL ? 'دفع' : 'PAY'} ${formatPrice(totalPayable)}`}
+                        {isProcessing ? 'Processing...' : `PAY ${formatPrice(totalPayable)}`}
                       </span>
                     </button>
                   </div>
@@ -365,20 +365,18 @@ const StripePaymentSection = ({
             />
             <div className="flex items-center justify-between flex-1">
               <span className="font-semibold text-sm text-gray-900 flex items-center gap-2">
-                {isRTL ? 'الدفع عند الاستلام (نقداً)' : 'Cash on Delivery (COD)'}
+                Cash on Delivery (COD)
                 <span className="text-[10px] bg-[#111827] text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider font-blanka">
-                  {isRTL ? 'متاح الآن' : 'Available'}
+                  Available
                 </span>
               </span>
               <span className="material-symbols-outlined text-[#111827] text-[22px]">local_shipping</span>
             </div>
           </label>
 
-          <div className="mt-3.5 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
+          <div className="mt-3.5 pl-7 flex flex-col gap-3">
             <p className="text-xs text-gray-600 leading-relaxed">
-              {isRTL 
-                ? 'يمكنك سداد المبلغ نقداً عند استلام طلبك من مندوب التوصيل. يرجى تجهيز المبلغ المحدد.' 
-                : 'Pay with cash upon arrival of your courier. Please keep exact change ready for a seamless delivery.'}
+              Pay with cash upon arrival of your courier. Please keep exact change ready for a seamless delivery.
             </p>
             <button
               type="button"
@@ -390,9 +388,7 @@ const StripePaymentSection = ({
                 {isProcessing ? 'hourglass_top' : 'task_alt'}
               </span>
               <span>
-                {isProcessing 
-                  ? (isRTL ? 'جاري التأكيد...' : 'Confirming Order...') 
-                  : (isRTL ? 'تأكيد الطلب (الدفع عند الاستلام)' : 'CONFIRM ORDER (CASH ON DELIVERY)')}
+                {isProcessing ? 'Confirming Order...' : 'CONFIRM ORDER (CASH ON DELIVERY)'}
               </span>
             </button>
           </div>
@@ -411,18 +407,16 @@ const StripePaymentSection = ({
               />
               <div className="flex items-center justify-between flex-1">
                 <span className="font-semibold text-sm text-gray-800">
-                  {isRTL ? 'المحفظة الإلكترونية (Apple Pay / GPay)' : 'Digital Wallets (Apple Pay / Google Pay)'}
+                  Digital Wallets (Apple Pay / Google Pay)
                 </span>
                 <span className="material-symbols-outlined text-gray-500 text-[20px]">contactless</span>
               </div>
             </label>
 
             {selectedMethod === 'apple_pay' && (
-              <div className="mt-3 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
+              <div className="mt-3 pl-7 flex flex-col gap-3">
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  {isRTL 
-                    ? 'الدفع بلمسة واحدة عبر Apple Pay على أجهزة أبل أو Google Pay على متصفح كروم.' 
-                    : 'Fast, 1-touch checkout with Apple Pay on Safari/iOS or Google Pay on Chrome.'}
+                  Fast, 1-touch checkout with Apple Pay on Safari/iOS or Google Pay on Chrome.
                 </p>
                 <button
                   type="button"
@@ -434,9 +428,7 @@ const StripePaymentSection = ({
                     {isProcessing ? 'hourglass_top' : 'fingerprint'}
                   </span>
                   <span>
-                    {isProcessing 
-                      ? (isRTL ? 'جاري المعالجة...' : 'Authorizing...') 
-                      : (isRTL ? 'دفع عبر المحفظة الرقمية' : 'PAY WITH DIGITAL WALLET')}
+                    {isProcessing ? 'Authorizing...' : 'PAY WITH DIGITAL WALLET'}
                   </span>
                 </button>
               </div>
@@ -457,18 +449,16 @@ const StripePaymentSection = ({
               />
               <div className="flex items-center justify-between flex-1">
                 <span className="font-semibold text-sm text-gray-800">
-                  {isRTL ? 'اختبار الدفع الفوري (وضع المطورين)' : 'Instant Test Order (Development Simulation)'}
+                  Instant Test Order (Development Simulation)
                 </span>
                 <span className="material-symbols-outlined text-gray-500 text-[20px]">science</span>
               </div>
             </label>
 
             {selectedMethod === 'simulate' && (
-              <div className="mt-3 ltr:pl-7 rtl:pr-7 flex flex-col gap-3">
+              <div className="mt-3 pl-7 flex flex-col gap-3">
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  {isRTL 
-                    ? 'يسمح لك هذا الخيار بإنشاء الطلب واختبار المسار كاملاً بضغطة زر دون الحاجة لإدخال بطاقة.' 
-                    : 'Place an order instantly in sandbox mode without entering card numbers to test the end-to-end pipeline.'}
+                  Place an order instantly in sandbox mode without entering card numbers to test the end-to-end pipeline.
                 </p>
                 <button
                   type="button"
@@ -480,9 +470,7 @@ const StripePaymentSection = ({
                     {isProcessing ? 'hourglass_top' : 'task_alt'}
                   </span>
                   <span>
-                    {isProcessing 
-                      ? (isRTL ? 'جاري التأكيد...' : 'Simulating...') 
-                      : (isRTL ? 'تأكيد الطلب التجريبي' : 'CONFIRM TEST ORDER')}
+                    {isProcessing ? 'Simulating...' : 'CONFIRM TEST ORDER'}
                   </span>
                 </button>
               </div>

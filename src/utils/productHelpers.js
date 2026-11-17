@@ -1,6 +1,6 @@
 /**
- * THE 1916 COMPANY — Horological Helper Utilities
- * High-resolution watch gallery resolution, luxury horology badges, and bilingual descriptions.
+ * Horological Helper Utilities
+ * High-resolution watch gallery resolution, luxury horology badges, and descriptions.
  */
 
 // Curated high-resolution multi-angle horology photography
@@ -37,12 +37,12 @@ export const getProductGallery = (product) => {
 };
 
 /**
- * Returns localized badge label and icon
+ * Returns badge label and icon
  */
-export const getLocalizedBadge = (badge, isRTL) => {
+export const getLocalizedBadge = (badge) => {
   if (!badge || badge === 'none') {
     return {
-      text: isRTL ? 'معتمدة وموثقة' : 'CERTIFIED PRE-OWNED',
+      text: 'CERTIFIED PRE-OWNED',
       icon: 'verified',
       type: 'cpo'
     };
@@ -51,21 +51,21 @@ export const getLocalizedBadge = (badge, isRTL) => {
   const lower = badge.toLowerCase();
   if (lower.includes('vault') || lower.includes('reserve')) {
     return {
-      text: isRTL ? 'خزينة هواة الجمع' : 'COLLECTOR VAULT',
+      text: 'COLLECTOR VAULT',
       icon: 'lock',
       type: 'vault'
     };
   }
   if (lower.includes('unworn') || lower.includes('new')) {
     return {
-      text: isRTL ? 'غير ملبوسة • أرشيف جديد' : 'UNWORN ARCHIVE',
+      text: 'UNWORN ARCHIVE',
       icon: 'stars',
       type: 'unworn'
     };
   }
   if (lower.includes('cpo') || lower.includes('certified')) {
     return {
-      text: isRTL ? 'معتمدة ومضمونة' : 'CERTIFIED PRE-OWNED',
+      text: 'CERTIFIED PRE-OWNED',
       icon: 'verified',
       type: 'cpo'
     };
@@ -79,24 +79,17 @@ export const getLocalizedBadge = (badge, isRTL) => {
 };
 
 /**
- * Returns localized description ensuring Arabic narrative is authentic horology
+ * Returns description
  */
-export const getLocalizedDescription = (product, isRTL) => {
+export const getLocalizedDescription = (product) => {
   if (!product) return '';
-  if (isRTL) {
-    if (product.arabicDescription && product.arabicDescription.trim()) {
-      return product.arabicDescription;
-    }
-    return `تحفة ميكانيكية استثنائية من الخزينة الرئيسية المعتمدة. خضعت لفحص شامل من 30 مرحلة على أيدي خبراء صناعة الساعات المعتمدين سويسرياً، وتشمل ضمان ميكانيكي دولي لمدة سنتين وعلبة التقديم الأصلية وشهادة الأصالة.`;
-  }
-
   return product.description || 'An exceptional certified luxury timepiece from our master vault. Inspected by our master watchmakers through a rigorous 30-point evaluation, accompanied by a 2-year mechanical warranty and original provenance documentation.';
 };
 
 /**
  * Returns dynamic size/strap variants with proportional pricing if configured
  */
-export const getProductWeightVariants = (product, isRTL = false) => {
+export const getProductWeightVariants = (product) => {
   if (!product) return [];
 
   if (Array.isArray(product.variants) && product.variants.length > 0) {
@@ -106,7 +99,6 @@ export const getProductWeightVariants = (product, isRTL = false) => {
         id: v.id || `var-${i}`,
         weight: v.size || v.weight || 'Standard',
         nameEn: v.nameEn || v.label || v.size || v.weight || 'Standard',
-        nameAr: v.nameAr || v.labelAr || v.size || v.weight || 'قياسي',
         price: Number(v.price) || Number(product.price) || 0
       }));
   }

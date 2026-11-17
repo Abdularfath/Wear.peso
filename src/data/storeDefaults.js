@@ -112,7 +112,6 @@ export const DEFAULT_SITE_CONTENT = {
   // 4. Header, Navigation & Search Elements
   navigation: {
     announcementText: '[Complimentary Insured Worldwide Delivery • 2-Year Mechanical Warranty • 100% Certified Authentic]',
-    announcementTextAr: '[توصيل فاخر مؤمن مجاناً • ضمان ميكانيكي دولي لمدة سنتين • معتمدة وأصلية 100%]',
     announcementActive: true,
     announcementLink: '/collections',
     searchPlaceholder: '[Search reference numbers, brands, complications...]',

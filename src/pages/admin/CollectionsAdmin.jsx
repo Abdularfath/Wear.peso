@@ -14,38 +14,31 @@ const slugify = (text) => {
 
 const defaultCollectionMeta = {
   'Available Now': { 
-    arabicName: 'متوفر الآن للشحن الفوري', 
     icon: 'bolt', 
     subtitle: 'Curated In-Stock Timepieces Ready for Immediate Express Dispatch',
     isPermanent: true 
   },
   'Rolex CPO': { 
-    arabicName: 'رولكس المستعملة المعتمدة', 
     icon: 'verified', 
     subtitle: 'Official Rolex Certified Pre-Owned Guarantee with 2-Year International Warranty' 
   },
   'Grand Complications': { 
-    arabicName: 'التعقيدات الكبرى الفاخرة', 
     icon: 'timelapse', 
     subtitle: 'Perpetual Calendars, Minute Repeaters, Split-Seconds Chronographs & Celestial' 
   },
   'Tourbillons': { 
-    arabicName: 'ساعات التوربيون الملكية', 
     icon: 'timelapse', 
     subtitle: 'Exposed Flying & Multi-Axis Escapements from Haute Horlogerie Ateliers' 
   },
   'Chronographs': { 
-    arabicName: 'كرونوغراف رياضي فاخر', 
     icon: 'timer', 
     subtitle: 'Motorsport & Precision Timing Heritage' 
   },
   'Collector Vault': { 
-    arabicName: 'خزينة المقتنين الخاصة', 
     icon: 'lock', 
     subtitle: 'Historical References, Numbered Editions & Discontinued Holy Grails' 
   },
   'Watch Accessories': { 
-    arabicName: 'ملحقات وخزائن الساعات الفاخرة', 
     icon: 'diamond', 
     subtitle: 'Automated Multi-Watch Winders, Sovereign Leather Pouches & Straps' 
   }
@@ -77,7 +70,6 @@ const CollectionsAdmin = () => {
   const [modalMode, setModalMode] = useState('create');
   const [editingId, setEditingId] = useState(null);
   const [colName, setColName] = useState('');
-  const [colArabicName, setColArabicName] = useState('');
   const [colIcon, setColIcon] = useState('watch');
   const [colSubtitle, setColSubtitle] = useState('');
   const [colImage, setColImage] = useState('');
@@ -168,7 +160,6 @@ const CollectionsAdmin = () => {
         return {
           id: c.id,
           name: c.name,
-          arabicName: c.arabicName || meta.arabicName || '',
           icon: c.icon || meta.icon || (isPerm ? 'bolt' : 'watch'),
           subtitle: c.subtitle || meta.subtitle || '',
           image: c.image || '',
@@ -205,7 +196,6 @@ const CollectionsAdmin = () => {
         fromDb.push({
           id: `default-${s}`,
           name,
-          arabicName: meta.arabicName || '',
           icon: meta.icon || 'watch',
           subtitle: meta.subtitle || '',
           image: '',
@@ -327,7 +317,6 @@ const CollectionsAdmin = () => {
     setModalMode('create');
     setEditingId(null);
     setColName('');
-    setColArabicName('');
     setColIcon('watch');
     setColSubtitle('');
     setColImage('');
@@ -339,7 +328,6 @@ const CollectionsAdmin = () => {
     setModalMode('edit');
     setEditingId(col.id);
     setColName(col.name);
-    setColArabicName(col.arabicName || '');
     setColIcon(col.icon || 'watch');
     setColSubtitle(col.subtitle || '');
     setColImage(col.image || '');
@@ -357,7 +345,6 @@ const CollectionsAdmin = () => {
     try {
       const payload = {
         name: colName.trim(),
-        arabicName: colArabicName.trim(),
         icon: colIcon,
         subtitle: colSubtitle.trim(),
         image: colImage.trim(),
@@ -455,11 +442,6 @@ const CollectionsAdmin = () => {
                 <h3 className="font-caslon text-lg font-semibold text-[#111827] flex items-center gap-2">
                   <span>{col.name}</span>
                 </h3>
-                {col.arabicName && (
-                  <p className="font-caslon text-xs text-[#8B5A2B] mt-0.5" dir="rtl">
-                    {col.arabicName}
-                  </p>
-                )}
                 <p className="text-xs text-[#64748B] mt-2 line-clamp-2 leading-relaxed">
                   {col.subtitle || 'No collection summary provided.'}
                 </p>
@@ -548,20 +530,6 @@ const CollectionsAdmin = () => {
                     if (modalMode === 'create') setColSlug(slugify(e.target.value));
                   }}
                   placeholder="e.g. Holy Trinity Grails"
-                  className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
-                />
-              </div>
-
-              <div>
-                <label className="font-blanka uppercase text-[10px] font-bold text-[#475569] block mb-1">
-                  Arabic Title (عربي)
-                </label>
-                <input
-                  type="text"
-                  dir="rtl"
-                  value={colArabicName}
-                  onChange={(e) => setColArabicName(e.target.value)}
-                  placeholder="مثال: مجموعة القمة الكلاسيكية"
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
                 />
               </div>

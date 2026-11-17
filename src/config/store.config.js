@@ -593,7 +593,6 @@ export const DEFAULT_STORE_CONFIG = {
     contactPhone: "[+1 (800) 000-0000]",
     whatsappNumber: "+971 50 000 0000",
     physicalAddress: "[123 Luxury Boulevard, New York, NY | DIFC Gate Village, Dubai | Rue du Rhône, Geneva]",
-    physicalAddressArabic: "جادة فاخرة، نيويورك | مركز دبي المالي العالمي، دبي | جنيف، سويسرا",
     socialLinks: {
       instagram: "https://instagram.com/yourstore",
       facebook: "https://facebook.com/yourstore",
@@ -612,14 +611,13 @@ export const DEFAULT_STORE_CONFIG = {
     enablePhysicalSalons: true,
     enableReviews: true,
     enableUrgencyBanner: true,
-    enableMultiLanguage: true,
+    enableMultiLanguage: false,
     enableWishlist: true
   },
   shipping: {
     freeShippingThreshold: 1000,
     standardShippingFee: 50,
-    shippingNoticeEn: "Complimentary insured delivery across UAE • Worldwide express courier.",
-    shippingNoticeAr: "توصيل مؤمن مجاني في الإمارات • شحن سريع لجميع أنحاء العالم."
+    shippingNoticeEn: "Complimentary insured delivery across UAE • Worldwide express courier."
   },
   cloudinary: {
     cloudName: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLOUDINARY_CLOUD_NAME) || "dwbrabkha",

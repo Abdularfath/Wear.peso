@@ -6,7 +6,7 @@ import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
 
 const Addresses = () => {
-  const { isRTL, language } = useLocalization();
+  const { formatPrice } = useLocalization();
   const { addresses, addAddress, setDefaultAddress, loading } = useAddresses();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
@@ -76,13 +76,13 @@ const Addresses = () => {
 
   return (
     <>
-<div dir={isRTL ? 'rtl' : 'ltr'} className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 flex flex-col">
+<div dir="ltr" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 flex flex-col">
 {/* Subtle Ambient Glow Banner */}
 <div className="pt-space-md pb-space-xs">
 <div className="flex items-center justify-between">
 <div className="flex items-center gap-space-2xs">
 <span className="material-symbols-outlined text-gold-antique text-[18px]" style={{fontVariationSettings: "'FILL' 1"}}>shield_with_heart</span>
-<span className="font-label-caps text-label-caps uppercase text-gold-burnished tracking-widest">Imperial Vault Access • التوثيق الدبلوماسي</span>
+<span className="font-label-caps text-label-caps uppercase text-gold-burnished tracking-widest">Imperial Vault Access • Diplomatic Protocol</span>
 </div>
 <span className="px-space-xs py-space-2xs rounded-[10px] bg-cream-parchment text-burgundy-royal font-label-caps text-label-caps font-semibold">Tier 1 Sovereign</span>
 </div>
@@ -93,7 +93,7 @@ const Addresses = () => {
       Protocol Residences &amp; Delivery Estates
     </h1>
 <p className="font-headline-sm text-headline-sm text-gold-antique tracking-wide mt-space-2xs">
-      سجل العناوين والقصور الملكية
+      Verified Residences &amp; Official Destinations
     </p>
 <p className="font-body-sm text-body-sm text-charcoal-muted mt-space-xs leading-relaxed">
       Manage verified protocol destinations authorized for bespoke Mercedes-Benz climate-controlled cold transit and secure majlis vitrine handovers.
@@ -108,7 +108,7 @@ const Addresses = () => {
 </div>
 <div className="min-w-0">
 <span className="block font-title-editorial text-title-editorial text-burgundy-royal leading-snug truncate">Register New Estate / Villa</span>
-<span className="block font-body-sm text-body-sm text-gold-burnished truncate">تسجيل قصر أو مقر إقامة دبلوماسي جديد</span>
+<span className="block font-body-sm text-body-sm text-gold-burnished truncate">Register new residence or diplomatic destination</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-gold-antique text-[22px] shrink-0">arrow_forward_ios</span>
@@ -248,7 +248,7 @@ const Addresses = () => {
 <div className="mb-space-2xl flex flex-col gap-space-sm">
 <button className="w-full py-3.5 px-space-md rounded-[14px] bg-burgundy-royal hover:bg-burgundy-deep text-pure-white font-label-button text-label-button text-center uppercase tracking-widest shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2" id="saveProtocolsBtn">
 <span className="material-symbols-outlined text-[20px]">save</span>
-      Save Estate Protocols • حفظ التفضيلات
+      Save Estate Protocols
     </button>
 <button className="w-full py-3 px-space-md rounded-[14px] bg-transparent hover:bg-gold-fill-soft text-charcoal-noir font-label-button text-label-button text-center transition-colors flex items-center justify-center gap-2">
 <span className="material-symbols-outlined text-burgundy-royal text-[20px]">support_agent</span>
@@ -261,7 +261,7 @@ const Addresses = () => {
 <div className="flex items-center justify-between pb-space-xs">
 <div className="flex flex-col">
 <span className="font-headline-sm text-headline-sm text-burgundy-royal">{editingId ? 'Edit Estate Destination' : 'Register Estate Destination'}</span>
-<span className="font-body-sm text-body-sm text-gold-burnished">{editingId ? 'تعديل مقر الضيافة' : 'إضافة قصر أو مقر ضيافة جديد'}</span>
+<span className="font-body-sm text-body-sm text-gold-burnished">{editingId ? 'Edit Destination Details' : 'Add New Destination Details'}</span>
 </div>
 <button onClick={closeModal} className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir hover:bg-surface-container-high" id="closeModalBtn">
 <span className="material-symbols-outlined text-[18px]">close</span>
@@ -275,8 +275,8 @@ const Addresses = () => {
 <div>
 <label className="block font-label-caps text-label-caps uppercase text-charcoal-muted mb-1">City / Region</label>
 <div className="grid grid-cols-2 gap-space-xs">
-<button onClick={() => setCity('Dubai')} className={`py-2 px-space-xs rounded-[10px] font-label-button text-label-button text-center ${city === 'Dubai' ? 'bg-burgundy-royal text-pure-white' : 'bg-surface-container text-charcoal-noir'}`} type="button">Dubai (دبي)</button>
-<button onClick={() => setCity('Abu Dhabi')} className={`py-2 px-space-xs rounded-[10px] font-label-button text-label-button text-center ${city === 'Abu Dhabi' ? 'bg-burgundy-royal text-pure-white' : 'bg-surface-container text-charcoal-noir'}`} type="button">Abu Dhabi (أبوظبي)</button>
+<button onClick={() => setCity('Dubai')} className={`py-2 px-space-xs rounded-[10px] font-label-button text-label-button text-center ${city === 'Dubai' ? 'bg-burgundy-royal text-pure-white' : 'bg-surface-container text-charcoal-noir'}`} type="button">Dubai</button>
+<button onClick={() => setCity('Abu Dhabi')} className={`py-2 px-space-xs rounded-[10px] font-label-button text-label-button text-center ${city === 'Abu Dhabi' ? 'bg-burgundy-royal text-pure-white' : 'bg-surface-container text-charcoal-noir'}`} type="button">Abu Dhabi</button>
 </div>
 </div>
 <div>

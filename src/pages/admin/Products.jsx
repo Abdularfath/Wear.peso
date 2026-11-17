@@ -63,7 +63,6 @@ const Products = () => {
             <span className="material-symbols-outlined text-[#111827] text-[14px]">watch</span>
             <span className="font-blanka text-[9px] text-[#111111] uppercase tracking-widest font-semibold">HOROLOGY VAULT</span>
           </div>
-          <span className="font-caslon text-[#666666] text-xs font-medium tracking-wide">إدارة الساعات والقطع</span>
         </div>
         <div className="flex items-center justify-between gap-2 mt-2">
           <div className="flex items-center gap-2">
@@ -165,7 +164,6 @@ const Products = () => {
                   </div>
                   
                   <h2 className="font-caslon text-[#111111] font-normal text-[17px] leading-tight mt-1 truncate group-hover:text-[#111827] transition-colors">{product.name}</h2>
-                  <p className="font-caslon text-xs text-[#777777] leading-snug">{product.arabicName}</p>
                   
                   <div className="flex items-baseline gap-2 mt-1.5">
                     {product.discountPrice ? (

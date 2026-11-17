@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
-import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
 
@@ -39,7 +38,6 @@ const PRICE_TIERS = [
 ];
 
 const Collections = () => {
-  const { isRTL } = useLocalization();
   const { content } = useSiteContent();
   const { products, loading } = useProducts();
   const navigate = useNavigate();
@@ -170,7 +168,7 @@ const Collections = () => {
     (searchQuery ? 1 : 0);
 
   return (
-    <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir="ltr">
       {/* Editorial Horological Banner */}
       <section className="border-b border-[#E5E5E5] bg-[#F4F2EE] py-10 sm:py-14">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 text-center">
@@ -183,12 +181,10 @@ const Collections = () => {
           </div>
 
           <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
-            {isRTL ? 'خزينة الساعات المعتمدة' : 'Certified Pre-Owned Watches'}
+            Certified Pre-Owned Watches
           </h1>
           <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
-            {isRTL
-              ? 'مجموعة منتقاة بدقة من أندر الساعات الفاخرة المعتمدة من رولكس وباتيك فيليب وأوديمار بيغيه، مع ضمان سنتين وتوصيل مؤمن.'
-              : 'Explore certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and leading independent maisons. Each watch backed by a 2-year warranty.'}
+            Explore certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and leading independent maisons. Each watch backed by a 2-year warranty.
           </p>
 
           {searchQuery && (

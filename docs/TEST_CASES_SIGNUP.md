@@ -93,9 +93,9 @@ The user must explicitly agree to the terms to proceed.
 ### TC-005 — Honorific Selector
 
 - [ ] Locate the Honorific Chips (H.E., Sheikh, Excellency, etc.)
-- [ ] Click "H.E. معالي"
+- [ ] Click "H.E. [EN]"
 - [ ] Verify it highlights (turns burgundy) and the previously selected item deselects
-- [ ] Click "Sheikh سمو"
+- [ ] Click "Sheikh [EN]"
 - [ ] Verify it highlights and "H.E." deselects
 
 **Expected Result:**

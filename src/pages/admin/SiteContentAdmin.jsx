@@ -1311,20 +1311,6 @@ const SiteContentAdmin = () => {
                   className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
                 />
               </div>
-
-              <div>
-                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
-                  Announcement Message (Arabic Translation)
-                </label>
-                <input
-                  type="text"
-                  dir="rtl"
-                  value={formData.navigation?.announcementTextAr || ''}
-                  onChange={(e) => handleFieldChange('navigation', 'announcementTextAr', e.target.value)}
-                  placeholder="توصيل فاخر مؤمن مجاناً • ضمان ميكانيكي دولي لمدة سنتين..."
-                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none text-right"
-                />
-              </div>
             </div>
           </div>
 
@@ -1883,10 +1869,10 @@ const SiteContentAdmin = () => {
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
               >
                 <option value="USD">USD — United States Dollar ($)</option>
-                <option value="AED">AED — United Arab Emirates Dirham (د.إ)</option>
+                <option value="AED">AED — United Arab Emirates Dirham (AED)</option>
                 <option value="EUR">EUR — Euro (€)</option>
                 <option value="GBP">GBP — British Pound (£)</option>
-                <option value="SAR">SAR — Saudi Riyal (ر.س)</option>
+                <option value="SAR">SAR — Saudi Riyal (SAR)</option>
               </select>
             </div>
 

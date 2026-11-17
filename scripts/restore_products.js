@@ -17,7 +17,6 @@ const allProducts = [
   {
     id: "home-1",
     name: "Royal Do'ani Sidr Honey",
-    arabicName: "عسل السدر دوعني الملكي",
     description: "Rich notes of dry butterscotch & herbs",
     price: 420,
     costPrice: 210,
@@ -33,7 +32,6 @@ const allProducts = [
   {
     id: "home-2",
     name: "Emirati Samar Nectar",
-    arabicName: "عسل السمر الإماراتي",
     description: "Robust, smoky floral with deep mineral profile",
     price: 280,
     costPrice: 130,
@@ -49,7 +47,6 @@ const allProducts = [
   {
     id: "home-3",
     name: "White Mountain Honey",
-    arabicName: "عسل الجبل الأبيض",
     description: "Silky whipped texture with delicate alpine flora",
     price: 310,
     costPrice: 150,
@@ -66,7 +63,6 @@ const allProducts = [
   {
     id: "home-4",
     name: "Honey & Date Hamper",
-    arabicName: "سلة العسل والتمر",
     description: "Curated duo with artisanal stuffed dates",
     price: 650,
     costPrice: 320,
@@ -82,7 +78,6 @@ const allProducts = [
   {
     id: "home-5",
     name: "Crystal Honeycomb Dish",
-    arabicName: "طبق قرص العسل البلوري",
     description: "Intact pristine beeswax with pure virgin nectar",
     price: 240,
     costPrice: 110,
@@ -98,7 +93,6 @@ const allProducts = [
   {
     id: "home-6",
     name: "Black Seed Nectar",
-    arabicName: "رحيق حبة البركة",
     description: "Habbatus Sauda infusion with deep warming spice",
     price: 350,
     costPrice: 170,
@@ -114,7 +108,6 @@ const allProducts = [
   {
     id: "prod-baklava-1",
     name: "Damascus Hand-Rolled Pistachio Baklava",
-    arabicName: "بقلاوة دمشقية بالفستق الحلبي",
     description: "Artisanal crisp filo pastry leaves layered with crushed emerald Turkish pistachios, infused with orange blossom nectar and mountain honey syrup.",
     price: 185,
     costPrice: 85,
@@ -130,7 +123,6 @@ const allProducts = [
   {
     id: "prod-chocolate-1",
     name: "Grand Cru Honey & Cardamom Chocolates",
-    arabicName: "شوكولاتة جراند كرو بالعسل والهيل",
     description: "Single-origin 72% dark chocolate pralines and golden truffles infused with Yemeni Do'ani Sidr honey, roasted cardamom, and Iranian saffron.",
     price: 220,
     costPrice: 95,
@@ -146,7 +138,6 @@ const allProducts = [
   {
     id: "prod-coffret-1",
     name: "The Royal Burgundy Leatherette Coffret",
-    arabicName: "صندوق الهدايا الجلدي الفاخر",
     description: "A masterful presentation of our finest offerings: Sidr Honey, stuffed dates, and baklava in a custom atelier box.",
     price: 620,
     costPrice: 300,
@@ -161,7 +152,6 @@ const allProducts = [
   {
     id: "prod-dates-2",
     name: "Ajwa Al-Madinah VIP Selection",
-    arabicName: "عجوة المدينة الفاخرة",
     description: "Authentic Ajwa dates from the blessed city of Al-Madinah, known for their dark color, soft texture and health benefits.",
     price: 150,
     costPrice: 70,
@@ -176,7 +166,6 @@ const allProducts = [
   {
     id: "prod-granola-1",
     name: "Artisanal Honey & Pecan Granola",
-    arabicName: "جرانولا بالعسل والبيكان",
     description: "Slow-roasted organic oats tossed with Yemeni Sidr honey, chunks of premium dark chocolate, and toasted pecans.",
     price: 85,
     costPrice: 38,
@@ -191,7 +180,6 @@ const allProducts = [
   {
     id: "HFoL0XJWcd5RE42C0uzw",
     name: "The Royal Burgundy Leatherette Coffret set 2",
-    arabicName: "طقم صندوق الهدايا الجلدي الملكي ٢",
     price: 650,
     costPrice: 310,
     category: "Gift Coffrets",
@@ -205,7 +193,6 @@ const allProducts = [
   {
     id: "n3oDnGgjsCGsKSSAYp2J",
     name: "Emerald sweet Tasting Set 1",
-    arabicName: "طقم تذوق الزمرد الحلو ١",
     price: 330,
     costPrice: 150,
     category: "Gift Coffrets",
@@ -219,7 +206,6 @@ const allProducts = [
   {
     id: "nLwDvFkjzaBJ06Jc9akw",
     name: "Emerald VIP Honey Tasting Set",
-    arabicName: "مجموعة تذوق العسل الزمردية الملكية",
     price: 320,
     costPrice: 145,
     category: "Gift Coffrets",
@@ -233,7 +219,6 @@ const allProducts = [
   {
     id: "prod-kashmiri-white-honey",
     name: "Kashmiri White Acacia Raw Honey",
-    arabicName: "عسل الأكاسيا الأبيض الكشميري",
     sku: "HON-KASH-18",
     category: "Honey",
     description: "Cold-extracted from wild white acacia blooms in the high Himalayas. Exquisite clarity with notes of delicate vanilla and elderflower.",
@@ -252,7 +237,6 @@ const allProducts = [
   {
     id: "prod-saffron-super-negin",
     name: "Royal Khorasan Super Negin Saffron",
-    arabicName: "زعفران سوبر نقين الخراساني الملكي",
     sku: "SPF-NEGIN-25",
     category: "Spices",
     description: "Grade 1 ISO-certified all-red Sargol stigmas. Uncut, intensely aromatic with opulent crimson coloring strength.",
@@ -271,7 +255,6 @@ const allProducts = [
   {
     id: "prod-dates-anbara-royal",
     name: "Madinah Royal Anbara Dates",
-    arabicName: "تمر عنبرة المدينة الملكي",
     sku: "DAT-ANB-20",
     category: "Dates & Sweets",
     description: "Rare, elongated royal Anbara dates prized for their soft, fleshy texture and subtle natural honeyed sweetness.",
@@ -290,7 +273,6 @@ const allProducts = [
   {
     id: "prod-coffret-sovereign-reserve",
     name: "Sovereign Diwan Reserve Coffret",
-    arabicName: "صندوق الاحتياطي السيادي لديوان القصر",
     sku: "COF-DIW-16",
     category: "Gift Coffrets",
     description: "An ultra-luxury bespoke leatherette chest featuring vintage Sidr honey, stuffed Anbara dates, and a custom gold-plated dipper.",
@@ -309,7 +291,6 @@ const allProducts = [
   {
     id: "prod-granola-cardamom-pistachio",
     name: "Artisanal Cardamom & Roasted Pistachio Granola",
-    arabicName: "جرانولا الهيل والفستق المحمص الحرفية",
     sku: "GRN-CRD-35",
     category: "Granola",
     description: "Hand-clustered rolled oats slow-baked with pure Samar honey, green cardamom pods, toasted pistachios, and golden sultanas.",
@@ -328,7 +309,6 @@ const allProducts = [
   {
     id: "prod-sidr-hadhramaut-vintage",
     name: "Vintage Hadhramaut Sidr Honey Reserve",
-    arabicName: "عسل سدر حضرموت المعتق الفاخر",
     sku: "HON-HADH-20",
     category: "Honey",
     description: "Limited autumn harvest from ancient Sidr trees in Hadhramaut valley. Thick, luxurious nectar with complex floral terroir.",

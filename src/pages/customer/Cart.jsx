@@ -20,7 +20,7 @@ const Cart = () => {
     removeCoupon
   } = useCart();
   const { validateCoupon, coupons } = useCoupons();
-  const { formatPrice, t, isRTL } = useLocalization();
+  const { formatPrice, t } = useLocalization();
   const { settings } = useStorefrontSettings();
   const { content } = useSiteContent();
   const navigate = useNavigate();
@@ -60,13 +60,13 @@ const Cart = () => {
   const affirmMonthly = Math.round(finalTotal / 24);
 
   return (
-    <div className="bg-white text-[#111111] min-h-screen pb-32 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="bg-white text-[#111111] min-h-screen pb-32 font-sans" dir="ltr">
       {/* Top Advisory Bar */}
       <div className="border-b border-[#E5E5E5] bg-[#F6F6F6] py-2.5">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between text-xs text-[#555555]">
           <Link to="/collections" className="hover:text-black flex items-center gap-1.5 uppercase font-medium">
-            <span className="material-symbols-outlined text-sm">{isRTL ? 'arrow_forward' : 'arrow_back'}</span>
-            <span>{isRTL ? 'مواصلة استعراض الساعات' : 'Continue Browsing'}</span>
+            <span className="material-symbols-outlined text-sm">arrow_back</span>
+            <span>Continue Browsing</span>
           </Link>
           <div className="flex items-center gap-1 text-[#111827] text-xs font-semibold uppercase">
             <span className="material-symbols-outlined text-sm">lock</span>
@@ -82,7 +82,7 @@ const Cart = () => {
             {content?.identity?.name ? content.identity.name.toUpperCase() : '[YOUR STORE]'}
           </span>
           <h1 className="font-caslon text-3xl sm:text-4xl text-[#111111] font-normal">
-            {isRTL ? 'حقيبة المقتنيات المعتمدة' : 'Your Vault Bag'}
+            Your Vault Bag
           </h1>
           <p className="text-[#666666] text-xs sm:text-sm mt-1">
             Certified pre-owned timepieces reserved with 2-year warranty and fully insured express delivery.
@@ -148,7 +148,7 @@ const Cart = () => {
                           to={`/products/${item.baseProductId || item.id}`}
                           className="font-caslon text-base text-[#111111] hover:text-[#8B5A2B] transition-colors truncate block font-medium"
                         >
-                          {isRTL && item.arabicName ? item.arabicName : item.name}
+                          {item.name}
                         </Link>
                         <div className="text-xs text-[#666666] mt-1 space-x-2">
                           <span>Ref. {item.referenceNumber || item.sku || '1916'}</span>
@@ -318,7 +318,7 @@ const Cart = () => {
                 className="w-full py-3.5 bg-[#111827] hover:bg-black text-white font-semibold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm rounded-[2px]"
               >
                 <span className="material-symbols-outlined text-base">lock</span>
-                <span>{isRTL ? 'إتمام الشراء الآمن' : 'PROCEED TO CHECKOUT'}</span>
+                <span>PROCEED TO CHECKOUT</span>
               </button>
 
               {/* Trust Strip */}

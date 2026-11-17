@@ -124,7 +124,7 @@ The user can securely verify their typed passcode.
 
 ### TC-007 — Forgot Password Mock
 
-- [ ] Click the "استعادة الرمز (Forgot?)" link above the password field
+- [ ] Click the "[EN] [EN] (Forgot?)" link above the password field
 - [ ] Verify a success toast appears: "Password recovery initiated. Check your email."
 
 **Expected Result:**
@@ -151,8 +151,8 @@ The UI acknowledges the biometric trigger.
 ### TC-009 — Language Toggle
 
 - [ ] Scroll to the footer Language & Diplomatic Footnote
-- [ ] Click "العربية (دبي)"
-- [ ] Verify the button highlights, the `language` state changes, and a toast appears: "Language switched to العربية (دبي)"
+- [ ] Click "[EN] ([EN])"
+- [ ] Verify the button highlights, the `language` state changes, and a toast appears: "Language switched to [EN] ([EN])"
 - [ ] Click "ENGLISH (INTL)"
 - [ ] Verify the state toggles back and a toast appears: "Language switched to English (INTL)"
 
