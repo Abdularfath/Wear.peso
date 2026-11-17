@@ -9,3 +9,4 @@ Disallow: /checkout
 Disallow: /cart
 
 Sitemap: https://zsw-watches-dev1.web.app/sitemap.xml
+

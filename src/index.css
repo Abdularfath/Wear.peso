@@ -9,56 +9,63 @@
   font-style: normal;
   weight: 400;
   src: url("/fonts/F37CaslonText-RegularCondensed.woff2") format("woff2"),
-       url("/fonts/F37CaslonText-RegularCondensed.woff") format("woff");
+    url("/fonts/F37CaslonText-RegularCondensed.woff") format("woff");
 }
+
 @font-face {
   font-display: swap;
   font-family: "Blanka Expanded";
   font-style: normal;
   font-weight: 400;
   src: url("/fonts/F37Blanka-RegularExpanded.woff2") format("woff2"),
-       url("/fonts/F37Blanka-RegularExpanded.woff") format("woff");
+    url("/fonts/F37Blanka-RegularExpanded.woff") format("woff");
 }
+
 @font-face {
   font-display: swap;
   font-family: "Blanka Expanded";
   font-style: normal;
   font-weight: 500;
   src: url("/fonts/F37Blanka-MediumExpanded.woff2") format("woff2"),
-       url("/fonts/F37Blanka-MediumExpanded.woff") format("woff");
+    url("/fonts/F37Blanka-MediumExpanded.woff") format("woff");
 }
+
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: normal;
   font-weight: 300;
   src: url("/fonts/F37Blanka-Light.woff2") format("woff2"),
-       url("/fonts/F37Blanka-Light.woff") format("woff");
+    url("/fonts/F37Blanka-Light.woff") format("woff");
 }
+
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: normal;
   font-weight: 400;
   src: url("/fonts/F37Blanka-Regular.woff2") format("woff2"),
-       url("/fonts/F37Blanka-Regular.woff") format("woff");
+    url("/fonts/F37Blanka-Regular.woff") format("woff");
 }
+
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: normal;
   font-weight: 500;
   src: url("/fonts/F37Blanka-Medium.woff2") format("woff2"),
-       url("/fonts/F37Blanka-Medium.woff") format("woff");
+    url("/fonts/F37Blanka-Medium.woff") format("woff");
 }
+
 @font-face {
   font-display: swap;
   font-family: "Blanka";
   font-style: italic;
   font-weight: 400;
   src: url("/fonts/F37Blanka-RegularItalic.woff2") format("woff2"),
-       url("/fonts/F37Blanka-RegularItalic.woff") format("woff");
+    url("/fonts/F37Blanka-RegularItalic.woff") format("woff");
 }
+
 @font-face {
   font-family: 'Caslon Fallback';
   src: local('Arial Narrow'), local('Georgia');
@@ -66,6 +73,7 @@
   size-adjust: 101%;
   font-display: swap;
 }
+
 @font-face {
   font-family: 'Blanka Fallback';
   src: local('Arial'), local('Helvetica Neue'), local('sans-serif');
@@ -137,6 +145,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
 }
+
 .btn-theme-primary:hover {
   background-color: var(--theme-primary-hover);
   filter: brightness(1.05);
@@ -159,6 +168,7 @@
   font-weight: 600;
   letter-spacing: 0.05em;
 }
+
 .btn-theme-outline:hover {
   background-color: var(--theme-surface-alt);
   color: var(--theme-primary);
@@ -179,6 +189,7 @@
     scroll-behavior: smooth;
     overflow-y: auto;
   }
+
   body {
     margin: 0;
     padding: 0;
@@ -188,16 +199,20 @@
     min-height: 100vh;
     overflow-x: clip;
   }
+
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
   }
-  main > :first-child {
+
+  main> :first-child {
     margin-top: 0 !important;
   }
-  main > :last-child {
+
+  main> :last-child {
     margin-bottom: 0 !important;
   }
 }
@@ -226,15 +241,50 @@ input[type="password"]::-ms-clear {
 
 
 /* Master Store Semantic Utility Helpers */
-.bg-theme-primary { background-color: var(--theme-primary) !important; }
-.bg-theme-header { background-color: var(--theme-header-bg) !important; }
-.bg-theme-ticker { background-color: var(--theme-header-ticker-bg) !important; }
-.bg-theme-surface { background-color: var(--theme-surface) !important; }
-.bg-theme-card { background-color: var(--theme-card-bg) !important; }
-.text-theme-primary { color: var(--theme-primary) !important; }
-.text-theme-accent { color: var(--theme-accent) !important; }
-.text-theme-accent-light { color: var(--theme-accent-light) !important; }
-.border-theme-border { border-color: var(--theme-border) !important; }
-.border-theme-primary { border-color: var(--theme-primary) !important; }
-.rounded-theme-btn { border-radius: var(--theme-radius-btn) !important; }
-.rounded-theme-card { border-radius: var(--theme-radius-card) !important; }
+.bg-theme-primary {
+  background-color: var(--theme-primary) !important;
+}
+
+.bg-theme-header {
+  background-color: var(--theme-header-bg) !important;
+}
+
+.bg-theme-ticker {
+  background-color: var(--theme-header-ticker-bg) !important;
+}
+
+.bg-theme-surface {
+  background-color: var(--theme-surface) !important;
+}
+
+.bg-theme-card {
+  background-color: var(--theme-card-bg) !important;
+}
+
+.text-theme-primary {
+  color: var(--theme-primary) !important;
+}
+
+.text-theme-accent {
+  color: var(--theme-accent) !important;
+}
+
+.text-theme-accent-light {
+  color: var(--theme-accent-light) !important;
+}
+
+.border-theme-border {
+  border-color: var(--theme-border) !important;
+}
+
+.border-theme-primary {
+  border-color: var(--theme-primary) !important;
+}
+
+.rounded-theme-btn {
+  border-radius: var(--theme-radius-btn) !important;
+}
+
+.rounded-theme-card {
+  border-radius: var(--theme-radius-card) !important;
+}

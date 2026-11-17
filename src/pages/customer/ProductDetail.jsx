@@ -19,6 +19,7 @@ const ProductDetail = () => {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, t } = useLocalization();
   const { content } = useSiteContent();
+  const storeName = content?.identity?.name || 'Your Store';
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
