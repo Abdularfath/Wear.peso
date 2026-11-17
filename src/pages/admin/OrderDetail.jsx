@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useOrders } from '../../hooks/useOrders';
+import { useSiteContent } from '../../hooks/useSiteContent';
+import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
 
 const OrderDetail = () => {
@@ -8,6 +10,8 @@ const OrderDetail = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { getOrderById, updateOrderStatus, updateOrderDetails, deleteOrder } = useOrders();
+  const { content } = useSiteContent();
+  const { currency } = useLocalization();
   
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -133,7 +137,8 @@ const OrderDetail = () => {
   const numShipping = Number(rawShipping) || 0;
   const rawVat = pricing?.vat ?? (pricing?.vat !== undefined ? pricing.vat : (numTotal > numSubtotal ? Math.max(0, numTotal - numSubtotal - numShipping) : 0));
   const numVat = Number(rawVat) || 0;
-  const currencyCode = pricing?.currency || order.payment?.currency || 'AED';
+  const baseCurrencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
+  const currencyCode = pricing?.currency || order.payment?.currency || baseCurrencyCode;
 
   return (
     <>
@@ -319,11 +324,11 @@ const OrderDetail = () => {
                           <h3 className="font-title-md text-body-lg text-on-surface font-semibold break-words" title={item.name}>{item.name}</h3>
                           <p className="font-body-sm text-body-sm text-secondary font-medium truncate">{item.category}</p>
                         </div>
-                        <span className="font-data-mono text-body-lg font-bold text-on-surface shrink-0">AED {(item.price * item.quantity).toFixed(2)}</span>
+                        <span className="font-data-mono text-body-lg font-bold text-on-surface shrink-0">{currencyCode} {(item.price * item.quantity).toFixed(2)}</span>
                       </div>
                       <div className="flex items-center justify-between mt-2 pt-1 font-data-mono text-body-sm text-outline">
                         <span className="bg-surface-container-highest px-space-xs py-0.5 rounded text-on-surface-variant font-medium">Qty: {item.quantity}</span>
-                        <span>Unit: AED {item.price.toFixed(2)}</span>
+                        <span>Unit: {currencyCode} {item.price.toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
@@ -344,7 +349,7 @@ const OrderDetail = () => {
                           FREE / QUALIFIED
                         </span>
                       </div>
-                      <span className="text-[11px] text-[#666666] font-blanka">Pack with timepiece (Order threshold AED {order.complimentaryGift.threshold || 500} met)</span>
+                      <span className="text-[11px] text-[#666666] font-blanka">Pack with timepiece (Order threshold {currencyCode} {order.complimentaryGift.threshold || 500} met)</span>
                     </div>
                   </div>
                 )}
@@ -440,15 +445,15 @@ const OrderDetail = () => {
               <div className="flex flex-col gap-space-xs font-data-mono text-body-md">
                 <div className="flex justify-between items-center text-outline">
                   <span>Gross Item Total</span>
-                  <span className="text-on-surface">AED {numSubtotal.toFixed(2)}</span>
+                  <span className="text-on-surface">{currencyCode} {numSubtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-outline">
                   <span>Chilled Transit Logistics</span>
-                  <span className="text-on-surface">{numShipping === 0 ? 'FREE' : `AED ${numShipping.toFixed(2)}`}</span>
+                  <span className="text-on-surface">{numShipping === 0 ? 'FREE' : `${currencyCode} ${numShipping.toFixed(2)}`}</span>
                 </div>
                 <div className="flex justify-between items-center text-outline">
                   <span>Federal VAT (5%)</span>
-                  <span className="text-on-surface">AED {numVat.toFixed(2)}</span>
+                  <span className="text-on-surface">{currencyCode} {numVat.toFixed(2)}</span>
                 </div>
                 
                 <div className="h-px bg-surface-container-highest my-space-xs"></div>
@@ -457,12 +462,10 @@ const OrderDetail = () => {
                   <span className="text-secondary">Net Remittance</span>
                   <div className="flex flex-col items-end">
                     <span className="text-on-surface">
-                      {currencyCode !== 'AED'
-                        ? (pricing?.formattedTotal || `${currencyCode} ${numTotal.toFixed(2)}`)
-                        : `AED ${numTotal.toFixed(2)}`}
+                      {pricing?.formattedTotal || `${currencyCode} ${numTotal.toFixed(2)}`}
                     </span>
-                    {currencyCode !== 'AED' && (
-                      <span className="text-xs font-normal text-outline">Base: AED {numTotal.toFixed(2)}</span>
+                    {currencyCode !== baseCurrencyCode && (
+                      <span className="text-xs font-normal text-outline">Base: {baseCurrencyCode} {numTotal.toFixed(2)}</span>
                     )}
                   </div>
                 </div>

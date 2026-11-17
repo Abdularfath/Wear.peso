@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { useLocalization } from '../../context/LocalizationContext';
 import ProductCard from '../../components/ProductCard';
 
 const MAISONS = [
@@ -29,19 +30,20 @@ const WATCH_CATEGORIES = [
   'Watch Accessories'
 ];
 
-const PRICE_TIERS = [
-  { label: 'All Values', min: 0, max: Infinity },
-  { label: 'Under $20,000', min: 0, max: 20000 },
-  { label: '$20,000 – $50,000', min: 20000, max: 50000 },
-  { label: '$50,000 – $100,000', min: 50000, max: 100000 },
-  { label: '$100,000+', min: 100000, max: Infinity }
-];
-
 const Collections = () => {
   const { content } = useSiteContent();
+  const { formatPrice } = useLocalization();
   const { products, loading } = useProducts();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const priceTiers = useMemo(() => [
+    { label: 'All Values', min: 0, max: Infinity },
+    { label: `Under ${formatPrice(20000)}`, min: 0, max: 20000 },
+    { label: `${formatPrice(20000)} – ${formatPrice(50000)}`, min: 20000, max: 50000 },
+    { label: `${formatPrice(50000)} – ${formatPrice(100000)}`, min: 50000, max: 100000 },
+    { label: `${formatPrice(100000)}+`, min: 100000, max: Infinity }
+  ], [formatPrice]);
 
   // URL Query Sync
   const initialBrand = searchParams.get('brand') || 'All';
@@ -140,7 +142,7 @@ const Collections = () => {
 
       // Price match
       const priceVal = Number(p.price) || 0;
-      const tier = PRICE_TIERS[selectedPriceTier] || PRICE_TIERS[0];
+      const tier = priceTiers[selectedPriceTier] || priceTiers[0];
       const priceMatches = priceVal >= tier.min && priceVal < tier.max;
 
       // Search match
@@ -310,7 +312,7 @@ const Collections = () => {
                 Price Range
               </h3>
               <div className="space-y-1">
-                {PRICE_TIERS.map((tier, idx) => {
+                {priceTiers.map((tier, idx) => {
                   const isSelected = selectedPriceTier === idx;
                   return (
                     <button

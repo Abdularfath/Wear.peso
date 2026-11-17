@@ -241,6 +241,39 @@ test('ProductDetail UI: Displays Custom Specifications and Custom Provenance', (
 });
 
 // -------------------------------------------------------------
+// 7. DYNAMIC CURRENCY INTEGRITY ACROSS STORE & ADMIN
+// -------------------------------------------------------------
+test('Dynamic Currency: LocalizationContext links to admin portal site_content', () => {
+  const locFile = fs.readFileSync('./src/context/LocalizationContext.jsx', 'utf8');
+  assert(locFile.includes("doc(db, 'settings', 'site_content')"), 'LocalizationContext must listen to settings/site_content');
+  assert(locFile.includes('onSnapshot'), 'LocalizationContext must use real-time onSnapshot for dynamic currency updates');
+  assert(locFile.includes('defaultCurrency'), 'LocalizationContext must read defaultCurrency from admin content');
+});
+
+test('Dynamic Currency: SiteContentAdmin allows selecting Base Storefront Currency in Tab 1 & Tab 8', () => {
+  const siteContentFile = fs.readFileSync('./src/pages/admin/SiteContentAdmin.jsx', 'utf8');
+  assert(siteContentFile.includes('Base Storefront Currency *'), 'SiteContentAdmin must expose currency selector in Tab 1 Brand & SEO');
+  assert(siteContentFile.includes('Base Storefront Currency'), 'SiteContentAdmin must expose currency selector in Tab 8 Integrations');
+});
+
+test('Dynamic Currency: Zero hardcoded AED in ProductEdit, Products, and Order valuation inputs', () => {
+  const productEditFile = fs.readFileSync('./src/pages/admin/ProductEdit.jsx', 'utf8');
+  const productsFile = fs.readFileSync('./src/pages/admin/Products.jsx', 'utf8');
+  const collectionsAdminFile = fs.readFileSync('./src/pages/admin/CollectionsAdmin.jsx', 'utf8');
+
+  // ProductEdit must use currencyCode
+  assert(productEditFile.includes('Valuation & Pricing ({currencyCode})'), 'ProductEdit must display dynamic currencyCode in valuation card');
+  assert(!productEditFile.includes('Valuation & Pricing (AED)'), 'ProductEdit must not have hardcoded AED in valuation card title');
+
+  // Products list must use currencyCode
+  assert(productsFile.includes('{currencyCode} {Number(product.price).toLocaleString()}'), 'Products.jsx must display dynamic currencyCode');
+  assert(!productsFile.includes('AED {product.price}'), 'Products.jsx must not have hardcoded AED {product.price}');
+
+  // CollectionsAdmin must not have hardcoded USD $
+  assert(!collectionsAdminFile.includes('USD ${Number(p.price'), 'CollectionsAdmin must not have hardcoded USD $');
+});
+
+// -------------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------------
 console.log('\n----------------------------------------------------------------');

@@ -400,14 +400,14 @@ const Checkout = () => {
           shipping: shippingCost,
           vat: vat,
           total: totalPayable,
-          currency: currency || 'AED',
+          currency: currency || 'USD',
           formattedTotal: formatPrice(totalPayable)
         },
         payment: {
           method: paymentResult?.paymentMethod || 'stripe',
           status: paymentResult?.status || 'paid',
           amount: totalPayable,
-          currency: currency || 'AED',
+          currency: currency || 'USD',
           formattedTotal: formatPrice(totalPayable),
           paymentIntentId: paymentResult?.paymentIntentId || `pi_${Date.now()}`,
           paidAt: new Date().toISOString()

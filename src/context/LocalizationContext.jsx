@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../firebase';
 
 const LocalizationContext = createContext();
 
@@ -45,9 +47,50 @@ export const LocalizationProvider = ({ children }) => {
   const language = 'EN';
 
   const [currency, setCurrencyState] = useState(() => {
-    const saved = localStorage.getItem('store_currency') || localStorage.getItem('al_sultan_currency');
-    return (saved && CURRENCY_RATES[saved]) ? saved : 'USD';
+    try {
+      const siteCache = localStorage.getItem('site_content_cache');
+      if (siteCache) {
+        const parsed = JSON.parse(siteCache);
+        const adminCurr = parsed?.integrations?.defaultCurrency || parsed?.identity?.defaultCurrency;
+        if (adminCurr && CURRENCY_RATES[adminCurr]) return adminCurr;
+      }
+      const saved = localStorage.getItem('store_currency') || localStorage.getItem('al_sultan_currency');
+      if (saved && CURRENCY_RATES[saved]) return saved;
+    } catch (e) {
+      // fallback
+    }
+    return 'USD';
   });
+
+  const [storeDefaultCurrency, setStoreDefaultCurrency] = useState('USD');
+  const userOverriddenRef = useRef(false);
+
+  // Sync with Firestore settings/site_content for live admin portal currency updates
+  useEffect(() => {
+    let unsubscribe = () => {};
+    try {
+      const docRef = doc(db, 'settings', 'site_content');
+      unsubscribe = onSnapshot(docRef, (snap) => {
+        if (snap.exists()) {
+          const liveData = snap.data();
+          const adminCurr = liveData?.integrations?.defaultCurrency || liveData?.identity?.defaultCurrency;
+          if (adminCurr && CURRENCY_RATES[adminCurr]) {
+            setStoreDefaultCurrency(adminCurr);
+            // Sync active storefront currency with admin portal setting unless customer actively toggled
+            if (!userOverriddenRef.current) {
+              setCurrencyState(adminCurr);
+              localStorage.setItem('store_currency', adminCurr);
+            }
+          }
+        }
+      }, (err) => {
+        console.warn('LocalizationContext site_content sync warning:', err.message);
+      });
+    } catch (err) {
+      console.warn('LocalizationContext listener error:', err);
+    }
+    return () => unsubscribe();
+  }, []);
 
   // Always enforce left-to-right English direction on <html>
   useEffect(() => {
@@ -65,7 +108,9 @@ export const LocalizationProvider = ({ children }) => {
 
   const setCurrency = (curr) => {
     if (CURRENCY_RATES[curr]) {
+      userOverriddenRef.current = true;
       setCurrencyState(curr);
+      localStorage.setItem('store_currency', curr);
     }
   };
 
@@ -113,7 +158,10 @@ export const LocalizationProvider = ({ children }) => {
     t,
     isRTL,
     availableCurrencies: Object.keys(CURRENCY_RATES),
-    currencyData: CURRENCY_RATES[currency] || CURRENCY_RATES.USD
+    currencyData: CURRENCY_RATES[currency] || CURRENCY_RATES.USD,
+    storeDefaultCurrency,
+    storeCurrency: storeDefaultCurrency,
+    baseCurrency: storeDefaultCurrency
   };
 
   return (

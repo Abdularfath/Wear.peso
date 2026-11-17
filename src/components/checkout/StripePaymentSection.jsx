@@ -48,7 +48,7 @@ const StripeCardForm = ({
 }) => {
   const stripe = useStripe();
   const elements = useElements();
-  const { formatPrice } = useLocalization();
+  const { formatPrice, currency } = useLocalization();
   const [errorMessage, setErrorMessage] = useState(null);
 
   const handleSubmit = async (e) => {
@@ -116,7 +116,7 @@ const StripeCardForm = ({
           paymentIntentId: validatedPaymentMethodId || `pm_card_${Date.now()}`,
           status: 'paid',
           amount: totalPayable,
-          currency: 'AED',
+          currency: currency || 'USD',
           paymentMethod: 'stripe'
         });
       }, 700);
@@ -210,7 +210,7 @@ const StripePaymentSection = ({
   isActive = true,
   stepNumber = 4
 }) => {
-  const { formatPrice } = useLocalization();
+  const { formatPrice, currency } = useLocalization();
   // Store policy: Online payment options disabled/invisible, Cash on Delivery (COD) only
   const ENABLE_ONLINE_PAYMENT = false;
   const [selectedMethod, setSelectedMethod] = useState('cod'); // 'cod' | 'card' | 'apple_pay' | 'simulate'
@@ -230,7 +230,7 @@ const StripePaymentSection = ({
         paymentIntentId: `pi_test_simulated_${Date.now()}`,
         status: 'paid',
         amount: totalPayable,
-        currency: 'AED',
+        currency: currency || 'USD',
         paymentMethod: 'stripe_test'
       });
     }, 800);
@@ -251,7 +251,7 @@ const StripePaymentSection = ({
         paymentIntentId: `cod_${Date.now()}`,
         status: 'pending_cod',
         amount: totalPayable,
-        currency: 'AED',
+        currency: currency || 'USD',
         paymentMethod: 'cash_on_delivery'
       });
     }, 700);

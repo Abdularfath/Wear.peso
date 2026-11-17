@@ -16,6 +16,7 @@ export const DEFAULT_SITE_CONTENT = {
     anniversaryText: 'ATELIER',
     establishedYear: '2026',
     originCity: '[Your City • Geneva • Dubai]',
+    defaultCurrency: 'USD',
     seoTitle: '[Your Store] — Luxury Watches & Certified Pre-Owned Timepieces',
     seoDescription: '[Shop authenticated luxury watches and fine timepieces at Your Store. Explore curated collector collections and expert horological service.]'
   },

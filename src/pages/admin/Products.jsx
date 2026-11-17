@@ -2,10 +2,15 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useCategories } from '../../hooks/useCategories';
+import { useSiteContent } from '../../hooks/useSiteContent';
+import { useLocalization } from '../../context/LocalizationContext';
 
 const Products = () => {
   const { products: fetchedProducts, loading, updateProduct, deleteProduct } = useProducts();
   const { categories: firestoreCategories } = useCategories();
+  const { content } = useSiteContent();
+  const { currency } = useLocalization();
+  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
   const [searchParams] = useSearchParams();
   const simulateEmpty = searchParams.get('empty') === 'true' || searchParams.get('simulateEmpty') === 'true';
   const products = simulateEmpty ? [] : fetchedProducts;
@@ -168,11 +173,11 @@ const Products = () => {
                   <div className="flex items-baseline gap-2 mt-1.5">
                     {product.discountPrice ? (
                         <>
-                            <span className="font-blanka text-lg font-medium text-red-600 leading-none">AED {product.discountPrice}</span>
-                            <span className="font-blanka text-xs text-[#888888] line-through">AED {product.price}</span>
+                            <span className="font-blanka text-lg font-medium text-red-600 leading-none">{currencyCode} {Number(product.discountPrice).toLocaleString()}</span>
+                            <span className="font-blanka text-xs text-[#888888] line-through">{currencyCode} {Number(product.price).toLocaleString()}</span>
                         </>
                     ) : (
-                        <span className="font-blanka text-lg font-medium text-[#111111] leading-none">AED {product.price}</span>
+                        <span className="font-blanka text-lg font-medium text-[#111111] leading-none">{currencyCode} {Number(product.price).toLocaleString()}</span>
                     )}
                   </div>
                   

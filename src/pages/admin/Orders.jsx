@@ -3,12 +3,17 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useOrders } from '../../hooks/useOrders';
 import { useProducts } from '../../hooks/useProducts';
 import { useCustomers } from '../../hooks/useCustomers';
+import { useSiteContent } from '../../hooks/useSiteContent';
+import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
 
 const Orders = () => {
   const { fetchOrders, placeOrder, deleteOrder, loading } = useOrders();
   const { products } = useProducts();
   const { customers } = useCustomers();
+  const { content } = useSiteContent();
+  const { currency } = useLocalization();
+  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
   const location = useLocation();
   const [orders, setOrders] = useState([]);
   
@@ -139,15 +144,15 @@ const Orders = () => {
           shipping: shippingVal,
           vat: vatVal,
           total: grandTotal,
-          currency: 'AED',
-          formattedTotal: `AED ${grandTotal.toFixed(2)}`
+          currency: currencyCode,
+          formattedTotal: `${currencyCode} ${grandTotal.toFixed(2)}`
         },
         payment: {
           method: paymentMethod,
           status: paymentStatus,
           amount: grandTotal,
-          currency: 'AED',
-          formattedTotal: `AED ${grandTotal.toFixed(2)}`,
+          currency: currencyCode,
+          formattedTotal: `${currencyCode} ${grandTotal.toFixed(2)}`,
           paymentIntentId: `manual_${Date.now()}`,
           paidAt: paymentStatus === 'paid' ? new Date().toISOString() : null
         },
@@ -352,16 +357,16 @@ const Orders = () => {
                     {(() => {
                       const rawVal = order.pricing?.total ?? order.total ?? order.totalAmount ?? order.pricing?.amount ?? 0;
                       const numVal = Number(rawVal) || 0;
-                      const curr = order.pricing?.currency || order.payment?.currency || 'AED';
-                      if (curr !== 'AED') {
+                      const curr = order.pricing?.currency || order.payment?.currency || currencyCode;
+                      if (curr !== currencyCode) {
                         return (
                           <>
                             <span>{order.pricing?.formattedTotal || `${curr} ${numVal.toFixed(2)}`}</span>
-                            <span className="text-[10px] text-outline font-normal block font-data-mono">Base: AED {numVal.toFixed(2)}</span>
+                            <span className="text-[10px] text-outline font-normal block font-data-mono">Base: {currencyCode} {numVal.toFixed(2)}</span>
                           </>
                         );
                       }
-                      return `AED ${numVal.toFixed(2)}`;
+                      return `${curr} ${numVal.toFixed(2)}`;
                     })()}
                   </span>
                 </div>
@@ -515,7 +520,7 @@ const Orders = () => {
                       <option value="">-- Choose Timepiece from Vault --</option>
                       {products.map(p => (
                         <option key={p.id} value={p.id}>
-                          {p.name} — AED {p.price} (Stock: {p.stock ?? 0})
+                          {p.name} — {currencyCode} {p.price} (Stock: {p.stock ?? 0})
                         </option>
                       ))}
                     </select>
@@ -555,11 +560,11 @@ const Orders = () => {
                             )}
                             <div className="min-w-0 flex-1 truncate">
                               <p className="font-semibold text-[#111111] truncate font-caslon">{item.name}</p>
-                              <p className="text-[10px] text-[#666666] font-blanka">AED {item.price} × {item.quantity}</p>
+                              <p className="text-[10px] text-[#666666] font-blanka">{currencyCode} {item.price} × {item.quantity}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                            <span className="font-mono font-bold text-[#111111]">AED {(item.price * item.quantity).toFixed(2)}</span>
+                            <span className="font-mono font-bold text-[#111111]">{currencyCode} {(item.price * item.quantity).toFixed(2)}</span>
                             <button
                               type="button"
                               onClick={() => handleRemoveItem(item.id)}
@@ -621,7 +626,7 @@ const Orders = () => {
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-1">Special Discount (AED)</label>
+                    <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-1">Special Discount ({currencyCode})</label>
                     <input
                       type="number"
                       min="0"
@@ -648,25 +653,25 @@ const Orders = () => {
                 <div className="p-3 bg-white border border-[#D4AF37]/30 rounded-xl space-y-1 text-xs">
                   <div className="flex justify-between text-[#6B5E5E]">
                     <span>Items Subtotal:</span>
-                    <span className="font-mono">AED {subtotal.toFixed(2)}</span>
+                    <span className="font-mono">{currencyCode} {subtotal.toFixed(2)}</span>
                   </div>
                   {discountVal > 0 && (
                     <div className="flex justify-between text-emerald-700 font-semibold">
                       <span>Concierge Discount Privilege:</span>
-                      <span className="font-mono">- AED {discountVal.toFixed(2)}</span>
+                      <span className="font-mono">- {currencyCode} {discountVal.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-[#666666]">
                     <span>Insured Armored Courier Delivery:</span>
-                    <span className="font-mono">{shippingVal === 0 ? 'COMPLIMENTARY' : `AED ${shippingVal.toFixed(2)}`}</span>
+                    <span className="font-mono">{shippingVal === 0 ? 'COMPLIMENTARY' : `${currencyCode} ${shippingVal.toFixed(2)}`}</span>
                   </div>
                   <div className="flex justify-between text-[#666666]">
                     <span>UAE VAT (5%):</span>
-                    <span className="font-mono">AED {vatVal.toFixed(2)}</span>
+                    <span className="font-mono">{currencyCode} {vatVal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-sm font-bold text-[#111111] pt-1.5 border-t border-[#EEEEEE]">
                     <span>Total Consignment Value:</span>
-                    <span className="font-mono text-base">AED {grandTotal.toFixed(2)}</span>
+                    <span className="font-mono text-base">{currencyCode} {grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

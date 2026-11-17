@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useCollections, defaultCollectionsList } from '../../hooks/useCollections';
+import { useSiteContent } from '../../hooks/useSiteContent';
+import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
 
 const slugify = (text) => {
@@ -57,6 +59,9 @@ const HOROLOGY_ICONS = [
 
 const CollectionsAdmin = () => {
   const { products, loading: productsLoading, fetchProducts } = useProducts();
+  const { content } = useSiteContent();
+  const { currency } = useLocalization();
+  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
   const { 
     collections: firestoreCollections, 
     loading: colsLoading, 
@@ -829,7 +834,7 @@ const CollectionsAdmin = () => {
 
                           <div className="flex items-center gap-3 text-xs text-[#666666] mt-1 flex-wrap">
                             <span className="font-mono font-semibold text-[#111111]">
-                              USD ${Number(p.price || 0).toLocaleString()}
+                              {currencyCode} {Number(p.price || 0).toLocaleString()}
                             </span>
                             {p.caseSize && <span>• {p.caseSize}</span>}
                             {p.caseMaterial && <span className="hidden sm:inline">• {p.caseMaterial}</span>}

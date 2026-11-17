@@ -180,7 +180,7 @@ const ProductCard = ({ product }) => {
           </div>
           {monthlyEstimate > 0 && (
             <span className="text-[10px] text-[#666666] tracking-wide">
-              Starting at <strong className="text-[#111111]">${monthlyEstimate.toLocaleString()}/mo</strong> with Affirm
+              Starting at <strong className="text-[#111111]">{formatPrice(monthlyEstimate)}/mo</strong> with Affirm
             </span>
           )}
         </div>

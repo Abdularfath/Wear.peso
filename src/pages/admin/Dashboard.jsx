@@ -21,7 +21,7 @@ const Dashboard = () => {
 
   const storeName = storeConfig?.identity?.name || content?.identity?.name || 'Your Store';
   const originCity = storeConfig?.identity?.originCity || content?.identity?.originCity || '[Your Atelier]';
-  const currencyCode = storeConfig?.identity?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
+  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || storeConfig?.identity?.defaultCurrency || currency || 'USD';
 
   useEffect(() => {
     const loadData = async () => {

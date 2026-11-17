@@ -4,6 +4,7 @@ import { useProducts } from '../../hooks/useProducts';
 import { useCategories } from '../../hooks/useCategories';
 import { useCollections } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { useLocalization } from '../../context/LocalizationContext';
 import toast from 'react-hot-toast';
 
 const DEFAULT_FALLBACK_BRANDS = [
@@ -84,8 +85,10 @@ const ProductEdit = () => {
   const [pairingSearch, setPairingSearch] = useState('');
   const [pairingCategory, setPairingCategory] = useState('all');
 
-  // Dynamic Site Content Brands Integration
+  // Dynamic Site Content Brands & Currency Integration
   const { content, updateSiteContent } = useSiteContent();
+  const { currency } = useLocalization();
+  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
   const [showQuickAddBrand, setShowQuickAddBrand] = useState(false);
   const [quickBrandName, setQuickBrandName] = useState('');
   const [quickBrandOrigin, setQuickBrandOrigin] = useState('Switzerland');
@@ -1541,7 +1544,7 @@ const ProductEdit = () => {
                     Single Standard Reference Active ({formData.caseSize || 'Standard 40mm'})
                   </p>
                   <p className="text-[#64748B] leading-relaxed">
-                    This timepiece sells at base rate AED {formData.price || '0'}. If you wish to offer distinct diameter options (e.g. 36mm, 40mm, 42mm), click the generator button above.
+                    This timepiece sells at base rate {currencyCode} {formData.price || '0'}. If you wish to offer distinct diameter options (e.g. 36mm, 40mm, 42mm), click the generator button above.
                   </p>
                 </div>
               </div>
@@ -1572,7 +1575,7 @@ const ProductEdit = () => {
                     </div>
                     <div className="sm:col-span-4">
                       <div className="relative">
-                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-[#64748B]">AED</span>
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-[#64748B]">{currencyCode}</span>
                         <input
                           disabled={isFormDisabled}
                           type="number"
@@ -1582,7 +1585,7 @@ const ProductEdit = () => {
                           value={v.price}
                           onChange={(e) => handleVariantChange(idx, 'price', e.target.value)}
                           placeholder="Rate"
-                          className="w-full pl-9 pr-2 py-1.5 text-xs rounded bg-white border border-[#E5E5E2] focus:border-[#111827] focus:outline-none font-mono font-bold text-[#111827]"
+                          className="w-full pl-10 pr-2 py-1.5 text-xs rounded bg-white border border-[#E5E5E2] focus:border-[#111827] focus:outline-none font-mono font-bold text-[#111827]"
                         />
                       </div>
                     </div>
@@ -1771,7 +1774,7 @@ const ProductEdit = () => {
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-semibold text-[11px]">{p.name}</div>
                         <div className={`text-[10px] ${isSelected ? 'text-[#C5A880]' : 'text-gray-500'}`}>
-                          AED {p.price || 0} • {p.category || 'Watches'}
+                          {currencyCode} {p.price || 0} • {p.category || 'Watches'}
                         </div>
                       </div>
                       <span className={`material-symbols-outlined text-[18px] shrink-0 ${isSelected ? 'text-[#C5A880]' : 'text-gray-300'}`}>
@@ -1788,12 +1791,12 @@ const ProductEdit = () => {
         {/* Right Column: Pricing, Inventory, Visibility, and Merchandising */}
         <div className="lg:col-span-5 flex flex-col space-y-6">
           
-          {/* Card: Pricing & Value (AED) */}
+          {/* Card: Pricing & Value */}
           <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-[#E5E5E2]">
               <span className="material-symbols-outlined text-[#111827] text-[20px]">payments</span>
               <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold">
-                Valuation & Pricing (AED)
+                Valuation & Pricing ({currencyCode})
               </span>
             </div>
 
@@ -1803,7 +1806,7 @@ const ProductEdit = () => {
                   Selling Price *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">{currencyCode}</span>
                   <input 
                     disabled={isFormDisabled} 
                     required 
@@ -1813,7 +1816,7 @@ const ProductEdit = () => {
                     type="number" 
                     min="0" 
                     step="0.01" 
-                    className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono font-bold focus:border-[#111827] focus:outline-none transition-colors" 
+                    className="w-full pl-14 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono font-bold focus:border-[#111827] focus:outline-none transition-colors" 
                     placeholder="0.00" 
                   />
                 </div>
@@ -1824,7 +1827,7 @@ const ProductEdit = () => {
                   Cost Acquisition Price
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">{currencyCode}</span>
                   <input 
                     disabled={isFormDisabled} 
                     name="costPrice" 
@@ -1833,7 +1836,7 @@ const ProductEdit = () => {
                     type="number" 
                     min="0" 
                     step="0.01" 
-                    className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors" 
+                    className="w-full pl-14 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors" 
                     placeholder="0.00" 
                   />
                 </div>
@@ -1846,11 +1849,11 @@ const ProductEdit = () => {
                     Insured Express Shipping Fee
                   </label>
                   <span className="text-[10px] font-bold text-[#8B5A2B] font-mono">
-                    {Number(formData.shippingCharge) > 0 ? `AED ${formData.shippingCharge}` : 'Complimentary / Free'}
+                    {Number(formData.shippingCharge) > 0 ? `${currencyCode} ${formData.shippingCharge}` : 'Complimentary / Free'}
                   </span>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">{currencyCode}</span>
                   <input
                     disabled={isFormDisabled}
                     name="shippingCharge"
@@ -1859,7 +1862,7 @@ const ProductEdit = () => {
                     type="number"
                     min="0"
                     step="1"
-                    className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors"
+                    className="w-full pl-14 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors"
                     placeholder="0.00 (Complimentary)"
                   />
                 </div>
@@ -1874,7 +1877,7 @@ const ProductEdit = () => {
                 <div className="space-y-1">
                   <label className="block text-[10px] uppercase font-bold text-[#64748B]">Promotional / Sale Price</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">AED</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-xs font-bold">{currencyCode}</span>
                     <input 
                       disabled={isFormDisabled} 
                       name="discountPrice" 
@@ -1883,7 +1886,7 @@ const ProductEdit = () => {
                       type="number" 
                       min="0" 
                       step="0.01" 
-                      className="w-full pl-12 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors" 
+                      className="w-full pl-14 pr-4 py-2 rounded-lg bg-white border border-[#E5E5E2] text-[#111827] font-mono focus:border-[#111827] focus:outline-none transition-colors" 
                       placeholder="0.00" 
                     />
                   </div>

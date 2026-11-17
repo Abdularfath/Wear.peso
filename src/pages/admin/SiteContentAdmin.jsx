@@ -561,6 +561,27 @@ const SiteContentAdmin = () => {
               />
               <span className="text-[11px] text-[#777777] mt-1 block">Appears on the admin header badge and footer location headers.</span>
             </div>
+
+            <div>
+              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                Base Storefront Currency *
+              </label>
+              <select
+                value={formData.integrations?.defaultCurrency || formData.identity?.defaultCurrency || 'USD'}
+                onChange={(e) => {
+                  handleFieldChange('integrations', 'defaultCurrency', e.target.value);
+                  handleFieldChange('identity', 'defaultCurrency', e.target.value);
+                }}
+                className="w-full px-3.5 py-2.5 rounded border border-[#111827] bg-[#FDFDFD] text-sm text-[#111111] font-bold outline-none cursor-pointer"
+              >
+                <option value="USD">USD — United States Dollar ($)</option>
+                <option value="AED">AED — United Arab Emirates Dirham (AED)</option>
+                <option value="EUR">EUR — Euro (€)</option>
+                <option value="GBP">GBP — British Pound (£)</option>
+                <option value="SAR">SAR — Saudi Riyal (SAR)</option>
+              </select>
+              <span className="text-[11px] text-[#777777] mt-1 block">Active master currency across storefront catalog, checkout, and admin valuation portals.</span>
+            </div>
           </div>
 
           <div className="pt-4 border-t border-[#EAEAEA]">
@@ -1864,9 +1885,12 @@ const SiteContentAdmin = () => {
                 Base Storefront Currency
               </label>
               <select
-                value={formData.integrations?.defaultCurrency || 'USD'}
-                onChange={(e) => handleFieldChange('integrations', 'defaultCurrency', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold"
+                value={formData.integrations?.defaultCurrency || formData.identity?.defaultCurrency || 'USD'}
+                onChange={(e) => {
+                  handleFieldChange('integrations', 'defaultCurrency', e.target.value);
+                  handleFieldChange('identity', 'defaultCurrency', e.target.value);
+                }}
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none font-bold cursor-pointer"
               >
                 <option value="USD">USD — United States Dollar ($)</option>
                 <option value="AED">AED — United Arab Emirates Dirham (AED)</option>
