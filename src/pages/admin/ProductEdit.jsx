@@ -2048,42 +2048,6 @@ const ProductEdit = () => {
                   ))}
                 </select>
               </div>
-
-              {/* Featured Showcase */}
-              <div className="space-y-2 pt-3 border-t border-[#E5E5E2]">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    disabled={isFormDisabled}
-                    type="checkbox"
-                    name="isFeatured"
-                    checked={Boolean(formData.isFeatured)}
-                    onChange={handleChange}
-                    className="w-4 h-4 rounded mt-0.5 text-[#111827] accent-[#111827]"
-                  />
-                  <div className="flex flex-col">
-                    <span className="text-xs text-[#111827] font-semibold font-blanka">Highlight in Master Showcase</span>
-                    <span className="text-[11px] text-[#64748B]">Feature prominently on the storefront homepage curation carousel.</span>
-                  </div>
-                </label>
-              </div>
-
-              {/* VIP Sovereign Exclusive */}
-              <div className="space-y-2 pt-3 border-t border-[#E5E5E2]">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input 
-                    disabled={isFormDisabled} 
-                    type="checkbox" 
-                    name="isVip" 
-                    checked={Boolean(formData.isVip)} 
-                    onChange={handleChange} 
-                    className="w-4 h-4 rounded mt-0.5 text-[#111827] accent-[#111827]" 
-                  />
-                  <div className="flex flex-col">
-                    <span className="text-xs text-[#111827] font-semibold font-blanka">Sovereign Vault Exclusive (VIP)</span>
-                    <span className="text-[11px] text-[#64748B]">Restrict purchases to authenticated collectors and private clients.</span>
-                  </div>
-                </label>
-              </div>
             </div>
           </div>
 
