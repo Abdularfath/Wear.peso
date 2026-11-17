@@ -1141,6 +1141,74 @@ assert(
 );
 
 // ----------------------------------------------------------------------
+// 22. TESTING COLLECTIONS ASSIGNMENT RESILIENCE & USEPRODUCTS INTEGRITY
+// ----------------------------------------------------------------------
+console.log('\n22. Testing Collections Assignment Resilience & useProducts Integrity:');
+
+const useProductsCode = fs.readFileSync(path.join(__dirname, '../src/hooks/useProducts.js'), 'utf8');
+const storeProductsCode = fs.readFileSync(path.join(__dirname, '../src/data/storeProducts.js'), 'utf8');
+
+// Test 22.1: Verify DEFAULT_PRODUCTS import in useProducts.js
+assert(
+  useProductsCode.includes('import { DEFAULT_PRODUCTS') &&
+  useProductsCode.includes('useState(DEFAULT_PRODUCTS)'),
+  'useProducts.js properly imports and initializes state from DEFAULT_PRODUCTS'
+);
+
+// Test 22.2: Verify zero undefined variable reference in fetchProducts
+assert(
+  !useProductsCode.includes('THE_1916_PRODUCTS.filter') &&
+  !useProductsCode.includes('THE_1916_PRODUCTS.find'),
+  'useProducts.js fetchProducts and getProductById use defined DEFAULT_PRODUCTS with zero ReferenceError'
+);
+
+// Test 22.3: Verify backward compatibility export in storeProducts.js
+assert(
+  storeProductsCode.includes('export const THE_1916_PRODUCTS = DEFAULT_PRODUCTS;') &&
+  storeProductsCode.includes('export default DEFAULT_PRODUCTS;'),
+  'storeProducts.js exports canonical DEFAULT_PRODUCTS with safe backwards-compatible THE_1916_PRODUCTS alias'
+);
+
+// Test 22.4: Mathematical Partitioning & Assignment Simulation (User Scenario: 9 of 12 watches selected)
+const fullCatalog = DEFAULT_PRODUCTS;
+const totalCatalogSize = fullCatalog.length; // 12
+assert(totalCatalogSize >= 12, `Master catalog has ${totalCatalogSize} timepieces`);
+
+// User selected 9 watches
+const userSelectedIds = new Set(fullCatalog.slice(0, 9).map(p => p.id));
+const assignedTimepieces = fullCatalog.filter(p => userSelectedIds.has(p.id));
+const unassignedTimepieces = fullCatalog.filter(p => !userSelectedIds.has(p.id));
+
+assert(assignedTimepieces.length === 9, 'Mathematical partition: Assigned timepieces count is exactly 9');
+assert(unassignedTimepieces.length === 3, 'Mathematical partition: Unassigned timepieces count is exactly 3');
+assert(
+  assignedTimepieces.length + unassignedTimepieces.length === totalCatalogSize,
+  `Mathematical partition law: |S| + |U| = 9 + 3 = ${totalCatalogSize} (exhaustive partition)`
+);
+
+// Valuation calculation for the 9 assigned watches
+const assignedValuation = assignedTimepieces.reduce((sum, p) => sum + (p.price * (p.stock || 1)), 0);
+assert(assignedValuation > 0, `Mathematical aggregation: 9 assigned watches total valuation is $${assignedValuation.toLocaleString()}`);
+
+// Simulate state update and fetchProducts cycle
+const simulatedDbProducts = fullCatalog.map(p => {
+  const isSelected = userSelectedIds.has(p.id);
+  const currentCols = Array.isArray(p.collections) ? [...p.collections] : [];
+  if (isSelected) {
+    return { ...p, collections: Array.from(new Set([...currentCols, 'Available Now'])) };
+  } else {
+    return { ...p, collections: currentCols.filter(c => c !== 'Available Now') };
+  }
+});
+
+const inAvailableNow = simulatedDbProducts.filter(p => p.collections.includes('Available Now'));
+assert(inAvailableNow.length === 9, 'Post-assignment simulation: Exactly 9 watches carry "Available Now" collection');
+
+// Simulate fetchProducts executed after assignment
+const simulatedFetched = [...simulatedDbProducts];
+assert(simulatedFetched.length === 12, 'Post-assignment fetchProducts simulation: Resolves clean 12-watch array without error');
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');

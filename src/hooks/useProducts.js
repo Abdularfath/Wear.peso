@@ -13,7 +13,7 @@ import {
     orderBy
 } from 'firebase/firestore';
 import { uploadImageToCloudinary } from '../services/cloudinary';
-import { DEFAULT_PRODUCTS } from '../data/storeProducts';
+import { DEFAULT_PRODUCTS, THE_1916_PRODUCTS } from '../data/storeProducts';
 import toast from 'react-hot-toast';
 
 export const isProductOutOfStock = (product) => {
@@ -48,21 +48,21 @@ export const useProducts = () => {
             if (fetched && fetched.length > 0) {
                 // If category was specified, filter defaults as well
                 const relevantDefaults = category 
-                    ? THE_1916_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase())
-                    : THE_1916_PRODUCTS;
+                    ? DEFAULT_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase())
+                    : DEFAULT_PRODUCTS;
                 
                 // Merge without duplicate IDs
                 const existingIds = new Set(fetched.map(p => p.id));
                 const merged = [...fetched, ...relevantDefaults.filter(p => !existingIds.has(p.id))];
                 setProducts(merged);
             } else {
-                setProducts(category ? THE_1916_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : THE_1916_PRODUCTS);
+                setProducts(category ? DEFAULT_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : DEFAULT_PRODUCTS);
             }
             setError(null);
         } catch (err) {
-            console.warn("Notice: Operating with 1916 local catalog cache:", err.message);
-            // Fallback cleanly to our curated 1916 collection
-            setProducts(category ? THE_1916_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : THE_1916_PRODUCTS);
+            console.warn("Notice: Operating with local catalog cache:", err.message);
+            // Fallback cleanly to our curated collection
+            setProducts(category ? DEFAULT_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : DEFAULT_PRODUCTS);
         } finally {
             setLoading(false);
         }
@@ -76,11 +76,11 @@ export const useProducts = () => {
                 return { id: docSnap.id, ...docSnap.data() };
             }
         } catch (err) {
-            console.warn("Falling back to 1916 catalog for ID:", id);
+            console.warn("Falling back to local catalog for ID:", id);
         }
         
         // Search in master curated collection
-        const localMatch = THE_1916_PRODUCTS.find(p => p.id === id || p.sku === id);
+        const localMatch = DEFAULT_PRODUCTS.find(p => p.id === id || p.sku === id);
         if (localMatch) return localMatch;
         return null;
     };

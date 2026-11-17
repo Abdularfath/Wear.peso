@@ -459,3 +459,4 @@ export const DEFAULT_PRODUCTS = [
 
 
 export const THE_1916_PRODUCTS = DEFAULT_PRODUCTS;
+export default DEFAULT_PRODUCTS;
