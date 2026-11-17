@@ -136,7 +136,9 @@ const ProductEdit = () => {
     imageUrl: '',
     galleryImages: [],
     variants: [],
-    curatedPairingProductIds: []
+    curatedPairingProductIds: [],
+    customSpecifications: [],
+    customProvenance: []
   });
 
   useEffect(() => {
@@ -312,7 +314,13 @@ const ProductEdit = () => {
               isVip: Boolean(prod.isVip || prod.vip),
               variants: Array.isArray(prod.variants) ? prod.variants : [],
               galleryImages: Array.isArray(prod.galleryImages) ? prod.galleryImages : [],
-              curatedPairingProductIds: Array.isArray(prod.curatedPairingProductIds) ? prod.curatedPairingProductIds : []
+              curatedPairingProductIds: Array.isArray(prod.curatedPairingProductIds) ? prod.curatedPairingProductIds : [],
+              customSpecifications: Array.isArray(prod.customSpecifications) 
+                ? prod.customSpecifications 
+                : (Array.isArray(prod.customSpecs) ? prod.customSpecs : []),
+              customProvenance: Array.isArray(prod.customProvenance) 
+                ? prod.customProvenance 
+                : []
             });
             if (prod.imageUrl) setImagePreview(prod.imageUrl);
           } else {
@@ -335,7 +343,9 @@ const ProductEdit = () => {
         name: `${dup.name || 'Watch'} (Copy)`,
         variants: Array.isArray(dup.variants) ? [...dup.variants] : [],
         galleryImages: Array.isArray(dup.galleryImages) ? [...dup.galleryImages] : [],
-        curatedPairingProductIds: Array.isArray(dup.curatedPairingProductIds) ? [...dup.curatedPairingProductIds] : []
+        curatedPairingProductIds: Array.isArray(dup.curatedPairingProductIds) ? [...dup.curatedPairingProductIds] : [],
+        customSpecifications: Array.isArray(dup.customSpecifications) ? [...dup.customSpecifications] : [],
+        customProvenance: Array.isArray(dup.customProvenance) ? [...dup.customProvenance] : []
       }));
       if (dup.imageUrl) setImagePreview(dup.imageUrl);
       setLoading(false);
@@ -372,7 +382,7 @@ const ProductEdit = () => {
         }
       }
     });
-    toast.success("Watch draft duplicated. Review and click 'Create Timepiece' to save.");
+    toast.success("Watch draft duplicated. Review and click 'Create Product' to save.");
   };
 
   const handleDeleteProduct = async () => {
@@ -538,6 +548,60 @@ const ProductEdit = () => {
     }
   };
 
+  // Custom Specifications Handlers
+  const handleAddCustomSpec = () => {
+    setFormData(prev => ({
+      ...prev,
+      customSpecifications: [
+        ...(prev.customSpecifications || []),
+        { id: `spec-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`, label: '', value: '' }
+      ]
+    }));
+  };
+
+  const handleCustomSpecChange = (id, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      customSpecifications: (prev.customSpecifications || []).map(item =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    }));
+  };
+
+  const handleRemoveCustomSpec = (id) => {
+    setFormData(prev => ({
+      ...prev,
+      customSpecifications: (prev.customSpecifications || []).filter(item => item.id !== id)
+    }));
+  };
+
+  // Custom Provenance Handlers
+  const handleAddCustomProvenance = () => {
+    setFormData(prev => ({
+      ...prev,
+      customProvenance: [
+        ...(prev.customProvenance || []),
+        { id: `prov-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`, label: '', value: '' }
+      ]
+    }));
+  };
+
+  const handleCustomProvenanceChange = (id, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      customProvenance: (prev.customProvenance || []).map(item =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    }));
+  };
+
+  const handleRemoveCustomProvenance = (id) => {
+    setFormData(prev => ({
+      ...prev,
+      customProvenance: (prev.customProvenance || []).filter(item => item.id !== id)
+    }));
+  };
+
   // Curated Companion Pairings
   const candidatePairingProducts = useMemo(() => {
     return (products || []).filter(p => {
@@ -614,6 +678,26 @@ const ProductEdit = () => {
             }))
         : [];
 
+      const cleanedCustomSpecifications = Array.isArray(formData.customSpecifications)
+        ? formData.customSpecifications
+            .filter(item => item && (item.label?.trim() || item.value?.trim()))
+            .map(item => ({
+              id: item.id || `spec-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+              label: item.label?.trim() || '',
+              value: item.value?.trim() || ''
+            }))
+        : [];
+
+      const cleanedCustomProvenance = Array.isArray(formData.customProvenance)
+        ? formData.customProvenance
+            .filter(item => item && (item.label?.trim() || item.value?.trim()))
+            .map(item => ({
+              id: item.id || `prov-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+              label: item.label?.trim() || '',
+              value: item.value?.trim() || ''
+            }))
+        : [];
+
       const formattedData = {
         ...formData,
         sku: normalizedSku,
@@ -621,6 +705,8 @@ const ProductEdit = () => {
         collection: formData.collection || '',
         collections: allAssignedCollections,
         variants: cleanedVariants,
+        customSpecifications: cleanedCustomSpecifications,
+        customProvenance: cleanedCustomProvenance,
         costPrice: parseFloat(formData.costPrice) || 0,
         discountPrice: dp || null,
         shippingCharge: Math.max(0, parseFloat(formData.shippingCharge) || 0),
@@ -642,7 +728,7 @@ const ProductEdit = () => {
         await updateProduct(id, formattedData);
       }
 
-      toast.success(isEditMode ? "Timepiece updated in master vault" : "Timepiece successfully cataloged");
+      toast.success(isEditMode ? "Product updated in master vault" : "Product successfully cataloged");
       navigate('/admin/products');
     } catch (err) {
       toast.error(err?.message || 'Failed to save product');
@@ -686,7 +772,7 @@ const ProductEdit = () => {
         </div>
         <div className="flex items-center gap-3">
           <span className="font-blanka text-xs text-[#8B5A2B] font-semibold uppercase tracking-wider">
-            {isEditMode ? 'Curating Reference' : 'Cataloging New Timepiece'}
+            {isEditMode ? 'Curating Reference' : 'Cataloging New Product'}
           </span>
         </div>
       </div>
@@ -696,7 +782,7 @@ const ProductEdit = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-caslon text-2xl sm:text-3xl font-semibold text-[#111827]">
-              {isEditMode ? 'Edit Timepiece' : 'Add Luxury Timepiece'}
+              {isEditMode ? 'Edit Product' : 'Add Product'}
             </h1>
             <span className="font-blanka text-[10px] tracking-widest text-[#8B5A2B] bg-[#C5A880]/15 px-2.5 py-1 rounded border border-[#C5A880]/30 font-semibold uppercase">
               STORE ARCHIVE
@@ -721,7 +807,7 @@ const ProductEdit = () => {
             className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#8B5A2B] hover:bg-[#6F441F] shadow-xs transition-all disabled:opacity-50 font-blanka cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px] text-[#DFDDD1]">verified</span>
-            <span>{saving ? 'Cataloging...' : (isEditMode ? 'Save Changes' : 'Create Timepiece')}</span>
+            <span>{saving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Create Product')}</span>
           </button>
         </div>
       </div>
@@ -1150,6 +1236,71 @@ const ProductEdit = () => {
                 />
               </div>
             </div>
+
+            {/* Custom Horological Specification Fields */}
+            <div className="pt-4 border-t border-[#E5E5E2] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-blanka text-[11px] uppercase tracking-wider text-[#111827] font-semibold">
+                    Custom Horological Fields
+                  </h4>
+                  <p className="text-[11px] text-[#64748B]">
+                    Add bespoke horological specifications (e.g. Crystal, Lug Width, Frequency, Luminescence).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={isFormDisabled}
+                  onClick={handleAddCustomSpec}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#F4F4F3] hover:bg-[#EAEAEA] text-[#111827] border border-[#E5E5E2] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[16px]">add</span>
+                  <span>Add Field</span>
+                </button>
+              </div>
+
+              {(formData.customSpecifications || []).length > 0 ? (
+                <div className="space-y-2">
+                  {(formData.customSpecifications || []).map((spec, index) => (
+                    <div key={spec.id || index} className="flex items-center gap-2 bg-[#FBF9F5] p-2.5 rounded-lg border border-[#E5E5E2]">
+                      <div className="flex-1">
+                        <input
+                          type="text"
+                          disabled={isFormDisabled}
+                          placeholder="Field Name (e.g. Crystal)"
+                          value={spec.label || ''}
+                          onChange={(e) => handleCustomSpecChange(spec.id, 'label', e.target.value)}
+                          className="w-full px-3 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex-[2]">
+                        <input
+                          type="text"
+                          disabled={isFormDisabled}
+                          placeholder="Value (e.g. Scratch-resistant Sapphire with AR coating)"
+                          value={spec.value || ''}
+                          onChange={(e) => handleCustomSpecChange(spec.id, 'value', e.target.value)}
+                          className="w-full px-3 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isFormDisabled}
+                        onClick={() => handleRemoveCustomSpec(spec.id)}
+                        className="w-8 h-8 flex items-center justify-center text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                        title="Remove Field"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-3 border border-dashed border-[#E5E5E2] rounded-lg text-xs text-[#94A3B8]">
+                  No custom specifications added. Click "+ Add Field" to create one.
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Card 3: Provenance & Certified Horology Verification */}
@@ -1169,51 +1320,63 @@ const ProductEdit = () => {
                 <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
                   Condition Grade
                 </label>
-                <select
+                <input
                   disabled={isFormDisabled}
+                  type="text"
                   name="condition"
                   value={formData.condition}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
-                >
+                  list="condition-options"
+                  placeholder="e.g. Mint Certified Pre-Owned (9.8/10)"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors"
+                />
+                <datalist id="condition-options">
                   {WATCH_CONDITIONS.map(c => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c} />
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
                   Box & Original Papers
                 </label>
-                <select
+                <input
                   disabled={isFormDisabled}
+                  type="text"
                   name="boxAndPapers"
                   value={formData.boxAndPapers}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
-                >
+                  list="box-papers-options"
+                  placeholder="e.g. Original Presentation Box & Guarantee Card"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors"
+                />
+                <datalist id="box-papers-options">
                   {BOX_AND_PAPERS_OPTIONS.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
+                    <option key={opt} value={opt} />
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
                   Warranty Coverage
                 </label>
-                <select
+                <input
                   disabled={isFormDisabled}
+                  type="text"
                   name="warranty"
                   value={formData.warranty}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors cursor-pointer"
-                >
+                  list="warranty-options"
+                  placeholder="e.g. 2-Year Global Warranty"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors"
+                />
+                <datalist id="warranty-options">
                   {WARRANTY_OPTIONS.map(w => (
-                    <option key={w} value={w}>{w}</option>
+                    <option key={w} value={w} />
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div className="space-y-1">
@@ -1245,6 +1408,71 @@ const ProductEdit = () => {
                   className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none transition-colors"
                 />
               </div>
+            </div>
+
+            {/* Custom Provenance & Verification Fields */}
+            <div className="pt-4 border-t border-[#E5E5E2] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-blanka text-[11px] uppercase tracking-wider text-[#111827] font-semibold">
+                    Custom Provenance & Verification Fields
+                  </h4>
+                  <p className="text-[11px] text-[#64748B]">
+                    Add custom provenance records (e.g. Service Records, Previous Ownership, Archive Extract, Certificate ID).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={isFormDisabled}
+                  onClick={handleAddCustomProvenance}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#F4F4F3] hover:bg-[#EAEAEA] text-[#111827] border border-[#E5E5E2] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[16px]">add</span>
+                  <span>Add Field</span>
+                </button>
+              </div>
+
+              {(formData.customProvenance || []).length > 0 ? (
+                <div className="space-y-2">
+                  {(formData.customProvenance || []).map((item, index) => (
+                    <div key={item.id || index} className="flex items-center gap-2 bg-[#FBF9F5] p-2.5 rounded-lg border border-[#E5E5E2]">
+                      <div className="flex-1">
+                        <input
+                          type="text"
+                          disabled={isFormDisabled}
+                          placeholder="Field Name (e.g. Service Overhaul)"
+                          value={item.label || ''}
+                          onChange={(e) => handleCustomProvenanceChange(item.id, 'label', e.target.value)}
+                          className="w-full px-3 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex-[2]">
+                        <input
+                          type="text"
+                          disabled={isFormDisabled}
+                          placeholder="Details (e.g. Complete manufacture service performed Oct 2024)"
+                          value={item.value || ''}
+                          onChange={(e) => handleCustomProvenanceChange(item.id, 'value', e.target.value)}
+                          className="w-full px-3 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isFormDisabled}
+                        onClick={() => handleRemoveCustomProvenance(item.id)}
+                        className="w-8 h-8 flex items-center justify-center text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                        title="Remove Field"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-3 border border-dashed border-[#E5E5E2] rounded-lg text-xs text-[#94A3B8]">
+                  No custom provenance fields added. Click "+ Add Field" to create one.
+                </div>
+              )}
             </div>
           </div>
 
@@ -1898,7 +2126,7 @@ const ProductEdit = () => {
                 className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#8B5A2B] hover:bg-[#6F441F] shadow-xs transition-all disabled:opacity-50 w-full justify-center sm:w-auto font-blanka cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px] text-[#DFDDD1]">verified</span>
-                <span>{saving ? 'Cataloging...' : (isEditMode ? 'Save Changes' : 'Create Timepiece')}</span>
+                <span>{saving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Create Product')}</span>
               </button>
             </div>
           </div>

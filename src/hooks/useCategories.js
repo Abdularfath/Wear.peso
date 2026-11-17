@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { db } from '../firebase';
-import { 
-    collection, 
-    getDocs, 
+import {
+    collection,
+    getDocs,
     getDoc,
-    addDoc, 
-    updateDoc, 
-    deleteDoc, 
-    setDoc, 
-    doc, 
-    query, 
-    where 
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    setDoc,
+    doc,
+    query,
+    where
 } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 
@@ -130,9 +130,9 @@ export const useCategories = () => {
                 const matched = catSnapshot.docs.find(d => {
                     const dData = d.data();
                     if (dData.isDeleted) return false;
-                    return dData.name === searchName || 
-                           slugify(dData.name) === slugify(searchName) ||
-                           (searchSlug && dData.slug === searchSlug);
+                    return dData.name === searchName ||
+                        slugify(dData.name) === slugify(searchName) ||
+                        (searchSlug && dData.slug === searchSlug);
                 });
                 if (matched) {
                     targetDocId = matched.id;
@@ -161,7 +161,7 @@ export const useCategories = () => {
                 try {
                     const prodQ = query(collection(db, 'products'), where('category', '==', updatedData.oldName));
                     const prodSnap = await getDocs(prodQ);
-                    const syncPromises = prodSnap.docs.map(pDoc => 
+                    const syncPromises = prodSnap.docs.map(pDoc =>
                         updateDoc(doc(db, 'products', pDoc.id), { category: updatedData.name })
                     );
                     await Promise.all(syncPromises);

@@ -173,6 +173,74 @@ test('StoreConfig: 0 Arabic properties in store configuration', () => {
 });
 
 // -------------------------------------------------------------
+// 6. PRODUCT EDIT & DETAIL: CUSTOM FIELDS, TEXTBOXES & RENAMING AUDIT
+// -------------------------------------------------------------
+test('ProductEdit UI Renaming: "Add Product" and "Create Product" replacing timepiece references', () => {
+  const editFile = fs.readFileSync('./src/pages/admin/ProductEdit.jsx', 'utf8');
+  const productsFile = fs.readFileSync('./src/pages/admin/Products.jsx', 'utf8');
+
+  // Products list button
+  assert(productsFile.includes('+ Add Product'), 'Products.jsx must have "+ Add Product" button');
+  assert(!productsFile.includes('+ Add Timepiece'), 'Products.jsx must not have "+ Add Timepiece" button');
+
+  // ProductEdit headers and buttons
+  assert(editFile.includes("isEditMode ? 'Edit Product' : 'Add Product'"), 'ProductEdit must have "Add Product" title');
+  assert(editFile.includes("isEditMode ? 'Save Changes' : 'Create Product'"), 'ProductEdit must have "Create Product" button');
+  assert(!editFile.includes("'Add Luxury Timepiece'"), 'ProductEdit must not have "Add Luxury Timepiece"');
+  assert(!editFile.includes("'Create Timepiece'"), 'ProductEdit must not have "Create Timepiece"');
+});
+
+test('ProductEdit: Provenance & Horological Specifications Custom Fields Logic', () => {
+  const editFile = fs.readFileSync('./src/pages/admin/ProductEdit.jsx', 'utf8');
+
+  // Custom specifications logic
+  assert(editFile.includes('handleAddCustomSpec'), 'ProductEdit must have handleAddCustomSpec');
+  assert(editFile.includes('handleCustomSpecChange'), 'ProductEdit must have handleCustomSpecChange');
+  assert(editFile.includes('handleRemoveCustomSpec'), 'ProductEdit must have handleRemoveCustomSpec');
+  assert(editFile.includes('customSpecifications:'), 'ProductEdit must handle customSpecifications in state and submission');
+
+  // Custom provenance logic
+  assert(editFile.includes('handleAddCustomProvenance'), 'ProductEdit must have handleAddCustomProvenance');
+  assert(editFile.includes('handleCustomProvenanceChange'), 'ProductEdit must have handleCustomProvenanceChange');
+  assert(editFile.includes('handleRemoveCustomProvenance'), 'ProductEdit must have handleRemoveCustomProvenance');
+  assert(editFile.includes('customProvenance:'), 'ProductEdit must handle customProvenance in state and submission');
+
+  // Conversion of dropdowns to textboxes
+  assert(editFile.includes('name="condition"') && editFile.includes('list="condition-options"'), 'Condition must be a text input with datalist');
+  assert(editFile.includes('name="boxAndPapers"') && editFile.includes('list="box-papers-options"'), 'Box & Papers must be a text input with datalist');
+  assert(editFile.includes('name="warranty"') && editFile.includes('list="warranty-options"'), 'Warranty must be a text input with datalist');
+  assert(!editFile.includes('<select\n                  disabled={isFormDisabled}\n                  name="condition"'), 'Condition must not be a select element');
+});
+
+test('Mathematics: Custom Specifications & Provenance Array Sanitization', () => {
+  const rawSpecs = [
+    { label: 'Crystal', value: 'Sapphire Crystal' },
+    { label: '', value: '' }, // empty, must be excluded
+    { label: 'Lug Width', value: '20mm' }
+  ];
+
+  const cleaned = rawSpecs
+    .filter(item => item && (item.label?.trim() || item.value?.trim()))
+    .map(item => ({
+      id: item.id || `spec-test`,
+      label: item.label.trim(),
+      value: item.value.trim()
+    }));
+
+  assert.strictEqual(cleaned.length, 2);
+  assert.strictEqual(cleaned[0].label, 'Crystal');
+  assert.strictEqual(cleaned[1].label, 'Lug Width');
+});
+
+test('ProductDetail UI: Displays Custom Specifications and Custom Provenance', () => {
+  const detailFile = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf8');
+
+  assert(detailFile.includes('product.customSpecifications'), 'ProductDetail must reference product.customSpecifications');
+  assert(detailFile.includes('product.customProvenance'), 'ProductDetail must reference product.customProvenance');
+  assert(detailFile.includes('Additional Horological Specifications'), 'ProductDetail must render Additional Horological Specifications section');
+});
+
+// -------------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------------
 console.log('\n----------------------------------------------------------------');

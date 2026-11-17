@@ -82,7 +82,7 @@ const Products = () => {
           </div>
           <button onClick={() => navigate('/admin/products/edit')} className="bg-[#8B5A2B] hover:bg-[#6F441F] text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 font-blanka tracking-wider text-xs uppercase active:scale-95 transition-all shrink-0 cursor-pointer">
             <span className="material-symbols-outlined text-[16px] text-white">add</span>
-            <span>+ Add Timepiece</span>
+            <span>+ Add Product</span>
           </button>
         </div>
       </section>

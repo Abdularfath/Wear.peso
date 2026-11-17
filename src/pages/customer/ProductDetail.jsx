@@ -342,6 +342,13 @@ const ProductDetail = () => {
                 <span className="text-[#666666]">Warranty:</span>
                 <strong className="text-[#111111] font-medium">{product.warranty || content?.guarantees?.defaultWarranty || `${content?.identity?.name || 'Your Store'} 2-Year Global Warranty`}</strong>
               </div>
+              {Array.isArray(product.customProvenance) && product.customProvenance.slice(0, 3).map((item, idx) => (
+                <div key={item.id || idx} className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#111827] text-sm">check_circle</span>
+                  <span className="text-[#666666]">{item.label}:</span>
+                  <strong className="text-[#111111] font-medium">{item.value}</strong>
+                </div>
+              ))}
             </div>
 
             {/* Primary Action Buttons */}
@@ -498,6 +505,22 @@ const ProductDetail = () => {
                     </div>
                   </dl>
                 </div>
+
+                {Array.isArray(product.customSpecifications) && product.customSpecifications.length > 0 && (
+                  <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 rounded-[2px] md:col-span-2">
+                    <h3 className="font-['Playfair_Display',serif] text-base text-[#111111] uppercase tracking-wider mb-4 border-b border-[#E5E5E5] pb-2">
+                      Additional Horological Specifications
+                    </h3>
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                      {product.customSpecifications.map((spec, idx) => (
+                        <div key={spec.id || idx} className="py-2 border-b border-[#EAEAEA]">
+                          <dt className="text-[#666666] text-xs uppercase tracking-wider">{spec.label}</dt>
+                          <dd className="text-black font-medium mt-0.5">{spec.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
               </div>
             )}
 
@@ -566,11 +589,29 @@ const ProductDetail = () => {
                     </p>
                   </div>
                   <div>
-                    <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">Two-Year Global Warranty</h4>
+                    <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">Warranty Coverage</h4>
                     <p className="text-[#666666] leading-relaxed">
-                      All certified pre-owned timepieces are backed by our comprehensive two-year mechanical warranty, honoring factory standards of accuracy and performance.
+                      {product.warranty || content?.guarantees?.defaultWarranty || 'All certified pre-owned timepieces are backed by our comprehensive two-year mechanical warranty, honoring factory standards of accuracy and performance.'}
                     </p>
                   </div>
+                  {product.productionYear && (
+                    <div>
+                      <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">Production Era / Year</h4>
+                      <p className="text-[#666666] leading-relaxed">{product.productionYear}</p>
+                    </div>
+                  )}
+                  {product.complications && (
+                    <div>
+                      <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">Horological Complications</h4>
+                      <p className="text-[#666666] leading-relaxed">{product.complications}</p>
+                    </div>
+                  )}
+                  {Array.isArray(product.customProvenance) && product.customProvenance.map((item, idx) => (
+                    <div key={item.id || idx}>
+                      <h4 className="text-[#111111] uppercase tracking-wider font-bold mb-1">{item.label}</h4>
+                      <p className="text-[#666666] leading-relaxed">{item.value}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
