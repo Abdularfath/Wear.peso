@@ -313,19 +313,24 @@ export const useCollections = () => {
                         }, { merge: true })
                     );
                 } else if (!shouldBeInCol && isCurrentlyInCol) {
-                    // Remove collection tag
+                    // Remove collection tag cleanly
                     const updatedCols = currentCollections.filter(c => c && c.toLowerCase() !== nameToMatch.toLowerCase());
+                    const isCatMatch = prod.category && prod.category.toLowerCase() === nameToMatch.toLowerCase();
                     const newPrimary = (prod.collection && prod.collection.toLowerCase() === nameToMatch.toLowerCase())
-                        ? (updatedCols[0] || 'Available Now')
-                        : prod.collection;
+                        ? (updatedCols[0] || '')
+                        : (prod.collection || '');
                     const docRef = doc(db, 'products', prod.id);
+                    const updatePayload = {
+                        ...prod,
+                        collection: newPrimary,
+                        collections: updatedCols,
+                        updatedAt: new Date().toISOString()
+                    };
+                    if (isCatMatch) {
+                        updatePayload.category = updatedCols[0] || "Men's Watches";
+                    }
                     productUpdates.push(
-                        setDoc(docRef, {
-                            ...prod,
-                            collection: newPrimary,
-                            collections: updatedCols,
-                            updatedAt: new Date().toISOString()
-                        }, { merge: true })
+                        setDoc(docRef, updatePayload, { merge: true })
                     );
                 }
             });

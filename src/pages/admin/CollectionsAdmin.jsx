@@ -132,9 +132,15 @@ const CollectionsAdmin = () => {
         const meta = defaultCollectionMeta[c.name] || {};
         const isPerm = c.name === 'Available Now' || c.slug === 'available-now' || Boolean(c.isPermanent);
         
-        const explicitProductIds = Array.isArray(c.productIds) ? c.productIds : [];
+        const hasExplicitProductIds = Array.isArray(c.productIds);
+        const explicitProductIds = hasExplicitProductIds ? c.productIds : null;
         const detectedProductIds = stats[c.name]?.productIds || [];
-        const allProductIds = Array.from(new Set([...explicitProductIds, ...detectedProductIds]));
+        
+        // Authoritative resolution: When Firestore collection doc defines productIds, that list is authoritative.
+        // Never union with detectedProductIds because doing so re-adds products the admin intentionally removed.
+        const allProductIds = hasExplicitProductIds 
+          ? explicitProductIds 
+          : detectedProductIds;
 
         let count = allProductIds.length;
         let stock = 0;
@@ -145,13 +151,14 @@ const CollectionsAdmin = () => {
           const matched = safeProducts.filter(p => idSet.has(p.id));
           stock = matched.reduce((acc, p) => acc + (p.stock || 1), 0);
           totalValue = matched.reduce((acc, p) => acc + ((p.price || 0) * (p.stock || 1)), 0);
-        } else {
+        } else if (!hasExplicitProductIds) {
           count = stats[c.name]?.count || 0;
           stock = stats[c.name]?.stock || 0;
           totalValue = stats[c.name]?.totalValue || 0;
         }
 
-        if (isPerm && count === 0) {
+        // Only fallback to in-stock for permanent collections if never explicitly configured
+        if (isPerm && !hasExplicitProductIds && count === 0) {
           const inStock = safeProducts.filter(p => !p.stockStatus || p.stockStatus === 'instock');
           count = inStock.length;
           stock = inStock.reduce((acc, p) => acc + (p.stock || 1), 0);
@@ -167,6 +174,7 @@ const CollectionsAdmin = () => {
           image: c.image || '',
           slug: slugify(c.slug || c.name),
           isPermanent: isPerm,
+          hasExplicitAssignments: hasExplicitProductIds,
           productIds: allProductIds,
           count,
           stock,
@@ -234,17 +242,23 @@ const CollectionsAdmin = () => {
     const initialIds = new Set();
     const safeProducts = Array.isArray(products) ? products : [];
     
-    safeProducts.forEach(p => {
-      const isExplicit = Array.isArray(col.productIds) && col.productIds.includes(p.id);
-      const isColField = p.collection && p.collection.toLowerCase() === col.name.toLowerCase();
-      const isColsArray = Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === col.name.toLowerCase());
-      const isCatField = p.category && p.category.toLowerCase() === col.name.toLowerCase();
-      const isAvailablePerm = col.isPermanent && (!p.stockStatus || p.stockStatus === 'instock');
+    // Authoritative explicit assignment resolution:
+    // If the collection has explicit assignments, that set is authoritative.
+    if (col.hasExplicitAssignments || (Array.isArray(col.productIds) && !col.isVirtual)) {
+      (col.productIds || []).forEach(id => initialIds.add(id));
+    } else {
+      // Unconfigured / virtual collection fallback
+      safeProducts.forEach(p => {
+        const isColField = p.collection && p.collection.toLowerCase() === col.name.toLowerCase();
+        const isColsArray = Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === col.name.toLowerCase());
+        const isCatField = p.category && p.category.toLowerCase() === col.name.toLowerCase();
+        const isAvailablePerm = col.isPermanent && (!p.stockStatus || p.stockStatus === 'instock');
 
-      if (isExplicit || isColField || isColsArray || isCatField || isAvailablePerm) {
-        initialIds.add(p.id);
-      }
-    });
+        if (isColField || isColsArray || isCatField || isAvailablePerm) {
+          initialIds.add(p.id);
+        }
+      });
+    }
 
     setSelectedProductIds(initialIds);
     setIsProductModalOpen(true);

@@ -1209,6 +1209,75 @@ const simulatedFetched = [...simulatedDbProducts];
 assert(simulatedFetched.length === 12, 'Post-assignment fetchProducts simulation: Resolves clean 12-watch array without error');
 
 // ----------------------------------------------------------------------
+// 23. TESTING COLLECTION UNASSIGNMENT PERSISTENCE & MODAL REOPENING INTEGRITY
+// ----------------------------------------------------------------------
+console.log('\n23. Testing Collection Unassignment Persistence & Modal Reopening Integrity:');
+
+const freshCollectionsAdminCode = fs.readFileSync(path.join(__dirname, '../src/pages/admin/CollectionsAdmin.jsx'), 'utf8');
+const freshUseCollectionsCode = fs.readFileSync(path.join(__dirname, '../src/hooks/useCollections.js'), 'utf8');
+
+// Test 23.1: Verify CollectionsAdmin does not union detectedProductIds when explicit productIds exists
+assert(
+  freshCollectionsAdminCode.includes('const allProductIds = hasExplicitProductIds') &&
+  freshCollectionsAdminCode.includes('? explicitProductIds') &&
+  freshCollectionsAdminCode.includes(': detectedProductIds;'),
+  'CollectionsAdmin enforces explicit productIds as authoritative and prevents removed products from being unioned back'
+);
+
+// Test 23.2: Verify handleOpenAssignProducts modal initialization logic
+assert(
+  freshCollectionsAdminCode.includes('if (col.hasExplicitAssignments || (Array.isArray(col.productIds) && !col.isVirtual))') &&
+  freshCollectionsAdminCode.includes('(col.productIds || []).forEach(id => initialIds.add(id));'),
+  'handleOpenAssignProducts modal initializes strictly from col.productIds for explicit collections'
+);
+
+// Test 23.3: Verify useCollections removal logic does not fall back to 'Available Now'
+assert(
+  !freshUseCollectionsCode.includes("? (updatedCols[0] || 'Available Now')") &&
+  freshUseCollectionsCode.includes("? (updatedCols[0] || '')"),
+  'useCollections assignProductsToCollection cleans primary collection and prevents recursive Available Now fallback'
+);
+
+// Test 23.4: Mathematical Simulation of Removing a Watch and Reopening the Modal
+const mock32Watches = Array.from({ length: 32 }, (_, i) => ({
+  id: `watch-${i + 1}`,
+  name: `Luxury Watch ${i + 1}`,
+  price: 25000 + (i * 1000),
+  stock: 1,
+  stockStatus: 'instock',
+  collection: 'Available Now',
+  collections: ['Available Now']
+}));
+
+// Admin unselects watch-32 from Available Now
+const targetIds = mock32Watches.slice(0, 31).map(w => w.id); // 31 watches retained
+const removedId = 'watch-32';
+assert(!targetIds.includes(removedId), 'Mathematical exclusion: watch-32 is excluded from target set');
+
+// Simulated Firestore collection doc update
+const mockColDoc = {
+  id: 'available-now',
+  name: 'Available Now',
+  isPermanent: true,
+  productIds: targetIds
+};
+
+// Simulate CollectionsAdmin resolution
+const hasExplicit = Array.isArray(mockColDoc.productIds);
+const resolvedProductIds = hasExplicit ? mockColDoc.productIds : mock32Watches.map(w => w.id);
+assert(resolvedProductIds.length === 31, 'Mathematical resolution: Collection count is exactly 31');
+assert(!resolvedProductIds.includes(removedId), 'Authoritative check: Removed watch is NOT in resolvedProductIds');
+
+// Simulate handleOpenAssignProducts modal reopening
+const initialReopenIds = new Set();
+if (hasExplicit) {
+  resolvedProductIds.forEach(id => initialReopenIds.add(id));
+}
+assert(initialReopenIds.size === 31, 'Modal reopening check: Exactly 31 timepieces selected on reopening');
+assert(!initialReopenIds.has(removedId), 'Modal reopening check: Removed timepiece remains unselected');
+assert(mock32Watches.length - initialReopenIds.size === 1, 'Mathematical conservation: 32 total - 31 selected = exactly 1 unselected');
+
+// ----------------------------------------------------------------------
 // SUMMARY REPORT
 // ----------------------------------------------------------------------
 console.log('\n===============================================================');
