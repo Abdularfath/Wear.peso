@@ -77,24 +77,24 @@ const Checkout = () => {
   const PRESET_ADDRESSES = [
     {
       id: 'preset-1',
-      title: 'Palm Jumeirah Villa',
+      title: 'City Center Residence',
       tag: 'Home',
-      address: 'Frond J, Villa 14, Palm Jumeirah',
-      emirate: 'Dubai'
+      address: 'Suite 1401, Grand Avenue',
+      emirate: '[Your City]'
     },
     {
       id: 'preset-2',
-      title: 'DIFC Executive Suite',
+      title: 'Executive Financial Suite',
       tag: 'Office',
-      address: 'Gate Precinct 4, Level 18, DIFC',
-      emirate: 'Dubai'
+      address: 'Precipice Tower, Level 22',
+      emirate: '[Your City]'
     },
     {
       id: 'preset-3',
-      title: 'Al Bateen Villa',
+      title: 'Private Estate',
       tag: 'Home',
-      address: 'Diplomatic Area, Street 12, Al Bateen',
-      emirate: 'Abu Dhabi'
+      address: '12 West Boulevard',
+      emirate: '[Your City]'
     }
   ];
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { db } from '../firebase';
-import { collection, addDoc, getDocs, query, orderBy, getDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, query, orderBy, getDoc, doc, updateDoc, deleteDoc, runTransaction } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 
 export const useOrders = () => {
@@ -18,44 +18,56 @@ export const useOrders = () => {
         try {
             const newOrder = {
                 ...orderData,
-                status: 'pending',
+                status: orderData.status || 'pending',
                 createdAt: new Date().toISOString()
             };
-            const savePromise = addDoc(collection(db, 'orders'), newOrder);
-            const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("Network timeout: Failed to connect to server. Please check your connection.")), 4000)
-            );
-            const docRef = await Promise.race([savePromise, timeoutPromise]);
 
-            // Deduct stock for each purchased item in Firestore
-            if (Array.isArray(orderData.items)) {
-                const deductionPromises = orderData.items.map(async (item) => {
-                    if (!item.id) return;
-                    try {
-                        const productRef = doc(db, 'products', item.id);
-                        const productSnap = await getDoc(productRef);
-                        if (productSnap.exists()) {
-                            const pData = productSnap.data();
-                            const currentStock = Number(pData.stock);
-                            if (!isNaN(currentStock)) {
-                                const purchasedQty = Number(item.quantity) || 1;
-                                const newStock = Math.max(0, currentStock - purchasedQty);
+            const orderRef = doc(collection(db, 'orders'));
+
+            // Execute atomic transaction for inventory deduction and order placement
+            await runTransaction(db, async (transaction) => {
+                const itemsToDeduct = [];
+
+                if (Array.isArray(orderData.items)) {
+                    // All transaction reads MUST happen before any transaction writes
+                    for (const item of orderData.items) {
+                        if (item.id) {
+                            const productRef = doc(db, 'products', item.id);
+                            const productSnap = await transaction.get(productRef);
+                            if (productSnap.exists()) {
+                                const pData = productSnap.data();
+                                const currentStock = Number(pData.stock);
+                                const requestedQty = Number(item.quantity) || 1;
+                                
+                                if (!isNaN(currentStock) && currentStock < requestedQty) {
+                                    throw new Error(`Insufficient stock for "${pData.name || item.name || 'timepiece'}". Available: ${currentStock}, Requested: ${requestedQty}`);
+                                }
+
+                                const newStock = Math.max(0, currentStock - requestedQty);
                                 const newStatus = newStock === 0 ? 'outofstock' : (pData.stockStatus || 'instock');
-                                await updateDoc(productRef, {
-                                    stock: newStock,
-                                    stockStatus: newStatus,
-                                    updatedAt: new Date().toISOString()
+                                itemsToDeduct.push({
+                                    ref: productRef,
+                                    newStock,
+                                    newStatus
                                 });
                             }
                         }
-                    } catch (stockErr) {
-                        console.warn(`Could not update stock for product ${item.id}:`, stockErr);
                     }
-                });
-                await Promise.allSettled(deductionPromises);
-            }
+                }
 
-            return docRef.id;
+                // All transaction writes executed atomically
+                transaction.set(orderRef, newOrder);
+
+                for (const deduction of itemsToDeduct) {
+                    transaction.update(deduction.ref, {
+                        stock: deduction.newStock,
+                        stockStatus: deduction.newStatus,
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+            });
+
+            return orderRef.id;
         } catch (err) {
             console.error("Error placing order: ", err);
             setError(err.message);
@@ -68,7 +80,7 @@ export const useOrders = () => {
     const fetchOrders = async (userId = null) => {
         setLoading(true);
         if (typeof navigator !== 'undefined' && !navigator.onLine) {
-            const offlineErr = new Error("Network connection is offline. Unable to retrieve royal dispatch archive.");
+            const offlineErr = new Error("Network connection is offline. Unable to retrieve order archive.");
             toast.error(offlineErr.message);
             setError(offlineErr.message);
             setLoading(false);
@@ -84,7 +96,7 @@ export const useOrders = () => {
             }
             const fetchPromise = getDocs(q);
             const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("Network timeout: Unable to retrieve royal dispatch archive.")), 4000)
+                setTimeout(() => reject(new Error("Network timeout: Unable to retrieve order archive.")), 4000)
             );
             const querySnapshot = await Promise.race([fetchPromise, timeoutPromise]);
             const orders = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));

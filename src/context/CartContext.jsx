@@ -49,7 +49,7 @@ export const CartProvider = ({ children }) => {
 
     const addToCart = (product, quantity = 1, options = {}) => {
         if (!product || isProductOutOfStock(product)) {
-            toast.error(`${product?.name || 'This royal item'} is currently out of stock.`);
+            toast.error(`${product?.name || 'This timepiece'} is currently out of stock.`);
             return;
         }
         setCartItems(prev => {
