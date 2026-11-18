@@ -8,5 +8,5 @@ Disallow: /account/*
 Disallow: /checkout
 Disallow: /cart
 
-Sitemap: https://zsw-watches-dev1.web.app/sitemap.xml
+Sitemap: https://zsw-watches-dev1-1.web.app/sitemap.xml
 
