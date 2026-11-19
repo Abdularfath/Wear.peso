@@ -471,6 +471,42 @@ const Home = () => {
     }
   }, []);
 
+  // Parallax Overlapping Stacking State & Bidirectional Scroll Observer
+  const cardRefs = useRef([]);
+  const [scrollProgresses, setScrollProgresses] = useState([0, 0, 0]);
+
+  useEffect(() => {
+    let ticking = false;
+    const handleParallaxScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const newProgresses = [0, 0, 0];
+          const vh = window.innerHeight;
+          const headerOffset = 48;
+
+          cardRefs.current.forEach((el, i) => {
+            if (!el) return;
+            if (i < 2 && cardRefs.current[i + 1]) {
+              const nextRect = cardRefs.current[i + 1].getBoundingClientRect();
+              const distanceCovered = vh - nextRect.top;
+              const totalDistance = vh - headerOffset;
+              const p = Math.max(0, Math.min(1, distanceCovered / totalDistance));
+              newProgresses[i] = p;
+            }
+          });
+
+          setScrollProgresses(newProgresses);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleParallaxScroll, { passive: true });
+    handleParallaxScroll();
+    return () => window.removeEventListener('scroll', handleParallaxScroll);
+  }, []);
+
   // Dynamic Tabs for "Discover Something Extraordinary"
   const showcaseTabs = useMemo(() => {
     const base = [{ id: 'ALL', label: 'All Curated' }];
@@ -531,7 +567,7 @@ const Home = () => {
   const currentHero = heroSlidesList[heroIndex % heroSlidesList.length] || heroSlidesList[0];
 
   return (
-    <div className="flex flex-col w-full bg-white text-[#111111] overflow-hidden font-sans" data-testid="storefront-home-page">
+    <div className="flex flex-col w-full bg-white text-[#111111] font-sans" data-testid="storefront-home-page">
       
       {/* ============================================================== */}
       {/* 1. HERO SLIDER (Interactive Editorial from Reference)          */}
@@ -1228,17 +1264,41 @@ const Home = () => {
         {SEASONAL_SHOWCASES.map((showcase, index) => {
           const isEven = index % 2 === 0; // Section 1 & 3: Image Left / Details Right; Section 2: Details Left / Image Right
           const zIndex = (index + 1) * 10; // Stacking z-indices: 10, 20, 30
+          const progress = scrollProgresses[index] || 0; // 0 to 1 as next section glides over this section
+
+          // Parallax dynamics: as next card overlaps, current card scales gently and shifts up
+          const scale = 1 - progress * 0.05;
+          const translateY = progress * -18;
+          const overlayOpacity = progress * 0.35;
 
           return (
             <div
               key={showcase.id}
-              style={{ zIndex }}
-              className={`sticky top-0 lg:top-[44px] w-full min-h-[90vh] lg:min-h-screen bg-white flex flex-col justify-center overflow-hidden transition-all duration-300 ${
-                index > 0 ? 'shadow-[0_-30px_60px_rgba(0,0,0,0.18)] border-t border-[#EAEAEA]' : ''
+              ref={(el) => { cardRefs.current[index] = el; }}
+              style={{
+                zIndex,
+                top: '48px',
+              }}
+              className={`sticky w-full min-h-[90vh] lg:h-[calc(100vh-48px)] bg-white flex flex-col justify-center overflow-hidden will-change-transform ${
+                index > 0 ? 'shadow-[0_-30px_70px_rgba(0,0,0,0.22)] border-t border-[#EAEAEA]' : ''
               }`}
             >
-              <div className="grid grid-cols-1 lg:grid-cols-2 w-full min-h-[90vh] lg:min-h-screen items-stretch">
-                
+              <div
+                style={{
+                  transform: `scale(${scale}) translateY(${translateY}px)`,
+                  transformOrigin: 'center top',
+                  transition: 'transform 0.08s ease-out',
+                }}
+                className="relative w-full h-full grid grid-cols-1 lg:grid-cols-2 items-stretch"
+              >
+                {/* Parallax Depth Dimming Overlay (fades out as user scrolls up) */}
+                {index < 2 && (
+                  <div
+                    style={{ opacity: overlayOpacity }}
+                    className="absolute inset-0 bg-black pointer-events-none z-30 transition-opacity duration-100 ease-out"
+                  />
+                )}
+
                 {/* Column A: Large Brand Editorial Imagery (50% Split) */}
                 <div
                   className={`w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group ${
