@@ -732,210 +732,210 @@ const Home = () => {
         data-collection-id="available-now"
         data-section-type="collection-split-showcase"
         aria-labelledby="available-now-heading"
-        className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-12 lg:py-16"
+        className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] overflow-hidden"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <div className="w-full min-h-[85vh] lg:min-h-[90vh] grid grid-cols-1 lg:grid-cols-2 items-stretch">
           
-          {/* Left Column (50% Width): Collection Banner Half Card */}
-          <div className="w-full flex items-center justify-center">
-            <div className="relative w-full max-w-[620px] min-h-[580px] lg:min-h-[640px] rounded-[4px] overflow-hidden border border-[#EAEAEA] bg-[#111111] flex flex-col justify-between p-8 sm:p-12 text-white group shadow-sm hover:shadow-lg transition-all">
-              
-              {/* Authentic 1916 Collection Banner Image Background via Cloudinary */}
-              <img
-                src={get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg')}
-                onError={(e) => {
-                  e.currentTarget.src = get1916Asset('hero_B02_B09_Breitling-scaled.jpg');
-                }}
-                alt="Available Now Permanent Collection"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/35"></div>
+          {/* Left Column (50% Width): Collection Banner Full-Bleed Edge-to-Edge */}
+          <div className="w-full h-full min-h-[480px] lg:min-h-full relative overflow-hidden bg-[#111111] flex flex-col justify-between p-8 sm:p-12 lg:p-16 text-white group">
+            
+            {/* Authentic 1916 Collection Banner Image Background via Cloudinary */}
+            <img
+              src={get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg')}
+              onError={(e) => {
+                e.currentTarget.src = get1916Asset('hero_B02_B09_Breitling-scaled.jpg');
+              }}
+              alt="Available Now Permanent Collection"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/35 pointer-events-none"></div>
 
-              {/* Banner Top Row: Category Meta + System Identifier */}
-              <div className="relative z-10 flex items-center justify-between w-full">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-black/70 backdrop-blur-md rounded-[2px] border border-white/20">
-                  <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-                  <span className="font-blanka text-[10px] uppercase tracking-[0.2em] font-semibold text-white">
-                    PERMANENT LUXURY COLLECTION
-                  </span>
+            {/* Banner Top Row: Category Meta + System Identifier */}
+            <div className="relative z-10 flex items-center justify-between w-full">
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-black/70 backdrop-blur-md rounded-[2px] border border-white/20">
+                <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+                <span className="font-blanka text-[10px] uppercase tracking-[0.2em] font-semibold text-white">
+                  PERMANENT LUXURY COLLECTION
+                </span>
+              </div>
+              <div className="px-2.5 py-1 bg-white/10 backdrop-blur-md rounded-[2px] border border-white/20 text-[10px] font-blanka uppercase tracking-wider text-[#EAEAEA]">
+                COLLECTION ID: AVAILABLE-NOW
+              </div>
+            </div>
+
+            {/* Banner Bottom Content: Title, Tagline, Guarantees & CTA */}
+            <div className="relative z-10 flex flex-col items-start gap-4 mt-auto pt-16">
+              <div className="flex items-center gap-2">
+                <span className="text-[#D4AF37] text-lg leading-none">✦</span>
+                <span className="font-blanka text-xs uppercase tracking-[0.24em] text-[#E5E5E5] font-semibold">
+                  {content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT` : '[YOUR STORE VAULT]'}
+                </span>
+              </div>
+
+              <h2 
+                id="available-now-heading" 
+                className="font-caslon text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.05] tracking-tight"
+              >
+                Available Now
+              </h2>
+
+              <p className="font-blanka text-xs sm:text-sm text-[#DDDDDD] leading-relaxed max-w-xl">
+                {availableNowDoc?.subtitle || 'Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary armored overnight delivery. Every timepiece is backed by our 2-Year Global Mechanical Warranty and complete documentation.'}
+              </p>
+
+              {/* Provenance Key Points */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 w-full border-t border-b border-white/15 my-1">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#10B981] text-base">verified</span>
+                  <span className="font-blanka text-[11px] text-white uppercase tracking-wider">100% Certified</span>
                 </div>
-                <div className="px-2.5 py-1 bg-white/10 backdrop-blur-md rounded-[2px] border border-white/20 text-[10px] font-blanka uppercase tracking-wider text-[#EAEAEA]">
-                  COLLECTION ID: AVAILABLE-NOW
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#10B981] text-base">local_shipping</span>
+                  <span className="font-blanka text-[11px] text-white uppercase tracking-wider">Overnight Dispatch</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#10B981] text-base">shield</span>
+                  <span className="font-blanka text-[11px] text-white uppercase tracking-wider">2-Year Warranty</span>
                 </div>
               </div>
 
-              {/* Banner Bottom Content: Title, Tagline, Guarantees & CTA */}
-              <div className="relative z-10 flex flex-col items-start gap-4 mt-auto pt-16">
-                <div className="flex items-center gap-2">
-                  <span className="text-[#D4AF37] text-lg leading-none">✦</span>
-                  <span className="font-blanka text-xs uppercase tracking-[0.24em] text-[#E5E5E5] font-semibold">
-                    {content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT` : '[YOUR STORE VAULT]'}
-                  </span>
-                </div>
+              <Link
+                to="/collections?collection=available-now"
+                className="mt-2 py-3.5 px-8 bg-[#111827] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
+              >
+                <span>EXPLORE AVAILABLE NOW COLLECTION</span>
+                <span className="material-symbols-outlined text-[16px] group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
+              </Link>
+            </div>
 
-                <h2 
-                  id="available-now-heading" 
-                  className="font-caslon text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.05] tracking-tight"
-                >
-                  Available Now
+          </div>
+
+          {/* Right Column (50% Width): Centered Editorial Text + 3-Watch Scaled Carousel + CTA */}
+          <div className="w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-white">
+            <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
+            
+              {/* Centered Editorial Heading & Subtitle */}
+              <div className="text-center mb-6 sm:mb-8 px-2">
+                <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
+                  COLLECTION SERIES • IMMEDIATE ACQUISITION
+                </span>
+                <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
+                  Available for Immediate Acquisition
                 </h2>
-
-                <p className="font-blanka text-xs sm:text-sm text-[#DDDDDD] leading-relaxed max-w-xl">
-                  {availableNowDoc?.subtitle || 'Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary armored overnight delivery. Every timepiece is backed by our 2-Year Global Mechanical Warranty and complete documentation.'}
+                <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-3 leading-relaxed">
+                  From Rolex and Patek Philippe to Cartier and Audemars Piguet, discover certified timepieces ready for overnight dispatch with worldwide insurance.
                 </p>
+              </div>
 
-                {/* Provenance Key Points */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 w-full border-t border-b border-white/15 my-1">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#10B981] text-base">verified</span>
-                    <span className="font-blanka text-[11px] text-white uppercase tracking-wider">100% Certified</span>
+              {/* Interactive Carousel Cards with Controls */}
+              {availableSeries && availableSeries.length > 0 && (
+                <div className="relative">
+                  
+                  {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
+                    {[-1, 0, 1].map((offset) => {
+                      const itemIndex = (availableIndex + offset + availableSeries.length) % availableSeries.length;
+                      const watch = availableSeries[itemIndex];
+                      const isCenter = offset === 0;
+
+                      return (
+                        <Link
+                          key={watch.id || itemIndex}
+                          to={`/products/${watch.id}`}
+                          className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
+                            isCenter
+                              ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
+                              : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
+                          }`}
+                        >
+                          {/* Image Box on clean soft-gray background matching reference (#F4F4F4) with 1.1 Zoom + Soft Shadow */}
+                          <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
+                            <img
+                              src={watch.imageUrl}
+                              alt={watch.name}
+                              className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
+                              loading="lazy"
+                            />
+                            {isCenter && (
+                              <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-[8px] font-blanka font-semibold text-[#8B5A2B] bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded-[2px] shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#111827] animate-pulse"></span>
+                                READY TO SHIP
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Watch Specs matching reference typographic hierarchy */}
+                          <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
+                                {watch.brand}
+                              </span>
+                              <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
+                                {watch.name}
+                              </h4>
+                              <span className="text-[11px] font-blanka text-[#777777]">
+                                {watch.referenceNumber ? `Ref. ${watch.referenceNumber}` : (watch.sku || 'Vault Series')}
+                              </span>
+                            </div>
+                            <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
+                              {formatPrice(watch.price)}
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#10B981] text-base">local_shipping</span>
-                    <span className="font-blanka text-[11px] text-white uppercase tracking-wider">Overnight Dispatch</span>
+
+                  {/* Prev & Next Floating Circular Navigation Arrows */}
+                  <button
+                    type="button"
+                    onClick={handlePrevAvailable}
+                    className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                    aria-label="Previous Timepiece"
+                  >
+                    <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNextAvailable}
+                    className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                    aria-label="Next Timepiece"
+                  >
+                    <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
+                  </button>
+
+                  {/* Pagination Dots */}
+                  <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
+                    {availableSeries.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setAvailableIndex(idx)}
+                        className={`transition-all rounded-full cursor-pointer ${
+                          availableIndex === idx
+                            ? 'w-2 h-2 bg-black border-2 border-black'
+                            : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
+                        }`}
+                        aria-label={`Slide ${idx + 1}`}
+                      />
+                    ))}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#10B981] text-base">shield</span>
-                    <span className="font-blanka text-[11px] text-white uppercase tracking-wider">2-Year Warranty</span>
-                  </div>
+
                 </div>
+              )}
 
+              {/* Bottom CTA Button matching reference layout and alignment */}
+              <div className="mt-8 flex justify-center sm:justify-end">
                 <Link
                   to="/collections?collection=available-now"
-                  className="mt-2 py-3.5 px-8 bg-[#111827] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
+                  className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
                 >
-                  <span>EXPLORE AVAILABLE NOW COLLECTION</span>
-                  <span className="material-symbols-outlined text-[16px] group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
+                  SHOP THE AVAILABLE NOW COLLECTION
                 </Link>
               </div>
 
             </div>
-          </div>
-
-          {/* Right Column (50% Width): Centered Editorial Text + 3-Watch Scaled Carousel + CTA */}
-          <div className="w-full flex flex-col justify-center">
-            
-            {/* Centered Editorial Heading & Subtitle */}
-            <div className="text-center mb-6 sm:mb-8 px-2">
-              <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-                COLLECTION SERIES • IMMEDIATE ACQUISITION
-              </span>
-              <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
-                Available for Immediate Acquisition
-              </h2>
-              <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-3 leading-relaxed">
-                From Rolex and Patek Philippe to Cartier and Audemars Piguet, discover certified timepieces ready for overnight dispatch with worldwide insurance.
-              </p>
-            </div>
-
-            {/* Interactive Carousel Cards with Controls */}
-            {availableSeries && availableSeries.length > 0 && (
-              <div className="relative px-2 sm:px-4">
-                
-                {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and Subtle Hover Lift */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
-                  {[-1, 0, 1].map((offset) => {
-                    const itemIndex = (availableIndex + offset + availableSeries.length) % availableSeries.length;
-                    const watch = availableSeries[itemIndex];
-                    const isCenter = offset === 0;
-
-                    return (
-                      <Link
-                        key={watch.id || itemIndex}
-                        to={`/products/${watch.id}`}
-                        className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
-                          isCenter
-                            ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_18px_36px_rgba(0,0,0,0.18)] hover:-translate-y-1'
-                            : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-md z-10'
-                        }`}
-                      >
-                        {/* Image Box on clean soft-gray background matching reference (#F4F4F4) */}
-                        <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
-                          <img
-                            src={watch.imageUrl}
-                            alt={watch.name}
-                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                            loading="lazy"
-                          />
-                          {isCenter && (
-                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-[8px] font-blanka font-semibold text-[#8B5A2B] bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded-[2px] shadow-2xs">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#111827] animate-pulse"></span>
-                              READY TO SHIP
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Watch Specs matching reference typographic hierarchy */}
-                        <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
-                              {watch.brand}
-                            </span>
-                            <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
-                              {watch.name}
-                            </h4>
-                            <span className="text-[11px] font-blanka text-[#777777]">
-                              {watch.referenceNumber ? `Ref. ${watch.referenceNumber}` : (watch.sku || 'Vault Series')}
-                            </span>
-                          </div>
-                          <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
-                            {formatPrice(watch.price)}
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-
-                {/* Prev & Next Floating Circular Navigation Arrows */}
-                <button
-                  type="button"
-                  onClick={handlePrevAvailable}
-                  className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
-                  aria-label="Previous Timepiece"
-                >
-                  <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNextAvailable}
-                  className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
-                  aria-label="Next Timepiece"
-                >
-                  <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
-                </button>
-
-                {/* Pagination Dots */}
-                <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
-                  {availableSeries.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setAvailableIndex(idx)}
-                      className={`transition-all rounded-full cursor-pointer ${
-                        availableIndex === idx
-                          ? 'w-2 h-2 bg-black border-2 border-black'
-                          : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
-                      }`}
-                      aria-label={`Slide ${idx + 1}`}
-                    />
-                  ))}
-                </div>
-
-              </div>
-            )}
-
-            {/* Bottom CTA Button matching reference layout and alignment */}
-            <div className="mt-8 flex justify-center sm:justify-end pr-2 sm:pr-4">
-              <Link
-                to="/collections?collection=available-now"
-                className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
-              >
-                SHOP THE AVAILABLE NOW COLLECTION
-              </Link>
-            </div>
-
           </div>
 
         </div>
@@ -1155,7 +1155,7 @@ const Home = () => {
                   transformOrigin: 'center top',
                   transition: 'transform 0.08s ease-out',
                 }}
-                className="relative w-full h-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center py-6"
+                className="relative w-full h-full grid grid-cols-1 lg:grid-cols-2 items-stretch"
               >
                 {/* Dimming overlay when Panel 1 slides over */}
                 <div
@@ -1164,136 +1164,147 @@ const Home = () => {
                 />
 
                 {/* Left Column: Editorial Text + 10-Watch Scaled Carousel + CTA (50% Split) */}
-                <div className="w-full flex flex-col justify-center order-2 lg:order-1">
-                  
-                  {/* Editorial Heading & Subtitle */}
-                  <div className="text-center sm:text-left mb-6 sm:mb-8 px-2 sm:px-4">
-                    <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-                      ONLINE EXCLUSIVES • IMMEDIATE DISPATCH
-                    </span>
-                    <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
-                      Now Available Online
-                    </h2>
-                    <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mt-3 leading-relaxed">
-                      From the Roadster to the Santos, Cartier watches are now available for purchase through our website. Browse the collection and complete your purchase directly online.
-                    </p>
-                  </div>
-
-                  {/* Interactive Carousel Cards with Controls */}
-                  <div className="relative px-2 sm:px-4">
+                <div className="w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-white order-2 lg:order-1">
+                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
                     
-                    {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
-                      {[-1, 0, 1].map((offset) => {
-                        const itemIndex = (cartierIndex + offset + CARTIER_WATCHES.length) % CARTIER_WATCHES.length;
-                        const watch = CARTIER_WATCHES[itemIndex];
-                        const isCenter = offset === 0;
+                    {/* Editorial Heading & Subtitle */}
+                    <div className="text-center sm:text-left mb-6 sm:mb-8">
+                      <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
+                        ONLINE EXCLUSIVES • IMMEDIATE DISPATCH
+                      </span>
+                      <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
+                        Now Available Online
+                      </h2>
+                      <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mt-3 leading-relaxed">
+                        From the Roadster to the Santos, Cartier watches are now available for purchase through our website. Browse the collection and complete your purchase directly online.
+                      </p>
+                    </div>
 
-                        return (
-                          <Link
-                            key={watch.ref}
-                            to={`/collections?search=${encodeURIComponent(watch.name)}`}
-                            className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
-                              isCenter
-                                ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
-                                : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
-                            }`}
-                          >
-                            {/* Image Box with 1.1 Zoom-on-Hover + Soft Shadow */}
-                            <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden">
-                              <img
-                                src={watch.image}
-                                onError={(e) => {
-                                  e.currentTarget.src = watch.cdn;
-                                }}
-                                alt={watch.name}
-                                className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
-                              />
-                            </div>
+                    {/* Interactive Carousel Cards with Controls */}
+                    <div className="relative">
+                      
+                      {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
+                        {[-1, 0, 1].map((offset) => {
+                          const itemIndex = (cartierIndex + offset + CARTIER_WATCHES.length) % CARTIER_WATCHES.length;
+                          const watch = CARTIER_WATCHES[itemIndex];
+                          const isCenter = offset === 0;
 
-                            {/* Watch Specs matching reference typographic hierarchy */}
-                            <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
-                              <div className="flex flex-col gap-0.5">
-                                <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
-                                  CARTIER
-                                </span>
-                                <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
-                                  {watch.name}
-                                </h4>
-                                <span className="text-[11px] font-blanka text-[#777777]">
-                                  {watch.ref}
+                          return (
+                            <Link
+                              key={watch.ref}
+                              to={`/collections?search=${encodeURIComponent(watch.name)}`}
+                              className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
+                                isCenter
+                                  ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
+                                  : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
+                              }`}
+                            >
+                              {/* Image Box with 1.1 Zoom-on-Hover + Soft Shadow */}
+                              <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+                                <img
+                                  src={watch.image}
+                                  onError={(e) => {
+                                    e.currentTarget.src = watch.cdn;
+                                  }}
+                                  alt={watch.name}
+                                  className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
+                                />
+                              </div>
+
+                              {/* Watch Specs matching reference typographic hierarchy */}
+                              <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
+                                <div className="flex flex-col gap-0.5">
+                                  <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
+                                    CARTIER
+                                  </span>
+                                  <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
+                                    {watch.name}
+                                  </h4>
+                                  <span className="text-[11px] font-blanka text-[#777777]">
+                                    {watch.ref}
+                                  </span>
+                                </div>
+                                <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
+                                  {formatPrice(watch.price)}
                                 </span>
                               </div>
-                              <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
-                                {formatPrice(watch.price)}
-                              </span>
-                            </div>
-                          </Link>
-                        );
-                      })}
+                            </Link>
+                          );
+                        })}
+                      </div>
+
+                      {/* Prev & Next Floating Circular Navigation Arrows */}
+                      <button
+                        type="button"
+                        onClick={handlePrevCartier}
+                        className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                        aria-label="Previous Slide"
+                      >
+                        <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleNextCartier}
+                        className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+                        aria-label="Next Slide"
+                      >
+                        <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
+                      </button>
+
+                      {/* Pagination Dots (10 Bullets - Reference Styling) */}
+                      <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
+                        {CARTIER_WATCHES.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setCartierIndex(idx)}
+                            className={`transition-all rounded-full cursor-pointer ${
+                              cartierIndex === idx
+                                ? 'w-2 h-2 bg-black border-2 border-black'
+                                : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
+                            }`}
+                            aria-label={`Slide ${idx + 1}`}
+                          />
+                        ))}
+                      </div>
+
                     </div>
 
-                    {/* Prev & Next Floating Circular Navigation Arrows */}
-                    <button
-                      type="button"
-                      onClick={handlePrevCartier}
-                      className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
-                      aria-label="Previous Slide"
-                    >
-                      <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleNextCartier}
-                      className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
-                      aria-label="Next Slide"
-                    >
-                      <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
-                    </button>
-
-                    {/* Pagination Dots (10 Bullets - Reference Styling) */}
-                    <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
-                      {CARTIER_WATCHES.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setCartierIndex(idx)}
-                          className={`transition-all rounded-full cursor-pointer ${
-                            cartierIndex === idx
-                              ? 'w-2 h-2 bg-black border-2 border-black'
-                              : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
-                          }`}
-                          aria-label={`Slide ${idx + 1}`}
-                        />
-                      ))}
+                    {/* Bottom CTA Button */}
+                    <div className="mt-8 flex justify-center sm:justify-start">
+                      <Link
+                        to="/collections?search=Cartier"
+                        className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
+                      >
+                        SHOP THE CARTIER COLLECTION
+                      </Link>
                     </div>
 
                   </div>
-
-                  {/* Bottom CTA Button */}
-                  <div className="mt-8 flex justify-center sm:justify-start pl-2 sm:pl-4">
-                    <Link
-                      to="/collections?search=Cartier"
-                      className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
-                    >
-                      SHOP THE CARTIER COLLECTION
-                    </Link>
-                  </div>
-
                 </div>
 
-                {/* Right Column: Featured Panther & Roadster Visual (50% Split) with 1.1 Zoom & Soft Shadow */}
-                <div className="w-full flex items-center justify-center order-1 lg:order-2">
-                  <div className="w-full max-w-[620px] overflow-hidden group rounded-[4px] shadow-sm hover:shadow-[0_20px_45px_rgba(0,0,0,0.16)] transition-all duration-500">
-                    <img
-                      src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
-                      onError={(e) => {
-                        e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
-                      }}
-                      alt="Cartier Panther & Roadster"
-                      className="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                    />
+                {/* Right Column: Featured Panther & Roadster Visual (50% Split) full bleed edge-to-edge */}
+                <div className="w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group order-1 lg:order-2 bg-[#F7F7F6]">
+                  <img
+                    src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
+                    }}
+                    alt="Cartier Panther & Roadster"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
+
+                  {/* Floating Atelier Badge Overlay matching Panels 1, 2, 3 */}
+                  <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white pointer-events-none z-10">
+                    <span className="font-blanka text-[11px] uppercase tracking-[0.22em] font-semibold bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-[2px] border border-white/20">
+                      CARTIER COLLECTION
+                    </span>
+                    <span className="font-caslon text-xs italic tracking-wider text-white/80 hidden sm:inline">
+                      The 1916 Company Archives
+                    </span>
                   </div>
                 </div>
 
