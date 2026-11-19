@@ -166,9 +166,9 @@ const SEASONAL_SHOWCASES = [
     ctaText: 'SHOP GOLD COLLECTION',
     link: '/collections?search=Gold',
     items: [
-      { name: 'Cartier Ballon Bleu', ref: 'Ref. WE9002Z3 • 18k Gold', price: 18450, image: get1916Asset('CRWJBB0069_2.jpg') },
-      { name: 'Cartier Santos Dumont', ref: 'Ref. W2006951 • Rose Gold', price: 9950, image: get1916Asset('20251112_051250_296_PM_W2SA0034.png') },
-      { name: 'Vacheron Constantin Overseas', ref: 'Ref. 4500V • 18k Pink Gold', price: 52500, image: get1916Asset('20260213_010858_457_PM_WGBA0080.png') }
+      { name: 'Cartier Ballon Bleu', ref: 'Ref. WE9002Z3 • 18k Gold', price: 18450, image: get1916Asset('CRWJBB0069_2.jpg'), link: '/collections?search=Cartier%20Ballon%20Bleu' },
+      { name: 'Cartier Santos Dumont', ref: 'Ref. W2006951 • Rose Gold', price: 9950, image: get1916Asset('20251112_051250_296_PM_W2SA0034.png'), link: '/collections?search=Santos%20Dumont' },
+      { name: 'Vacheron Constantin Overseas', ref: 'Ref. 4500V • 18k Pink Gold', price: 52500, image: get1916Asset('20260213_010858_457_PM_WGBA0080.png'), link: '/collections?search=Vacheron%20Constantin%20Overseas' }
     ]
   },
   {
@@ -180,9 +180,9 @@ const SEASONAL_SHOWCASES = [
     ctaText: 'SHOP ROBERTO COIN',
     link: '/collections?category=Jewelry',
     items: [
-      { name: 'Navarra Diamond Link Band', ref: '18k Gold • 0.85ct Diamonds', price: 9030, image: get1916Asset('20251120_010044_957_PM_W3PN0015.png') },
-      { name: 'Pois Moi Square Bangle', ref: 'Italian Gold • Secret Ruby', price: 8885, image: get1916Asset('20251121_095058_357_AM_WGTA0342.png') },
-      { name: 'Venetian Princess Bracelet', ref: 'Handmade in Vicenza, Italy', price: 7773, image: get1916Asset('20251208_051153_834_PM_WSTA0117.png') }
+      { name: 'Navarra Diamond Link Band', ref: '18k Gold • 0.85ct Diamonds', price: 9030, image: get1916Asset('20251120_010044_957_PM_W3PN0015.png'), link: '/collections?category=Jewelry&search=Navarra' },
+      { name: 'Pois Moi Square Bangle', ref: 'Italian Gold • Secret Ruby', price: 8885, image: get1916Asset('20251121_095058_357_AM_WGTA0342.png'), link: '/collections?category=Jewelry&search=Pois%20Moi' },
+      { name: 'Venetian Princess Bracelet', ref: 'Handmade in Vicenza, Italy', price: 7773, image: get1916Asset('20251208_051153_834_PM_WSTA0117.png'), link: '/collections?category=Jewelry&search=Venetian%20Princess' }
     ]
   },
   {
@@ -194,9 +194,9 @@ const SEASONAL_SHOWCASES = [
     ctaText: 'SHOP CHANEL ARCHIVES',
     link: '/collections?category=Handbags',
     items: [
-      { name: 'Boy Flap Bag Large', ref: 'Chevron Lambskin • Ruthenium', price: 4400, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg') },
-      { name: 'Preppy Coco Vanity Case', ref: 'Shiny Caviar • Top Handle', price: 4950, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg') },
-      { name: 'Classic Quilted Double Flap', ref: 'Medium • 24k Gold Hardware', price: 8900, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg') }
+      { name: 'Boy Flap Bag Large', ref: 'Chevron Lambskin • Ruthenium', price: 4400, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg'), link: '/collections?category=Handbags&search=Boy%20Flap' },
+      { name: 'Preppy Coco Vanity Case', ref: 'Shiny Caviar • Top Handle', price: 4950, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg'), link: '/collections?category=Handbags&search=Vanity%20Case' },
+      { name: 'Classic Quilted Double Flap', ref: 'Medium • 24k Gold Hardware', price: 8900, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg'), link: '/collections?category=Handbags&search=Double%20Flap' }
     ]
   }
 ];
@@ -1222,89 +1222,140 @@ const Home = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 7. SEASONAL EDITORIAL STORIES (Wrapped in Gold, Roberto Coin, Chanel) */}
+      {/* 7. THREE DISTINCTIVE 50/50 SPLIT-SCREEN SECTIONS WITH PARALLAX STACKING */}
       {/* ============================================================== */}
-      <section className="w-full bg-[#F8F8F7] border-b border-[#EAEAEA] py-16 sm:py-20 px-4 sm:px-8">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-16">
-          
-          <div className="text-center">
-            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold">
-              {content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT CURATIONS` : '[YOUR STORE CURATIONS]'}
-            </span>
-            <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-[#111111] mt-1">
-              Curated Seasonal Showcases
-            </h2>
-          </div>
+      <section className="relative w-full bg-white">
+        {SEASONAL_SHOWCASES.map((showcase, index) => {
+          const isEven = index % 2 === 0; // Section 1 & 3: Image Left / Details Right; Section 2: Details Left / Image Right
+          const zIndex = (index + 1) * 10; // Stacking z-indices: 10, 20, 30
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {SEASONAL_SHOWCASES.map((showcase) => (
-              <div
-                key={showcase.id}
-                className="bg-white border border-[#EAEAEA] hover:border-[#111111] flex flex-col justify-between overflow-hidden group shadow-2xs hover:shadow-xl transition-all rounded-[2px]"
-              >
-                <div className="aspect-[16/11] overflow-hidden relative">
+          return (
+            <div
+              key={showcase.id}
+              style={{ zIndex }}
+              className={`sticky top-0 lg:top-[44px] w-full min-h-[90vh] lg:min-h-screen bg-white flex flex-col justify-center overflow-hidden transition-all duration-300 ${
+                index > 0 ? 'shadow-[0_-30px_60px_rgba(0,0,0,0.18)] border-t border-[#EAEAEA]' : ''
+              }`}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-2 w-full min-h-[90vh] lg:min-h-screen items-stretch">
+                
+                {/* Column A: Large Brand Editorial Imagery (50% Split) */}
+                <div
+                  className={`w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group ${
+                    isEven ? 'order-1' : 'order-1 lg:order-2'
+                  }`}
+                >
                   <img
                     src={showcase.image}
                     alt={showcase.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    loading="lazy"
                   />
-                  <div className="absolute top-3 left-3 bg-white/95 px-2.5 py-0.5 text-[9px] font-blanka uppercase tracking-wider font-semibold text-[#111111] shadow-xs">
-                    {showcase.tag}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent pointer-events-none"></div>
+                  
+                  {/* Floating Atelier Badge Overlay */}
+                  <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white pointer-events-none z-10">
+                    <span className="font-blanka text-[11px] uppercase tracking-[0.22em] font-semibold bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-[2px] border border-white/20">
+                      {showcase.tag}
+                    </span>
+                    <span className="font-caslon text-xs italic tracking-wider text-white/80 hidden sm:inline">
+                      The 1916 Company Archives
+                    </span>
                   </div>
                 </div>
 
-                <div className="p-6 flex flex-col justify-between flex-1 gap-4">
-                  <div>
-                    <h3 className="font-caslon text-2xl font-normal text-[#111111] group-hover:text-[#8B5A2B] transition-colors">
-                      {showcase.title}
-                    </h3>
-                    <p className="font-blanka text-xs text-[#666666] mt-2 leading-relaxed">
-                      {showcase.description}
-                    </p>
-                  </div>
-
-                  {/* Curated Shoppable Mini-Cards */}
-                  <div className="pt-3 border-t border-[#EAEAEA] space-y-2">
-                    {showcase.items.map((it, idx) => (
-                      <Link
-                        key={idx}
-                        to={`/collections?search=${encodeURIComponent(it.name)}`}
-                        className="flex items-center justify-between gap-3 p-2 rounded-[2px] bg-[#F8F8F7] hover:bg-[#F2EFE9] border border-[#EEEEEE] hover:border-[#CCCCCC] transition-all group/item cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {it.image && (
-                            <div className="w-10 h-10 aspect-square rounded-[2px] bg-white border border-[#E5E5E5] shrink-0 p-1 flex items-center justify-center overflow-hidden">
-                              <img src={it.image} alt={it.name} className="w-full h-full object-contain group-hover/item:scale-105 transition-transform" />
-                            </div>
-                          )}
-                          <div className="flex flex-col min-w-0">
-                            <span className="font-caslon text-[13px] text-[#111111] font-normal truncate group-hover/item:text-[#8B5A2B] transition-colors leading-tight">
-                              {it.name}
-                            </span>
-                            <span className="font-blanka text-[9px] text-[#777777] truncate">
-                              {it.ref}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="font-blanka text-xs font-semibold text-black shrink-0">
-                          {formatPrice(it.price)}
+                {/* Column B: Editorial Narrative & 3-Product Curated Showcase (50% Split) */}
+                <div
+                  className={`w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-10 lg:py-16 bg-[#FAF9F8] ${
+                    isEven ? 'order-2' : 'order-2 lg:order-1'
+                  }`}
+                >
+                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-4">
+                    
+                    {/* Header: Tag, Caslon Title, and Description */}
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[#8B5A2B] text-sm leading-none">✦</span>
+                        <span className="text-[11px] font-blanka uppercase tracking-[0.24em] text-[#8B5A2B] font-bold">
+                          {showcase.tag}
                         </span>
+                      </div>
+
+                      <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111] leading-tight mb-3">
+                        {showcase.title}
+                      </h2>
+
+                      <p className="font-blanka text-xs sm:text-sm text-[#555555] leading-relaxed max-w-xl">
+                        {showcase.description}
+                      </p>
+                    </div>
+
+                    {/* Curated 3-Item Product Showcase Grid with 1.1x Zoom & Soft Shadow */}
+                    <div className="my-6">
+                      <div className="flex items-center justify-between pb-2 mb-3 border-b border-[#EAEAEA]">
+                        <span className="text-[10px] font-blanka uppercase tracking-widest text-[#888888] font-semibold">
+                          FEATURED TIMEPIECES &amp; RARITIES
+                        </span>
+                        <span className="text-[10px] font-blanka uppercase tracking-widest text-[#10B981] font-semibold flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
+                          AUTHENTICATED
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                        {showcase.items.map((it, idx) => (
+                          <Link
+                            key={idx}
+                            to={it.link || showcase.link}
+                            className="group bg-white border border-[#EAEAEA] hover:border-[#111111] rounded-[2px] p-3 flex flex-col justify-between transition-all duration-300 hover:shadow-[0_16px_36px_rgba(0,0,0,0.12)] hover:-translate-y-1 overflow-hidden cursor-pointer"
+                          >
+                            {/* Product Image Container with 1.1x Zoom-on-Hover + Soft Shadow */}
+                            <div className="w-full aspect-square bg-[#F4F4F4] rounded-[2px] p-2.5 flex items-center justify-center overflow-hidden mb-2.5">
+                              <img
+                                src={it.image}
+                                alt={it.name}
+                                className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
+                                loading="lazy"
+                              />
+                            </div>
+
+                            {/* Product Specs */}
+                            <div className="flex flex-col justify-between flex-1 min-h-[4.25rem]">
+                              <div>
+                                <h4 className="font-caslon text-[13px] sm:text-[14px] font-normal text-[#111111] line-clamp-1 group-hover:text-[#8B5A2B] transition-colors leading-snug">
+                                  {it.name}
+                                </h4>
+                                <span className="font-blanka text-[10px] text-[#777777] line-clamp-1 mt-0.5 block">
+                                  {it.ref}
+                                </span>
+                              </div>
+                              <span className="font-blanka text-xs sm:text-[13px] font-medium text-[#111111] mt-2">
+                                {formatPrice(it.price)}
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Call to Action Button */}
+                    <div className="pt-2 flex items-center">
+                      <Link
+                        to={showcase.link}
+                        className="inline-flex items-center gap-2.5 py-3.5 px-8 sm:px-10 bg-[#111111] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md group/btn cursor-pointer"
+                      >
+                        <span>{showcase.ctaText}</span>
+                        <span className="material-symbols-outlined text-[16px] group-hover/btn:translate-x-1.5 transition-transform duration-300">arrow_forward</span>
                       </Link>
-                    ))}
+                    </div>
+
                   </div>
-
-                  <Link
-                    to={showcase.link}
-                    className="mt-2 py-2.5 text-center bg-[#F8F8F7] hover:bg-[#111111] hover:text-white border border-[#EAEAEA] text-[#111111] font-blanka font-semibold text-xs uppercase tracking-wider transition-all rounded-[2px]"
-                  >
-                    {showcase.ctaText} →
-                  </Link>
                 </div>
-              </div>
-            ))}
-          </div>
 
-        </div>
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       {/* ============================================================== */}
