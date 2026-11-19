@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
-import { useCollections, slugify } from '../../hooks/useCollections';
+import { useCollections, slugify, defaultCollectionMeta } from '../../hooks/useCollections';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
@@ -381,8 +381,8 @@ const Home = () => {
   // Selected Global Salon Location State
   const [selectedSalonIndex, setSelectedSalonIndex] = useState(0);
 
-  // Cartier Carousel State
-  const [cartierIndex, setCartierIndex] = useState(5); // Center on Ballon Bleu matching reference showcase (index 5)
+  // Cartier Carousel State (Centered on Panthère Small Model matching Image 1)
+  const [cartierIndex, setCartierIndex] = useState(3);
 
   // Available Now Carousel State
   const [availableIndex, setAvailableIndex] = useState(0);
@@ -670,8 +670,8 @@ const Home = () => {
               const isCol = Boolean(item.slug);
               const link = isCol ? `/collections?collection=${item.slug}` : item.link;
               const title = item.name || item.title;
-              const subtitle = item.subtitle;
-              const image = item.image || get1916Asset('Category_Tiles_New_Watches_1fa8a377b9.jpg');
+              const subtitle = item.subtitle || defaultCollectionMeta[title]?.subtitle || defaultCollectionMeta[item.slug]?.subtitle || 'Curated luxury timepiece collection';
+              const image = item.image || defaultCollectionMeta[title]?.image || defaultCollectionMeta[item.slug]?.image || get1916Asset('Category_Tiles_New_Watches_1fa8a377b9.jpg');
               const count = item.count;
 
               return (
@@ -1147,7 +1147,7 @@ const Home = () => {
               key="panel-cartier"
               ref={(el) => { cardRefs.current[0] = el; }}
               style={{ zIndex: 10, top: '48px' }}
-              className="sticky w-full min-h-[90vh] lg:h-[calc(100vh-48px)] bg-white flex flex-col justify-center overflow-hidden will-change-transform border-b border-[#EAEAEA]"
+              className="sticky w-full min-h-[85vh] lg:h-[calc(100vh-48px)] bg-white flex flex-col justify-center overflow-hidden will-change-transform border-b border-[#EAEAEA]"
             >
               <div
                 style={{
@@ -1163,19 +1163,30 @@ const Home = () => {
                   className="absolute inset-0 bg-black pointer-events-none z-30 transition-opacity duration-100 ease-out"
                 />
 
-                {/* Left Column: Editorial Text + 10-Watch Scaled Carousel + CTA (50% Split) */}
-                <div className="w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-white order-2 lg:order-1">
-                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
+                {/* Left Column (50% Split): Featured Panther & Roadster Visual with full cursive Cartier logo (Image 1 Parity) */}
+                <div className="w-full h-full min-h-[380px] lg:min-h-full flex items-center justify-center p-4 sm:p-8 lg:p-10 bg-white order-1 lg:order-1">
+                  <div className="relative w-full max-w-[540px] aspect-square flex flex-col items-center justify-center group">
+                    <img
+                      src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
+                      onError={(e) => {
+                        e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
+                      }}
+                      alt="Cartier Panther, Roadster & Cursive Logo"
+                      className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  </div>
+                </div>
+
+                {/* Right Column (50% Split): Editorial Text + 3-Watch Scaled Carousel + CTA (Image 1 Parity) */}
+                <div className="w-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-6 lg:py-8 bg-white order-2 lg:order-2">
+                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between py-1">
                     
                     {/* Editorial Heading & Subtitle */}
-                    <div className="text-center sm:text-left mb-6 sm:mb-8">
-                      <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-                        ONLINE EXCLUSIVES • IMMEDIATE DISPATCH
-                      </span>
-                      <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
+                    <div className="text-center sm:text-left mb-4 sm:mb-6">
+                      <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[40px] font-normal text-[#111111] leading-tight">
                         Now Available Online
                       </h2>
-                      <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mt-3 leading-relaxed">
+                      <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mt-2.5 leading-relaxed">
                         From the Roadster to the Santos, Cartier watches are now available for purchase through our website. Browse the collection and complete your purchase directly online.
                       </p>
                     </div>
@@ -1184,7 +1195,7 @@ const Home = () => {
                     <div className="relative">
                       
                       {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-4 sm:py-6">
                         {[-1, 0, 1].map((offset) => {
                           const itemIndex = (cartierIndex + offset + CARTIER_WATCHES.length) % CARTIER_WATCHES.length;
                           const watch = CARTIER_WATCHES[itemIndex];
@@ -1213,7 +1224,7 @@ const Home = () => {
                               </div>
 
                               {/* Watch Specs matching reference typographic hierarchy */}
-                              <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
+                              <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.25rem] sm:min-h-[5.5rem] bg-white rounded-b-lg">
                                 <div className="flex flex-col gap-0.5">
                                   <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
                                     CARTIER
@@ -1225,7 +1236,7 @@ const Home = () => {
                                     {watch.ref}
                                   </span>
                                 </div>
-                                <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
+                                <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-2.5 sm:mt-3">
                                   {formatPrice(watch.price)}
                                 </span>
                               </div>
@@ -1254,7 +1265,7 @@ const Home = () => {
                       </button>
 
                       {/* Pagination Dots (10 Bullets - Reference Styling) */}
-                      <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
+                      <div className="flex items-center justify-center gap-2.5 mt-4 sm:mt-6">
                         {CARTIER_WATCHES.map((_, idx) => (
                           <button
                             key={idx}
@@ -1272,8 +1283,8 @@ const Home = () => {
 
                     </div>
 
-                    {/* Bottom CTA Button */}
-                    <div className="mt-8 flex justify-center sm:justify-start">
+                    {/* Bottom CTA Button matching Image 1 */}
+                    <div className="mt-6 flex justify-center sm:justify-end">
                       <Link
                         to="/collections?search=Cartier"
                         className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
@@ -1282,29 +1293,6 @@ const Home = () => {
                       </Link>
                     </div>
 
-                  </div>
-                </div>
-
-                {/* Right Column: Featured Panther & Roadster Visual (50% Split) full bleed edge-to-edge */}
-                <div className="w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group order-1 lg:order-2 bg-[#F7F7F6]">
-                  <img
-                    src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
-                    onError={(e) => {
-                      e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
-                    }}
-                    alt="Cartier Panther & Roadster"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
-
-                  {/* Floating Atelier Badge Overlay matching Panels 1, 2, 3 */}
-                  <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white pointer-events-none z-10">
-                    <span className="font-blanka text-[11px] uppercase tracking-[0.22em] font-semibold bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-[2px] border border-white/20">
-                      CARTIER COLLECTION
-                    </span>
-                    <span className="font-caslon text-xs italic tracking-wider text-white/80 hidden sm:inline">
-                      The 1916 Company Archives
-                    </span>
                   </div>
                 </div>
 

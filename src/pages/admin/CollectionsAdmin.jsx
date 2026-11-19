@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
-import { useCollections, defaultCollectionsList } from '../../hooks/useCollections';
+import { useCollections, defaultCollectionsList, defaultCollectionMeta } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
+import { get1916Asset } from '../../data/cloudinaryAssets';
 import toast from 'react-hot-toast';
 
 const slugify = (text) => {
@@ -14,37 +15,16 @@ const slugify = (text) => {
     .replace(/(^-|-$)+/g, '');
 };
 
-const defaultCollectionMeta = {
-  'Available Now': { 
-    icon: 'bolt', 
-    subtitle: 'Curated In-Stock Timepieces Ready for Immediate Express Dispatch',
-    isPermanent: true 
-  },
-  'Rolex CPO': { 
-    icon: 'verified', 
-    subtitle: 'Official Rolex Certified Pre-Owned Guarantee with 2-Year International Warranty' 
-  },
-  'Grand Complications': { 
-    icon: 'timelapse', 
-    subtitle: 'Perpetual Calendars, Minute Repeaters, Split-Seconds Chronographs & Celestial' 
-  },
-  'Tourbillons': { 
-    icon: 'timelapse', 
-    subtitle: 'Exposed Flying & Multi-Axis Escapements from Haute Horlogerie Ateliers' 
-  },
-  'Chronographs': { 
-    icon: 'timer', 
-    subtitle: 'Motorsport & Precision Timing Heritage' 
-  },
-  'Collector Vault': { 
-    icon: 'lock', 
-    subtitle: 'Historical References, Numbered Editions & Discontinued Holy Grails' 
-  },
-  'Watch Accessories': { 
-    icon: 'diamond', 
-    subtitle: 'Automated Multi-Watch Winders, Sovereign Leather Pouches & Straps' 
-  }
-};
+const AUTHENTIC_COLLECTION_PRESETS = [
+  { label: 'Chronographs (Motorsport Precision Timing Heritage)', url: get1916Asset('202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png') },
+  { label: 'Collector Vault (Historical Gold References & Grails)', url: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg') },
+  { label: 'Grand Complications (Perpetual Calendars & Complications)', url: get1916Asset('Calatrava-Blog-Header-Image.jpg') },
+  { label: 'Limited Editions (Rare Pieces & Atelier Salon Interior)', url: get1916Asset('202506_Walnut_5_3d4ebfef5a.png') },
+  { label: 'Rolex CPO (Certified Pre-Owned 2-Year Warranty)', url: get1916Asset('202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png') },
+  { label: 'Available Now (Permanent Vault Festive Banner)', url: get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg') },
+  { label: 'Tourbillons (Exposed Escapements & Haute Horlogerie)', url: get1916Asset('hero_B02_B09_Breitling-scaled.jpg') },
+  { label: 'High Jewelry & Accessories (Winders & Pouches)', url: get1916Asset('Category_Tiles_Jewelry_d8297b961c.jpg') }
+];
 
 const HOROLOGY_ICONS = [
   { value: 'bolt', label: '⚡ Available Now / Immediate Dispatch' },
@@ -69,7 +49,8 @@ const CollectionsAdmin = () => {
     updateCollection, 
     deleteCollection,
     assignProductsToCollection,
-    toggleShowOnHome
+    toggleShowOnHome,
+    updateCollectionImage
   } = useCollections();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -82,10 +63,80 @@ const CollectionsAdmin = () => {
   const [colSlug, setColSlug] = useState('');
   const [colShowOnHome, setColShowOnHome] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [colToDelete, setColToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Cloudinary image uploading for collections
+  const handleUploadImageFile = async (file) => {
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Maximum image size is 20 MB.");
+      return;
+    }
+    setImageUploading(true);
+    try {
+      const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
+      const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
+      const uploadFormData = new FormData();
+      uploadFormData.append('file', file);
+      uploadFormData.append('upload_preset', uploadPreset);
+
+      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: uploadFormData,
+      });
+
+      if (!response.ok) throw new Error('Cloudinary upload failed');
+      const data = await response.json();
+      setColImage(data.secure_url);
+      toast.success("Collection cover image uploaded successfully");
+    } catch (err) {
+      toast.error("Image upload failed: " + err.message);
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const handleQuickCardImageUpload = async (col, file) => {
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Maximum image size is 20 MB.");
+      return;
+    }
+    try {
+      toast.loading("Uploading collection cover image...", { id: 'col-img-upload' });
+      const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
+      const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
+      const uploadFormData = new FormData();
+      uploadFormData.append('file', file);
+      uploadFormData.append('upload_preset', uploadPreset);
+
+      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: uploadFormData,
+      });
+
+      if (!response.ok) throw new Error('Cloudinary upload failed');
+      const data = await response.json();
+      await updateCollectionImage(col.id, data.secure_url);
+      toast.success(`Updated cover image for '${col.name}'`, { id: 'col-img-upload' });
+    } catch (err) {
+      toast.error("Image upload failed: " + err.message, { id: 'col-img-upload' });
+    }
+  };
+
+  const handleQuickRemoveImage = async (col) => {
+    if (!window.confirm(`Remove cover image from '${col.name}'?`)) return;
+    try {
+      await updateCollectionImage(col.id, '');
+      toast.success(`Removed cover image from '${col.name}'`);
+    } catch (err) {
+      toast.error("Failed to remove image: " + err.message);
+    }
+  };
 
   // Manage / Assign Products Modal State
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -128,7 +179,7 @@ const CollectionsAdmin = () => {
     const fromDb = safeFirestoreCols
       .filter(c => !c.isDeleted)
       .map(c => {
-        const meta = defaultCollectionMeta[c.name] || {};
+        const meta = defaultCollectionMeta[c.name] || defaultCollectionMeta[c.slug] || {};
         const isPerm = c.name === 'Available Now' || c.slug === 'available-now' || Boolean(c.isPermanent);
         
         const hasExplicitProductIds = Array.isArray(c.productIds);
@@ -169,7 +220,7 @@ const CollectionsAdmin = () => {
           name: c.name,
           icon: c.icon || meta.icon || (isPerm ? 'bolt' : 'watch'),
           subtitle: c.subtitle || meta.subtitle || '',
-          image: c.image || '',
+          image: c.image || meta.image || '',
           slug: slugify(c.slug || c.name),
           isPermanent: isPerm,
           hasExplicitAssignments: hasExplicitProductIds,
@@ -388,110 +439,176 @@ const CollectionsAdmin = () => {
         {collections.map((col) => (
           <div 
             key={col.id} 
-            className="bg-white rounded-xl border border-[#E5E5E2] hover:border-[#8B5A2B]/40 transition-all p-5 shadow-xs flex flex-col justify-between"
+            className="bg-white rounded-xl border border-[#E5E5E2] hover:border-[#8B5A2B]/40 transition-all shadow-xs flex flex-col justify-between overflow-hidden group"
           >
-            <div>
-              <div className="flex items-start justify-between gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B]">
-                  <span className="material-symbols-outlined text-[20px]">{col.icon}</span>
+            {/* Collection Cover Image Preview Banner */}
+            <div className="relative w-full h-36 bg-[#161616] overflow-hidden border-b border-[#E5E5E2] flex items-center justify-center">
+              {col.image ? (
+                <img
+                  src={col.image}
+                  alt={col.name}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center text-[#64748B] gap-1 p-4 text-center">
+                  <span className="material-symbols-outlined text-2xl text-gray-500">image_not_supported</span>
+                  <span className="text-[10px] font-blanka uppercase tracking-wider text-gray-400">No Cover Image Set</span>
                 </div>
-                <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                  {col.isPermanent && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] text-[9px] font-bold uppercase tracking-wider font-blanka">
-                      Permanent
-                    </span>
-                  )}
-                  {/* Home Page Featured Selection Toggle */}
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10 pointer-events-none"></div>
+
+              {/* Cover Top Badges */}
+              <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-10 pointer-events-none">
+                <span className="px-2 py-0.5 rounded-[2px] bg-black/60 backdrop-blur-md text-[#EFE8DC] border border-white/20 text-[9px] font-bold uppercase tracking-wider font-blanka flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[12px]">{col.icon}</span>
+                  <span>{col.name}</span>
+                </span>
+                
+                {col.showOnHome && (
+                  <span className="px-2 py-0.5 rounded-[2px] bg-[#D4AF37] text-black text-[9px] font-bold uppercase tracking-wider font-blanka flex items-center gap-1 shadow-xs">
+                    <span className="material-symbols-outlined text-[11px]">star</span>
+                    <span>On Home Page</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Image Quick Controls on Card Overlay */}
+              <div className="absolute bottom-2 right-2 flex items-center gap-1.5 z-20">
+                <label
+                  className="px-2 py-1 bg-white/95 hover:bg-white text-black text-[9px] font-blanka font-semibold uppercase tracking-wider rounded-[2px] cursor-pointer shadow-sm flex items-center gap-1 transition-all active:scale-95"
+                  title="Upload / Change Cover Image for this Collection"
+                >
+                  <span className="material-symbols-outlined text-[12px] text-[#8B5A2B]">upload</span>
+                  <span>Change Image</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        handleQuickCardImageUpload(col, e.target.files[0]);
+                      }
+                    }}
+                  />
+                </label>
+                {col.image && (
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleShowOnHome(col.id, col.showOnHome);
-                    }}
-                    className={`px-2.5 py-0.5 rounded-full text-[9px] font-blanka font-semibold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer border shadow-2xs active:scale-95 ${
-                      col.showOnHome
-                        ? 'bg-[#111111] text-[#D4AF37] border-black'
-                        : 'bg-white text-[#777777] border-[#D5D1C3] hover:border-black hover:text-[#111111]'
-                    }`}
-                    title="Toggle whether this collection is displayed in the Home Page 'Explore Curated Selections'"
+                    onClick={() => handleQuickRemoveImage(col)}
+                    className="px-2 py-1 bg-red-600/90 hover:bg-red-600 text-white text-[9px] font-blanka font-semibold uppercase tracking-wider rounded-[2px] cursor-pointer shadow-sm flex items-center gap-1 transition-all active:scale-95"
+                    title="Remove Cover Image"
                   >
-                    <span className="material-symbols-outlined text-[12px]">
-                      {col.showOnHome ? 'star' : 'star_border'}
-                    </span>
-                    <span>{col.showOnHome ? 'On Home' : 'Show on Home'}</span>
+                    <span className="material-symbols-outlined text-[12px]">delete</span>
+                    <span>Remove</span>
                   </button>
-                  <button
-                    onClick={() => handleOpenAssignProducts(col)}
-                    className="px-2.5 py-0.5 rounded-full bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#8B5A2B] border border-[#D5D1C3] text-[10px] font-semibold font-mono flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95"
-                    title="Click to manage or assign watches to this collection"
-                  >
-                    <span className="material-symbols-outlined text-[13px]">watch</span>
-                    <span>{col.count} {col.count === 1 ? 'Watch' : 'Watches'}</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <h3 className="font-caslon text-lg font-semibold text-[#111827] flex items-center gap-2">
-                  <span>{col.name}</span>
-                </h3>
-                <p className="text-xs text-[#64748B] mt-2 line-clamp-2 leading-relaxed">
-                  {col.subtitle || 'No collection summary provided.'}
-                </p>
-              </div>
-
-              {/* Member Timepieces Thumbnail Preview */}
-              <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
-                <span className="text-[10px] font-blanka uppercase text-[#64748B] font-semibold tracking-wider">
-                  Assigned Pieces:
-                </span>
-                <div className="flex items-center -space-x-1.5 overflow-hidden">
-                  {(col.productIds || []).slice(0, 4).map(pId => {
-                    const p = (products || []).find(item => item.id === pId);
-                    return p?.imageUrl ? (
-                      <img key={pId} src={p.imageUrl} alt={p.name} title={p.name} className="w-6 h-6 rounded-full object-contain bg-white border border-[#D5D1C3] p-0.5 shadow-2xs" />
-                    ) : null;
-                  })}
-                  {(col.count > 4) && (
-                    <span className="w-6 h-6 rounded-full bg-[#DFDDD1] text-[#8B5A2B] text-[9px] font-mono font-bold flex items-center justify-center border border-[#D5D1C3]">
-                      +{col.count - 4}
-                    </span>
-                  )}
-                  {col.count === 0 && (
-                    <span className="text-[10px] text-gray-400 font-sans italic">0 pieces</span>
-                  )}
-                </div>
+                )}
               </div>
             </div>
 
-            <div className="mt-5 pt-4 border-t border-[#F1F5F9] flex items-center justify-between flex-wrap gap-2">
-              <span className="text-[11px] font-mono text-[#475569]">
-                Slug: <strong className="text-[#111827]">/{col.slug}</strong>
-              </span>
+            <div className="p-5 flex flex-col justify-between flex-1">
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B]">
+                    <span className="material-symbols-outlined text-[20px]">{col.icon}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                    {col.isPermanent && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] text-[9px] font-bold uppercase tracking-wider font-blanka">
+                        Permanent
+                      </span>
+                    )}
+                    {/* Home Page Featured Selection Toggle */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleShowOnHome(col.id, col.showOnHome);
+                      }}
+                      className={`px-2.5 py-0.5 rounded-full text-[9px] font-blanka font-semibold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer border shadow-2xs active:scale-95 ${
+                        col.showOnHome
+                          ? 'bg-[#111111] text-[#D4AF37] border-black'
+                          : 'bg-white text-[#777777] border-[#D5D1C3] hover:border-black hover:text-[#111111]'
+                      }`}
+                      title="Toggle whether this collection is displayed in the Home Page 'Explore Curated Selections'"
+                    >
+                      <span className="material-symbols-outlined text-[12px]">
+                        {col.showOnHome ? 'star' : 'star_border'}
+                      </span>
+                      <span>{col.showOnHome ? 'On Home' : 'Show on Home'}</span>
+                    </button>
+                    <button
+                      onClick={() => handleOpenAssignProducts(col)}
+                      className="px-2.5 py-0.5 rounded-full bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#8B5A2B] border border-[#D5D1C3] text-[10px] font-semibold font-mono flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95"
+                      title="Click to manage or assign watches to this collection"
+                    >
+                      <span className="material-symbols-outlined text-[13px]">watch</span>
+                      <span>{col.count} {col.count === 1 ? 'Watch' : 'Watches'}</span>
+                    </button>
+                  </div>
+                </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handleOpenAssignProducts(col)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] border border-[#D5D1C3] rounded flex items-center gap-1 transition-all shadow-2xs cursor-pointer font-blanka active:scale-95"
-                  title="Add or remove timepieces in this collection"
-                >
-                  <span className="material-symbols-outlined text-[15px] text-[#8B5A2B]">playlist_add</span>
-                  <span>+ Add Products</span>
-                </button>
-                <button
-                  onClick={() => handleOpenEdit(col)}
-                  className="px-2.5 py-1 text-xs font-semibold text-[#111111] hover:bg-[#F8F8F7] rounded border border-[#E5E5E2] transition-colors cursor-pointer"
-                >
-                  Edit
-                </button>
-                {!col.isPermanent && (
+                <div className="mt-4">
+                  <h3 className="font-caslon text-lg font-semibold text-[#111827] flex items-center gap-2">
+                    <span>{col.name}</span>
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-2 line-clamp-2 leading-relaxed">
+                    {col.subtitle || 'No collection summary provided.'}
+                  </p>
+                </div>
+
+                {/* Member Timepieces Thumbnail Preview */}
+                <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
+                  <span className="text-[10px] font-blanka uppercase text-[#64748B] font-semibold tracking-wider">
+                    Assigned Pieces:
+                  </span>
+                  <div className="flex items-center -space-x-1.5 overflow-hidden">
+                    {(col.productIds || []).slice(0, 4).map(pId => {
+                      const p = (products || []).find(item => item.id === pId);
+                      return p?.imageUrl ? (
+                        <img key={pId} src={p.imageUrl} alt={p.name} title={p.name} className="w-6 h-6 rounded-full object-contain bg-white border border-[#D5D1C3] p-0.5 shadow-2xs" />
+                      ) : null;
+                    })}
+                    {(col.count > 4) && (
+                      <span className="w-6 h-6 rounded-full bg-[#DFDDD1] text-[#8B5A2B] text-[9px] font-mono font-bold flex items-center justify-center border border-[#D5D1C3]">
+                        +{col.count - 4}
+                      </span>
+                    )}
+                    {col.count === 0 && (
+                      <span className="text-[10px] text-gray-400 font-sans italic">0 pieces</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-[#F1F5F9] flex items-center justify-between flex-wrap gap-2">
+                <span className="text-[11px] font-mono text-[#475569]">
+                  Slug: <strong className="text-[#111827]">/{col.slug}</strong>
+                </span>
+
+                <div className="flex items-center gap-2">
                   <button
-                    onClick={() => { setColToDelete(col); setIsDeleteModalOpen(true); }}
-                    className="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded border border-rose-200 transition-colors cursor-pointer"
+                    onClick={() => handleOpenAssignProducts(col)}
+                    className="px-2.5 py-1 text-xs font-semibold bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] border border-[#D5D1C3] rounded flex items-center gap-1 transition-all shadow-2xs cursor-pointer font-blanka active:scale-95"
+                    title="Add or remove timepieces in this collection"
                   >
-                    Delete
+                    <span className="material-symbols-outlined text-[15px] text-[#8B5A2B]">playlist_add</span>
+                    <span>+ Add Products</span>
                   </button>
-                )}
+                  <button
+                    onClick={() => handleOpenEdit(col)}
+                    className="px-2.5 py-1 text-xs font-semibold text-[#111111] hover:bg-[#F8F8F7] rounded border border-[#E5E5E2] transition-colors cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  {!col.isPermanent && (
+                    <button
+                      onClick={() => { setColToDelete(col); setIsDeleteModalOpen(true); }}
+                      className="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded border border-rose-200 transition-colors cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -568,6 +685,106 @@ const CollectionsAdmin = () => {
                   placeholder="Exclusive curation of Geneva Seal and master watchmaker certified pieces."
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827] resize-none"
                 />
+              </div>
+
+              {/* Collection Cover Image Management */}
+              <div className="p-3.5 bg-[#FAF8F5] border border-[#E5E5E2] rounded-lg space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="font-blanka uppercase text-[10px] font-bold text-[#475569] flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-sm text-[#8B5A2B]">photo_library</span>
+                    <span>Home Page Collection Cover Image</span>
+                  </label>
+                  {colImage && (
+                    <button
+                      type="button"
+                      onClick={() => setColImage('')}
+                      className="text-[10px] font-blanka uppercase text-red-600 hover:text-red-700 font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[12px]">delete</span>
+                      <span>Remove Image</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Live Card Preview */}
+                {colImage ? (
+                  <div className="relative aspect-[16/9] w-full rounded-md overflow-hidden border border-[#D5D1C3] bg-black group shadow-2xs">
+                    <img
+                      src={colImage}
+                      alt="Cover Preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3 pointer-events-none">
+                      <div className="text-white">
+                        <span className="text-[9px] font-blanka uppercase tracking-wider text-[#D4AF37] block">
+                          Storefront Home Preview
+                        </span>
+                        <h4 className="font-caslon text-base text-white font-normal">
+                          {colName || 'Collection Title'}
+                        </h4>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="border border-dashed border-[#D5D1C3] rounded-md p-4 text-center bg-white">
+                    <span className="material-symbols-outlined text-2xl text-gray-400 block mb-1">add_photo_alternate</span>
+                    <span className="text-[11px] text-gray-500 font-medium">No cover image set. Upload a file, choose a preset, or paste a URL below.</span>
+                  </div>
+                )}
+
+                {/* Upload & Preset Options */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <label className="text-[10px] font-blanka uppercase text-gray-600 font-semibold block mb-1">
+                      Upload from Computer:
+                    </label>
+                    <label className={`w-full py-2 px-3 border border-[#D5D1C3] bg-white rounded-md text-xs font-blanka font-semibold text-center flex items-center justify-center gap-1.5 cursor-pointer hover:bg-gray-50 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                      <span className="material-symbols-outlined text-sm text-[#8B5A2B]">upload</span>
+                      <span>{imageUploading ? 'Uploading to Cloud...' : 'Choose Image File'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            handleUploadImageFile(e.target.files[0]);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-blanka uppercase text-gray-600 font-semibold block mb-1">
+                      Or Choose Authentic 1916 Preset:
+                    </label>
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value) setColImage(e.target.value);
+                      }}
+                      className="w-full bg-white border border-[#D5D1C3] rounded-md px-2 py-2 text-[11px] text-[#111827] focus:outline-none focus:border-[#111827]"
+                    >
+                      <option value="">-- Choose Authentic Preset --</option>
+                      {AUTHENTIC_COLLECTION_PRESETS.map((p, idx) => (
+                        <option key={idx} value={p.url}>{p.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-blanka uppercase text-gray-600 font-semibold block mb-1">
+                    Or Direct Image URL:
+                  </label>
+                  <input
+                    type="url"
+                    value={colImage}
+                    onChange={(e) => setColImage(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full bg-white border border-[#D5D1C3] rounded-md px-3 py-1.5 text-xs font-mono text-[#111827] focus:outline-none focus:border-[#111827]"
+                  />
+                </div>
               </div>
 
               {/* Show on Home Page Selection */}

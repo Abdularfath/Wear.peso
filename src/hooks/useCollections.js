@@ -453,6 +453,24 @@ export const useCollections = () => {
         }
     };
 
+    const updateCollectionImage = async (colId, imageUrl) => {
+        try {
+            const cleanUrl = (imageUrl || '').trim();
+            const docRef = doc(db, 'collections', colId);
+            await updateDoc(docRef, {
+                image: cleanUrl,
+                updatedAt: new Date().toISOString()
+            });
+            setCollections(prev => prev.map(c => c.id === colId ? { ...c, image: cleanUrl } : c));
+            toast.success(cleanUrl ? 'Collection image updated successfully' : 'Collection image removed');
+            return true;
+        } catch (err) {
+            console.error("Error updating collection image:", err);
+            toast.error("Failed to update collection image: " + err.message);
+            throw err;
+        }
+    };
+
     useEffect(() => {
         fetchCollections();
     }, []);
@@ -466,7 +484,8 @@ export const useCollections = () => {
         updateCollection,
         deleteCollection,
         assignProductsToCollection,
-        toggleShowOnHome
+        toggleShowOnHome,
+        updateCollectionImage
     };
 };
 
