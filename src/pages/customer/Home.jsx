@@ -632,12 +632,12 @@ const Home = () => {
                 <Link
                   key={item.id || item.slug || title}
                   to={link}
-                  className="group relative aspect-[3/4] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col justify-end p-6 shadow-2xs hover:shadow-lg rounded-[2px]"
+                  className="group relative aspect-[3/4] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all duration-500 ease-out flex flex-col justify-end p-6 shadow-sm hover:shadow-[0_16px_36px_rgba(0,0,0,0.22)] hover:-translate-y-1 rounded-[2px]"
                 >
                   <img
                     src={image}
                     alt={title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
                   
@@ -1084,29 +1084,18 @@ const Home = () => {
       <section className="w-full bg-white border-b border-[#EAEAEA] py-12 lg:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           
-          {/* Left Column: Authentic Panther & Roadster Visual (Matches reference website: clean, no border frame, no duplicate logo) */}
-          <div className="w-full flex items-center justify-center">
-            <div className="w-full max-w-[620px] overflow-hidden">
-              <img
-                src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
-                onError={(e) => {
-                  e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
-                }}
-                alt="Cartier Panther & Roadster"
-                className="w-full h-auto object-cover"
-              />
-            </div>
-          </div>
-
-          {/* Right Column: Centered Editorial Text + 10-Watch Scaled Carousel + CTA */}
-          <div className="w-full flex flex-col justify-center">
+          {/* Left Column: Editorial Text + 10-Watch Scaled Carousel + CTA (50% Split) */}
+          <div className="w-full flex flex-col justify-center order-2 lg:order-1">
             
-            {/* Centered Editorial Heading & Subtitle */}
-            <div className="text-center mb-6 sm:mb-8 px-2">
+            {/* Editorial Heading & Subtitle */}
+            <div className="text-center sm:text-left mb-6 sm:mb-8 px-2 sm:px-4">
+              <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
+                ONLINE EXCLUSIVES • IMMEDIATE DISPATCH
+              </span>
               <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
                 Now Available Online
               </h2>
-              <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-3 leading-relaxed">
+              <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mt-3 leading-relaxed">
                 From the Roadster to the Santos, Cartier watches are now available for purchase through our website. Browse the collection and complete your purchase directly online.
               </p>
             </div>
@@ -1114,7 +1103,7 @@ const Home = () => {
             {/* Interactive Carousel Cards with Controls */}
             <div className="relative px-2 sm:px-4">
               
-              {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and Subtle Hover Lift */}
+              {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
                 {[-1, 0, 1].map((offset) => {
                   const itemIndex = (cartierIndex + offset + CARTIER_WATCHES.length) % CARTIER_WATCHES.length;
@@ -1127,11 +1116,11 @@ const Home = () => {
                       to={`/collections?search=${encodeURIComponent(watch.name)}`}
                       className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
                         isCenter
-                          ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_18px_36px_rgba(0,0,0,0.18)] hover:-translate-y-1'
-                          : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-md z-10'
+                          ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
+                          : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
                       }`}
                     >
-                      {/* Image Box on clean soft-gray background matching reference (#f4f4f4) */}
+                      {/* Image Box with 1.1 Zoom-on-Hover + Soft Shadow */}
                       <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden">
                         <img
                           src={watch.image}
@@ -1139,7 +1128,7 @@ const Home = () => {
                             e.currentTarget.src = watch.cdn;
                           }}
                           alt={watch.name}
-                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
                         />
                       </div>
 
@@ -1203,8 +1192,8 @@ const Home = () => {
 
             </div>
 
-            {/* Bottom CTA Button matching reference layout and alignment */}
-            <div className="mt-8 flex justify-center sm:justify-end pr-2 sm:pr-4">
+            {/* Bottom CTA Button */}
+            <div className="mt-8 flex justify-center sm:justify-start pl-2 sm:pl-4">
               <Link
                 to="/collections?search=Cartier"
                 className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
@@ -1213,6 +1202,20 @@ const Home = () => {
               </Link>
             </div>
 
+          </div>
+
+          {/* Right Column: Featured Panther & Roadster Visual (50% Split) with 1.1 Zoom & Soft Shadow */}
+          <div className="w-full flex items-center justify-center order-1 lg:order-2">
+            <div className="w-full max-w-[620px] overflow-hidden group rounded-[4px] shadow-sm hover:shadow-[0_20px_45px_rgba(0,0,0,0.16)] transition-all duration-500">
+              <img
+                src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
+                onError={(e) => {
+                  e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
+                }}
+                alt="Cartier Panther & Roadster"
+                className="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+              />
+            </div>
           </div>
 
         </div>

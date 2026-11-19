@@ -71,7 +71,7 @@ const ProductCard = ({ product }) => {
     <div 
       onClick={handleCardClick}
       data-testid="product-card"
-      className={`group relative transition-all duration-300 flex flex-col justify-between cursor-pointer bg-white border border-[#EAEAEA] hover:border-[#111111] hover:shadow-xl ${
+      className={`group relative transition-all duration-300 flex flex-col justify-between cursor-pointer bg-white border border-[#EAEAEA] hover:border-[#111111] hover:shadow-[0_16px_36px_rgba(0,0,0,0.14)] ${
         outOfStock ? 'opacity-85' : 'hover:-translate-y-1'
       }`}
     >
@@ -125,7 +125,7 @@ const ProductCard = ({ product }) => {
               alt={product.name}
               onMouseEnter={() => setImgHovered(true)}
               onMouseLeave={() => setImgHovered(false)}
-              className={`w-full h-full object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-105 ${
+              className={`w-full h-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md ${
                 outOfStock ? 'grayscale-[20%] opacity-70' : ''
               }`}
             />

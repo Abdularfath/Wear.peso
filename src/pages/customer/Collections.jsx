@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useCollections, slugify } from '../../hooks/useCollections';
@@ -228,6 +228,79 @@ const Collections = () => {
     (selectedPriceTier !== 0 ? 1 : 0) +
     (searchQuery ? 1 : 0);
 
+  // Horizontal Drag-to-Scroll & Button Navigation for Collections Bar
+  const pillScrollRef = useRef(null);
+  const isDraggingPillsRef = useRef(false);
+  const startXPillRef = useRef(0);
+  const scrollLeftPillRef = useRef(0);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const checkScrollability = () => {
+    if (!pillScrollRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = pillScrollRef.current;
+    setCanScrollLeft(scrollLeft > 5);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 5);
+  };
+
+  useEffect(() => {
+    checkScrollability();
+    window.addEventListener('resize', checkScrollability);
+    return () => window.removeEventListener('resize', checkScrollability);
+  }, [collectionsWithCounts]);
+
+  const handlePillScroll = (direction) => {
+    if (!pillScrollRef.current) return;
+    const distance = 280;
+    pillScrollRef.current.scrollBy({
+      left: direction === 'left' ? -distance : distance,
+      behavior: 'smooth'
+    });
+    setTimeout(checkScrollability, 300);
+  };
+
+  const handleMouseDown = (e) => {
+    if (!pillScrollRef.current) return;
+    isDraggingPillsRef.current = true;
+    startXPillRef.current = e.pageX - pillScrollRef.current.offsetLeft;
+    scrollLeftPillRef.current = pillScrollRef.current.scrollLeft;
+  };
+
+  const handleMouseLeave = () => {
+    isDraggingPillsRef.current = false;
+  };
+
+  const handleMouseUp = () => {
+    isDraggingPillsRef.current = false;
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDraggingPillsRef.current || !pillScrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - pillScrollRef.current.offsetLeft;
+    const walk = (x - startXPillRef.current) * 1.5;
+    pillScrollRef.current.scrollLeft = scrollLeftPillRef.current - walk;
+    checkScrollability();
+  };
+
+  useEffect(() => {
+    const el = pillScrollRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+        checkScrollability();
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('scroll', checkScrollability, { passive: true });
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('scroll', checkScrollability);
+    };
+  }, []);
+
   return (
     <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir="ltr">
       {/* Editorial Horological Banner: Dynamic for Selected Curated Collection or General Vault */}
@@ -322,48 +395,88 @@ const Collections = () => {
 
       {/* Curated Collections Quick-Select Horizontal Scroller Bar */}
       {collectionsWithCounts.length > 0 && (
-        <section className="w-full bg-[#FAF9F8] border-b border-[#EAEAEA] py-3.5 px-4 sm:px-8">
-          <div className="max-w-[1440px] mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
-            <span className="text-[11px] font-sans uppercase tracking-[0.16em] text-[#888888] font-bold shrink-0 mr-1 hidden sm:inline">
+        <section className="w-full bg-[#FAF9F8] border-b border-[#EAEAEA] py-3 px-4 sm:px-8 relative group/pillbar">
+          <div className="max-w-[1440px] mx-auto flex items-center gap-3">
+            <span className="text-[11px] font-sans uppercase tracking-[0.16em] text-[#888888] font-bold shrink-0 hidden sm:inline">
               CURATED COLLECTIONS:
             </span>
 
-            {/* "All" Pill */}
+            {/* Left Scroll Arrow Button */}
             <button
-              onClick={() => handleCollectionSelect('All')}
-              className={`shrink-0 px-3.5 py-1.5 rounded-[2px] text-xs uppercase tracking-wider font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                !activeCollection && !categoryParam
-                  ? 'bg-[#111111] text-white shadow-xs'
-                  : 'bg-white border border-[#DCDCDC] text-[#444444] hover:text-black hover:border-black'
+              type="button"
+              onClick={() => handlePillScroll('left')}
+              disabled={!canScrollLeft}
+              className={`w-7 h-7 shrink-0 rounded-full bg-white border border-[#D1D5DB] flex items-center justify-center text-[#111111] shadow-2xs transition-all cursor-pointer ${
+                canScrollLeft 
+                  ? 'hover:border-black hover:bg-[#111111] hover:text-white opacity-100' 
+                  : 'opacity-30 cursor-not-allowed border-[#EAEAEA]'
               }`}
+              aria-label="Scroll curated collections left"
             >
-              <span>All Watches</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${!activeCollection && !categoryParam ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
-                {products?.length || 0}
-              </span>
+              <span className="material-symbols-outlined text-base">chevron_left</span>
             </button>
 
-            {/* Dynamic Collection Pills */}
-            {collectionsWithCounts.map((col) => {
-              const isSelected = activeCollection?.slug === col.slug || activeCollection?.name === col.name;
-              return (
-                <button
-                  key={col.slug || col.id || col.name}
-                  onClick={() => handleCollectionSelect(col)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-[2px] text-xs uppercase tracking-wider font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-[#111111] text-white shadow-xs'
-                      : 'bg-white border border-[#DCDCDC] text-[#444444] hover:text-black hover:border-black'
-                  }`}
-                >
-                  {col.icon && <span className="material-symbols-outlined text-[14px] opacity-80">{col.icon}</span>}
-                  <span>{col.name}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
-                    {col.count}
-                  </span>
-                </button>
-              );
-            })}
+            {/* Scrollable Track with mouse drag & horizontal wheel */}
+            <div 
+              ref={pillScrollRef}
+              onMouseDown={handleMouseDown}
+              onMouseLeave={handleMouseLeave}
+              onMouseUp={handleMouseUp}
+              onMouseMove={handleMouseMove}
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth cursor-grab active:cursor-grabbing select-none py-1 flex-1"
+            >
+              {/* "All" Pill */}
+              <button
+                onClick={() => handleCollectionSelect('All')}
+                className={`shrink-0 px-3.5 py-1.5 rounded-[2px] text-xs uppercase tracking-wider font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                  !activeCollection && !categoryParam
+                    ? 'bg-[#111111] text-white shadow-xs'
+                    : 'bg-white border border-[#DCDCDC] text-[#444444] hover:text-black hover:border-black'
+                }`}
+              >
+                <span>All Watches</span>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${!activeCollection && !categoryParam ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                  {products?.length || 0}
+                </span>
+              </button>
+
+              {/* Dynamic Collection Pills */}
+              {collectionsWithCounts.map((col) => {
+                const isSelected = activeCollection?.slug === col.slug || activeCollection?.name === col.name;
+                return (
+                  <button
+                    key={col.slug || col.id || col.name}
+                    onClick={() => handleCollectionSelect(col)}
+                    className={`shrink-0 px-3.5 py-1.5 rounded-[2px] text-xs uppercase tracking-wider font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-[#111111] text-white shadow-xs'
+                        : 'bg-white border border-[#DCDCDC] text-[#444444] hover:text-black hover:border-black'
+                    }`}
+                  >
+                    {col.icon && <span className="material-symbols-outlined text-[14px] opacity-80">{col.icon}</span>}
+                    <span className="whitespace-nowrap">{col.name}</span>
+                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                      {col.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right Scroll Arrow Button */}
+            <button
+              type="button"
+              onClick={() => handlePillScroll('right')}
+              disabled={!canScrollRight}
+              className={`w-7 h-7 shrink-0 rounded-full bg-white border border-[#D1D5DB] flex items-center justify-center text-[#111111] shadow-2xs transition-all cursor-pointer ${
+                canScrollRight 
+                  ? 'hover:border-black hover:bg-[#111111] hover:text-white opacity-100' 
+                  : 'opacity-30 cursor-not-allowed border-[#EAEAEA]'
+              }`}
+              aria-label="Scroll curated collections right"
+            >
+              <span className="material-symbols-outlined text-base">chevron_right</span>
+            </button>
           </div>
         </section>
       )}
