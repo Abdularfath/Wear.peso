@@ -112,6 +112,8 @@ export const useCollections = () => {
                     subtitle: c.subtitle || meta.subtitle || 'Curated luxury timepiece collection',
                     image: c.image || meta.image || '',
                     isPermanent: Boolean(c.isPermanent) || isPermanentCollection(c.name || c.slug),
+                    showOnHome: Boolean(c.showOnHome),
+                    homeOrder: typeof c.homeOrder === 'number' ? c.homeOrder : 99,
                     productIds: Array.isArray(c.productIds) ? c.productIds : []
                 };
             });
@@ -229,9 +231,14 @@ export const useCollections = () => {
                 name: updatedData.name,
                 icon: updatedData.icon || 'watch',
                 subtitle: updatedData.subtitle || '',
+                image: updatedData.image || '',
                 slug: cleanSlug,
+                showOnHome: Boolean(updatedData.showOnHome),
                 updatedAt: new Date().toISOString()
             };
+            if (typeof updatedData.homeOrder === 'number') {
+                payload.homeOrder = updatedData.homeOrder;
+            }
 
             if (targetDocId) {
                 await updateDoc(doc(db, 'collections', targetDocId), payload);
@@ -428,6 +435,24 @@ export const useCollections = () => {
         }
     };
 
+    const toggleShowOnHome = async (colId, currentVal) => {
+        try {
+            const nextVal = !currentVal;
+            const docRef = doc(db, 'collections', colId);
+            await updateDoc(docRef, {
+                showOnHome: nextVal,
+                updatedAt: new Date().toISOString()
+            });
+            setCollections(prev => prev.map(c => c.id === colId ? { ...c, showOnHome: nextVal } : c));
+            toast.success(nextVal ? 'Collection set to display on Home Page' : 'Collection removed from Home Page');
+            return nextVal;
+        } catch (err) {
+            console.error("Error toggling showOnHome:", err);
+            toast.error("Failed to update Home Page display status");
+            throw err;
+        }
+    };
+
     useEffect(() => {
         fetchCollections();
     }, []);
@@ -440,7 +465,8 @@ export const useCollections = () => {
         addCollection,
         updateCollection,
         deleteCollection,
-        assignProductsToCollection
+        assignProductsToCollection,
+        toggleShowOnHome
     };
 };
 

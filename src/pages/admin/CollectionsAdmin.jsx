@@ -68,7 +68,8 @@ const CollectionsAdmin = () => {
     addCollection, 
     updateCollection, 
     deleteCollection,
-    assignProductsToCollection
+    assignProductsToCollection,
+    toggleShowOnHome
   } = useCollections();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -79,6 +80,7 @@ const CollectionsAdmin = () => {
   const [colSubtitle, setColSubtitle] = useState('');
   const [colImage, setColImage] = useState('');
   const [colSlug, setColSlug] = useState('');
+  const [colShowOnHome, setColShowOnHome] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -172,6 +174,7 @@ const CollectionsAdmin = () => {
           isPermanent: isPerm,
           hasExplicitAssignments: hasExplicitProductIds,
           productIds: allProductIds,
+          showOnHome: Boolean(c.showOnHome),
           count,
           stock,
           totalValue
@@ -289,6 +292,7 @@ const CollectionsAdmin = () => {
     setColSubtitle('');
     setColImage('');
     setColSlug('');
+    setColShowOnHome(false);
     setIsModalOpen(true);
   };
 
@@ -300,6 +304,7 @@ const CollectionsAdmin = () => {
     setColSubtitle(col.subtitle || '');
     setColImage(col.image || '');
     setColSlug(col.slug || slugify(col.name));
+    setColShowOnHome(Boolean(col.showOnHome));
     setIsModalOpen(true);
   };
 
@@ -317,6 +322,7 @@ const CollectionsAdmin = () => {
         subtitle: colSubtitle.trim(),
         image: colImage.trim(),
         slug: slugify(colSlug || colName),
+        showOnHome: Boolean(colShowOnHome),
         updatedAt: new Date().toISOString()
       };
 
@@ -389,12 +395,31 @@ const CollectionsAdmin = () => {
                 <div className="w-10 h-10 rounded-lg bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B]">
                   <span className="material-symbols-outlined text-[20px]">{col.icon}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap justify-end">
                   {col.isPermanent && (
                     <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] text-[9px] font-bold uppercase tracking-wider font-blanka">
                       Permanent
                     </span>
                   )}
+                  {/* Home Page Featured Selection Toggle */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleShowOnHome(col.id, col.showOnHome);
+                    }}
+                    className={`px-2.5 py-0.5 rounded-full text-[9px] font-blanka font-semibold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer border shadow-2xs active:scale-95 ${
+                      col.showOnHome
+                        ? 'bg-[#111111] text-[#D4AF37] border-black'
+                        : 'bg-white text-[#777777] border-[#D5D1C3] hover:border-black hover:text-[#111111]'
+                    }`}
+                    title="Toggle whether this collection is displayed in the Home Page 'Explore Curated Selections'"
+                  >
+                    <span className="material-symbols-outlined text-[12px]">
+                      {col.showOnHome ? 'star' : 'star_border'}
+                    </span>
+                    <span>{col.showOnHome ? 'On Home' : 'Show on Home'}</span>
+                  </button>
                   <button
                     onClick={() => handleOpenAssignProducts(col)}
                     className="px-2.5 py-0.5 rounded-full bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#8B5A2B] border border-[#D5D1C3] text-[10px] font-semibold font-mono flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95"
@@ -544,6 +569,20 @@ const CollectionsAdmin = () => {
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827] resize-none"
                 />
               </div>
+
+              {/* Show on Home Page Selection */}
+              <label className="flex items-center gap-3 p-3 bg-[#FAF8F5] border border-[#E5E5E2] rounded-lg cursor-pointer hover:bg-[#F4F1EA] transition-colors">
+                <input
+                  type="checkbox"
+                  checked={colShowOnHome}
+                  onChange={(e) => setColShowOnHome(e.target.checked)}
+                  className="w-4 h-4 text-[#8B5A2B] rounded border-[#D5D1C3] focus:ring-[#8B5A2B] cursor-pointer"
+                />
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-[#111827]">Feature on Home Page</span>
+                  <span className="text-[10px] text-[#64748B]">Display this collection in the "Explore Curated Selections" section on the storefront homepage</span>
+                </div>
+              </label>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E5E2]">
                 <button
