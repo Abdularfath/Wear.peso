@@ -324,7 +324,7 @@ const ProductDetail = () => {
               <img
                 src={activeImage || product.imageUrl}
                 alt={primaryTitle}
-                className="w-full h-full object-contain filter drop-shadow-md transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-contain filter drop-shadow-md group-hover:drop-shadow-xl transition-all duration-500 ease-out group-hover:scale-110"
               />
 
               {/* 30-Point Inspection Stamp */}
@@ -343,11 +343,11 @@ const ProductDetail = () => {
                     <button
                       key={idx}
                       onClick={() => setActiveImage(img)}
-                      className={`aspect-square bg-[#F8F8F8] border p-2 flex items-center justify-center transition-all cursor-pointer rounded-[2px] ${
+                      className={`aspect-square bg-[#F8F8F8] border p-2 flex items-center justify-center transition-all cursor-pointer rounded-[2px] overflow-hidden ${
                         isActive ? 'border-[#111827] ring-1 ring-[#111827]' : 'border-[#EAEAEA] opacity-70 hover:opacity-100 hover:border-gray-400'
                       }`}
                     >
-                      <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-contain" />
+                      <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-contain transition-transform duration-300 hover:scale-110" />
                     </button>
                   );
                 })}
