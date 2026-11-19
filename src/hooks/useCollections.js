@@ -13,8 +13,9 @@ import {
     where 
 } from 'firebase/firestore';
 import toast from 'react-hot-toast';
+import { get1916Asset } from '../data/cloudinaryAssets';
 
-const slugify = (text) => {
+export const slugify = (text) => {
     return (text || '')
         .toLowerCase()
         .trim()
@@ -22,7 +23,7 @@ const slugify = (text) => {
         .replace(/(^-|-$)+/g, '');
 };
 
-const isPermanentCollection = (nameOrSlug) => {
+export const isPermanentCollection = (nameOrSlug) => {
     const s = slugify(nameOrSlug || '');
     return s === 'available-now' || (nameOrSlug || '').trim().toLowerCase() === 'available now';
 };
@@ -38,6 +39,50 @@ export const defaultCollectionsList = [
     'Watch Accessories'
 ];
 
+export const defaultCollectionMeta = {
+  'Available Now': { 
+    icon: 'bolt', 
+    subtitle: 'Curated In-Stock Timepieces Ready for Immediate Express Dispatch',
+    image: get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg'),
+    isPermanent: true 
+  },
+  'Rolex CPO': { 
+    icon: 'verified', 
+    subtitle: 'Official Rolex Certified Pre-Owned Guarantee with 2-Year International Warranty',
+    image: get1916Asset('202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png')
+  },
+  'Grand Complications': { 
+    icon: 'timelapse', 
+    subtitle: 'Perpetual Calendars, Minute Repeaters, Split-Seconds Chronographs & Celestial',
+    image: get1916Asset('Calatrava-Blog-Header-Image.jpg')
+  },
+  'Tourbillons': { 
+    icon: 'timelapse', 
+    subtitle: 'Exposed Flying & Multi-Axis Escapements from Haute Horlogerie Ateliers',
+    image: get1916Asset('hero_B02_B09_Breitling-scaled.jpg')
+  },
+  'Chronographs': { 
+    icon: 'timer', 
+    subtitle: 'Motorsport & Precision Timing Heritage',
+    image: get1916Asset('202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png')
+  },
+  'Collector Vault': { 
+    icon: 'lock', 
+    subtitle: 'Historical References, Numbered Editions & Discontinued Holy Grails',
+    image: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg')
+  },
+  'Limited Editions': { 
+    icon: 'stars', 
+    subtitle: 'Numbered Rare Pieces & Atelier Commissioned References',
+    image: get1916Asset('202506_Walnut_5_3d4ebfef5a.png')
+  },
+  'Watch Accessories': { 
+    icon: 'diamond', 
+    subtitle: 'Automated Multi-Watch Winders, Sovereign Leather Pouches & Straps',
+    image: get1916Asset('Category_Tiles_Jewelry_d8297b961c.jpg')
+  }
+};
+
 export const useCollections = () => {
     const [collections, setCollections] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -52,12 +97,48 @@ export const useCollections = () => {
                 id: d.id,
                 ...d.data()
             }));
-            setCollections(cols);
+
+            // Filter deleted tombstone collections
+            const activeDocs = cols.filter(d => !d.isDeleted);
+
+            // Normalize and enrich collections with slug, icon, image, subtitle
+            const enriched = activeDocs.map(c => {
+                const meta = defaultCollectionMeta[c.name] || defaultCollectionMeta[c.slug] || {};
+                const s = slugify(c.slug || c.name);
+                return {
+                    ...c,
+                    slug: s,
+                    icon: c.icon || meta.icon || 'watch',
+                    subtitle: c.subtitle || meta.subtitle || 'Curated luxury timepiece collection',
+                    image: c.image || meta.image || '',
+                    isPermanent: Boolean(c.isPermanent) || isPermanentCollection(c.name || c.slug),
+                    productIds: Array.isArray(c.productIds) ? c.productIds : []
+                };
+            });
+
+            if (enriched.length > 0) {
+                setCollections(enriched);
+            } else {
+                // Graceful fallback to default luxury list if Firestore has no collection documents
+                const fallbackCols = defaultCollectionsList.map(name => {
+                    const meta = defaultCollectionMeta[name] || {};
+                    return {
+                        id: slugify(name),
+                        name,
+                        slug: slugify(name),
+                        icon: meta.icon || 'watch',
+                        subtitle: meta.subtitle || '',
+                        image: meta.image || '',
+                        isPermanent: name === 'Available Now',
+                        productIds: []
+                    };
+                });
+                setCollections(fallbackCols);
+            }
             setError(null);
         } catch (err) {
             console.error("Error fetching collections: ", err);
             setError(err.message);
-            toast.error(`Error fetching collections: ${err.message}`);
         } finally {
             setLoading(false);
         }

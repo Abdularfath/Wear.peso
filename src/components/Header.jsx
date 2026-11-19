@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../hooks/useSiteContent';
+import { useCollections } from '../hooks/useCollections';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ const Header = () => {
   const { wishlistCount } = useWishlist();
   const { currentUser, userProfile, userRole, isStoreAdmin, signOut, logout } = useAuth();
   const { content } = useSiteContent();
+  const { collections: firestoreCollections } = useCollections();
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -372,11 +374,12 @@ const Header = () => {
                 <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Navigation</h4>
                 <ul className="space-y-3 text-sm font-medium">
                   <li><Link to="/collections?search=Rolex" className="block text-black">Rolex</Link></li>
-                  <li><Link to="/collections?category=Available%20Now" className="block text-[#111827] font-semibold flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Available Now</Link></li>
-                  <li><Link to="/collections?category=Rolex%20CPO" className="block text-[#111827]">Rolex Certified Pre-Owned</Link></li>
+                  <li><Link to="/collections?collection=available-now" className="block text-[#111827] font-semibold flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Available Now</Link></li>
+                  {firestoreCollections && firestoreCollections.filter(c => c.slug !== 'available-now').slice(0, 4).map(col => (
+                    <li key={col.slug || col.name}><Link to={`/collections?collection=${col.slug}`} className="block text-[#111827]">{col.name}</Link></li>
+                  ))}
                   <li><Link to="/collections?search=Patek" className="block text-black">Patek Philippe</Link></li>
-                  <li><Link to="/collections" className="block text-black">Watches</Link></li>
-                  <li><Link to="/collections" className="block text-black">Pre-Owned</Link></li>
+                  <li><Link to="/collections" className="block text-black">All Collections</Link></li>
                   <li><Link to="/collections?category=Jewelry" className="block text-black">Jewelry</Link></li>
                   <li><Link to="/collections?category=Handbags" className="block text-black">Handbags</Link></li>
                   <li><Link to="/collections" className="block text-black">Collector Lounges</Link></li>
@@ -557,20 +560,32 @@ const Header = () => {
                 </h4>
                 <ul className="space-y-2.5 text-[13px] text-[#222222]">
                   <li>
-                    <Link to="/collections?category=Available%20Now" className="hover:text-[#111827] transition-colors flex items-center gap-1.5 font-medium text-[#111827]">
+                    <Link to="/collections?collection=available-now" className="hover:text-[#111827] transition-colors flex items-center gap-1.5 font-medium text-[#111827]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
                       Available Now
                     </Link>
                   </li>
-                  <li><Link to="/collections?filter=new" className="hover:text-[#111827] transition-colors block">New Arrivals</Link></li>
-                  <li><Link to="/collections?filter=mens" className="hover:text-[#111827] transition-colors block">Men's Watches</Link></li>
-                  <li><Link to="/collections?filter=womens" className="hover:text-[#111827] transition-colors block">Women's Watches</Link></li>
+                  {firestoreCollections && firestoreCollections.length > 0 ? (
+                    firestoreCollections.filter(c => c.slug !== 'available-now').slice(0, 5).map(col => (
+                      <li key={col.slug || col.name}>
+                        <Link to={`/collections?collection=${col.slug}`} className="hover:text-[#111827] transition-colors block">
+                          {col.name}
+                        </Link>
+                      </li>
+                    ))
+                  ) : (
+                    <>
+                      <li><Link to="/collections?collection=rolex-cpo" className="hover:text-[#111827] transition-colors block">Rolex CPO</Link></li>
+                      <li><Link to="/collections?collection=grand-complications" className="hover:text-[#111827] transition-colors block">Grand Complications</Link></li>
+                      <li><Link to="/collections?collection=tourbillons" className="hover:text-[#111827] transition-colors block">Tourbillons</Link></li>
+                      <li><Link to="/collections?collection=chronographs" className="hover:text-[#111827] transition-colors block">Chronographs</Link></li>
+                    </>
+                  )}
                   <li><Link to="/collections?category=Jewelry" className="hover:text-[#111827] transition-colors block">Pre-Owned Jewelry</Link></li>
                   <li><Link to="/collections?category=Handbags" className="hover:text-[#111827] transition-colors block">Pre-Owned Handbags</Link></li>
-                  <li><Link to="/collections?filter=sale" className="text-[#b93535] hover:opacity-80 font-normal transition-colors block">Sale</Link></li>
-                  <li className="pt-3">
+                  <li className="pt-2">
                     <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#111827] transition-colors block">
-                      Shop All
+                      Shop All Collections
                     </Link>
                   </li>
                 </ul>

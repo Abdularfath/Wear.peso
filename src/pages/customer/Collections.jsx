@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
+import { useCollections, slugify } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
 import ProductCard from '../../components/ProductCard';
@@ -18,22 +19,11 @@ const MAISONS = [
   'De Bethune'
 ];
 
-const WATCH_CATEGORIES = [
-  'All',
-  'Available Now',
-  'Rolex CPO',
-  'Grand Complications',
-  'Tourbillons',
-  'Chronographs',
-  'Automatic',
-  'Limited Edition',
-  'Watch Accessories'
-];
-
 const Collections = () => {
   const { content } = useSiteContent();
   const { formatPrice } = useLocalization();
-  const { products, loading } = useProducts();
+  const { products, loading: productsLoading } = useProducts();
+  const { collections: firestoreCollections, loading: colsLoading } = useCollections();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -46,33 +36,84 @@ const Collections = () => {
   ], [formatPrice]);
 
   // URL Query Sync
+  const collectionParam = searchParams.get('collection') || '';
+  const categoryParam = searchParams.get('category') || '';
   const initialBrand = searchParams.get('brand') || 'All';
-  const initialCategory = searchParams.get('category') || 'All';
   const searchQuery = searchParams.get('search') || '';
 
+  // Active Curated Collection resolution
+  const activeCollection = useMemo(() => {
+    if (!firestoreCollections || firestoreCollections.length === 0) return null;
+    const targetSlug = collectionParam ? slugify(collectionParam) : (categoryParam ? slugify(categoryParam) : '');
+    if (!targetSlug || targetSlug === 'all') return null;
+
+    return firestoreCollections.find(c => 
+      c.slug === targetSlug || 
+      slugify(c.name) === targetSlug ||
+      (c.id && c.id === collectionParam)
+    ) || null;
+  }, [firestoreCollections, collectionParam, categoryParam]);
+
   const [selectedBrand, setSelectedBrand] = useState(initialBrand);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedCondition, setSelectedCondition] = useState('All');
   const [selectedPriceTier, setSelectedPriceTier] = useState(0);
   const [sortBy, setSortBy] = useState('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Synchronize URL query params & automatically reset conflicting filters on category view
+  // Synchronize URL query params & automatically reset conflicting filters on category/collection view
   useEffect(() => {
     const b = searchParams.get('brand');
     const c = searchParams.get('category');
+    const col = searchParams.get('collection');
     
-    setSelectedCategory(c || 'All');
     setSelectedBrand(b || 'All');
 
-    // Automatically reset secondary filters whenever a category is viewed
-    if (c) {
+    if (c || col) {
       setSelectedPriceTier(0);
       setSelectedCondition('All');
       setSortBy('featured');
       if (!b) setSelectedBrand('All');
     }
   }, [searchParams]);
+
+  // Compute live timepiece counts per curated collection
+  const collectionsWithCounts = useMemo(() => {
+    const safeProducts = Array.isArray(products) ? products : [];
+    const list = Array.isArray(firestoreCollections) ? firestoreCollections : [];
+
+    return list.map(col => {
+      const colSlug = col.slug || slugify(col.name);
+      const isAvailableNow = colSlug === 'available-now' || col.name?.toLowerCase() === 'available now';
+      const hasExplicitIds = Array.isArray(col.productIds) && col.productIds.length > 0;
+      const explicitSet = hasExplicitIds ? new Set(col.productIds) : null;
+
+      const matchingCount = safeProducts.filter(p => {
+        if (explicitSet) {
+          return explicitSet.has(p.id);
+        }
+        if (isAvailableNow) {
+          const hasCollectionTags = (Array.isArray(p.collections) && p.collections.length > 0) || Boolean(p.collection);
+          if (hasCollectionTags) {
+            return p.collection?.toLowerCase() === 'available now' ||
+              (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === 'available now'));
+          }
+          return !p.stockStatus || p.stockStatus === 'instock' || Number(p.stock) > 0;
+        }
+
+        const inName = p.name && p.name.toLowerCase().includes(col.name.toLowerCase());
+        const inCat = p.category && p.category.toLowerCase() === col.name.toLowerCase();
+        const inCol = p.collection && (p.collection.toLowerCase() === col.name.toLowerCase() || slugify(p.collection) === colSlug);
+        const inCols = Array.isArray(p.collections) && p.collections.some(c => c && (c.toLowerCase() === col.name.toLowerCase() || slugify(c) === colSlug));
+
+        return inCat || inCol || inCols || inName;
+      }).length;
+
+      return {
+        ...col,
+        count: matchingCount
+      };
+    });
+  }, [firestoreCollections, products]);
 
   const handleBrandChange = (brand) => {
     setSelectedBrand(brand);
@@ -85,74 +126,92 @@ const Collections = () => {
     setSearchParams(newParams);
   };
 
-  const handleCategoryChange = (cat) => {
-    setSelectedCategory(cat);
-    // Automatic filter reset on category selection
+  const handleCollectionSelect = (col) => {
     setSelectedBrand('All');
     setSelectedCondition('All');
     setSelectedPriceTier(0);
     setSortBy('featured');
 
     const newParams = new URLSearchParams();
-    if (cat !== 'All') {
-      newParams.set('category', cat);
+    if (!col || col === 'All') {
+      newParams.delete('collection');
+      newParams.delete('category');
+    } else {
+      newParams.set('collection', col.slug || slugify(col.name));
     }
     setSearchParams(newParams);
   };
 
   const clearAllFilters = () => {
     setSelectedBrand('All');
-    setSelectedCategory('All');
     setSelectedCondition('All');
     setSelectedPriceTier(0);
     setSortBy('featured');
     setSearchParams({});
   };
 
-  // Filter Algorithm
+  // Authoritative Filter Algorithm
   const filteredProducts = useMemo(() => {
-    return products.filter(p => {
-      // Brand match
+    const safeProducts = Array.isArray(products) ? products : [];
+
+    return safeProducts.filter(p => {
+      // 1. Brand match
       const brandMatches = selectedBrand === 'All' ||
         (p.brand && p.brand.toLowerCase() === selectedBrand.toLowerCase()) ||
         (p.name && p.name.toLowerCase().includes(selectedBrand.toLowerCase()));
 
-      // Category & Collection match
-      const isAvailableNow = selectedCategory.toLowerCase() === 'available now' || selectedCategory.toLowerCase() === 'available-now';
-      const hasCollectionTags = (Array.isArray(p.collections) && p.collections.length > 0) || Boolean(p.collection);
-      const inAvailableNowTags = p.collection?.toLowerCase() === 'available now' ||
-        (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === 'available now'));
+      // 2. Curated Collection match
+      let collectionMatches = true;
+      if (activeCollection) {
+        const colSlug = activeCollection.slug || slugify(activeCollection.name);
+        const isAvailableNow = colSlug === 'available-now' || activeCollection.name?.toLowerCase() === 'available now';
+        const hasExplicitIds = Array.isArray(activeCollection.productIds) && activeCollection.productIds.length > 0;
 
-      const categoryMatches = selectedCategory === 'All' ||
-        (isAvailableNow 
-          ? (hasCollectionTags 
-              ? inAvailableNowTags 
-              : (p.category?.toLowerCase() === 'available now' || !p.stockStatus || p.stockStatus === 'instock' || (Number(p.stock) > 0)))
-          : ((p.category && p.category.toLowerCase() === selectedCategory.toLowerCase()) ||
-             (p.collection && p.collection.toLowerCase() === selectedCategory.toLowerCase()) ||
-             (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === selectedCategory.toLowerCase())) ||
-             (p.name && p.name.toLowerCase().includes(selectedCategory.toLowerCase())))
-        );
+        if (hasExplicitIds) {
+          collectionMatches = activeCollection.productIds.includes(p.id);
+        } else if (isAvailableNow) {
+          const hasCollectionTags = (Array.isArray(p.collections) && p.collections.length > 0) || Boolean(p.collection);
+          if (hasCollectionTags) {
+            collectionMatches = p.collection?.toLowerCase() === 'available now' ||
+              (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === 'available now'));
+          } else {
+            collectionMatches = !p.stockStatus || p.stockStatus === 'instock' || Number(p.stock) > 0;
+          }
+        } else {
+          const inName = p.name && p.name.toLowerCase().includes(activeCollection.name.toLowerCase());
+          const inCat = p.category && p.category.toLowerCase() === activeCollection.name.toLowerCase();
+          const inCol = p.collection && (p.collection.toLowerCase() === activeCollection.name.toLowerCase() || slugify(p.collection) === colSlug);
+          const inCols = Array.isArray(p.collections) && p.collections.some(c => c && (c.toLowerCase() === activeCollection.name.toLowerCase() || slugify(c) === colSlug));
+          collectionMatches = inCat || inCol || inCols || inName;
+        }
+      } else if (categoryParam && categoryParam !== 'All') {
+        const catTarget = categoryParam.toLowerCase();
+        collectionMatches = 
+          (p.category && p.category.toLowerCase() === catTarget) ||
+          (p.collection && p.collection.toLowerCase() === catTarget) ||
+          (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === catTarget)) ||
+          (p.name && p.name.toLowerCase().includes(catTarget));
+      }
 
-      // Condition match
+      // 3. Condition match
       const conditionMatches = selectedCondition === 'All' ||
         (selectedCondition === 'CPO' && (p.badge?.includes('CERTIFIED') || p.condition?.includes('Pre-Owned'))) ||
         (selectedCondition === 'Unworn' && (p.badge?.includes('UNWORN') || p.condition?.includes('Unworn'))) ||
         (selectedCondition === 'Vault' && (p.badge?.includes('VAULT') || p.isVip));
 
-      // Price match
+      // 4. Price match
       const priceVal = Number(p.price) || 0;
       const tier = priceTiers[selectedPriceTier] || priceTiers[0];
       const priceMatches = priceVal >= tier.min && priceVal < tier.max;
 
-      // Search match
+      // 5. Search match
       const searchMatches = !searchQuery ||
         p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.brand?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.referenceNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.model?.toLowerCase().includes(searchQuery.toLowerCase());
 
-      return brandMatches && categoryMatches && conditionMatches && priceMatches && searchMatches;
+      return brandMatches && collectionMatches && conditionMatches && priceMatches && searchMatches;
     }).sort((a, b) => {
       const priceA = Number(a.price) || 0;
       const priceB = Number(b.price) || 0;
@@ -161,51 +220,153 @@ const Collections = () => {
       if (sortBy === 'name-asc') return (a.name || '').localeCompare(b.name || '');
       return 0; // default featured
     });
-  }, [products, selectedBrand, selectedCategory, selectedCondition, selectedPriceTier, searchQuery, sortBy]);
+  }, [products, selectedBrand, activeCollection, categoryParam, selectedCondition, selectedPriceTier, searchQuery, sortBy]);
 
   const activeFiltersCount = (selectedBrand !== 'All' ? 1 : 0) +
-    (selectedCategory !== 'All' ? 1 : 0) +
+    (activeCollection || (categoryParam && categoryParam !== 'All') ? 1 : 0) +
     (selectedCondition !== 'All' ? 1 : 0) +
     (selectedPriceTier !== 0 ? 1 : 0) +
     (searchQuery ? 1 : 0);
 
   return (
     <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir="ltr">
-      {/* Editorial Horological Banner */}
-      <section className="border-b border-[#E5E5E5] bg-[#F4F2EE] py-10 sm:py-14">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 text-center">
-          <div className="flex items-center justify-center gap-3 text-[#8B5A2B] mb-2">
-            <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
-            <span className="text-xs uppercase tracking-[0.2em] font-bold">
-              {content?.identity?.name ? `${content.identity.name.toUpperCase()} INVENTORY` : '[YOUR STORE INVENTORY]'}
-            </span>
-            <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
-          </div>
+      {/* Editorial Horological Banner: Dynamic for Selected Curated Collection or General Vault */}
+      <section className="border-b border-[#E5E5E5] bg-[#F4F2EE] py-10 sm:py-14 relative overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
+          {activeCollection ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-8 flex flex-col items-start text-left">
+                <div className="flex items-center gap-3 text-[#8B5A2B] mb-2">
+                  <span className="w-8 h-px bg-[#8B5A2B]/40"></span>
+                  <span className="text-xs uppercase tracking-[0.2em] font-bold flex items-center gap-1.5">
+                    {activeCollection.icon && <span className="material-symbols-outlined text-[14px]">{activeCollection.icon}</span>}
+                    <span>CURATED COLLECTION • {content?.identity?.name?.toUpperCase() || 'YOUR STORE'}</span>
+                  </span>
+                </div>
 
-          <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
-            Certified Pre-Owned Watches
-          </h1>
-          <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
-            Explore certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and leading independent maisons. Each watch backed by a 2-year warranty.
-          </p>
+                <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
+                  {activeCollection.name}
+                </h1>
+                
+                <p className="text-[#555555] text-sm sm:text-base max-w-2xl font-light leading-relaxed mb-4">
+                  {activeCollection.subtitle || 'Authenticated, mechanically certified timepieces from legendary Swiss ateliers. Backed by our 2-Year Mechanical Warranty and express insured courier dispatch.'}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <span className="px-3 py-1 bg-white border border-[#D1D5DB] text-[#111111] font-semibold uppercase tracking-wider rounded-[2px] shadow-2xs">
+                    {filteredProducts.length} Timepieces Curated
+                  </span>
+                  <button
+                    onClick={() => handleCollectionSelect('All')}
+                    className="text-[#8B5A2B] hover:text-black underline underline-offset-4 font-medium uppercase tracking-wider cursor-pointer"
+                  >
+                    View All Collections →
+                  </button>
+                </div>
+              </div>
+
+              {activeCollection.image && (
+                <div className="lg:col-span-4 relative flex items-center justify-center">
+                  <div className="relative w-full aspect-[16/10] max-w-[420px] rounded-[4px] overflow-hidden border border-[#E5E5E5] shadow-md bg-white">
+                    <img
+                      src={activeCollection.image}
+                      alt={activeCollection.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    <span className="absolute bottom-2.5 left-3 text-white text-[10px] font-blanka uppercase tracking-widest font-semibold">
+                      Curated Series
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-center">
+              <div className="flex items-center justify-center gap-3 text-[#8B5A2B] mb-2">
+                <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
+                <span className="text-xs uppercase tracking-[0.2em] font-bold">
+                  {content?.identity?.name ? `${content.identity.name.toUpperCase()} INVENTORY` : '[YOUR STORE INVENTORY]'}
+                </span>
+                <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
+              </div>
+
+              <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
+                Certified Pre-Owned Watches
+              </h1>
+              <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
+                Explore certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and leading independent maisons. Each watch backed by a 2-year warranty.
+              </p>
+            </div>
+          )}
 
           {searchQuery && (
-            <div className="mt-4 inline-flex items-center gap-2 bg-white border border-[#D1D5DB] px-4 py-1 text-xs text-[#111111] shadow-2xs">
-              <span>Results for "{searchQuery}"</span>
-              <button
-                onClick={() => {
-                  const p = new URLSearchParams(searchParams);
-                  p.delete('search');
-                  setSearchParams(p);
-                }}
-                className="hover:text-[#111111] font-bold ml-1"
-              >
-                ✕
-              </button>
+            <div className="mt-4 text-center">
+              <div className="inline-flex items-center gap-2 bg-white border border-[#D1D5DB] px-4 py-1 text-xs text-[#111111] shadow-2xs">
+                <span>Results for "{searchQuery}"</span>
+                <button
+                  onClick={() => {
+                    const p = new URLSearchParams(searchParams);
+                    p.delete('search');
+                    setSearchParams(p);
+                  }}
+                  className="hover:text-[#111111] font-bold ml-1 cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           )}
         </div>
       </section>
+
+      {/* Curated Collections Quick-Select Horizontal Scroller Bar */}
+      {collectionsWithCounts.length > 0 && (
+        <section className="w-full bg-[#FAF9F8] border-b border-[#EAEAEA] py-3.5 px-4 sm:px-8">
+          <div className="max-w-[1440px] mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
+            <span className="text-[11px] font-sans uppercase tracking-[0.16em] text-[#888888] font-bold shrink-0 mr-1 hidden sm:inline">
+              CURATED COLLECTIONS:
+            </span>
+
+            {/* "All" Pill */}
+            <button
+              onClick={() => handleCollectionSelect('All')}
+              className={`shrink-0 px-3.5 py-1.5 rounded-[2px] text-xs uppercase tracking-wider font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                !activeCollection && !categoryParam
+                  ? 'bg-[#111111] text-white shadow-xs'
+                  : 'bg-white border border-[#DCDCDC] text-[#444444] hover:text-black hover:border-black'
+              }`}
+            >
+              <span>All Watches</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${!activeCollection && !categoryParam ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                {products?.length || 0}
+              </span>
+            </button>
+
+            {/* Dynamic Collection Pills */}
+            {collectionsWithCounts.map((col) => {
+              const isSelected = activeCollection?.slug === col.slug || activeCollection?.name === col.name;
+              return (
+                <button
+                  key={col.slug || col.id || col.name}
+                  onClick={() => handleCollectionSelect(col)}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-[2px] text-xs uppercase tracking-wider font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                    isSelected
+                      ? 'bg-[#111111] text-white shadow-xs'
+                      : 'bg-white border border-[#DCDCDC] text-[#444444] hover:text-black hover:border-black'
+                  }`}
+                >
+                  {col.icon && <span className="material-symbols-outlined text-[14px] opacity-80">{col.icon}</span>}
+                  <span>{col.name}</span>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                    {col.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Main Filter & Grid Container */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-8">
@@ -214,7 +375,7 @@ const Collections = () => {
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-              className="lg:hidden flex items-center gap-2 px-3 py-1.5 bg-white border border-[#D1D5DB] text-xs font-semibold uppercase tracking-wider text-[#111111]"
+              className="lg:hidden flex items-center gap-2 px-3 py-1.5 bg-white border border-[#D1D5DB] text-xs font-semibold uppercase tracking-wider text-[#111111] cursor-pointer"
             >
               <span className="material-symbols-outlined text-sm">tune</span>
               <span>Filters ({activeFiltersCount})</span>
@@ -254,6 +415,65 @@ const Collections = () => {
           
           {/* Desktop Left Facets Sidebar */}
           <aside className={`lg:col-span-3 space-y-5 ${mobileFilterOpen ? 'block' : 'hidden lg:block'}`}>
+            
+            {/* Dynamic Curated Collections Sidebar Facet */}
+            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+              <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#E5E5E5]">
+                <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111]">
+                  Curated Collection
+                </h3>
+                {activeCollection && (
+                  <button
+                    onClick={() => handleCollectionSelect('All')}
+                    className="text-[10px] text-[#8B5A2B] hover:underline uppercase font-medium cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+              
+              <div className="space-y-1">
+                {/* All Collections Button */}
+                <button
+                  onClick={() => handleCollectionSelect('All')}
+                  className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                    !activeCollection && !categoryParam
+                      ? 'bg-[#111111] text-white font-semibold'
+                      : 'text-[#444444] hover:text-black hover:bg-white'
+                  }`}
+                >
+                  <span>All Curated Timepieces</span>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${!activeCollection && !categoryParam ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                    {products?.length || 0}
+                  </span>
+                </button>
+
+                {/* Dynamic Collections List */}
+                {collectionsWithCounts.map(col => {
+                  const isSelected = activeCollection?.slug === col.slug || activeCollection?.name === col.name;
+                  return (
+                    <button
+                      key={col.slug || col.id || col.name}
+                      onClick={() => handleCollectionSelect(col)}
+                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                        isSelected
+                          ? 'bg-[#111111] text-white font-semibold'
+                          : 'text-[#444444] hover:text-black hover:bg-white'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 truncate pr-2">
+                        {col.icon && <span className="material-symbols-outlined text-[13px] opacity-80">{col.icon}</span>}
+                        <span className="truncate">{col.name}</span>
+                      </span>
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full shrink-0 ${isSelected ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                        {col.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Maisons / Brands Filter */}
             <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
               <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
@@ -266,39 +486,13 @@ const Collections = () => {
                     <button
                       key={brand}
                       onClick={() => handleBrandChange(brand)}
-                      className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
                           ? 'bg-[#111111] text-white font-semibold'
                           : 'text-[#444444] hover:text-black hover:bg-white'
                       }`}
                     >
                       <span>{brand}</span>
-                      {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Complications / Categories */}
-            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
-              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                Category & Complication
-              </h3>
-              <div className="space-y-1">
-                {WATCH_CATEGORIES.map(cat => {
-                  const isSelected = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => handleCategoryChange(cat)}
-                      className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
-                        isSelected
-                          ? 'bg-[#111111] text-white font-semibold'
-                          : 'text-[#444444] hover:text-black hover:bg-white'
-                      }`}
-                    >
-                      <span>{cat}</span>
                       {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
                     </button>
                   );
@@ -318,7 +512,7 @@ const Collections = () => {
                     <button
                       key={tier.label}
                       onClick={() => setSelectedPriceTier(idx)}
-                      className={`w-full text-left px-2 py-1 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
                         isSelected
                           ? 'bg-[#111111] text-white font-semibold'
                           : 'text-[#444444] hover:text-black hover:bg-white'
@@ -335,63 +529,66 @@ const Collections = () => {
             {/* Condition Filter */}
             <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
               <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                Condition Grade
+                Provenance &amp; Condition
               </h3>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
-                {['All', 'CPO', 'Unworn', 'Vault'].map(cond => (
-                  <button
-                    key={cond}
-                    onClick={() => setSelectedCondition(cond)}
-                    className={`p-1.5 border text-center transition-all cursor-pointer rounded-[2px] ${
-                      selectedCondition === cond
-                        ? 'border-[#111111] bg-[#111111] text-white font-bold'
-                        : 'border-[#D1D5DB] bg-white text-[#444444] hover:border-black'
-                    }`}
-                  >
-                    {cond === 'All' ? 'All Grades' : cond}
-                  </button>
-                ))}
+              <div className="space-y-1">
+                {[
+                  { id: 'All', label: 'All Conditions' },
+                  { id: 'CPO', label: 'Certified Pre-Owned' },
+                  { id: 'Unworn', label: 'Unworn / Vault Condition' },
+                  { id: 'Vault', label: 'Numbered Collector Vault' }
+                ].map(cond => {
+                  const isSelected = selectedCondition === cond.id;
+                  return (
+                    <button
+                      key={cond.id}
+                      onClick={() => setSelectedCondition(cond.id)}
+                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                        isSelected
+                          ? 'bg-[#111111] text-white font-semibold'
+                          : 'text-[#444444] hover:text-black hover:bg-white'
+                      }`}
+                    >
+                      <span>{cond.label}</span>
+                      {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+
           </aside>
 
-          {/* Right Product Grid */}
+          {/* Right Product Grid Column */}
           <main className="lg:col-span-9">
-            {loading ? (
-              <div className="flex flex-col items-center justify-center p-20 gap-3">
-                <div className="w-8 h-8 border-2 border-[#111111] border-t-transparent rounded-full animate-spin"></div>
-                <span className="text-xs font-sans text-[#666666] uppercase tracking-widest">Accessing Vault...</span>
+            {productsLoading ? (
+              <div className="py-20 flex flex-col items-center justify-center gap-3">
+                <div className="w-8 h-8 border-2 border-black border-t-[#8B5A2B] rounded-full animate-spin"></div>
+                <span className="text-xs uppercase tracking-widest text-[#666666]">Accessing Curated Vault...</span>
               </div>
-            ) : filteredProducts.length > 0 ? (
+            ) : filteredProducts.length === 0 ? (
+              <div className="py-16 text-center border border-[#E5E5E5] bg-[#F8F8F7] p-8 rounded-[2px]">
+                <span className="material-symbols-outlined text-4xl text-[#888888] mb-2">watch_off</span>
+                <h3 className="font-caslon text-2xl text-[#111111]">No Matching Timepieces Found</h3>
+                <p className="text-[#666666] text-xs sm:text-sm mt-1 max-w-md mx-auto">
+                  No watches currently match your exact filter selection. Try adjusting the curated collection, maison, or price tier.
+                </p>
+                <button
+                  onClick={clearAllFilters}
+                  className="mt-5 py-2.5 px-6 bg-[#111111] text-white text-xs uppercase tracking-wider font-semibold cursor-pointer hover:bg-black rounded-[2px]"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map(product => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
-            ) : (
-              <div className="text-center p-16 bg-[#F8F8F7] border border-[#EAEAEA] max-w-lg mx-auto rounded-[2px]">
-                <span className="material-symbols-outlined text-[48px] text-[#888888] mb-2">inventory_2</span>
-                <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-1">No Matching References Found</h3>
-                <p className="text-xs text-[#666666] mb-5">
-                  We could not locate timepieces matching your current filter criteria. Our horological advisors can assist with sourcing specific allocations.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <button
-                    onClick={clearAllFilters}
-                    className="px-5 py-2 bg-[#111111] text-white font-sans font-semibold text-xs uppercase tracking-wider hover:bg-[#333333] cursor-pointer rounded-[2px]"
-                  >
-                    Reset All Filters
-                  </button>
-                  <Link
-                    to="/collections"
-                    className="px-5 py-2 bg-white border border-[#111111] text-[#111111] hover:bg-[#F6F6F6] text-xs uppercase tracking-wider font-semibold rounded-[2px]"
-                  >
-                    Request Timepiece Sourcing
-                  </Link>
-                </div>
-              </div>
             )}
           </main>
+
         </div>
       </div>
     </div>

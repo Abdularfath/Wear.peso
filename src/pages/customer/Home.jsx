@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
+import { useCollections, slugify } from '../../hooks/useCollections';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
@@ -268,9 +269,50 @@ const SALON_LOCATIONS = [
 
 const Home = () => {
   const { products } = useProducts();
+  const { collections: firestoreCollections } = useCollections();
   const { formatPrice, language } = useLocalization();
   const { content } = useSiteContent();
   const navigate = useNavigate();
+
+  // Curated collections mapped with live product count
+  const curatedCollectionsList = useMemo(() => {
+    if (!firestoreCollections || firestoreCollections.length === 0) return [];
+    const safeProducts = Array.isArray(products) ? products : [];
+
+    return firestoreCollections.map(col => {
+      const colSlug = col.slug || slugify(col.name);
+      const isAvailableNow = colSlug === 'available-now' || col.name?.toLowerCase() === 'available now';
+      const hasExplicit = Array.isArray(col.productIds) && col.productIds.length > 0;
+      const explicitSet = hasExplicit ? new Set(col.productIds) : null;
+
+      const count = safeProducts.filter(p => {
+        if (explicitSet) return explicitSet.has(p.id);
+        if (isAvailableNow) {
+          const hasCollectionTags = (Array.isArray(p.collections) && p.collections.length > 0) || Boolean(p.collection);
+          if (hasCollectionTags) {
+            return p.collection?.toLowerCase() === 'available now' ||
+              (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase() === 'available now'));
+          }
+          return !p.stockStatus || p.stockStatus === 'instock' || Number(p.stock) > 0;
+        }
+        return (p.category && p.category.toLowerCase() === col.name.toLowerCase()) ||
+          (p.collection && (p.collection.toLowerCase() === col.name.toLowerCase() || slugify(p.collection) === colSlug)) ||
+          (Array.isArray(p.collections) && p.collections.some(c => c && (c.toLowerCase() === col.name.toLowerCase() || slugify(c) === colSlug))) ||
+          (p.name && p.name.toLowerCase().includes(col.name.toLowerCase()));
+      }).length;
+
+      return {
+        ...col,
+        count
+      };
+    });
+  }, [firestoreCollections, products]);
+
+  // Active Available Now Curated Document from Firestore
+  const availableNowDoc = useMemo(() => {
+    if (!firestoreCollections || firestoreCollections.length === 0) return null;
+    return firestoreCollections.find(c => c.slug === 'available-now' || c.name === 'Available Now') || null;
+  }, [firestoreCollections]);
 
   // Dynamic hero slides list with safe fallback
   const heroSlidesList = useMemo(() => {
@@ -399,15 +441,24 @@ const Home = () => {
     setExtraordinaryIndex((prev) => (prev <= 0 ? maxIdx : prev - 1));
   };
 
-  // Curated series of available timepieces for the 50/50 section
+  // Curated series of available timepieces for the 50/50 section: Authoritatively pulled from Available Now curated doc
   const availableSeries = useMemo(() => {
     if (!products || products.length === 0) return [];
-    // Prioritize pieces explicitly tagged in Available Now, or top-tier in-stock timepieces
-    const tagged = products.filter(p => p.category?.toLowerCase() === 'available now');
+    const explicitIds = availableNowDoc?.productIds;
+    if (Array.isArray(explicitIds) && explicitIds.length > 0) {
+      const matched = products.filter(p => explicitIds.includes(p.id));
+      if (matched.length >= 3) return matched.slice(0, 10);
+      if (matched.length > 0) {
+        const inStockRemaining = products.filter(p => (!p.stockStatus || p.stockStatus === 'instock' || Number(p.stock) > 0) && !matched.some(m => m.id === p.id));
+        return [...matched, ...inStockRemaining].slice(0, 10);
+      }
+    }
+    // Fallback if not explicitly configured in Firestore
+    const tagged = products.filter(p => p.category?.toLowerCase() === 'available now' || p.collection?.toLowerCase() === 'available now');
     const inStock = products.filter(p => !p.stockStatus || p.stockStatus === 'instock' || (Number(p.stock) > 0));
     const combined = [...tagged, ...inStock.filter(p => !tagged.some(t => t.id === p.id))];
     return combined.slice(0, 10);
-  }, [products]);
+  }, [products, availableNowDoc]);
 
   // Deep-link smooth scroll support for #section-available-now
   useEffect(() => {
@@ -420,8 +471,48 @@ const Home = () => {
     }
   }, []);
 
+  // Dynamic Tabs for "Discover Something Extraordinary"
+  const showcaseTabs = useMemo(() => {
+    const base = [{ id: 'ALL', label: 'All Curated' }];
+    if (curatedCollectionsList && curatedCollectionsList.length > 0) {
+      curatedCollectionsList
+        .filter(c => c.slug !== 'available-now')
+        .slice(0, 4)
+        .forEach(c => {
+          base.push({ id: c.slug, label: c.name });
+        });
+    } else {
+      base.push(
+        { id: 'ROLEX', label: 'Rolex CPO' },
+        { id: 'CARTIER', label: 'Cartier' },
+        { id: 'COMPLICATIONS', label: 'Complications' },
+        { id: 'INDEPENDENTS', label: 'Independents' }
+      );
+    }
+    return base;
+  }, [curatedCollectionsList]);
+
   const getFilteredProducts = () => {
     if (!products || products.length === 0) return [];
+    if (activeTab === 'ALL') return products.slice(0, 8);
+
+    // Check if activeTab matches a curated collection
+    const matchedCol = curatedCollectionsList.find(c => c.slug === activeTab || slugify(c.name) === activeTab);
+    if (matchedCol) {
+      const explicitIds = matchedCol.productIds;
+      if (Array.isArray(explicitIds) && explicitIds.length > 0) {
+        const filtered = products.filter(p => explicitIds.includes(p.id));
+        if (filtered.length > 0) return filtered.slice(0, 8);
+      }
+      return products.filter(p => 
+        (p.category && p.category.toLowerCase() === matchedCol.name.toLowerCase()) ||
+        (p.collection && (p.collection.toLowerCase() === matchedCol.name.toLowerCase() || slugify(p.collection) === matchedCol.slug)) ||
+        (Array.isArray(p.collections) && p.collections.some(c => c && (c.toLowerCase() === matchedCol.name.toLowerCase() || slugify(c) === matchedCol.slug))) ||
+        (p.name && p.name.toLowerCase().includes(matchedCol.name.toLowerCase()))
+      ).slice(0, 8);
+    }
+
+    // Classic fallback matching
     switch (activeTab) {
       case 'ROLEX':
         return products.filter(p => p.brand === 'ROLEX' || p.category === 'Rolex CPO').slice(0, 8);
@@ -431,7 +522,6 @@ const Home = () => {
         return products.filter(p => p.category === 'Grand Complications' || p.category === 'Tourbillons' || p.category === 'Chronographs').slice(0, 8);
       case 'CARTIER':
         return products.filter(p => (p.brand || '').toLowerCase().includes('cartier')).slice(0, 8);
-      case 'ALL':
       default:
         return products.slice(0, 8);
     }
@@ -516,7 +606,7 @@ const Home = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 2. EXPLORE CURATED SELECTIONS (4-Category Visual Cards)         */}
+      {/* 2. EXPLORE CURATED SELECTIONS (Live Curated Collections Cards)  */}
       {/* ============================================================== */}
       <section className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-16 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-8">
@@ -530,33 +620,59 @@ const Home = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CATEGORY_TILES.map((cat) => (
-              <Link
-                key={cat.id}
-                to={cat.link}
-                className="group relative aspect-[3/4] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col justify-end p-6 shadow-2xs hover:shadow-lg"
-              >
-                <img
-                  src={cat.image}
-                  alt={cat.title}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
-                
-                <div className="relative z-10 text-white flex flex-col gap-1">
-                  <span className="text-[10px] font-blanka uppercase tracking-[0.2em] text-[#EFE8DC]">
-                    {cat.subtitle}
-                  </span>
-                  <h3 className="font-caslon text-2xl font-normal text-white">
-                    {cat.title}
-                  </h3>
-                  <span className="text-[11px] font-blanka tracking-wider uppercase underline underline-offset-4 mt-2 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>EXPLORE</span>
-                    <span className="material-symbols-outlined text-xs">arrow_forward</span>
-                  </span>
-                </div>
-              </Link>
-            ))}
+            {(curatedCollectionsList.length >= 4 ? curatedCollectionsList.slice(0, 4) : CATEGORY_TILES).map((item) => {
+              const isCol = Boolean(item.slug);
+              const link = isCol ? `/collections?collection=${item.slug}` : item.link;
+              const title = item.name || item.title;
+              const subtitle = item.subtitle;
+              const image = item.image || get1916Asset('Category_Tiles_New_Watches_1fa8a377b9.jpg');
+              const count = item.count;
+
+              return (
+                <Link
+                  key={item.id || item.slug || title}
+                  to={link}
+                  className="group relative aspect-[3/4] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col justify-end p-6 shadow-2xs hover:shadow-lg rounded-[2px]"
+                >
+                  <img
+                    src={image}
+                    alt={title}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+                  
+                  <div className="relative z-10 text-white flex flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-blanka uppercase tracking-[0.2em] text-[#EFE8DC] font-semibold">
+                        {subtitle}
+                      </span>
+                      {typeof count === 'number' && count > 0 && (
+                        <span className="text-[9px] font-blanka uppercase tracking-wider bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-[2px] text-white">
+                          {count} Pieces
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-caslon text-2xl font-normal text-white">
+                      {title}
+                    </h3>
+                    <span className="text-[11px] font-blanka tracking-wider uppercase underline underline-offset-4 mt-2 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform text-[#EFE8DC]">
+                      <span>EXPLORE COLLECTION</span>
+                      <span className="material-symbols-outlined text-xs">arrow_forward</span>
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="text-center mt-2">
+            <Link
+              to="/collections"
+              className="inline-flex items-center gap-2 text-xs font-blanka font-semibold uppercase tracking-[0.16em] text-[#111111] hover:text-[#8B5A2B] underline underline-offset-8 transition-colors cursor-pointer"
+            >
+              <span>DISCOVER ALL CURATED ATELIER COLLECTIONS</span>
+              <span className="material-symbols-outlined text-sm">arrow_forward</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -619,7 +735,7 @@ const Home = () => {
                 </h2>
 
                 <p className="font-blanka text-xs sm:text-sm text-[#DDDDDD] leading-relaxed max-w-xl">
-                  Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary armored overnight delivery. Every timepiece is backed by our 2-Year Global Mechanical Warranty and complete documentation.
+                  {availableNowDoc?.subtitle || 'Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary armored overnight delivery. Every timepiece is backed by our 2-Year Global Mechanical Warranty and complete documentation.'}
                 </p>
 
                 {/* Provenance Key Points */}
@@ -639,7 +755,7 @@ const Home = () => {
                 </div>
 
                 <Link
-                  to="/collections?category=Available%20Now"
+                  to="/collections?collection=available-now"
                   className="mt-2 py-3.5 px-8 bg-[#111827] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
                 >
                   <span>EXPLORE AVAILABLE NOW COLLECTION</span>
@@ -767,7 +883,7 @@ const Home = () => {
             {/* Bottom CTA Button matching reference layout and alignment */}
             <div className="mt-8 flex justify-center sm:justify-end pr-2 sm:pr-4">
               <Link
-                to="/collections?category=Available%20Now"
+                to="/collections?collection=available-now"
                 className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
               >
                 SHOP THE AVAILABLE NOW COLLECTION
@@ -850,13 +966,7 @@ const Home = () => {
 
           {/* Tab Filter Controls */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            {[
-              { id: 'ALL', label: 'All Curated' },
-              { id: 'ROLEX', label: 'Rolex CPO' },
-              { id: 'CARTIER', label: 'Cartier' },
-              { id: 'COMPLICATIONS', label: 'Complications' },
-              { id: 'INDEPENDENTS', label: 'Independents' }
-            ].map(tab => (
+            {showcaseTabs.map(tab => (
               <button
                 key={tab.id}
                 type="button"

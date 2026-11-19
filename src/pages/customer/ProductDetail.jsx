@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useProducts, isProductOutOfStock } from '../../hooks/useProducts';
+import { useCollections, slugify } from '../../hooks/useCollections';
 import { useReviews } from '../../hooks/useReviews';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -19,6 +20,7 @@ const ProductDetail = () => {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, t } = useLocalization();
   const { content } = useSiteContent();
+  const { collections: firestoreCollections } = useCollections();
   const storeName = content?.identity?.name || 'Your Store';
 
   const [product, setProduct] = useState(null);
@@ -222,9 +224,51 @@ const ProductDetail = () => {
   const outOfStock = isProductOutOfStock(product);
   const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
 
-  const relatedProducts = (products || [])
-    .filter(p => p.id !== id && (p.brand === product.brand || p.category === product.category))
-    .slice(0, 4);
+  // Curated collections that contain this timepiece
+  const matchedCollections = useMemo(() => {
+    if (!product || !firestoreCollections || firestoreCollections.length === 0) return [];
+    const pCols = Array.isArray(product.collections) ? product.collections.map(c => slugify(c)) : [];
+    if (product.collection) pCols.push(slugify(product.collection));
+
+    return firestoreCollections.filter(col => {
+      const colSlug = col.slug || slugify(col.name);
+      // Check explicit assignment
+      if (Array.isArray(col.productIds) && col.productIds.includes(product.id)) {
+        return true;
+      }
+      // Check collection tag match
+      if (pCols.includes(colSlug) || pCols.includes(slugify(col.name))) {
+        return true;
+      }
+      // Check category match
+      if (product.category && (slugify(product.category) === colSlug || product.category.toLowerCase() === col.name.toLowerCase())) {
+        return true;
+      }
+      return false;
+    });
+  }, [product, firestoreCollections]);
+
+  const relatedProducts = useMemo(() => {
+    if (!products || products.length === 0) return [];
+    // Prioritize pieces from the same curated collections or companions
+    const companions = Array.isArray(product.curatedPairingProductIds) ? product.curatedPairingProductIds : [];
+    const sameCollectionIds = new Set();
+    matchedCollections.forEach(col => {
+      if (Array.isArray(col.productIds)) {
+        col.productIds.forEach(pid => sameCollectionIds.add(pid));
+      }
+    });
+
+    const curatedMatches = products.filter(p => 
+      p.id !== id && (companions.includes(p.id) || sameCollectionIds.has(p.id))
+    );
+
+    const brandMatches = products.filter(p => 
+      p.id !== id && !curatedMatches.some(c => c.id === p.id) && (p.brand === product.brand || p.category === product.category)
+    );
+
+    return [...curatedMatches, ...brandMatches].slice(0, 4);
+  }, [products, product, id, matchedCollections]);
 
   return (
     <div className="bg-white text-[#111111] min-h-screen pt-2 pb-24 font-sans" dir="ltr">
@@ -232,8 +276,19 @@ const ProductDetail = () => {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 text-xs text-[#777777] border-b border-[#EAEAEA] flex items-center gap-2">
         <Link to="/" className="hover:text-black transition-colors">{t('home') || 'Home'}</Link>
         <span className="text-[#CCCCCC]">/</span>
-        <Link to="/collections" className="hover:text-black transition-colors">{product.category || 'Watches'}</Link>
-        <span className="text-[#CCCCCC]">/</span>
+        {matchedCollections[0] ? (
+          <>
+            <Link to={`/collections?collection=${matchedCollections[0].slug}`} className="hover:text-black transition-colors font-medium text-[#111111]">
+              {matchedCollections[0].name}
+            </Link>
+            <span className="text-[#CCCCCC]">/</span>
+          </>
+        ) : (
+          <>
+            <Link to="/collections" className="hover:text-black transition-colors">{product.category || 'Watches'}</Link>
+            <span className="text-[#CCCCCC]">/</span>
+          </>
+        )}
         <span className="uppercase tracking-wider text-[#111111] font-medium">{brandName}</span>
         <span className="text-[#CCCCCC]">/</span>
         <span className="text-[#777777] truncate">{refNum}</span>
@@ -344,6 +399,26 @@ const ProductDetail = () => {
               {product.movement && <span>•</span>}
               <span className="text-[#8B5A2B] font-medium">{product.category || 'Haute Horlogerie'}</span>
             </div>
+
+            {/* Curated Collection Badges */}
+            {matchedCollections.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-[#EAEAEA]">
+                <span className="text-[10px] font-blanka uppercase tracking-wider text-[#888888] font-semibold">
+                  CURATED IN:
+                </span>
+                {matchedCollections.map(col => (
+                  <Link
+                    key={col.slug || col.name}
+                    to={`/collections?collection=${col.slug}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FAF8F5] hover:bg-[#111111] hover:text-white border border-[#D1D5DB] text-[#111111] text-xs font-medium rounded-[2px] transition-colors group/col shadow-2xs"
+                  >
+                    {col.icon && <span className="material-symbols-outlined text-[13px] text-[#8B5A2B] group-hover/col:text-white">{col.icon}</span>}
+                    <span>{col.name}</span>
+                    <span className="material-symbols-outlined text-[12px] group-hover/col:translate-x-0.5 transition-transform opacity-70">arrow_forward</span>
+                  </Link>
+                ))}
+              </div>
+            )}
 
             {/* Price & Financing Block */}
             <div className="mt-6 p-5 bg-[#F8F8F7] border border-[#EAEAEA] flex flex-col gap-3 rounded-[2px]">
@@ -715,11 +790,14 @@ const ProductDetail = () => {
                   CURATED RECOMMENDATIONS
                 </span>
                 <h2 className="font-['Playfair_Display',serif] text-2xl text-[#111111]">
-                  Complementary Timepieces
+                  {matchedCollections[0] ? `More from ${matchedCollections[0].name}` : 'Complementary Timepieces'}
                 </h2>
               </div>
-              <Link to="/collections" className="text-xs font-sans text-[#111111] hover:text-[#8B5A2B] hover:underline font-semibold">
-                View All Watches →
+              <Link 
+                to={matchedCollections[0] ? `/collections?collection=${matchedCollections[0].slug}` : '/collections'} 
+                className="text-xs font-sans text-[#111111] hover:text-[#8B5A2B] hover:underline font-semibold"
+              >
+                {matchedCollections[0] ? `Explore ${matchedCollections[0].name} Collection →` : 'View All Watches →'}
               </Link>
             </div>
 
