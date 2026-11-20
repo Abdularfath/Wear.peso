@@ -116,7 +116,99 @@ export const DEFAULT_SITE_CONTENT = {
     announcementActive: true,
     announcementLink: '/collections',
     searchPlaceholder: '[Search reference numbers, brands, complications...]',
-    searchPills: ['[Featured Brand]', '[Chronograph]', '[Tourbillon]', '[Available Now]']
+    searchPills: ['[Featured Brand]', '[Chronograph]', '[Tourbillon]', '[Available Now]'],
+    links: [
+      {
+        id: 'nav-rolex',
+        label: 'Rolex',
+        path: '/collections?search=Rolex',
+        banner: {
+          title: 'Rolex Timepieces',
+          subtitle: 'Certified, authenticated Rolex timepieces from the world’s most coveted collections.',
+          imageUrl: 'https://the1916company.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=1600&auto=format,compress'
+        }
+      },
+      {
+        id: 'nav-rolex-cpo',
+        label: 'Rolex Certified Pre-Owned',
+        path: '/collections?category=Rolex%20CPO',
+        banner: {
+          title: 'Rolex Certified Pre-Owned',
+          subtitle: 'Official Rolex Certified Pre-Owned watches with international guarantee plaque.',
+          imageUrl: 'https://the1916company.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=1600&auto=format,compress'
+        }
+      },
+      {
+        id: 'nav-patek',
+        label: 'Patek Philippe',
+        path: '/collections?search=Patek',
+        banner: {
+          title: 'Patek Philippe',
+          subtitle: 'Geneva’s finest high horology, Grand Complications, and iconic Calatrava references.',
+          imageUrl: 'https://the1916company.imgix.net/brand-pages/patek/patek-hero.jpg?auto=format,compress'
+        }
+      },
+      {
+        id: 'nav-watches',
+        label: 'Watches',
+        path: '/collections',
+        banner: {
+          title: 'Curated Timepieces',
+          subtitle: 'Explore our comprehensive portfolio of authenticated luxury Swiss watches.',
+          imageUrl: 'https://the1916company.imgix.net/page-maker/202611_Homepage_Banner_PreOwned_Chess_8745d6d3f9.png?w=1600&auto=format,compress'
+        }
+      },
+      {
+        id: 'nav-pre-owned',
+        label: 'Pre-Owned',
+        path: '/collections?category=Pre-Owned',
+        banner: {
+          title: 'Pre-Owned Watches',
+          subtitle: "Discover The 1916 Company's curated collection of pre-owned watches, offering authenticated timepieces from the world's most prestigious brands, certified by our master watchmakers.",
+          imageUrl: 'https://the1916company.imgix.net/page-maker/202611_Homepage_Banner_PreOwned_Chess_8745d6d3f9.png?w=1600&auto=format,compress'
+        }
+      },
+      {
+        id: 'nav-jewelry',
+        label: 'Jewelry',
+        path: '/collections?category=Jewelry',
+        banner: {
+          title: 'Fine Jewelry & Rarities',
+          subtitle: 'High jewelry creations, diamonds, and precious metals.',
+          imageUrl: ''
+        }
+      },
+      {
+        id: 'nav-handbags',
+        label: 'Handbags',
+        path: '/collections?category=Handbags',
+        banner: {
+          title: 'Collectible Luxury Handbags',
+          subtitle: 'Rare Hermès, Chanel, and curated luxury leathercraft.',
+          imageUrl: ''
+        }
+      },
+      {
+        id: 'nav-david-yurman',
+        label: 'David Yurman',
+        path: '/collections?search=David%20Yurman',
+        banner: {
+          title: 'David Yurman Collection',
+          subtitle: 'Sculptural sterling silver and gold cable designs.',
+          imageUrl: ''
+        }
+      },
+      {
+        id: 'nav-journal',
+        label: 'Journal',
+        path: '/collections?category=Journal',
+        banner: {
+          title: 'Horological Journal & Insights',
+          subtitle: 'In-depth watch reviews, collector guides, and industry news.',
+          imageUrl: ''
+        }
+      }
+    ]
   },
 
   // 5. Homepage Editorial Stories & Hero Slides

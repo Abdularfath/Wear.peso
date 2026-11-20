@@ -41,6 +41,48 @@ const Collections = () => {
   const initialBrand = searchParams.get('brand') || 'All';
   const searchQuery = searchParams.get('search') || '';
 
+  // Match Navigation Category Banner (Direct Parity with Image 2)
+  const activeNavBanner = useMemo(() => {
+    const links = content?.navigation?.links || [];
+    if (!links || links.length === 0) return null;
+
+    const cat = categoryParam?.toLowerCase();
+    const search = searchQuery?.toLowerCase();
+    const col = collectionParam?.toLowerCase();
+
+    // 1. Direct query match
+    const matched = links.find(link => {
+      const p = (link.path || '').toLowerCase();
+      const l = (link.label || '').toLowerCase();
+      if (cat && (p.includes(cat) || l === cat)) return true;
+      if (search && (p.includes(search) || l === search)) return true;
+      if (col && (p.includes(col) || l === col)) return true;
+      return false;
+    });
+
+    if (matched?.banner && (matched.banner.title || matched.banner.imageUrl)) {
+      return {
+        label: matched.label,
+        title: matched.banner.title || matched.label,
+        subtitle: matched.banner.subtitle,
+        imageUrl: matched.banner.imageUrl
+      };
+    }
+
+    // 2. Default to Pre-Owned banner when on general vault collection
+    const preOwnedLink = links.find(l => l.label?.toLowerCase() === 'pre-owned');
+    if (preOwnedLink?.banner && (preOwnedLink.banner.imageUrl || preOwnedLink.banner.title)) {
+      return {
+        label: preOwnedLink.label,
+        title: preOwnedLink.banner.title || 'Pre-Owned Watches',
+        subtitle: preOwnedLink.banner.subtitle,
+        imageUrl: preOwnedLink.banner.imageUrl
+      };
+    }
+
+    return null;
+  }, [content?.navigation?.links, categoryParam, searchQuery, collectionParam]);
+
   // Active Curated Collection resolution
   const activeCollection = useMemo(() => {
     if (!firestoreCollections || firestoreCollections.length === 0) return null;
@@ -303,78 +345,64 @@ const Collections = () => {
 
   return (
     <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir="ltr">
-      {/* Editorial Horological Banner: Dynamic for Selected Curated Collection or General Vault */}
-      <section className="border-b border-[#E5E5E5] bg-[#F4F2EE] py-10 sm:py-14 relative overflow-hidden">
+      {/* Breadcrumb Navigation (Direct Image 2 Parity) */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-4 pb-2 text-[11px] font-sans text-[#777777] uppercase tracking-wider flex items-center gap-2">
+        <Link to="/" className="hover:text-black transition-colors">HOME</Link>
+        <span>/</span>
+        <span className="text-[#111111] font-semibold">
+          {activeNavBanner?.title?.toUpperCase() || (activeCollection?.name ? activeCollection.name.toUpperCase() : 'PRE-OWNED WATCHES')}
+        </span>
+      </div>
+
+      {/* Wide Panoramic Category Banner (Direct Parity with Image 2) */}
+      {activeNavBanner?.imageUrl && (
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 mb-6">
+          <div className="relative w-full aspect-[21/9] sm:aspect-[28/9] max-h-[420px] overflow-hidden rounded-[2px] border border-[#EAEAEA] bg-[#F4F2EE] shadow-2xs">
+            <img
+              src={activeNavBanner.imageUrl}
+              alt={activeNavBanner.title || 'Category Banner'}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Editorial Horological Category Header (Direct Parity with Image 2) */}
+      <section className="border-b border-[#E5E5E5] bg-[#FAF9F8] py-8 sm:py-10 relative overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
-          {activeCollection ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8 flex flex-col items-start text-left">
-                <div className="flex items-center gap-3 text-[#8B5A2B] mb-2">
-                  <span className="w-8 h-px bg-[#8B5A2B]/40"></span>
-                  <span className="text-xs uppercase tracking-[0.2em] font-bold flex items-center gap-1.5">
-                    {activeCollection.icon && <span className="material-symbols-outlined text-[14px]">{activeCollection.icon}</span>}
-                    <span>CURATED COLLECTION • {content?.identity?.name?.toUpperCase() || 'YOUR STORE'}</span>
-                  </span>
-                </div>
+          <div className="flex flex-col items-start text-left">
+            <div className="flex items-center gap-3 text-[#8B5A2B] mb-2">
+              <span className="w-8 h-px bg-[#8B5A2B]/40"></span>
+              <span className="text-xs uppercase tracking-[0.2em] font-bold flex items-center gap-1.5">
+                <span>CURATED HOROLOGY • {content?.identity?.name?.toUpperCase() || 'THE 1916 COMPANY'}</span>
+              </span>
+            </div>
 
-                <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
-                  {activeCollection.name}
-                </h1>
-                
-                <p className="text-[#555555] text-sm sm:text-base max-w-2xl font-light leading-relaxed mb-4">
-                  {activeCollection.subtitle || 'Authenticated, mechanically certified timepieces from legendary Swiss ateliers. Backed by our 2-Year Mechanical Warranty and express insured courier dispatch.'}
-                </p>
+            <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
+              {activeNavBanner?.title || activeCollection?.name || 'Pre-Owned Watches'}
+            </h1>
+            
+            <p className="text-[#555555] text-sm sm:text-base max-w-3xl font-light leading-relaxed mb-4">
+              {activeNavBanner?.subtitle || activeCollection?.subtitle || "Discover The 1916 Company's curated collection of pre-owned watches, offering authenticated timepieces from the world's most prestigious brands, certified by our master watchmakers, concierge advisors, or visit our showrooms worldwide to find your next exceptional pre-owned luxury watch."}
+            </p>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <span className="px-3 py-1 bg-white border border-[#D1D5DB] text-[#111111] font-semibold uppercase tracking-wider rounded-[2px] shadow-2xs">
-                    {filteredProducts.length} Timepieces Curated
-                  </span>
-                  <button
-                    onClick={() => handleCollectionSelect('All')}
-                    className="text-[#8B5A2B] hover:text-black underline underline-offset-4 font-medium uppercase tracking-wider cursor-pointer"
-                  >
-                    View All Collections →
-                  </button>
-                </div>
-              </div>
-
-              {activeCollection.image && (
-                <div className="lg:col-span-4 relative flex items-center justify-center">
-                  <div className="relative w-full aspect-[16/10] max-w-[420px] rounded-[4px] overflow-hidden border border-[#E5E5E5] shadow-md bg-white">
-                    <img
-                      src={activeCollection.image}
-                      alt={activeCollection.name}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                    <span className="absolute bottom-2.5 left-3 text-white text-[10px] font-blanka uppercase tracking-widest font-semibold">
-                      Curated Series
-                    </span>
-                  </div>
-                </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span className="px-3 py-1 bg-white border border-[#D1D5DB] text-[#111111] font-semibold uppercase tracking-wider rounded-[2px] shadow-2xs">
+                {filteredProducts.length} Timepieces Curated
+              </span>
+              {activeCollection && (
+                <button
+                  onClick={() => handleCollectionSelect('All')}
+                  className="text-[#8B5A2B] hover:text-black underline underline-offset-4 font-medium uppercase tracking-wider cursor-pointer"
+                >
+                  View All Collections →
+                </button>
               )}
             </div>
-          ) : (
-            <div className="text-center">
-              <div className="flex items-center justify-center gap-3 text-[#8B5A2B] mb-2">
-                <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
-                <span className="text-xs uppercase tracking-[0.2em] font-bold">
-                  {content?.identity?.name ? `${content.identity.name.toUpperCase()} INVENTORY` : '[YOUR STORE INVENTORY]'}
-                </span>
-                <span className="w-10 h-px bg-[#8B5A2B]/40"></span>
-              </div>
-
-              <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
-                Certified Pre-Owned Watches
-              </h1>
-              <p className="text-[#666666] text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
-                Explore certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and leading independent maisons. Each watch backed by a 2-year warranty.
-              </p>
-            </div>
-          )}
+          </div>
 
           {searchQuery && (
-            <div className="mt-4 text-center">
+            <div className="mt-4 text-left">
               <div className="inline-flex items-center gap-2 bg-white border border-[#D1D5DB] px-4 py-1 text-xs text-[#111111] shadow-2xs">
                 <span>Results for "{searchQuery}"</span>
                 <button

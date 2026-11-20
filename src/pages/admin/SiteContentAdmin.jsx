@@ -46,6 +46,7 @@ const SiteContentAdmin = () => {
   const [uploadingField, setUploadingField] = useState(null);
   const fileInputRef = useRef(null);
   const importInputRef = useRef(null);
+  const tabsRef = useRef(null);
 
   // Sync external changes when content loads or is reset
   useEffect(() => {
@@ -410,6 +411,124 @@ const SiteContentAdmin = () => {
   };
 
   // -------------------------------------------------------------
+  // Array Helpers: Navigation Links & Embedded Page Banners
+  // -------------------------------------------------------------
+  const [navBannerUploadingIndex, setNavBannerUploadingIndex] = useState(null);
+  const [expandedNavIndex, setExpandedNavIndex] = useState(null);
+
+  const getNavLinks = () => {
+    return formData.navigation?.links || [];
+  };
+
+  const handleAddNavLink = () => {
+    const current = getNavLinks();
+    const newLink = {
+      id: `nav-${Date.now()}`,
+      label: 'New Category',
+      path: '/collections',
+      banner: {
+        title: 'New Category Showcase',
+        subtitle: "Discover curated luxury timepieces authenticated by master watchmakers.",
+        imageUrl: ''
+      }
+    };
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        links: [...current, newLink]
+      }
+    }));
+    setIsDirty(true);
+    setExpandedNavIndex(current.length);
+    toast.success('New navigation category added. Configure its banner and route below.');
+  };
+
+  const handleUpdateNavLink = (index, field, value) => {
+    const current = [...getNavLinks()];
+    current[index] = {
+      ...current[index],
+      [field]: value
+    };
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        links: current
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleUpdateNavBanner = (index, bannerField, value) => {
+    const current = [...getNavLinks()];
+    const currentBanner = current[index]?.banner || {};
+    current[index] = {
+      ...current[index],
+      banner: {
+        ...currentBanner,
+        [bannerField]: value
+      }
+    };
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        links: current
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleDeleteNavLink = (index) => {
+    const current = [...getNavLinks()];
+    const removed = current.splice(index, 1);
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        links: current
+      }
+    }));
+    setIsDirty(true);
+    if (expandedNavIndex === index) {
+      setExpandedNavIndex(null);
+    }
+    toast.success(`Removed navigation item "${removed[0]?.label || ''}"`);
+  };
+
+  const handleMoveNavLink = (index, direction) => {
+    const current = [...getNavLinks()];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= current.length) return;
+    const temp = current[index];
+    current[index] = current[targetIndex];
+    current[targetIndex] = temp;
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        links: current
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleNavBannerImageUpload = async (index, file) => {
+    if (!file) return;
+    setNavBannerUploadingIndex(index);
+    try {
+      const url = await uploadImageToCloudinary(file);
+      handleUpdateNavBanner(index, 'imageUrl', url);
+      toast.success('Category banner image uploaded successfully');
+    } catch (err) {
+      toast.error('Failed to upload banner: ' + err.message);
+    } finally {
+      setNavBannerUploadingIndex(null);
+    }
+  };
+
+  // -------------------------------------------------------------
   // Array Helpers: Hero Slides
   // -------------------------------------------------------------
   const handleAddHeroSlide = () => {
@@ -548,25 +667,57 @@ const SiteContentAdmin = () => {
         </div>
       </div>
 
-      {/* TABBED NAVIGATION BAR */}
-      <div className="flex items-center gap-1 overflow-x-auto pb-2 border-b border-[#EAEAEA] mb-8 scrollbar-none">
-        {TABS.map(tab => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2.5 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs'
-                  : 'text-[#666666] hover:text-[#111111] hover:bg-[#F4F2EE]'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[18px]">{tab.icon}</span>
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* TABBED NAVIGATION BAR WITH HORIZONTAL SCROLL CONTROLS (IMAGE 3 FIX) */}
+      <div className="relative mb-8 flex items-center bg-[#FDFDFD] border border-[#EAEAEA] rounded-lg p-1 shadow-2xs">
+        {/* Left Scroll Chevron */}
+        <button
+          type="button"
+          onClick={() => tabsRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
+          className="shrink-0 w-8 h-9 flex items-center justify-center bg-white border border-[#E5E5E2] hover:bg-[#F4F2EE] text-[#111111] rounded cursor-pointer shadow-xs z-10 transition-colors"
+          title="Scroll Tabs Left"
+          aria-label="Scroll Tabs Left"
+        >
+          <span className="material-symbols-outlined text-lg">chevron_left</span>
+        </button>
+
+        {/* Scrollable Tabs Track */}
+        <div 
+          ref={tabsRef}
+          className="flex-1 flex items-center gap-1.5 overflow-x-auto py-1 px-2 scroll-smooth scrollbar-thin scrollbar-thumb-[#D5D1C3] scrollbar-track-[#F4F2EE]"
+          style={{ scrollbarWidth: 'thin' }}
+        >
+          {TABS.map(tab => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={(e) => {
+                  setActiveTab(tab.id);
+                  e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+                }}
+                className={`px-4 py-2 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  isActive
+                    ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs'
+                    : 'text-[#666666] hover:text-[#111111] hover:bg-[#F4F2EE]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]">{tab.icon}</span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Scroll Chevron */}
+        <button
+          type="button"
+          onClick={() => tabsRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
+          className="shrink-0 w-8 h-9 flex items-center justify-center bg-white border border-[#E5E5E2] hover:bg-[#F4F2EE] text-[#111111] rounded cursor-pointer shadow-xs z-10 transition-colors"
+          title="Scroll Tabs Right"
+          aria-label="Scroll Tabs Right"
+        >
+          <span className="material-symbols-outlined text-lg">chevron_right</span>
+        </button>
       </div>
 
       {/* ============================================================== */}
@@ -1698,10 +1849,245 @@ const SiteContentAdmin = () => {
       {activeTab === 'navigation' && (
         <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
           <div className="border-b border-[#EAEAEA] pb-4">
-            <h2 className="font-caslon text-xl font-bold text-[#111111]">Header Announcement Bar & Search Engine</h2>
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Header Navigation Menu, Banners & Search Engine</h2>
             <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
-              Control the top ticker announcements, dispatch alerts, and quick search discovery suggestion tags.
+              Control the top navigation menu, embedded category page banners, announcement tickers, and search discovery pills.
             </p>
+          </div>
+
+          {/* Top Sticky Navigation Bar & Embedded Page Banners (Direct Parity with Image 2) */}
+          <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAEAEA]">
+              <div>
+                <span className="font-caslon font-bold text-base text-[#111111] block">
+                  Top Header Navigation Menu & Page Banners
+                </span>
+                <span className="text-xs text-[#666666]">
+                  Add, edit, reorder, and remove top navigation categories. Directly configure each page's panoramic hero banner on this same page.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddNavLink}
+                className="px-3.5 py-2 bg-[#111111] hover:bg-black text-white rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors shadow-2xs"
+              >
+                <span className="material-symbols-outlined text-[16px]">add</span>
+                <span>Add Navigation Link</span>
+              </button>
+            </div>
+
+            {/* List of Navigation Items */}
+            <div className="space-y-4">
+              {getNavLinks().length === 0 ? (
+                <div className="p-8 text-center border-2 border-dashed border-[#EAEAEA] rounded-lg">
+                  <p className="text-xs text-gray-500 font-blanka uppercase tracking-wider">No custom navigation links configured yet.</p>
+                  <button
+                    type="button"
+                    onClick={handleAddNavLink}
+                    className="mt-2 text-xs text-[#8B5A2B] underline uppercase font-bold cursor-pointer"
+                  >
+                    Click here to add your first navigation category
+                  </button>
+                </div>
+              ) : (
+                getNavLinks().map((link, idx) => {
+                  const isExpanded = expandedNavIndex === idx;
+                  const banner = link.banner || {};
+                  const isUploadingThisBanner = navBannerUploadingIndex === idx;
+
+                  return (
+                    <div
+                      key={link.id || idx}
+                      className="border border-[#E5E5E2] rounded-lg bg-white overflow-hidden shadow-2xs transition-all"
+                    >
+                      {/* Navigation Link Header Row */}
+                      <div className="p-4 bg-[#FAF9F8] border-b border-[#EAEAEA] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 flex-1">
+                          <span className="w-6 h-6 rounded-full bg-[#DFDDD1] text-[#111111] font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
+                            <div>
+                              <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                Menu Label
+                              </label>
+                              <input
+                                type="text"
+                                value={link.label || ''}
+                                onChange={(e) => handleUpdateNavLink(idx, 'label', e.target.value)}
+                                placeholder="e.g. Pre-Owned"
+                                className="w-full px-2.5 py-1.5 text-xs font-semibold rounded border border-[#D4D4D4] bg-white text-[#111111] outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                Target Route Path
+                              </label>
+                              <input
+                                type="text"
+                                value={link.path || ''}
+                                onChange={(e) => handleUpdateNavLink(idx, 'path', e.target.value)}
+                                placeholder="/collections?category=Pre-Owned"
+                                className="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-[#D4D4D4] bg-white text-[#333333] outline-none"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Action buttons: Move Up, Move Down, Toggle Banner Editor, Delete */}
+                        <div className="flex items-center gap-1.5 shrink-0 self-end md:self-center">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => handleMoveNavLink(idx, 'up')}
+                            className="p-1.5 text-gray-500 hover:text-black disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                            title="Move Up"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === getNavLinks().length - 1}
+                            onClick={() => handleMoveNavLink(idx, 'down')}
+                            className="p-1.5 text-gray-500 hover:text-black disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                            title="Move Down"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">arrow_downward</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedNavIndex(isExpanded ? null : idx)}
+                            className={`px-2.5 py-1.5 text-[11px] font-blanka uppercase tracking-wider rounded border flex items-center gap-1 cursor-pointer transition-colors ${
+                              isExpanded
+                                ? 'bg-[#111111] text-white border-[#111111]'
+                                : 'bg-white hover:bg-[#F4F2EE] text-[#111111] border-[#D4D4D4]'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[15px]">
+                              {isExpanded ? 'expand_less' : 'photo_library'}
+                            </span>
+                            <span>{isExpanded ? 'Hide Banner' : 'Edit Banner'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteNavLink(idx)}
+                            className="p-1.5 text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                            title="Delete Navigation Item"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Embedded Category Banner Configuration */}
+                      {isExpanded && (
+                        <div className="p-5 bg-white space-y-4 border-t border-[#EAEAEA]">
+                          <div className="flex items-center gap-1.5 pb-2 border-b border-[#F0F0F0]">
+                            <span className="material-symbols-outlined text-[#8B5A2B] text-base">view_headline</span>
+                            <span className="font-blanka text-xs uppercase tracking-wider font-bold text-[#111111]">
+                              Embedded Category Page Banner ({link.label})
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1">
+                                Banner Heading (Caslon Font)
+                              </label>
+                              <input
+                                type="text"
+                                value={banner.title || ''}
+                                onChange={(e) => handleUpdateNavBanner(idx, 'title', e.target.value)}
+                                placeholder="e.g. Pre-Owned Watches"
+                                className="w-full px-3 py-2 text-xs rounded border border-[#D4D4D4] outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1">
+                                Banner Image URL
+                              </label>
+                              <input
+                                type="text"
+                                value={banner.imageUrl || ''}
+                                onChange={(e) => handleUpdateNavBanner(idx, 'imageUrl', e.target.value)}
+                                placeholder="https://.../banner.jpg"
+                                className="w-full px-3 py-2 text-xs font-mono rounded border border-[#D4D4D4] outline-none"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1">
+                              Banner Editorial Subtitle / Description
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={banner.subtitle || ''}
+                              onChange={(e) => handleUpdateNavBanner(idx, 'subtitle', e.target.value)}
+                              placeholder="Discover our curated collection of authenticated timepieces..."
+                              className="w-full px-3 py-2 text-xs rounded border border-[#D4D4D4] outline-none"
+                            />
+                          </div>
+
+                          {/* Banner Image Upload & Live Panoramic Preview */}
+                          <div className="pt-2">
+                            <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                              Panoramic Banner Photography
+                            </label>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                              <label className="px-3.5 py-2 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] border border-[#D5D1C3] rounded text-xs font-blanka font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs">
+                                <span className="material-symbols-outlined text-[16px]">
+                                  {isUploadingThisBanner ? 'sync' : 'upload'}
+                                </span>
+                                <span>{isUploadingThisBanner ? 'Uploading...' : 'Upload Banner Image'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  disabled={isUploadingThisBanner}
+                                  onChange={(e) => handleNavBannerImageUpload(idx, e.target.files?.[0])}
+                                  className="hidden"
+                                />
+                              </label>
+
+                              {banner.imageUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateNavBanner(idx, 'imageUrl', '')}
+                                  className="text-xs text-rose-600 hover:text-rose-800 underline font-medium cursor-pointer"
+                                >
+                                  Remove Banner Image
+                                </button>
+                              )}
+                            </div>
+
+                            {/* Live Banner Preview Box matching Image 2 */}
+                            {banner.imageUrl && (
+                              <div className="mt-3 relative rounded-md overflow-hidden border border-[#EAEAEA] max-w-xl aspect-[21/9] bg-stone-100 shadow-2xs">
+                                <img
+                                  src={banner.imageUrl}
+                                  alt={banner.title || link.label}
+                                  className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3">
+                                  <div className="text-white">
+                                    <span className="font-caslon text-sm font-bold block leading-tight">
+                                      {banner.title || link.label}
+                                    </span>
+                                    <span className="text-[10px] text-gray-200 line-clamp-1">
+                                      {banner.subtitle || ''}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
 
           {/* Announcement Ticker */}

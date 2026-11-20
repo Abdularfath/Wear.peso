@@ -25,6 +25,7 @@ const ProductDetail = () => {
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
+  const [isVideoActive, setIsVideoActive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isAdded, setIsAdded] = useState(false);
@@ -320,12 +321,25 @@ const ProductDetail = () => {
                 </span>
               </button>
 
-              {/* Primary Image */}
-              <img
-                src={activeImage || product.imageUrl}
-                alt={primaryTitle}
-                className="w-full h-full object-contain filter drop-shadow-md group-hover:drop-shadow-xl transition-all duration-500 ease-out group-hover:scale-110"
-              />
+              {/* Primary Image or 360° Video */}
+              {isVideoActive && (product.videoUrl || product.video) ? (
+                <div className="w-full h-full flex items-center justify-center bg-black rounded-[2px] overflow-hidden">
+                  <video
+                    src={product.videoUrl || product.video}
+                    controls
+                    autoPlay
+                    loop
+                    playsInline
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              ) : (
+                <img
+                  src={activeImage || product.imageUrl}
+                  alt={primaryTitle}
+                  className="w-full h-full object-contain filter drop-shadow-md group-hover:drop-shadow-xl transition-all duration-500 ease-out group-hover:scale-110"
+                />
+              )}
 
               {/* 30-Point Inspection Stamp */}
               <div className="absolute bottom-4 right-4 bg-white/95 border border-[#EAEAEA] px-3 py-1 flex items-center gap-2 pointer-events-none rounded-[2px] shadow-xs">
@@ -334,15 +348,18 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* Thumbnails Strip */}
-            {gallery.length > 1 && (
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+            {/* Thumbnails & Video Showcase Strip */}
+            {(gallery.length > 1 || Boolean(product.videoUrl || product.video)) && (
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
                 {gallery.map((img, idx) => {
-                  const isActive = (activeImage || product.imageUrl) === img;
+                  const isActive = !isVideoActive && (activeImage || product.imageUrl) === img;
                   return (
                     <button
                       key={idx}
-                      onClick={() => setActiveImage(img)}
+                      onClick={() => {
+                        setIsVideoActive(false);
+                        setActiveImage(img);
+                      }}
                       className={`aspect-square bg-[#F8F8F8] border p-2 flex items-center justify-center transition-all cursor-pointer rounded-[2px] overflow-hidden ${
                         isActive ? 'border-[#111827] ring-1 ring-[#111827]' : 'border-[#EAEAEA] opacity-70 hover:opacity-100 hover:border-gray-400'
                       }`}
@@ -351,6 +368,21 @@ const ProductDetail = () => {
                     </button>
                   );
                 })}
+
+                {/* 360° Video Button Thumbnail */}
+                {(product.videoUrl || product.video) && (
+                  <button
+                    type="button"
+                    onClick={() => setIsVideoActive(true)}
+                    className={`aspect-square bg-[#111111] text-white border p-1.5 flex flex-col items-center justify-center text-center transition-all cursor-pointer rounded-[2px] overflow-hidden ${
+                      isVideoActive ? 'border-[#8B5A2B] ring-2 ring-[#8B5A2B]' : 'border-[#222222] opacity-85 hover:opacity-100 hover:border-white'
+                    }`}
+                    title="Watch 360° Horology Video"
+                  >
+                    <span className="material-symbols-outlined text-[24px] text-amber-400">play_circle</span>
+                    <span className="text-[8px] font-blanka tracking-widest uppercase font-bold text-gray-200 mt-0.5">360° Video</span>
+                  </button>
+                )}
               </div>
             )}
 

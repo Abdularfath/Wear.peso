@@ -85,6 +85,22 @@ const Header = () => {
 
   const displayName = currentUser?.displayName || userProfile?.name || currentUser?.email?.split('@')[0] || 'Account';
 
+  const defaultTopNavLinks = [
+    { id: 'rolex', label: 'Rolex', path: '/collections?search=Rolex' },
+    { id: 'rolex-cpo', label: 'Rolex Certified Pre-Owned', path: '/collections?category=Rolex%20CPO' },
+    { id: 'patek', label: 'Patek Philippe', path: '/collections?search=Patek' },
+    { id: 'watches', label: 'Watches', path: '/collections' },
+    { id: 'pre-owned', label: 'Pre-Owned', path: '/collections?category=Pre-Owned' },
+    { id: 'jewelry', label: 'Jewelry', path: '/collections?category=Jewelry' },
+    { id: 'handbags', label: 'Handbags', path: '/collections?category=Handbags' },
+    { id: 'david-yurman', label: 'David Yurman', path: '/collections?search=David%20Yurman' },
+    { id: 'journal', label: 'Journal', path: '/collections?category=Journal' }
+  ];
+
+  const navLinks = (content?.navigation?.links && content.navigation.links.length > 0)
+    ? content.navigation.links
+    : defaultTopNavLinks;
+
   return (
     <>
       {/* ============================================================== */}
@@ -373,16 +389,13 @@ const Header = () => {
               <div className="border-b border-gray-200 pb-3">
                 <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Navigation</h4>
                 <ul className="space-y-3 text-sm font-medium">
-                  <li><Link to="/collections?search=Rolex" className="block text-black">Rolex</Link></li>
-                  <li><Link to="/collections?collection=available-now" className="block text-[#111827] font-semibold flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Available Now</Link></li>
-                  {firestoreCollections && firestoreCollections.filter(c => c.slug !== 'available-now').slice(0, 4).map(col => (
-                    <li key={col.slug || col.name}><Link to={`/collections?collection=${col.slug}`} className="block text-[#111827]">{col.name}</Link></li>
+                  {navLinks.map((link) => (
+                    <li key={link.id || link.label}>
+                      <Link to={link.path || '/collections'} className="block text-black hover:text-[#8B5A2B] transition-colors">
+                        {link.label}
+                      </Link>
+                    </li>
                   ))}
-                  <li><Link to="/collections?search=Patek" className="block text-black">Patek Philippe</Link></li>
-                  <li><Link to="/collections" className="block text-black">All Collections</Link></li>
-                  <li><Link to="/collections?category=Jewelry" className="block text-black">Jewelry</Link></li>
-                  <li><Link to="/collections?category=Handbags" className="block text-black">Handbags</Link></li>
-                  <li><Link to="/collections" className="block text-black">Collector Lounges</Link></li>
                 </ul>
               </div>
               <div>
@@ -431,79 +444,30 @@ const Header = () => {
             </Link>
           </div>
 
-          {/* Center: Image 2 Category Navigation Links */}
-          <div className="flex items-center justify-center gap-8 h-full text-[13px] font-sans font-normal text-[#111111]">
-            <Link
-              to="/collections?search=Rolex"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              Rolex
-            </Link>
-
-            <Link
-              to="/collections?category=Rolex%20CPO"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              Rolex Certified Pre-Owned
-            </Link>
-
-            <Link
-              to="/collections?search=Patek"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              Patek Philippe
-            </Link>
-
-            <Link
-              to="/collections"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              Watches
-            </Link>
-
-            {/* Pre-Owned (Mega Menu as shown in Image 2) */}
-            <div
-              className="h-full flex items-center"
-              onMouseEnter={() => handleMouseEnterMenu('preowned')}
-              onMouseLeave={handleMouseLeaveMenu}
-            >
-              <Link
-                to="/collections"
-                className={`h-full flex items-center hover:text-[#111827] transition-colors border-b-2 cursor-pointer ${
-                  activeMegaMenu === 'preowned' ? 'border-[#111111] text-[#111111] font-medium' : 'border-transparent'
-                }`}
-              >
-                Pre-Owned
-              </Link>
-            </div>
-
-            <Link
-              to="/collections?category=Jewelry"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              Jewelry
-            </Link>
-
-            <Link
-              to="/collections?category=Handbags"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              Handbags
-            </Link>
-
-            <Link
-              to="/collections?search=David%20Yurman"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              David Yurman
-            </Link>
-
-            <Link
-              to="/collections"
-              className="h-full flex items-center hover:text-[#111827] transition-colors border-b-2 border-transparent hover:border-[#111827] cursor-pointer"
-            >
-              Journal
-            </Link>
+          {/* Center: Dynamic Category Navigation Links (Direct Image 2 Parity) */}
+          <div className="flex items-center justify-center gap-6 xl:gap-8 h-full text-[13px] font-sans font-normal text-[#111111] overflow-x-auto scrollbar-none">
+            {navLinks.map((link) => {
+              const isPreOwned = link.label?.toLowerCase().includes('pre-owned') || link.path?.toLowerCase().includes('pre-owned');
+              return (
+                <div
+                  key={link.id || link.label}
+                  className="h-full flex items-center shrink-0"
+                  onMouseEnter={() => isPreOwned && handleMouseEnterMenu('preowned')}
+                  onMouseLeave={() => isPreOwned && handleMouseLeaveMenu()}
+                >
+                  <Link
+                    to={link.path || '/collections'}
+                    className={`h-full flex items-center hover:text-[#111827] transition-colors border-b-2 cursor-pointer ${
+                      isPreOwned && activeMegaMenu === 'preowned'
+                        ? 'border-[#111111] text-[#111111] font-medium'
+                        : 'border-transparent hover:border-[#111827]'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </div>
+              );
+            })}
           </div>
 
           {/* Right: Docked Subtle Search & Shopping Bag shortcuts (Per Suggestion 4 Choice) */}

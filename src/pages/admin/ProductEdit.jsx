@@ -80,6 +80,7 @@ const ProductEdit = () => {
   const [saving, setSaving] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
+  const [videoUploading, setVideoUploading] = useState(false);
   const [error, setError] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [pairingSearch, setPairingSearch] = useState('');
@@ -137,6 +138,7 @@ const ProductEdit = () => {
     badge: 'CERTIFIED PRE-OWNED',
     isFeatured: false,
     imageUrl: '',
+    videoUrl: '',
     galleryImages: [],
     variants: [],
     curatedPairingProductIds: [],
@@ -317,6 +319,7 @@ const ProductEdit = () => {
               isVip: Boolean(prod.isVip || prod.vip),
               variants: Array.isArray(prod.variants) ? prod.variants : [],
               galleryImages: Array.isArray(prod.galleryImages) ? prod.galleryImages : [],
+              videoUrl: prod.videoUrl || prod.video || '',
               curatedPairingProductIds: Array.isArray(prod.curatedPairingProductIds) ? prod.curatedPairingProductIds : [],
               customSpecifications: Array.isArray(prod.customSpecifications) 
                 ? prod.customSpecifications 
@@ -346,6 +349,7 @@ const ProductEdit = () => {
         name: `${dup.name || 'Watch'} (Copy)`,
         variants: Array.isArray(dup.variants) ? [...dup.variants] : [],
         galleryImages: Array.isArray(dup.galleryImages) ? [...dup.galleryImages] : [],
+        videoUrl: dup.videoUrl || dup.video || '',
         curatedPairingProductIds: Array.isArray(dup.curatedPairingProductIds) ? [...dup.curatedPairingProductIds] : [],
         customSpecifications: Array.isArray(dup.customSpecifications) ? [...dup.customSpecifications] : [],
         customProvenance: Array.isArray(dup.customProvenance) ? [...dup.customProvenance] : []
@@ -482,6 +486,54 @@ const ProductEdit = () => {
       ...prev,
       galleryImages: (prev.galleryImages || []).filter((_, i) => i !== indexToRemove)
     }));
+  };
+
+  // Video Upload Handlers (Cloudinary / Direct URL)
+  const handleVideoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 100 * 1024 * 1024) {
+        toast.error("Maximum video size is 100 MB. Please compress your video asset.");
+        return;
+      }
+
+      setVideoUploading(true);
+
+      try {
+        const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
+        const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
+        const uploadFormData = new FormData();
+        uploadFormData.append('file', file);
+        uploadFormData.append('upload_preset', uploadPreset);
+
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/video/upload`, {
+          method: 'POST',
+          body: uploadFormData,
+        });
+
+        if (!response.ok) throw new Error('Failed to upload video to Cloudinary');
+        const data = await response.json();
+        setFormData(prev => ({ 
+          ...prev, 
+          videoUrl: data.secure_url,
+          video: data.secure_url
+        }));
+        toast.success("Watch video / 360° showcase uploaded successfully");
+      } catch (err) {
+        toast.error("Video upload failed: " + err.message);
+      } finally {
+        setVideoUploading(false);
+      }
+    }
+  };
+
+  const handleRemoveVideo = () => {
+    setFormData(prev => ({
+      ...prev,
+      videoUrl: '',
+      video: ''
+    }));
+    toast.success("Watch video removed");
   };
 
   // Case Size Configuration Handlers
@@ -724,6 +776,8 @@ const ProductEdit = () => {
         isFeatured: Boolean(formData.isFeatured),
         isVip: Boolean(formData.isVip),
         galleryImages: Array.isArray(formData.galleryImages) ? formData.galleryImages : [],
+        videoUrl: (formData.videoUrl || formData.video || '').trim(),
+        video: (formData.videoUrl || formData.video || '').trim(),
         curatedPairingProductIds: Array.isArray(formData.curatedPairingProductIds) ? formData.curatedPairingProductIds : [],
         updatedAt: new Date().toISOString()
       };
@@ -754,7 +808,7 @@ const ProductEdit = () => {
     );
   }
 
-  const isFormDisabled = saving || imageUploading || galleryUploading;
+  const isFormDisabled = saving || imageUploading || galleryUploading || videoUploading;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col w-full py-4 space-y-6">
@@ -1693,6 +1747,97 @@ const ProductEdit = () => {
                   </label>
                 )}
               </div>
+            </div>
+
+            {/* Product Video & 360° Spin Showcase (Industrial Luxury Standard) */}
+            <div className="pt-4 border-t border-[#E5E5E2] space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[#8B5A2B] text-base">videocam</span>
+                  <span className="text-[11px] font-blanka uppercase tracking-wider text-[#111111] font-semibold">
+                    Product Video / 360° Spin Showcase
+                  </span>
+                </div>
+                <span className="text-[10px] text-[#8B5A2B] font-mono font-bold px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#EBE3D7]">
+                  MP4, WEBM, MOV (Max 100MB)
+                </span>
+              </div>
+
+              {formData.videoUrl ? (
+                <div className="space-y-2">
+                  <div className="relative rounded-lg overflow-hidden border border-[#E5E5E2] bg-black max-w-md mx-auto aspect-video flex items-center justify-center">
+                    <video
+                      src={formData.videoUrl}
+                      controls
+                      playsInline
+                      className="w-full h-full object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRemoveVideo}
+                      className="absolute top-2 right-2 px-2 py-1 bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-blanka uppercase tracking-wider rounded flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+                    >
+                      <span className="material-symbols-outlined text-xs">delete</span>
+                      <span>Remove Video</span>
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      name="videoUrl"
+                      value={formData.videoUrl}
+                      onChange={handleChange}
+                      placeholder="Video URL (Cloudinary, CDN, Vimeo, MP4 direct link)"
+                      className="flex-1 px-3 py-1.5 rounded border border-[#E5E5E2] text-xs font-mono bg-white text-gray-700"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="p-5 rounded-xl bg-[#F9F9F8] flex flex-col items-center justify-center text-center relative border-2 border-dashed border-[#E5E5E2] hover:border-[#111827] transition-colors overflow-hidden">
+                    <input
+                      disabled={isFormDisabled}
+                      type="file"
+                      onChange={handleVideoUpload}
+                      accept="video/mp4,video/webm,video/quicktime,video/*"
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
+                    />
+                    {videoUploading ? (
+                      <div className="py-4 flex flex-col items-center gap-2">
+                        <span className="w-8 h-8 rounded-full border-2 border-[#111827]/30 border-t-[#111827] animate-spin"></span>
+                        <span className="text-xs font-blanka text-[#111111] uppercase tracking-wider font-semibold">
+                          Uploading Video to Cloud CDN...
+                        </span>
+                        <span className="text-[10px] text-gray-500">Transcoding high-bitrate horological footage</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="w-10 h-10 rounded-full bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B] mb-2">
+                          <span className="material-symbols-outlined text-[20px]">video_file</span>
+                        </div>
+                        <span className="font-blanka text-xs text-[#111111] font-semibold uppercase tracking-wider">
+                          Upload 360° Spin or Horology Video
+                        </span>
+                        <p className="text-[10px] text-[#64748B] max-w-sm mt-0.5">
+                          Drag and drop high-definition timepiece movement or 360° spin capture. Cloudinary auto-optimizes playback.
+                        </p>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-blanka uppercase text-gray-400 shrink-0">Or Direct Video URL:</span>
+                    <input
+                      type="text"
+                      name="videoUrl"
+                      value={formData.videoUrl || ''}
+                      onChange={handleChange}
+                      placeholder="https://.../video.mp4"
+                      className="flex-1 px-3 py-1.5 rounded border border-[#E5E5E2] text-xs font-mono bg-white text-gray-700 outline-none focus:border-[#111827]"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
