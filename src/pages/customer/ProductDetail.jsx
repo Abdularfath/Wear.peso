@@ -26,6 +26,10 @@ const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
   const [isVideoActive, setIsVideoActive] = useState(false);
+  const [showStoryModal, setShowStoryModal] = useState(false);
+  const [isStoryMuted, setIsStoryMuted] = useState(false);
+  const [storyProgress, setStoryProgress] = useState(0);
+  const storyVideoRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isAdded, setIsAdded] = useState(false);
@@ -383,6 +387,38 @@ const ProductDetail = () => {
                     <span className="text-[8px] font-blanka tracking-widest uppercase font-bold text-gray-200 mt-0.5">360° Video</span>
                   </button>
                 )}
+              </div>
+            )}
+
+            {/* Watch On The Wrist • Vertical Story Reel Button */}
+            {(product.storyVideoUrl || product.wristReelUrl) && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowStoryModal(true)}
+                  className="w-full p-3 rounded-[3px] border border-[#D5D1C3] bg-[#FAF8F5] hover:bg-[#F2EEE4] text-[#111111] flex items-center justify-between transition-all group cursor-pointer shadow-2xs"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-amber-200 p-0.5 flex items-center justify-center shrink-0 shadow-xs animate-pulse">
+                      <div className="w-full h-full bg-[#111111] rounded-full flex items-center justify-center">
+                        <span className="material-symbols-outlined text-amber-300 text-[16px]">play_arrow</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col text-left">
+                      <span className="text-xs font-blanka uppercase tracking-wider font-bold text-[#111111] flex items-center gap-1.5">
+                        <span>On the Wrist • Live Story Reel</span>
+                        <span className="px-1.5 py-0.2 text-[9px] font-sans font-bold uppercase rounded bg-[#8B5A2B] text-white">9:16 HD</span>
+                      </span>
+                      <span className="text-[10px] text-[#666666]">
+                        Watch live smartphone wrist roll in natural boutique lighting
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-xs font-blanka font-bold text-[#8B5A2B] group-hover:translate-x-1 transition-transform flex items-center gap-0.5">
+                    <span>Watch Reel</span>
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </span>
+                </button>
               </div>
             )}
 
@@ -983,6 +1019,130 @@ const ProductDetail = () => {
                 {submittingReview ? 'Submitting...' : 'Submit Review'}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* VERTICAL STORY / WRIST REEL POPUP (9:16 SOCIAL REEL FORMAT)    */}
+      {/* ============================================================== */}
+      {showStoryModal && (product.storyVideoUrl || product.wristReelUrl) && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setShowStoryModal(false)}
+        >
+          <div 
+            className="relative w-full max-w-[360px] aspect-[9/16] max-h-[92vh] bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10 flex flex-col justify-between my-auto animate-in zoom-in-95 duration-200 select-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Bar: Story Progress Bar & Header Controls */}
+            <div className="absolute top-0 inset-x-0 z-20 p-3 pt-3.5 bg-gradient-to-b from-black/80 via-black/40 to-transparent space-y-2.5">
+              {/* Story Duration Bar */}
+              <div className="w-full h-1 bg-white/30 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-white transition-all duration-100 ease-linear rounded-full"
+                  style={{ width: `${storyProgress}%` }}
+                ></div>
+              </div>
+
+              {/* Story Header Row */}
+              <div className="flex items-center justify-between text-white">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-amber-500/30 border border-amber-400/60 flex items-center justify-center text-amber-300">
+                    <span className="material-symbols-outlined text-sm">watch</span>
+                  </div>
+                  <div className="flex flex-col leading-tight">
+                    <span className="text-xs font-blanka font-bold tracking-wider uppercase text-white truncate max-w-[170px]">
+                      {product.brand || 'Luxury Horology'}
+                    </span>
+                    <span className="text-[9px] text-gray-300 tracking-wide font-sans">
+                      Wrist Roll Story
+                    </span>
+                  </div>
+                </div>
+
+                {/* Right controls: Mute/Unmute + Close */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (storyVideoRef.current) {
+                        storyVideoRef.current.muted = !isStoryMuted;
+                        setIsStoryMuted(!isStoryMuted);
+                      }
+                    }}
+                    className="w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md flex items-center justify-center text-white transition-colors cursor-pointer"
+                    title={isStoryMuted ? 'Unmute' : 'Mute'}
+                  >
+                    <span className="material-symbols-outlined text-[17px]">
+                      {isStoryMuted ? 'volume_off' : 'volume_up'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowStoryModal(false)}
+                    className="w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md flex items-center justify-center text-white transition-colors cursor-pointer"
+                    title="Close Story"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">close</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Main Video Viewport (Tap to pause/play) */}
+            <div 
+              className="w-full h-full relative cursor-pointer"
+              onClick={() => {
+                if (storyVideoRef.current) {
+                  if (storyVideoRef.current.paused) {
+                    storyVideoRef.current.play();
+                  } else {
+                    storyVideoRef.current.pause();
+                  }
+                }
+              }}
+            >
+              <video
+                ref={storyVideoRef}
+                src={product.storyVideoUrl || product.wristReelUrl}
+                autoPlay
+                playsInline
+                loop
+                muted={isStoryMuted}
+                onTimeUpdate={() => {
+                  if (storyVideoRef.current && storyVideoRef.current.duration) {
+                    const pct = (storyVideoRef.current.currentTime / storyVideoRef.current.duration) * 100;
+                    setStoryProgress(pct);
+                  }
+                }}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            {/* Bottom Floating Story Banner */}
+            <div className="absolute bottom-0 inset-x-0 z-20 p-4 pb-5 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-center justify-between gap-3 text-white">
+              <div className="flex flex-col min-w-0">
+                <span className="font-caslon text-sm font-bold text-white truncate leading-tight">
+                  {product.name}
+                </span>
+                <span className="text-xs font-mono font-bold text-amber-300 mt-0.5">
+                  {formatPrice(Number(product.price) || 0)}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowStoryModal(false);
+                  addToCart(product, 1);
+                }}
+                className="px-3.5 py-2 bg-white text-[#111111] hover:bg-gray-100 rounded text-[11px] font-blanka font-bold uppercase tracking-wider shrink-0 transition-all active:scale-95 cursor-pointer shadow-md"
+              >
+                Add To Bag
+              </button>
+            </div>
           </div>
         </div>
       )}

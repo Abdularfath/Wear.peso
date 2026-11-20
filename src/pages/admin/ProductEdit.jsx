@@ -81,6 +81,7 @@ const ProductEdit = () => {
   const [imageUploading, setImageUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [videoUploading, setVideoUploading] = useState(false);
+  const [storyVideoUploading, setStoryVideoUploading] = useState(false);
   const [error, setError] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [pairingSearch, setPairingSearch] = useState('');
@@ -139,6 +140,7 @@ const ProductEdit = () => {
     isFeatured: false,
     imageUrl: '',
     videoUrl: '',
+    storyVideoUrl: '',
     galleryImages: [],
     variants: [],
     curatedPairingProductIds: [],
@@ -320,6 +322,7 @@ const ProductEdit = () => {
               variants: Array.isArray(prod.variants) ? prod.variants : [],
               galleryImages: Array.isArray(prod.galleryImages) ? prod.galleryImages : [],
               videoUrl: prod.videoUrl || prod.video || '',
+              storyVideoUrl: prod.storyVideoUrl || prod.storyVideo || prod.wristReelUrl || '',
               curatedPairingProductIds: Array.isArray(prod.curatedPairingProductIds) ? prod.curatedPairingProductIds : [],
               customSpecifications: Array.isArray(prod.customSpecifications) 
                 ? prod.customSpecifications 
@@ -350,6 +353,7 @@ const ProductEdit = () => {
         variants: Array.isArray(dup.variants) ? [...dup.variants] : [],
         galleryImages: Array.isArray(dup.galleryImages) ? [...dup.galleryImages] : [],
         videoUrl: dup.videoUrl || dup.video || '',
+        storyVideoUrl: dup.storyVideoUrl || dup.storyVideo || dup.wristReelUrl || '',
         curatedPairingProductIds: Array.isArray(dup.curatedPairingProductIds) ? [...dup.curatedPairingProductIds] : [],
         customSpecifications: Array.isArray(dup.customSpecifications) ? [...dup.customSpecifications] : [],
         customProvenance: Array.isArray(dup.customProvenance) ? [...dup.customProvenance] : []
@@ -534,6 +538,51 @@ const ProductEdit = () => {
       video: ''
     }));
     toast.success("Watch video removed");
+  };
+
+  const handleStoryVideoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 100 * 1024 * 1024) {
+        toast.error("Maximum video size is 100 MB. Please compress your vertical reel asset.");
+        return;
+      }
+
+      setStoryVideoUploading(true);
+
+      try {
+        const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
+        const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
+        const uploadFormData = new FormData();
+        uploadFormData.append('file', file);
+        uploadFormData.append('upload_preset', uploadPreset);
+
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/video/upload`, {
+          method: 'POST',
+          body: uploadFormData,
+        });
+
+        if (!response.ok) throw new Error('Failed to upload vertical reel to Cloudinary');
+        const data = await response.json();
+        setFormData(prev => ({ 
+          ...prev, 
+          storyVideoUrl: data.secure_url
+        }));
+        toast.success("Vertical Wrist Reel / Story uploaded successfully");
+      } catch (err) {
+        toast.error("Reel upload failed: " + err.message);
+      } finally {
+        setStoryVideoUploading(false);
+      }
+    }
+  };
+
+  const handleRemoveStoryVideo = () => {
+    setFormData(prev => ({
+      ...prev,
+      storyVideoUrl: ''
+    }));
+    toast.success("Vertical story video removed");
   };
 
   // Case Size Configuration Handlers
@@ -778,6 +827,7 @@ const ProductEdit = () => {
         galleryImages: Array.isArray(formData.galleryImages) ? formData.galleryImages : [],
         videoUrl: (formData.videoUrl || formData.video || '').trim(),
         video: (formData.videoUrl || formData.video || '').trim(),
+        storyVideoUrl: (formData.storyVideoUrl || '').trim(),
         curatedPairingProductIds: Array.isArray(formData.curatedPairingProductIds) ? formData.curatedPairingProductIds : [],
         updatedAt: new Date().toISOString()
       };
@@ -808,7 +858,7 @@ const ProductEdit = () => {
     );
   }
 
-  const isFormDisabled = saving || imageUploading || galleryUploading || videoUploading;
+  const isFormDisabled = saving || imageUploading || galleryUploading || videoUploading || storyVideoUploading;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col w-full py-4 space-y-6">
@@ -1833,6 +1883,102 @@ const ProductEdit = () => {
                       value={formData.videoUrl || ''}
                       onChange={handleChange}
                       placeholder="https://.../video.mp4"
+                      className="flex-1 px-3 py-1.5 rounded border border-[#E5E5E2] text-xs font-mono bg-white text-gray-700 outline-none focus:border-[#111827]"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Option B: Vertical Wrist Reel / Story Video (9:16 Social Format) */}
+            <div className="pt-4 border-t border-[#E5E5E2] space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[#8B5A2B] text-base">auto_stories</span>
+                  <span className="text-[11px] font-blanka uppercase tracking-wider text-[#111111] font-semibold">
+                    Vertical Story / Wrist Reel (9:16 Format)
+                  </span>
+                </div>
+                <span className="text-[10px] text-[#8B5A2B] font-mono font-bold px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#EBE3D7]">
+                  9:16 Vertical Reel (Max 100MB)
+                </span>
+              </div>
+
+              {formData.storyVideoUrl ? (
+                <div className="space-y-2">
+                  <div className="relative rounded-xl overflow-hidden border border-[#E5E5E2] bg-black max-w-[200px] mx-auto aspect-[9/16] flex items-center justify-center shadow-md">
+                    <video
+                      src={formData.storyVideoUrl}
+                      controls
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRemoveStoryVideo}
+                      className="absolute top-2 right-2 px-2 py-1 bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-blanka uppercase tracking-wider rounded flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+                    >
+                      <span className="material-symbols-outlined text-xs">delete</span>
+                      <span>Remove</span>
+                    </button>
+                    <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-xs px-2 py-0.5 rounded text-center">
+                      <span className="text-[8px] font-blanka uppercase tracking-wider text-amber-300 font-semibold block">
+                        9:16 Story Preview
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 max-w-md mx-auto">
+                    <input
+                      type="text"
+                      name="storyVideoUrl"
+                      value={formData.storyVideoUrl}
+                      onChange={handleChange}
+                      placeholder="Direct Reel URL (Cloudinary, MP4 link, or vertical stream)"
+                      className="flex-1 px-3 py-1.5 rounded border border-[#E5E5E2] text-xs font-mono bg-white text-gray-700 outline-none"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="p-5 rounded-xl bg-[#F9F9F8] flex flex-col items-center justify-center text-center relative border-2 border-dashed border-[#E5E5E2] hover:border-[#111827] transition-colors overflow-hidden">
+                    <input
+                      disabled={isFormDisabled}
+                      type="file"
+                      onChange={handleStoryVideoUpload}
+                      accept="video/mp4,video/webm,video/quicktime,video/*"
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
+                    />
+                    {storyVideoUploading ? (
+                      <div className="py-4 flex flex-col items-center gap-2">
+                        <span className="w-8 h-8 rounded-full border-2 border-[#111827]/30 border-t-[#111827] animate-spin"></span>
+                        <span className="text-xs font-blanka text-[#111111] uppercase tracking-wider font-semibold">
+                          Uploading Vertical Reel to Cloud CDN...
+                        </span>
+                        <span className="text-[10px] text-gray-500">Optimizing 9:16 mobile story footage</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="w-10 h-10 rounded-full bg-[#DFDDD1] border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B] mb-2">
+                          <span className="material-symbols-outlined text-[20px]">smartphone</span>
+                        </div>
+                        <span className="font-blanka text-xs text-[#111111] font-semibold uppercase tracking-wider">
+                          Upload Smartphone Wrist Roll (9:16)
+                        </span>
+                        <p className="text-[10px] text-[#64748B] max-w-sm mt-0.5">
+                          Upload vertical footage of the watch being worn on the wrist in natural lighting. Opens as an interactive full-screen Story reel for clients.
+                        </p>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-blanka uppercase text-gray-400 shrink-0">Or Direct Reel URL:</span>
+                    <input
+                      type="text"
+                      name="storyVideoUrl"
+                      value={formData.storyVideoUrl || ''}
+                      onChange={handleChange}
+                      placeholder="https://.../wrist-roll.mp4"
                       className="flex-1 px-3 py-1.5 rounded border border-[#E5E5E2] text-xs font-mono bg-white text-gray-700 outline-none focus:border-[#111827]"
                     />
                   </div>
