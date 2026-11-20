@@ -193,6 +193,52 @@ const ProductDetail = () => {
     }
   };
 
+  // Curated collections that contain this timepiece (declared unconditionally above early returns)
+  const matchedCollections = useMemo(() => {
+    if (!product || !firestoreCollections || firestoreCollections.length === 0) return [];
+    const pCols = Array.isArray(product.collections) ? product.collections.map(c => slugify(c)) : [];
+    if (product.collection) pCols.push(slugify(product.collection));
+
+    return firestoreCollections.filter(col => {
+      const colSlug = col.slug || slugify(col.name);
+      // Check explicit assignment
+      if (Array.isArray(col.productIds) && col.productIds.includes(product.id)) {
+        return true;
+      }
+      // Check collection tag match
+      if (pCols.includes(colSlug) || pCols.includes(slugify(col.name))) {
+        return true;
+      }
+      // Check category match
+      if (product.category && (slugify(product.category) === colSlug || product.category.toLowerCase() === col.name.toLowerCase())) {
+        return true;
+      }
+      return false;
+    });
+  }, [product, firestoreCollections]);
+
+  const relatedProducts = useMemo(() => {
+    if (!product || !products || products.length === 0) return [];
+    // Prioritize pieces from the same curated collections or companions
+    const companions = Array.isArray(product.curatedPairingProductIds) ? product.curatedPairingProductIds : [];
+    const sameCollectionIds = new Set();
+    matchedCollections.forEach(col => {
+      if (Array.isArray(col.productIds)) {
+        col.productIds.forEach(pid => sameCollectionIds.add(pid));
+      }
+    });
+
+    const curatedMatches = products.filter(p => 
+      p.id !== id && (companions.includes(p.id) || sameCollectionIds.has(p.id))
+    );
+
+    const brandMatches = products.filter(p => 
+      p.id !== id && !curatedMatches.some(c => c.id === p.id) && (p.brand === product.brand || p.category === product.category)
+    );
+
+    return [...curatedMatches, ...brandMatches].slice(0, 4);
+  }, [products, product, id, matchedCollections]);
+
   if (loading) {
     return (
       <div className="min-h-[70vh] bg-white flex items-center justify-center">
@@ -223,52 +269,6 @@ const ProductDetail = () => {
   const gallery = getProductGallery(product);
   const outOfStock = isProductOutOfStock(product);
   const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
-
-  // Curated collections that contain this timepiece
-  const matchedCollections = useMemo(() => {
-    if (!product || !firestoreCollections || firestoreCollections.length === 0) return [];
-    const pCols = Array.isArray(product.collections) ? product.collections.map(c => slugify(c)) : [];
-    if (product.collection) pCols.push(slugify(product.collection));
-
-    return firestoreCollections.filter(col => {
-      const colSlug = col.slug || slugify(col.name);
-      // Check explicit assignment
-      if (Array.isArray(col.productIds) && col.productIds.includes(product.id)) {
-        return true;
-      }
-      // Check collection tag match
-      if (pCols.includes(colSlug) || pCols.includes(slugify(col.name))) {
-        return true;
-      }
-      // Check category match
-      if (product.category && (slugify(product.category) === colSlug || product.category.toLowerCase() === col.name.toLowerCase())) {
-        return true;
-      }
-      return false;
-    });
-  }, [product, firestoreCollections]);
-
-  const relatedProducts = useMemo(() => {
-    if (!products || products.length === 0) return [];
-    // Prioritize pieces from the same curated collections or companions
-    const companions = Array.isArray(product.curatedPairingProductIds) ? product.curatedPairingProductIds : [];
-    const sameCollectionIds = new Set();
-    matchedCollections.forEach(col => {
-      if (Array.isArray(col.productIds)) {
-        col.productIds.forEach(pid => sameCollectionIds.add(pid));
-      }
-    });
-
-    const curatedMatches = products.filter(p => 
-      p.id !== id && (companions.includes(p.id) || sameCollectionIds.has(p.id))
-    );
-
-    const brandMatches = products.filter(p => 
-      p.id !== id && !curatedMatches.some(c => c.id === p.id) && (p.brand === product.brand || p.category === product.category)
-    );
-
-    return [...curatedMatches, ...brandMatches].slice(0, 4);
-  }, [products, product, id, matchedCollections]);
 
   return (
     <div className="bg-white text-[#111111] min-h-screen pt-2 pb-24 font-sans" dir="ltr">
