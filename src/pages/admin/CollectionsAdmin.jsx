@@ -617,16 +617,23 @@ const CollectionsAdmin = () => {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#E5E5E2] space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E5E2] pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[#E5E5E2] overflow-hidden my-auto">
+            <div className="p-5 border-b border-[#E5E5E2] bg-[#FAF9F8] flex items-center justify-between shrink-0">
               <h2 className="font-caslon text-xl font-bold text-[#111827]">
                 {modalMode === 'create' ? 'Create New Watch Collection' : `Edit Collection: ${colName}`}
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-[#94A3B8] hover:text-black">✕</button>
+              <button 
+                type="button"
+                onClick={() => setIsModalOpen(false)} 
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#94A3B8] hover:text-black hover:bg-gray-200 transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs">
+            <form onSubmit={handleSave} className="flex flex-col flex-1 overflow-hidden">
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 text-xs scrollbar-thin">
               <div>
                 <label className="font-blanka uppercase text-[10px] font-bold text-[#475569] block mb-1">
                   Collection Title (English) *
@@ -801,11 +808,14 @@ const CollectionsAdmin = () => {
                 </div>
               </label>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E5E2]">
+              </div>
+
+              {/* Pinned Modal Footer */}
+              <div className="p-4 bg-[#FAF9F8] border-t border-[#E5E5E2] flex justify-end gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-[#E5E5E2] text-xs font-semibold rounded-lg hover:bg-[#F8F8F7] cursor-pointer"
+                  className="px-4 py-2 border border-[#E5E5E2] text-xs font-semibold rounded-lg hover:bg-white text-[#111111] cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
@@ -824,7 +834,7 @@ const CollectionsAdmin = () => {
 
       {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && colToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-200 space-y-4">
             <h3 className="font-caslon text-lg font-bold text-[#111827]">
               Delete Collection '{colToDelete.name}'?
