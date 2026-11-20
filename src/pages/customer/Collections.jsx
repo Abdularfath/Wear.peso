@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { useCollections, slugify } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
@@ -41,47 +41,88 @@ const Collections = () => {
   const initialBrand = searchParams.get('brand') || 'All';
   const searchQuery = searchParams.get('search') || '';
 
+  const location = useLocation();
+
   // Match Navigation Category Banner (Direct Parity with Image 2)
   const activeNavBanner = useMemo(() => {
     const links = content?.navigation?.links || [];
     if (!links || links.length === 0) return null;
 
-    const cat = categoryParam?.toLowerCase();
-    const search = searchQuery?.toLowerCase();
-    const col = collectionParam?.toLowerCase();
+    const norm = (s) => (s ? decodeURIComponent(String(s)).toLowerCase().trim() : '');
 
-    // 1. Direct query match
-    const matched = links.find(link => {
-      const p = (link.path || '').toLowerCase();
-      const l = (link.label || '').toLowerCase();
-      if (cat && (p.includes(cat) || l === cat)) return true;
-      if (search && (p.includes(search) || l === search)) return true;
-      if (col && (p.includes(col) || l === col)) return true;
-      return false;
+    const currentPathAndSearch = norm(location.pathname + location.search);
+    const cat = norm(categoryParam);
+    const search = norm(searchQuery);
+    const col = norm(collectionParam);
+
+    // 1. Direct exact decoded URL match (e.g. "/collections?category=rolex cpo" === "/collections?category=rolex cpo")
+    let matched = links.find(link => {
+      const lp = norm(link.path);
+      return lp && (currentPathAndSearch === lp || currentPathAndSearch.endsWith(lp));
     });
 
-    if (matched?.banner && (matched.banner.title || matched.banner.imageUrl)) {
+    // 2. Match parsed parameters from link.path
+    if (!matched) {
+      matched = links.find(link => {
+        if (!link.path || !link.path.includes('?')) return false;
+        try {
+          const queryString = link.path.split('?')[1] || '';
+          const lParams = new URLSearchParams(queryString);
+          const lCat = norm(lParams.get('category'));
+          const lSearch = norm(lParams.get('search'));
+          const lCol = norm(lParams.get('collection'));
+          const lBrand = norm(lParams.get('brand'));
+
+          if (cat && lCat && (cat === lCat || slugify(cat) === slugify(lCat))) return true;
+          if (search && lSearch && (search === lSearch || slugify(search) === slugify(lSearch))) return true;
+          if (col && lCol && (col === lCol || slugify(col) === slugify(lCol))) return true;
+          if (lBrand && search && (lBrand === search || slugify(lBrand) === slugify(search))) return true;
+        } catch (e) {
+          // ignore
+        }
+        return false;
+      });
+    }
+
+    // 3. Match by link label or slug
+    if (!matched) {
+      matched = links.find(link => {
+        const lLabel = norm(link.label);
+        const lSlug = slugify(link.label || '');
+        if (cat && (lLabel === cat || lSlug === slugify(cat) || lLabel.includes(cat) || cat.includes(lLabel))) return true;
+        if (search && (lLabel === search || lSlug === slugify(search) || lLabel.includes(search) || search.includes(lLabel))) return true;
+        if (col && (lLabel === col || lSlug === slugify(col))) return true;
+        return false;
+      });
+    }
+
+    if (matched) {
+      const banner = matched.banner || {};
       return {
         label: matched.label,
-        title: matched.banner.title || matched.label,
-        subtitle: matched.banner.subtitle,
-        imageUrl: matched.banner.imageUrl
+        title: banner.title || matched.label,
+        subtitle: banner.subtitle || '',
+        imageUrl: banner.imageUrl || ''
       };
     }
 
-    // 2. Default to Pre-Owned banner when on general vault collection
-    const preOwnedLink = links.find(l => l.label?.toLowerCase() === 'pre-owned');
-    if (preOwnedLink?.banner && (preOwnedLink.banner.imageUrl || preOwnedLink.banner.title)) {
-      return {
-        label: preOwnedLink.label,
-        title: preOwnedLink.banner.title || 'Pre-Owned Watches',
-        subtitle: preOwnedLink.banner.subtitle,
-        imageUrl: preOwnedLink.banner.imageUrl
-      };
+    // 4. Fallback ONLY on root /collections with no query parameters
+    const isRootCollections = !categoryParam && !searchQuery && !collectionParam;
+    if (isRootCollections) {
+      const preOwnedLink = links.find(l => norm(l.label) === 'pre-owned');
+      if (preOwnedLink) {
+        const banner = preOwnedLink.banner || {};
+        return {
+          label: preOwnedLink.label,
+          title: banner.title || 'Pre-Owned Watches',
+          subtitle: banner.subtitle || '',
+          imageUrl: banner.imageUrl || '/1916_files/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg'
+        };
+      }
     }
 
     return null;
-  }, [content?.navigation?.links, categoryParam, searchQuery, collectionParam]);
+  }, [content?.navigation?.links, location.pathname, location.search, categoryParam, searchQuery, collectionParam]);
 
   // Active Curated Collection resolution
   const activeCollection = useMemo(() => {
@@ -361,6 +402,10 @@ const Collections = () => {
             <img
               src={activeNavBanner.imageUrl}
               alt={activeNavBanner.title || 'Category Banner'}
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = '/1916_files/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg';
+              }}
               className="w-full h-full object-cover"
             />
           </div>

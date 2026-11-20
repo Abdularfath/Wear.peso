@@ -2066,6 +2066,10 @@ const SiteContentAdmin = () => {
                                 <img
                                   src={banner.imageUrl}
                                   alt={banner.title || link.label}
+                                  onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = '/1916_files/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg';
+                                  }}
                                   className="w-full h-full object-cover"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3">
