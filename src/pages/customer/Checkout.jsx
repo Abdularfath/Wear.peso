@@ -380,9 +380,12 @@ const Checkout = () => {
 
     try {
       const fullPhone = `${formData.countryCode || '+971'} ${formData.phone}`.trim();
+      const customerEmail = (formData.email || currentUser?.email || '').trim();
       const orderPayload = {
+        customerEmail,
         customerInfo: {
           ...formData,
+          email: customerEmail,
           phone: fullPhone,
           rawPhone: formData.phone,
           countryCode: formData.countryCode || '+971'
@@ -436,6 +439,11 @@ const Checkout = () => {
       if (!isDirectBuy) {
         clearCart();
       }
+
+      toast.success(paymentResult?.paymentMethod === 'cash_on_delivery' 
+        ? 'Order placed successfully with Cash on Delivery!' 
+        : 'Payment received! Order placed successfully.'
+      );
 
       navigate(`/account/orders/${orderId}`);
     } catch (err) {

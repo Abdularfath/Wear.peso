@@ -285,7 +285,6 @@ const StripePaymentSection = ({
     }
     setIsProcessing(true);
     setTimeout(() => {
-      toast.success('Order Placed with Cash on Delivery!');
       onPaymentSuccess({
         paymentIntentId: `cod_${Date.now()}`,
         status: 'pending_cod',
@@ -293,7 +292,7 @@ const StripePaymentSection = ({
         currency: currency || 'USD',
         paymentMethod: 'cash_on_delivery'
       });
-    }, 700);
+    }, 300);
   };
 
   // 1. Collapsed Strip (when user is on Step 1, 2, or 3)

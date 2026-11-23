@@ -142,6 +142,16 @@ service cloud.firestore {
              (!('name' in data) || (data.name is string && data.name.size() <= 200));
     }
 
+    // Validate whether product update is strictly an inventory stock deduction during checkout
+    function isInventoryDeduction() {
+      let diff = request.resource.data.diff(resource.data);
+      return diff.affectedKeys().hasOnly(['stock', 'stockStatus', 'updatedAt']) &&
+             request.resource.data.stock is number &&
+             request.resource.data.stock >= 0 &&
+             request.resource.data.stock <= resource.data.stock &&
+             (request.resource.data.stockStatus in ['instock', 'outofstock']);
+    }
+
     // Validate order creation requirements
     function isValidOrderCreate() {
       return (
@@ -151,7 +161,7 @@ service cloud.firestore {
             ('customerEmail' in request.resource.data && request.resource.data.customerEmail is string && request.resource.data.customerEmail.size() <= 254) ||
             ('customerInfo' in request.resource.data && request.resource.data.customerInfo is map && 'email' in request.resource.data.customerInfo && request.resource.data.customerInfo.email is string && request.resource.data.customerInfo.email.size() <= 254)
           ) &&
-          request.resource.data.status == 'pending'
+          (request.resource.data.status in ['pending', 'paid'])
         ) ||
         isAdmin()
       );
@@ -199,7 +209,7 @@ service cloud.firestore {
     match /products/{productId} {
       allow read: if true;
       allow create: if isAdmin() && isValidProduct(request.resource.data);
-      allow update: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if (isAdmin() && isValidProduct(request.resource.data)) || isInventoryDeduction();
       allow delete: if isAdmin();
     }
 
