@@ -622,5 +622,12 @@ export const DEFAULT_STORE_CONFIG = {
   cloudinary: {
     cloudName: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLOUDINARY_CLOUD_NAME) || "dwbrabkha",
     uploadPreset: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLOUDINARY_UPLOAD_PRESET) || "store_preset"
+  },
+  notifications: {
+    adminNotificationEmail: "admin@the1916company.com",
+    enableCustomerReceipts: true,
+    enableAdminOrderAlerts: true,
+    enableStatusUpdateEmails: true,
+    provider: "firebase_mail_queue"
   }
 };

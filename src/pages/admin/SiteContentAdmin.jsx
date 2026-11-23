@@ -2719,6 +2719,113 @@ const SiteContentAdmin = () => {
               />
             </div>
           </div>
+
+          {/* Email Notifications & Customer Receipts Configuration */}
+          <div className="border-t border-[#EAEAEA] pt-6 mt-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 className="font-caslon text-lg font-bold text-[#111111] flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[20px] text-[#C5A880]">mail</span>
+                  Executive Email Notifications & Customer Receipts
+                </h3>
+                <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+                  Powered by Firebase Mail Queue &amp; Google Gmail Free SMTP (500 free emails/day).
+                </p>
+              </div>
+              <span className="px-2.5 py-1 bg-[#F4F2EE] border border-[#E2DED7] text-[#111111] text-[10px] font-bold font-blanka uppercase tracking-wider rounded">
+                Active &bull; Google Free Tier
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#FAFAF9] p-5 rounded-lg border border-[#EAEAEA]">
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Admin Dispatch Notification Email
+                </label>
+                <input
+                  type="email"
+                  value={formData.integrations?.adminNotificationEmail || ''}
+                  onChange={(e) => handleFieldChange('integrations', 'adminNotificationEmail', e.target.value)}
+                  placeholder="admin@the1916company.com"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FFFFFF] text-sm outline-none focus:border-[#111111]"
+                />
+                <span className="text-[11px] text-[#777777] mt-1 block">
+                  Executive dispatch alerts for new orders are routed to this address.
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Email Delivery Architecture
+                </label>
+                <select
+                  value={formData.integrations?.emailProvider || 'firebase_mail_queue'}
+                  onChange={(e) => handleFieldChange('integrations', 'emailProvider', e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FFFFFF] text-sm outline-none font-bold cursor-pointer"
+                >
+                  <option value="firebase_mail_queue">Firestore Mail Queue (/mail standard — Free)</option>
+                  <option value="google_gmail_smtp">Google Gmail Free SMTP (smtp.gmail.com)</option>
+                  <option value="resend_free">Resend API (3,000 free/month)</option>
+                </select>
+                <span className="text-[11px] text-[#777777] mt-1 block">
+                  All outgoing messages are safely enqueued without blocking customer checkout.
+                </span>
+              </div>
+
+              <div className="md:col-span-2 space-y-3 pt-2">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.integrations?.enableCustomerReceipts !== false}
+                    onChange={(e) => handleFieldChange('integrations', 'enableCustomerReceipts', e.target.checked)}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-[#111111] focus:ring-[#111111]"
+                  />
+                  <div>
+                    <span className="text-xs font-bold text-[#111111] uppercase tracking-wide block">
+                      Send Customer Order Confirmation Receipts
+                    </span>
+                    <span className="text-xs text-[#666666]">
+                      Automatically emails a 1916 Company branded invoice with itemized breakdown, currency totals, and tracking links upon purchase.
+                    </span>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.integrations?.enableAdminOrderAlerts !== false}
+                    onChange={(e) => handleFieldChange('integrations', 'enableAdminOrderAlerts', e.target.checked)}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-[#111111] focus:ring-[#111111]"
+                  />
+                  <div>
+                    <span className="text-xs font-bold text-[#111111] uppercase tracking-wide block">
+                      Send Executive Admin Dispatch Alerts
+                    </span>
+                    <span className="text-xs text-[#666666]">
+                      Immediately notifies administrators of new incoming orders, payment method (COD vs Stripe), and buyer shipping details.
+                    </span>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.integrations?.enableStatusUpdateEmails !== false}
+                    onChange={(e) => handleFieldChange('integrations', 'enableStatusUpdateEmails', e.target.checked)}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-[#111111] focus:ring-[#111111]"
+                  />
+                  <div>
+                    <span className="text-xs font-bold text-[#111111] uppercase tracking-wide block">
+                      Send Customer Status Update Notifications
+                    </span>
+                    <span className="text-xs text-[#666666]">
+                      Emails the customer whenever their order status is changed to Shipped, Out for Delivery, or Delivered.
+                    </span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -306,13 +306,18 @@ export const DEFAULT_SITE_CONTENT = {
     }
   },
 
-  // 8. Integrations & Shipping Defaults
+  // 8. Integrations, Shipping & Email Notifications Defaults
   integrations: {
     cloudinaryCloudName: 'dwbrabkha',
     cloudinaryUploadPreset: 'store_preset',
     defaultCurrency: 'USD',
     freeShippingThreshold: 1000,
-    shippingNotice: '[Complimentary insured express delivery • Worldwide courier.]'
+    shippingNotice: '[Complimentary insured express delivery • Worldwide courier.]',
+    adminNotificationEmail: 'admin@the1916company.com',
+    enableCustomerReceipts: true,
+    enableAdminOrderAlerts: true,
+    enableStatusUpdateEmails: true,
+    emailProvider: 'firebase_mail_queue'
   },
 
   // 9. Brands & Maisons Portfolio

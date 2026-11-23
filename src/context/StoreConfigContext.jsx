@@ -69,7 +69,8 @@ export const StoreConfigProvider = ({ children }) => {
           },
           features: { ...DEFAULT_STORE_CONFIG.features, ...(parsed.features || {}) },
           shipping: { ...DEFAULT_STORE_CONFIG.shipping, ...(parsed.shipping || {}) },
-          cloudinary: { ...DEFAULT_STORE_CONFIG.cloudinary, ...(parsed.cloudinary || {}) }
+          cloudinary: { ...DEFAULT_STORE_CONFIG.cloudinary, ...(parsed.cloudinary || {}) },
+          notifications: { ...DEFAULT_STORE_CONFIG.notifications, ...(parsed.notifications || {}) }
         };
       }
     } catch (e) {
@@ -107,7 +108,8 @@ export const StoreConfigProvider = ({ children }) => {
                 },
                 features: { ...prev.features, ...(rConfig.features || {}) },
                 shipping: { ...prev.shipping, ...(rConfig.shipping || {}) },
-                cloudinary: { ...prev.cloudinary, ...(rConfig.cloudinary || {}) }
+                cloudinary: { ...prev.cloudinary, ...(rConfig.cloudinary || {}) },
+                notifications: { ...(prev.notifications || DEFAULT_STORE_CONFIG.notifications), ...(rConfig.notifications || {}) }
               };
               localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
               return merged;

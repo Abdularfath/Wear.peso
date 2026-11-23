@@ -12,6 +12,7 @@ import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { sendOrderEmails } from '../../services/emailService';
 import toast from 'react-hot-toast';
 
 const LAST_CHECKOUT_KEY = 'zsw_watches_last_checkout_details';
@@ -420,6 +421,20 @@ const Checkout = () => {
       };
 
       const orderId = await placeOrder(orderPayload);
+
+      // Asynchronously trigger customer luxury confirmation & executive admin alert
+      const completedOrderData = {
+        ...orderPayload,
+        id: orderId,
+        orderId
+      };
+      sendOrderEmails({
+        order: completedOrderData,
+        storeConfig
+      }).catch(err => {
+        console.warn('[Checkout] Background email dispatch warning:', err?.message || err);
+      });
+
       try {
         localStorage.setItem(LAST_CHECKOUT_KEY, JSON.stringify({
           fullName: formData.fullName,

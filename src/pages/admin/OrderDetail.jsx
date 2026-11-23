@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useOrders } from '../../hooks/useOrders';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useLocalization } from '../../context/LocalizationContext';
+import { sendStatusUpdateEmail } from '../../services/emailService';
 import toast from 'react-hot-toast';
 
 const OrderDetail = () => {
@@ -11,6 +13,7 @@ const OrderDetail = () => {
   const navigate = useNavigate();
   const { getOrderById, updateOrderStatus, updateOrderDetails, deleteOrder } = useOrders();
   const { content } = useSiteContent();
+  const { storeConfig } = useStoreConfig();
   const { currency } = useLocalization();
   
   const [order, setOrder] = useState(null);
@@ -63,6 +66,23 @@ const OrderDetail = () => {
       setOrder(prev => ({ ...prev, status: statusInput }));
       setToastMessage(`Order status updated to ${statusInput.toUpperCase()}`);
       setTimeout(() => setToastMessage(''), 3000);
+
+      // Asynchronously trigger customer fulfillment status notification
+      if (order) {
+        sendStatusUpdateEmail({
+          order: { ...order, id, status: statusInput },
+          newStatus: statusInput,
+          dispatchDetails: {
+            courierPartner,
+            trackingNumber,
+            trackingUrl,
+            dispatchNotes
+          },
+          storeConfig
+        }).catch(err => {
+          console.warn('[OrderDetail] Status email dispatch warning:', err?.message || err);
+        });
+      }
     } catch (err) {
       const errMsg = err?.message || "Failed to update status";
       toast.error(errMsg);
@@ -94,6 +114,18 @@ const OrderDetail = () => {
         ...prev,
         ...updates
       }));
+
+      // If order is shipped or in transit, trigger updated courier notification to collector
+      if (order && (order.status === 'shipped' || statusInput === 'shipped')) {
+        sendStatusUpdateEmail({
+          order: { ...order, ...updates, id, status: statusInput || order.status },
+          newStatus: statusInput || order.status,
+          dispatchDetails: updates.shippingDetails,
+          storeConfig
+        }).catch(err => {
+          console.warn('[OrderDetail] Dispatch tracking email dispatch warning:', err?.message || err);
+        });
+      }
     } catch (err) {
       console.error(err);
     } finally {

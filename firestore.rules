@@ -260,6 +260,19 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Mail Queue (Firebase Trigger Email extension standard)
+    match /mail/{mailId} {
+      allow create: if ('to' in request.resource.data) && ('message' in request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // In-App Administrative & Store Notifications
+    match /notifications/{notificationId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
     // Default Deny Root Fallback
     match /{document=**} {
       allow read, write: if false;
