@@ -199,7 +199,7 @@ const AdminLayout = () => {
             {/* Collections (Product Groupings & Curation) */}
             <Link 
               to="/admin/collections" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/collections') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
@@ -209,10 +209,23 @@ const AdminLayout = () => {
               <span>Collections</span>
             </Link>
 
+            {/* Coupons & Promotions */}
+            <Link 
+              to="/admin/coupons" 
+              className={`px-2.5 xl:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+                currentPath.includes('/admin/coupons') 
+                  ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
+                  : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[17px]">loyalty</span>
+              <span>Coupons</span>
+            </Link>
+
             {/* Site Content & Brand Studio */}
             <Link 
               to="/admin/site-content" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
                 currentPath.includes('/admin/site-content') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
@@ -477,6 +490,10 @@ const AdminLayout = () => {
               <Link to="/admin/collections" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
                 <span className="material-symbols-outlined text-[#8B5A2B]">auto_awesome_motion</span>
                 <span className="font-semibold">Collections</span>
+              </Link>
+              <Link to="/admin/coupons" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
+                <span className="material-symbols-outlined text-[#8B5A2B]">loyalty</span>
+                <span className="font-semibold">Coupons &amp; Vouchers</span>
               </Link>
               <Link to="/admin/site-content" onClick={() => setIsMenuOpen(false)} className="px-4 py-3 rounded-lg flex items-center gap-3 text-[#111111] hover:bg-[#F4F2EE] transition-colors font-blanka">
                 <span className="material-symbols-outlined text-[#8B5A2B]">edit_document</span>

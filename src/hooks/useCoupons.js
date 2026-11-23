@@ -5,22 +5,22 @@ import toast from 'react-hot-toast';
 
 const DEFAULT_COUPONS = [
   {
-    code: 'IMPERIAL20',
+    code: 'VIP20',
     discountType: 'percentage', // 'percentage' | 'fixed'
     discountValue: 20,
-    minSpend: 300,
-    maxDiscount: 500,
-    description: 'Imperial 20% Reserve Discount',
+    minSpend: 500,
+    maxDiscount: 1000,
+    description: 'VIP 20% Connoisseur Reserve Discount',
     isActive: true,
     expiryDate: '2026-12-31'
   },
   {
-    code: 'SULTAN50',
+    code: 'PRIVILEGE50',
     discountType: 'fixed',
     discountValue: 50,
     minSpend: 250,
     maxDiscount: 50,
-    description: 'AED 50 Sovereign Welcome Privilege',
+    description: '$50 Sovereign Welcome Privilege',
     isActive: true,
     expiryDate: '2026-12-31'
   },
@@ -30,17 +30,17 @@ const DEFAULT_COUPONS = [
     discountValue: 10,
     minSpend: 150,
     maxDiscount: 200,
-    description: '10% First Order Connoisseur Token',
+    description: '10% First Order Privilege Token',
     isActive: true,
     expiryDate: '2026-12-31'
   },
   {
-    code: 'SULTAN10',
+    code: 'WELCOME10',
     discountType: 'percentage',
     discountValue: 10,
     minSpend: 100,
     maxDiscount: 200,
-    description: '10% Sovereign Circle Welcome Voucher',
+    description: '10% Atelier Circle Welcome Voucher',
     isActive: true,
     expiryDate: '2026-12-31'
   }
@@ -164,7 +164,7 @@ export const useCoupons = () => {
     if (coupon.minSpend && cartTotal < coupon.minSpend) {
       return {
         valid: false,
-        message: `Minimum order value of AED ${coupon.minSpend.toFixed(2)} required for code '${code}'`
+        message: `Minimum order value of ${coupon.minSpend.toLocaleString()} required for code '${code}'`
       };
     }
 
@@ -182,7 +182,7 @@ export const useCoupons = () => {
       valid: true,
       coupon,
       discountAmount: Math.round(discountAmount * 100) / 100,
-      message: `Privilege unlocked: ${coupon.description || `${coupon.discountValue}${coupon.discountType === 'percentage' ? '%' : ' AED'} OFF`}`
+      message: `Privilege unlocked: ${coupon.description || `${coupon.discountValue}${coupon.discountType === 'percentage' ? '%' : ''} OFF`}`
     };
   };
 

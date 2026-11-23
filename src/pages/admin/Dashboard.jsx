@@ -237,7 +237,7 @@ const Dashboard = () => {
             </div>
 
             {/* Quick Management Shortcuts */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Link to="/admin/orders" className="p-4 rounded-[6px] bg-white border border-[#EAEAEA] shadow-xs hover:border-[#8B5A2B] hover:shadow-sm transition-all flex flex-col gap-1.5 group">
                 <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#DFDDD1] group-hover:text-[#111111] transition-colors">
                   <span className="material-symbols-outlined text-[18px]">local_shipping</span>
@@ -254,12 +254,20 @@ const Dashboard = () => {
                 <span className="text-[11px] font-blanka text-[#777777]">Manage inventory &amp; stock</span>
               </Link>
 
-              <Link to="/admin/categories" className="p-4 rounded-[6px] bg-white border border-[#EAEAEA] shadow-xs hover:border-[#8B5A2B] hover:shadow-sm transition-all flex flex-col gap-1.5 group col-span-2 sm:col-span-1">
+              <Link to="/admin/categories" className="p-4 rounded-[6px] bg-white border border-[#EAEAEA] shadow-xs hover:border-[#8B5A2B] hover:shadow-sm transition-all flex flex-col gap-1.5 group">
                 <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#DFDDD1] group-hover:text-[#111111] transition-colors">
                   <span className="material-symbols-outlined text-[18px]">category</span>
                 </div>
                 <span className="font-caslon text-base font-normal text-[#111111]">Categories</span>
-                <span className="text-[11px] font-blanka text-[#777777]">Curated categories &amp; taxonomy</span>
+                <span className="text-[11px] font-blanka text-[#777777]">Curated taxonomy &amp; filters</span>
+              </Link>
+
+              <Link to="/admin/coupons" className="p-4 rounded-[6px] bg-white border border-[#EAEAEA] shadow-xs hover:border-[#8B5A2B] hover:shadow-sm transition-all flex flex-col gap-1.5 group">
+                <div className="w-8 h-8 rounded-[4px] bg-[#F8F8F7] text-[#111111] flex items-center justify-center group-hover:bg-[#DFDDD1] group-hover:text-[#111111] transition-colors">
+                  <span className="material-symbols-outlined text-[18px]">loyalty</span>
+                </div>
+                <span className="font-caslon text-base font-normal text-[#111111]">Promo Vouchers</span>
+                <span className="text-[11px] font-blanka text-[#777777]">Discounts &amp; VIP codes</span>
               </Link>
             </div>
           </div>

@@ -42,6 +42,7 @@ const Orders = lazy(() => import('./pages/admin/Orders'));
 const Products = lazy(() => import('./pages/admin/Products'));
 const Reviews = lazy(() => import('./pages/admin/Reviews'));
 const SiteContentAdmin = lazy(() => import('./pages/admin/SiteContentAdmin'));
+const Coupons = lazy(() => import('./pages/admin/Coupons'));
 const AdminLogin = lazy(() => import('./pages/admin/Login'));
 
 const HorologicalSuspenseLoader = () => (
@@ -102,10 +103,11 @@ function App() {
                     <Route path="/admin/products/edit/:id?" element={<ProductEdit />} />
                     <Route path="/admin/categories" element={<Categories />} />
                     <Route path="/admin/collections" element={<CollectionsAdmin />} />
+                    <Route path="/admin/coupons" element={<Coupons />} />
                     <Route path="/admin/site-content" element={<SiteContentAdmin />} />
                     <Route path="/admin/content" element={<Navigate to="/admin/site-content" replace />} />
                     <Route path="/admin/brand" element={<Navigate to="/admin/site-content" replace />} />
-                    <Route path="/admin/promotions" element={<Navigate to="/admin/collections" replace />} />
+                    <Route path="/admin/promotions" element={<Navigate to="/admin/coupons" replace />} />
                     <Route path="/admin/store-settings" element={<Navigate to="/admin/site-content" replace />} />
                     <Route path="/admin/theme-studio" element={<Navigate to="/admin/site-content" replace />} />
                     <Route path="/admin/storefront-settings" element={<Navigate to="/admin/site-content" replace />} />
