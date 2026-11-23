@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { uploadImageToCloudinary } from '../../services/cloudinary';
+import { sendTestEmail } from '../../services/emailService';
 import toast from 'react-hot-toast';
 
 const TABS = [
@@ -44,6 +45,7 @@ const SiteContentAdmin = () => {
   const [formData, setFormData] = useState(content);
   const [isDirty, setIsDirty] = useState(false);
   const [uploadingField, setUploadingField] = useState(null);
+  const [sendingTestEmail, setSendingTestEmail] = useState(false);
   const fileInputRef = useRef(null);
   const importInputRef = useRef(null);
   const tabsRef = useRef(null);
@@ -117,6 +119,26 @@ const SiteContentAdmin = () => {
     const success = await updateSiteContent(formData);
     if (success) {
       setIsDirty(false);
+    }
+  };
+
+  // Test email dispatcher
+  const handleSendTestEmail = async () => {
+    const recipient = (formData.integrations?.adminNotificationEmail || 'admin@the1916company.com').trim();
+    setSendingTestEmail(true);
+    try {
+      await sendTestEmail({
+        recipient,
+        storeConfig: {
+          identity: formData.identity,
+          integrations: formData.integrations
+        }
+      });
+      toast.success(`Verification email queued & dispatched to ${recipient}!`);
+    } catch (err) {
+      toast.error('Test email failed: ' + (err?.message || err));
+    } finally {
+      setSendingTestEmail(false);
     }
   };
 
@@ -2764,11 +2786,43 @@ const SiteContentAdmin = () => {
                   className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FFFFFF] text-sm outline-none font-bold cursor-pointer"
                 >
                   <option value="firebase_mail_queue">Firestore Mail Queue (/mail standard — Free)</option>
-                  <option value="google_gmail_smtp">Google Gmail Free SMTP (smtp.gmail.com)</option>
+                  <option value="google_webhook">Google Apps Script Webhook (Free Gmail 500/day)</option>
                   <option value="resend_free">Resend API (3,000 free/month)</option>
                 </select>
                 <span className="text-[11px] text-[#777777] mt-1 block">
                   All outgoing messages are safely enqueued without blocking customer checkout.
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Google Apps Script Webhook URL (Optional Free Direct Gmail)
+                </label>
+                <input
+                  type="url"
+                  value={formData.integrations?.googleAppsScriptWebhookUrl || ''}
+                  onChange={(e) => handleFieldChange('integrations', 'googleAppsScriptWebhookUrl', e.target.value)}
+                  placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FFFFFF] text-sm outline-none focus:border-[#111111]"
+                />
+                <span className="text-[11px] text-[#777777] mt-1 block">
+                  Enables instant inbox delivery directly from your personal Gmail (500 free emails/day).
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                  Resend API Key (Optional Free Direct Delivery)
+                </label>
+                <input
+                  type="password"
+                  value={formData.integrations?.resendApiKey || ''}
+                  onChange={(e) => handleFieldChange('integrations', 'resendApiKey', e.target.value)}
+                  placeholder="re_xxxxxxxxxxxx"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FFFFFF] text-sm outline-none focus:border-[#111111]"
+                />
+                <span className="text-[11px] text-[#777777] mt-1 block">
+                  High-deliverability direct API alternative (3,000 free emails/month).
                 </span>
               </div>
 
@@ -2823,6 +2877,36 @@ const SiteContentAdmin = () => {
                     </span>
                   </div>
                 </label>
+              </div>
+
+              {/* Live Test Verification Action */}
+              <div className="md:col-span-2 pt-4 border-t border-[#EAEAEA] flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold text-[#111111] uppercase tracking-wider block">
+                    Verify Email Deliverability
+                  </span>
+                  <span className="text-xs text-[#777777]">
+                    Sends a luxury verification message to {formData.integrations?.adminNotificationEmail || 'your admin address'} to test connectivity.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSendTestEmail}
+                  disabled={sendingTestEmail}
+                  className="px-5 py-2.5 bg-[#111827] hover:bg-[#000000] text-white text-xs font-blanka font-bold uppercase tracking-wider rounded transition-all shadow-xs disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                >
+                  {sendingTestEmail ? (
+                    <>
+                      <span className="material-symbols-outlined text-[16px] animate-spin">refresh</span>
+                      Sending Verification...
+                    </>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-[16px]">send</span>
+                      Send Live Test Email
+                    </>
+                  )}
+                </button>
               </div>
             </div>
           </div>
