@@ -69,6 +69,18 @@ const OrderDetail = () => {
 
       // Asynchronously trigger customer fulfillment status notification
       if (order) {
+        const effectiveStoreConfig = {
+          ...storeConfig,
+          ...content,
+          integrations: {
+            ...(storeConfig?.integrations || {}),
+            ...(content?.integrations || {})
+          },
+          notifications: {
+            ...(storeConfig?.notifications || {}),
+            ...(content?.integrations || {})
+          }
+        };
         sendStatusUpdateEmail({
           order: { ...order, id, status: statusInput },
           newStatus: statusInput,
@@ -78,7 +90,7 @@ const OrderDetail = () => {
             trackingUrl,
             dispatchNotes
           },
-          storeConfig
+          storeConfig: effectiveStoreConfig
         }).catch(err => {
           console.warn('[OrderDetail] Status email dispatch warning:', err?.message || err);
         });
@@ -117,11 +129,23 @@ const OrderDetail = () => {
 
       // If order is shipped or in transit, trigger updated courier notification to collector
       if (order && (order.status === 'shipped' || statusInput === 'shipped')) {
+        const effectiveStoreConfig = {
+          ...storeConfig,
+          ...content,
+          integrations: {
+            ...(storeConfig?.integrations || {}),
+            ...(content?.integrations || {})
+          },
+          notifications: {
+            ...(storeConfig?.notifications || {}),
+            ...(content?.integrations || {})
+          }
+        };
         sendStatusUpdateEmail({
           order: { ...order, ...updates, id, status: statusInput || order.status },
           newStatus: statusInput || order.status,
           dispatchDetails: updates.shippingDetails,
-          storeConfig
+          storeConfig: effectiveStoreConfig
         }).catch(err => {
           console.warn('[OrderDetail] Dispatch tracking email dispatch warning:', err?.message || err);
         });

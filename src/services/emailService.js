@@ -11,13 +11,81 @@
  * Note: Low-stock email notifications are strictly omitted per system specification.
  */
 
-import { db } from '../firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { db } from '../firebase.js';
+import { collection, addDoc, doc, getDoc } from 'firebase/firestore';
 import { 
   generateCustomerOrderConfirmationEmail, 
   generateAdminOrderAlertEmail, 
   generateCustomerStatusUpdateEmail 
-} from '../templates/emailTemplates';
+} from '../templates/emailTemplates.js';
+
+/**
+ * Resolves the effective email and webhook configuration by combining:
+ * 1. Parameters explicitly passed from the caller
+ * 2. Cached site_content from localStorage
+ * 3. Fresh Firestore settings/site_content document
+ */
+export const resolveEmailConfiguration = async (passedStoreConfig = {}) => {
+  let remoteIntegrations = {};
+
+  // 1. Check passed storeConfig
+  const passedNotifications = passedStoreConfig?.notifications || {};
+  const passedIntegrations = passedStoreConfig?.integrations || {};
+
+  // 2. Check localStorage cache for site_content
+  try {
+    const cachedSiteContent = localStorage.getItem('site_content_cache');
+    if (cachedSiteContent) {
+      const parsed = JSON.parse(cachedSiteContent);
+      if (parsed?.integrations) {
+        remoteIntegrations = { ...parsed.integrations };
+      }
+    }
+  } catch (e) {
+    // Ignore cache parse error
+  }
+
+  // 3. If webhook URL is still not found, fetch live from Firestore
+  if (!passedIntegrations.googleAppsScriptWebhookUrl && !remoteIntegrations.googleAppsScriptWebhookUrl) {
+    try {
+      const snap = await getDoc(doc(db, 'settings', 'site_content'));
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data?.integrations) {
+          remoteIntegrations = { ...remoteIntegrations, ...data.integrations };
+        }
+      }
+    } catch (e) {
+      console.warn('[EmailService] Firestore site_content lookup note:', e?.message || e);
+    }
+  }
+
+  const merged = {
+    ...remoteIntegrations,
+    ...passedIntegrations,
+    ...passedNotifications
+  };
+
+  // Determine admin recipient email
+  const adminNotificationEmail = (
+    merged.adminNotificationEmail ||
+    remoteIntegrations.adminNotificationEmail ||
+    passedIntegrations.adminNotificationEmail ||
+    passedIntegrations.adminEmail ||
+    passedStoreConfig?.identity?.contactEmail ||
+    'admin@the1916company.com'
+  ).trim();
+
+  return {
+    ...merged,
+    adminNotificationEmail,
+    googleAppsScriptWebhookUrl: (merged.googleAppsScriptWebhookUrl || remoteIntegrations.googleAppsScriptWebhookUrl || '').trim(),
+    resendApiKey: (merged.resendApiKey || remoteIntegrations.resendApiKey || '').trim(),
+    enableCustomerReceipts: merged.enableCustomerReceipts !== false,
+    enableAdminOrderAlerts: merged.enableAdminOrderAlerts !== false,
+    enableStatusUpdateEmails: merged.enableStatusUpdateEmails !== false
+  };
+};
 
 /**
  * Dispatches an email directly via Google Apps Script Webhook or Resend API
@@ -118,24 +186,10 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
     directDelivery: []
   };
 
-  const notificationsConfig = storeConfig?.notifications || {};
-  const integrationsConfig = storeConfig?.integrations || {};
-  const mergedEmailConfig = {
-    ...integrationsConfig,
-    ...notificationsConfig
-  };
-
-  const enableCustomerReceipts = mergedEmailConfig.enableCustomerReceipts !== false;
-  const enableAdminOrderAlerts = mergedEmailConfig.enableAdminOrderAlerts !== false;
-  
-  const adminEmail = (
-    mergedEmailConfig.adminNotificationEmail || 
-    integrationsConfig.adminNotificationEmail || 
-    integrationsConfig.adminEmail || 
-    storeConfig?.identity?.contactEmail || 
-    "admin@the1916company.com"
-  ).trim();
-
+  const emailConfig = await resolveEmailConfiguration(storeConfig);
+  const enableCustomerReceipts = emailConfig.enableCustomerReceipts !== false;
+  const enableAdminOrderAlerts = emailConfig.enableAdminOrderAlerts !== false;
+  const adminEmail = emailConfig.adminNotificationEmail;
   const customerEmail = (order.customerEmail || order.customerInfo?.email || "").trim();
 
   // 1. Process Customer Receipt
@@ -173,7 +227,7 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
         subject: template.subject,
         html: template.html,
         text: template.text,
-        config: mergedEmailConfig
+        config: emailConfig
       });
       if (directRes.success) {
         results.directDelivery.push({ recipient: customerEmail, method: directRes.method });
@@ -218,7 +272,7 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
         subject: template.subject,
         html: template.html,
         text: template.text,
-        config: mergedEmailConfig
+        config: emailConfig
       });
       if (directRes.success) {
         results.directDelivery.push({ recipient: adminEmail, method: directRes.method });
@@ -256,11 +310,8 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
 export const sendStatusUpdateEmail = async ({ order, newStatus, dispatchDetails = {}, storeConfig = {} }) => {
   if (!order || !newStatus) return { success: false, reason: 'Missing order or newStatus' };
 
-  const notificationsConfig = storeConfig?.notifications || {};
-  const integrationsConfig = storeConfig?.integrations || {};
-  const mergedEmailConfig = { ...integrationsConfig, ...notificationsConfig };
-
-  const enableStatusUpdates = mergedEmailConfig.enableStatusUpdateEmails !== false;
+  const emailConfig = await resolveEmailConfiguration(storeConfig);
+  const enableStatusUpdates = emailConfig.enableStatusUpdateEmails !== false;
   const customerEmail = (order.customerEmail || order.customerInfo?.email || "").trim();
 
   if (!enableStatusUpdates || !customerEmail) {
@@ -304,7 +355,7 @@ export const sendStatusUpdateEmail = async ({ order, newStatus, dispatchDetails 
       subject: template.subject,
       html: template.html,
       text: template.text,
-      config: mergedEmailConfig
+      config: emailConfig
     });
 
     return { success: true };
@@ -318,7 +369,8 @@ export const sendStatusUpdateEmail = async ({ order, newStatus, dispatchDetails 
  * One-click test email dispatcher for store administrator verification
  */
 export const sendTestEmail = async ({ recipient, storeConfig = {} }) => {
-  const targetEmail = recipient || storeConfig?.integrations?.adminNotificationEmail || "admin@the1916company.com";
+  const emailConfig = await resolveEmailConfiguration(storeConfig);
+  const targetEmail = (recipient || emailConfig.adminNotificationEmail || "admin@the1916company.com").trim();
   const storeName = storeConfig?.identity?.name || "The 1916 Company";
   
   const testSubject = `[VERIFIED] Email Service Live & Active — ${storeName}`;
@@ -360,7 +412,7 @@ export const sendTestEmail = async ({ recipient, storeConfig = {} }) => {
     subject: testSubject,
     html: testHtml,
     text: `Test email from ${storeName}`,
-    config: storeConfig?.integrations || {}
+    config: emailConfig
   });
 
   return {

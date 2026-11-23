@@ -428,9 +428,21 @@ const Checkout = () => {
         id: orderId,
         orderId
       };
+      const effectiveStoreConfig = {
+        ...storeConfig,
+        ...content,
+        integrations: {
+          ...(storeConfig?.integrations || {}),
+          ...(content?.integrations || {})
+        },
+        notifications: {
+          ...(storeConfig?.notifications || {}),
+          ...(content?.integrations || {})
+        }
+      };
       sendOrderEmails({
         order: completedOrderData,
-        storeConfig
+        storeConfig: effectiveStoreConfig
       }).catch(err => {
         console.warn('[Checkout] Background email dispatch warning:', err?.message || err);
       });
