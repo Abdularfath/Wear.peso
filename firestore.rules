@@ -246,9 +246,7 @@ service cloud.firestore {
 
     // Product Reviews
     match /reviews/{reviewId} {
-      allow read: if (resource.data.status == 'approved') ||
-                     isAdmin() ||
-                     (isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
+      allow read: if true;
       allow create: if (isSignedIn() || ('userEmail' in request.resource.data && request.resource.data.userEmail is string)) &&
                        isValidReview(request.resource.data);
       allow update, delete: if isAdmin();

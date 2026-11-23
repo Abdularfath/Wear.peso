@@ -91,18 +91,31 @@ export const AuthProvider = ({ children }) => {
     };
 
     // Signup function (Customer only)
-    const signup = async (email, password, displayName, additionalData = {}) => {
+    const signup = async (email, password, displayNameOrData, additionalData = {}) => {
+        let nameToUse = '';
+        let extraData = {};
+
+        if (typeof displayNameOrData === 'object' && displayNameOrData !== null) {
+            nameToUse = displayNameOrData.displayName || '';
+            extraData = { ...displayNameOrData };
+        } else {
+            nameToUse = typeof displayNameOrData === 'string' ? displayNameOrData : '';
+            extraData = typeof additionalData === 'object' && additionalData !== null ? { ...additionalData } : {};
+        }
+
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        await updateProfile(userCredential.user, { displayName });
+        if (nameToUse) {
+            await updateProfile(userCredential.user, { displayName: nameToUse });
+        }
         
         // Add to firestore
         await setDoc(doc(db, 'users', userCredential.user.uid), {
             uid: userCredential.user.uid,
             email: email,
-            displayName: displayName,
+            displayName: nameToUse,
             role: 'customer',
             createdAt: new Date().toISOString(),
-            ...additionalData
+            ...extraData
         });
         
         return userCredential;

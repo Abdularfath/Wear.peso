@@ -52,7 +52,7 @@ const Signup = () => {
       const cleanPhone = phone ? `${countryCode}${phone.replace(/\D/g, '').replace(/^0+/, '')}` : '';
       const fullPatronName = `${honorific} ${displayName}`.trim();
       
-      await signup(email, password, {
+      await signup(email, password, fullPatronName, {
         displayName: fullPatronName,
         phone: cleanPhone,
         honorific,
