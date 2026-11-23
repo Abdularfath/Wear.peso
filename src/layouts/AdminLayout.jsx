@@ -125,22 +125,23 @@ const AdminLayout = () => {
     <div className="bg-[#F8F8F7] text-[#111111] font-sans text-sm min-h-screen flex flex-col antialiased">
       {/* TOP HEADER */}
       <header className="fixed top-0 inset-x-0 z-50 pt-safe bg-white/95 backdrop-blur-xl border-b border-[#EAEAEA] shadow-[0_1px_6px_rgba(0,0,0,0.04)] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="w-full max-w-[1680px] mx-auto h-20 flex items-center justify-between gap-2 xl:gap-4">
+          {/* Immovable Brand Identity (Logo + Store Name) */}
+          <div className="shrink-0 flex items-center gap-2.5 sm:gap-3 select-none">
             {/* Menu Button (Mobile & Tablet) */}
             <button 
               onClick={() => setIsMenuOpen(true)}
               aria-label="Open Menu" 
-              className="lg:hidden w-10 h-10 flex items-center justify-center text-[#111111] active:scale-95 transition-transform cursor-pointer" 
+              className="lg:hidden w-10 h-10 flex items-center justify-center text-[#111111] active:scale-95 transition-transform cursor-pointer shrink-0" 
               type="button"
             >
               <span className="material-symbols-outlined text-[24px]">menu</span>
             </button>
             
-            {/* Dynamic Store Logo Only */}
-            <Link to="/admin" className="flex items-center group">
+            {/* Dynamic Store Logo & Persistent Name */}
+            <Link to="/admin" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
               {storeConfig?.identity?.logoUrl ? (
-                <div className="flex items-center justify-center p-1 bg-white border border-[#D5D1C3] rounded shadow-xs max-w-[150px] h-10">
+                <div className="flex items-center justify-center p-1 bg-white border border-[#D5D1C3] rounded shadow-xs max-w-[130px] h-10 shrink-0">
                   <img
                     src={storeConfig.identity.logoUrl}
                     alt={storeConfig?.identity?.name || 'Your Store Logo'}
@@ -148,136 +149,146 @@ const AdminLayout = () => {
                   />
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center px-3 py-1.5 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs">
-                  <span className="font-caslon italic text-[9px] leading-none text-[#555555]">Your</span>
-                  <span className="font-caslon font-bold text-[16px] tracking-tight leading-none text-[#111111] my-0.5">Store</span>
-                  <span className="font-caslon italic text-[8.5px] leading-none text-[#555555]">Atelier</span>
+                <div className="flex flex-col items-center justify-center px-2.5 py-1 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs shrink-0">
+                  <span className="font-caslon italic text-[8px] leading-none text-[#555555]">Your</span>
+                  <span className="font-caslon font-bold text-[15px] tracking-tight leading-none text-[#111111] my-0.5">Store</span>
+                  <span className="font-caslon italic text-[8px] leading-none text-[#555555]">Atelier</span>
                 </div>
               )}
+
+              {/* Persistent Store Name Display */}
+              <div className="hidden sm:flex flex-col leading-tight border-l border-[#D5D1C3] pl-2.5 sm:pl-3">
+                <span className="font-caslon font-bold text-sm tracking-tight text-[#111111] truncate max-w-[160px]">
+                  {storeConfig?.identity?.name || 'ZSW Watches'}
+                </span>
+                <span className="font-blanka text-[9px] uppercase tracking-wider text-[#8B5A2B] font-semibold">
+                  Executive Suite
+                </span>
+              </div>
             </Link>
           </div>
 
           {/* Desktop Navigation Bar */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 overflow-x-auto no-scrollbar py-1 shrink min-w-0">
             <Link 
               to="/admin" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1 xl:gap-1.5 shrink-0 ${
                 currentPath === '/admin' 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">dashboard</span>
+              <span className="material-symbols-outlined text-[16px]">dashboard</span>
               <span>Dashboard</span>
             </Link>
 
             <Link 
               to="/admin/products" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1 xl:gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/products') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">inventory_2</span>
+              <span className="material-symbols-outlined text-[16px]">inventory_2</span>
               <span>Products</span>
             </Link>
 
             {/* Categories (Product Features & Taxonomy) */}
             <Link 
               to="/admin/categories" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/categories') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">category</span>
+              <span className="material-symbols-outlined text-[16px]">category</span>
               <span>Categories</span>
             </Link>
 
             {/* Collections (Product Groupings & Curation) */}
             <Link 
               to="/admin/collections" 
-              className={`px-2.5 xl:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/collections') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">auto_awesome_motion</span>
+              <span className="material-symbols-outlined text-[16px]">auto_awesome_motion</span>
               <span>Collections</span>
             </Link>
 
             {/* Coupons & Promotions */}
             <Link 
               to="/admin/coupons" 
-              className={`px-2.5 xl:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/coupons') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">loyalty</span>
+              <span className="material-symbols-outlined text-[16px]">loyalty</span>
               <span>Coupons</span>
             </Link>
 
             {/* Site Content & Brand Studio */}
             <Link 
               to="/admin/site-content" 
-              className={`px-2.5 xl:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/site-content') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">edit_document</span>
+              <span className="material-symbols-outlined text-[16px]">edit_document</span>
               <span>Site Content</span>
             </Link>
 
             <Link 
               to="/admin/orders" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/orders') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">receipt_long</span>
+              <span className="material-symbols-outlined text-[16px]">receipt_long</span>
               <span>Orders</span>
             </Link>
 
             <Link 
               to="/admin/customers" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/customers') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">person_pin</span>
+              <span className="material-symbols-outlined text-[16px]">person_pin</span>
               <span>Customers</span>
             </Link>
 
             <Link 
               to="/admin/reviews" 
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5 shrink-0 ${
                 currentPath.includes('/admin/reviews') 
                   ? 'bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] shadow-xs' 
                   : 'text-[#555555] hover:text-[#111111] hover:bg-[#F4F2EE]'
               }`}
             >
-              <span className="material-symbols-outlined text-[17px]">reviews</span>
+              <span className="material-symbols-outlined text-[16px]">reviews</span>
               <span>Reviews</span>
             </Link>
           </nav>
           
           {/* Header Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {/* View Storefront Quick Button */}
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider bg-white hover:bg-[#F4F2EE] text-[#111111] border border-[#D4D4D4] shadow-2xs hover:border-black hover:shadow-xs transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-wider bg-white hover:bg-[#F4F2EE] text-[#111111] border border-[#D4D4D4] shadow-2xs hover:border-black hover:shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
               title="Go to customer storefront (User side)"
             >
               <span className="material-symbols-outlined text-[17px] text-[#8B5A2B]">storefront</span>
@@ -528,7 +539,7 @@ const AdminLayout = () => {
 
       {/* MAIN SCROLLABLE CONTENT */}
       <main className="flex-1 flex flex-col relative w-full pt-20 pb-24 lg:pb-12 bg-[#F8F8F7] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col">
+        <div className="w-full max-w-[1680px] mx-auto flex-1 flex flex-col">
           <Outlet />
         </div>
       </main>
