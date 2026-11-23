@@ -27,10 +27,12 @@ import {
  */
 export const resolveEmailConfiguration = async (passedStoreConfig = {}) => {
   let remoteIntegrations = {};
+  let remoteContact = {};
 
   // 1. Check passed storeConfig
   const passedNotifications = passedStoreConfig?.notifications || {};
   const passedIntegrations = passedStoreConfig?.integrations || {};
+  const passedContact = passedStoreConfig?.contact || {};
 
   // 2. Check localStorage cache for site_content
   try {
@@ -40,13 +42,16 @@ export const resolveEmailConfiguration = async (passedStoreConfig = {}) => {
       if (parsed?.integrations) {
         remoteIntegrations = { ...parsed.integrations };
       }
+      if (parsed?.contact) {
+        remoteContact = { ...parsed.contact };
+      }
     }
   } catch (e) {
     // Ignore cache parse error
   }
 
-  // 3. If webhook URL is still not found, fetch live from Firestore
-  if (!passedIntegrations.googleAppsScriptWebhookUrl && !remoteIntegrations.googleAppsScriptWebhookUrl) {
+  // 3. If webhook URL or contact email is still not found, fetch live from Firestore
+  if (!passedIntegrations.googleAppsScriptWebhookUrl || !remoteContact.email || !passedContact.email) {
     try {
       const snap = await getDoc(doc(db, 'settings', 'site_content'));
       if (snap.exists()) {
@@ -54,11 +59,29 @@ export const resolveEmailConfiguration = async (passedStoreConfig = {}) => {
         if (data?.integrations) {
           remoteIntegrations = { ...remoteIntegrations, ...data.integrations };
         }
+        if (data?.contact) {
+          remoteContact = { ...remoteContact, ...data.contact };
+        }
       }
     } catch (e) {
       console.warn('[EmailService] Firestore site_content lookup note:', e?.message || e);
     }
   }
+
+  const effectiveContactEmail = (
+    (passedContact?.email || '').trim() ||
+    (remoteContact?.email || '').trim() ||
+    (remoteIntegrations?.adminNotificationEmail || '').trim() ||
+    (passedIntegrations?.adminNotificationEmail || '').trim() ||
+    (passedStoreConfig?.identity?.contactEmail || '').trim() ||
+    'dev.beeyen@gmail.com'
+  );
+
+  const effectiveContact = {
+    ...remoteContact,
+    ...passedContact,
+    email: effectiveContactEmail
+  };
 
   const merged = {
     ...remoteIntegrations,
@@ -71,13 +94,15 @@ export const resolveEmailConfiguration = async (passedStoreConfig = {}) => {
     merged.adminNotificationEmail ||
     remoteIntegrations.adminNotificationEmail ||
     passedIntegrations.adminNotificationEmail ||
+    effectiveContact.email ||
     passedIntegrations.adminEmail ||
     passedStoreConfig?.identity?.contactEmail ||
-    'admin@the1916company.com'
+    'dev.beeyen@gmail.com'
   ).trim();
 
   return {
     ...merged,
+    contact: effectiveContact,
     adminNotificationEmail,
     googleAppsScriptWebhookUrl: (merged.googleAppsScriptWebhookUrl || remoteIntegrations.googleAppsScriptWebhookUrl || '').trim(),
     resendApiKey: (merged.resendApiKey || remoteIntegrations.resendApiKey || '').trim(),
@@ -192,10 +217,18 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
   const adminEmail = emailConfig.adminNotificationEmail;
   const customerEmail = (order.customerEmail || order.customerInfo?.email || "").trim();
 
+  // Create unified store configuration incorporating dynamically resolved Contact & Integrations
+  const effectiveStoreConfig = {
+    ...storeConfig,
+    contact: emailConfig.contact,
+    integrations: emailConfig,
+    notifications: emailConfig
+  };
+
   // 1. Process Customer Receipt
   if (enableCustomerReceipts && customerEmail) {
     try {
-      const template = generateCustomerOrderConfirmationEmail(order, storeConfig);
+      const template = generateCustomerOrderConfirmationEmail(order, effectiveStoreConfig);
       
       // A. Write to Firestore /mail Queue
       try {
@@ -240,7 +273,7 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
   // 2. Process Executive Admin Alert
   if (enableAdminOrderAlerts && adminEmail) {
     try {
-      const template = generateAdminOrderAlertEmail(order, storeConfig);
+      const template = generateAdminOrderAlertEmail(order, effectiveStoreConfig);
 
       // A. Write to Firestore /mail Queue
       try {
@@ -323,8 +356,15 @@ export const sendStatusUpdateEmail = async ({ order, newStatus, dispatchDetails 
     return { skipped: true, reason: `Status '${newStatus}' does not require customer email.` };
   }
 
+  const effectiveStoreConfig = {
+    ...storeConfig,
+    contact: emailConfig.contact,
+    integrations: emailConfig,
+    notifications: emailConfig
+  };
+
   try {
-    const template = generateCustomerStatusUpdateEmail(order, newStatus, dispatchDetails, storeConfig);
+    const template = generateCustomerStatusUpdateEmail(order, newStatus, dispatchDetails, effectiveStoreConfig);
     
     // Firestore /mail queue
     try {

@@ -1768,6 +1768,9 @@ const SiteContentAdmin = () => {
                 placeholder="concierge@yourstore.com"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
+              <span className="text-[11px] text-[#777777] mt-1 block">
+                Official Client Concierge email automatically displayed in customer order confirmation receipts and notifications.
+              </span>
             </div>
 
             <div>

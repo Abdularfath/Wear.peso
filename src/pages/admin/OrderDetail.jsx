@@ -72,6 +72,10 @@ const OrderDetail = () => {
         const effectiveStoreConfig = {
           ...storeConfig,
           ...content,
+          contact: {
+            ...(storeConfig?.contact || {}),
+            ...(content?.contact || {})
+          },
           integrations: {
             ...(storeConfig?.integrations || {}),
             ...(content?.integrations || {})
@@ -132,6 +136,10 @@ const OrderDetail = () => {
         const effectiveStoreConfig = {
           ...storeConfig,
           ...content,
+          contact: {
+            ...(storeConfig?.contact || {}),
+            ...(content?.contact || {})
+          },
           integrations: {
             ...(storeConfig?.integrations || {}),
             ...(content?.integrations || {})

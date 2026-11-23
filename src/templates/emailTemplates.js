@@ -15,7 +15,15 @@ const formatCurrency = (val, currency = 'USD') => {
 export const generateCustomerOrderConfirmationEmail = (order, storeConfig = {}) => {
   const storeName = storeConfig?.identity?.name || "The 1916 Company";
   const storeLogo = storeConfig?.identity?.logoUrl || "https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg";
-  const contactEmail = storeConfig?.identity?.contactEmail || "concierge@the1916company.com";
+  
+  // Dynamically resolve contact/concierge email: Priority is Admin CMS -> Contact & Lounges (contact.email)
+  const contactEmail = (
+    (storeConfig?.contact?.email || '').trim() ||
+    (storeConfig?.integrations?.adminNotificationEmail || '').trim() ||
+    (storeConfig?.notifications?.adminNotificationEmail || '').trim() ||
+    (storeConfig?.identity?.contactEmail || '').trim() ||
+    "dev.beeyen@gmail.com"
+  );
   const orderId = order.id || order.orderId || 'NEW';
   const customerName = order.customerInfo?.fullName || order.customerName || "Valued Collector";
   const currency = order.pricing?.currency || order.payment?.currency || "USD";
@@ -401,6 +409,13 @@ Open in Admin Dashboard: ${adminOrderUrl}
  */
 export const generateCustomerStatusUpdateEmail = (order, newStatus, dispatchDetails = {}, storeConfig = {}) => {
   const storeName = storeConfig?.identity?.name || "The 1916 Company";
+  const contactEmail = (
+    (storeConfig?.contact?.email || '').trim() ||
+    (storeConfig?.integrations?.adminNotificationEmail || '').trim() ||
+    (storeConfig?.notifications?.adminNotificationEmail || '').trim() ||
+    (storeConfig?.identity?.contactEmail || '').trim() ||
+    "dev.beeyen@gmail.com"
+  );
   const orderId = order.id || order.orderId || 'ORDER';
   const customerName = order.customerInfo?.fullName || "Valued Collector";
   const courier = dispatchDetails?.courierPartner || order.shippingDetails?.courierPartner || 'Insured Express Courier';
@@ -491,7 +506,7 @@ export const generateCustomerStatusUpdateEmail = (order, newStatus, dispatchDeta
           <!-- Footer -->
           <tr>
             <td style="padding: 24px 36px; text-align: center; font-size: 11px; color: #888888; border-top: 1px solid #EEEEEE;">
-              &copy; ${new Date().getFullYear()} ${storeName}. For support, reply to this email.
+              &copy; ${new Date().getFullYear()} ${storeName}. For support, reply to this email or reach our concierge at ${contactEmail}.
             </td>
           </tr>
 

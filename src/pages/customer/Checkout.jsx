@@ -431,6 +431,10 @@ const Checkout = () => {
       const effectiveStoreConfig = {
         ...storeConfig,
         ...content,
+        contact: {
+          ...(storeConfig?.contact || {}),
+          ...(content?.contact || {})
+        },
         integrations: {
           ...(storeConfig?.integrations || {}),
           ...(content?.integrations || {})
