@@ -221,7 +221,8 @@ export const DEFAULT_SITE_CONTENT = {
         badge: '[CERTIFIED AUTHENTIC]',
         ctaText: '[Explore Collection]',
         ctaLink: '/collections',
-        imageUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto/v1794552817/zsw_watches/1916/odqskx3aggwc1vnuitz3.jpg',
+        imageUrl: 'https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=1546&auto=format%2Ccompress',
+        fallbackCdn: 'https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=1546&auto=format%2Ccompress',
         isActive: true
       },
       {
@@ -231,7 +232,8 @@ export const DEFAULT_SITE_CONTENT = {
         badge: '[ICONIC DESIGN]',
         ctaText: '[Discover Timepieces]',
         ctaLink: '/collections',
-        imageUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto/v1794552815/zsw_watches/1916/xhepttfruyd1l6ppvx5v.jpg',
+        imageUrl: 'https://strapi-five.imgix.net/page-maker/202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png?dpr=2&w=1546&auto=format%2Ccompress',
+        fallbackCdn: 'https://strapi-five.imgix.net/page-maker/202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png?dpr=2&w=1546&auto=format%2Ccompress',
         isActive: true
       },
       {
@@ -241,7 +243,8 @@ export const DEFAULT_SITE_CONTENT = {
         badge: '[HAUTE HOROLOGY]',
         ctaText: '[View Vault]',
         ctaLink: '/collections',
-        imageUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto/v1794552827/zsw_watches/1916/dupyomt9gdhl2figuyqs.jpg',
+        imageUrl: 'https://strapi-five.imgix.net/page-maker/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg?dpr=2&w=2500&auto=format%2Ccompress',
+        fallbackCdn: 'https://strapi-five.imgix.net/page-maker/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg?dpr=2&w=2500&auto=format%2Ccompress',
         isActive: true
       }
     ]
@@ -252,8 +255,8 @@ export const DEFAULT_SITE_CONTENT = {
       title: '[Authorized Atelier Partner]',
       subtitle: '[GENEVA SEAL MASTERPIECES]',
       description: '[Preserving legendary references and grand complications, masterfully finished by certified horologists.]',
-      image: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto/v1794552818/zsw_watches/1916/sw25i7ylzcsasd3zgd2b.jpg',
-      badgeImage: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto/v1794552826/zsw_watches/1916/xuzjbulrmwlpqvjwnmpp.png',
+      image: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1794552818/zsw_watches/1916/sw25i7ylzcsasd3zgd2b.jpg',
+      badgeImage: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1794552826/zsw_watches/1916/xuzjbulrmwlpqvjwnmpp.png',
       link: '/collections'
     },
     cartierSection: {
@@ -261,7 +264,7 @@ export const DEFAULT_SITE_CONTENT = {
       title: '[Now Available Online: Curated Collection]',
       subtitle: '[CLASSIC & CONTEMPORARY DESIGNS]',
       description: '[Explore authenticated luxury timepieces available for immediate online acquisition and bespoke white-glove delivery.]',
-      image: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto/v1794552818/zsw_watches/1916/djsl8lyjx0rfaq0y4c7b.jpg',
+      image: 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1546&auto=format%2Ccompress',
       link: '/collections'
     },
     heritageSection: {

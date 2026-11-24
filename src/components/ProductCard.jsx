@@ -6,6 +6,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useLocalization } from '../context/LocalizationContext';
 import { useSiteContent } from '../hooks/useSiteContent';
 import { isProductOutOfStock } from '../hooks/useProducts';
+import { getOptimizedImageUrl } from '../services/cloudinary';
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -20,10 +21,10 @@ const ProductCard = ({ product }) => {
   const outOfStock = isProductOutOfStock(product);
   const isWishlisted = isInWishlist(product.id);
 
-  // Gallery resolution for hover angle
-  const mainImage = product.imageUrl || '';
+  // Gallery resolution for hover angle with high-fidelity optimization
+  const mainImage = getOptimizedImageUrl(product.imageUrl || '');
   const secondaryImage = (product.galleryImages && product.galleryImages.length > 0) 
-    ? product.galleryImages[0] 
+    ? getOptimizedImageUrl(product.galleryImages[0]) 
     : mainImage;
 
   const brandName = product.brand || (product.name ? product.name.split(' ')[0] : 'ROLEX');
@@ -77,7 +78,7 @@ const ProductCard = ({ product }) => {
     >
       <div>
         {/* Image Container matching The 1916 Company minimal luxury grid */}
-        <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center p-6 bg-[#F8F8F8] border-b border-[#EAEAEA]">
+        <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center p-3 sm:p-4 bg-[#FBFBFA] border-b border-[#EAEAEA]">
           {/* Subtle Wishlist Heart Button */}
           <button
             type="button"
@@ -104,9 +105,11 @@ const ProductCard = ({ product }) => {
               alt={product.name}
               onMouseEnter={() => setImgHovered(true)}
               onMouseLeave={() => setImgHovered(false)}
-              className={`w-full h-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-108 filter group-hover:drop-shadow-md ${
+              className={`w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-108 filter group-hover:drop-shadow-md ${
                 outOfStock ? 'grayscale-[20%] opacity-70' : ''
               }`}
+              style={{ imageRendering: '-webkit-optimize-contrast' }}
+              loading="lazy"
             />
           ) : (
             <span className="material-symbols-outlined text-[48px] text-[#888888]">watch</span>

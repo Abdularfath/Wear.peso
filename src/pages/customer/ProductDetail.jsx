@@ -9,6 +9,7 @@ import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { getProductGallery, getLocalizedDescription } from '../../utils/productHelpers';
 import ProductCard from '../../components/ProductCard';
+import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
 const ProductDetail = () => {
@@ -359,9 +360,10 @@ const ProductDetail = () => {
                 </div>
               ) : (
                 <img
-                  src={activeImage || product.imageUrl}
+                  src={getOptimizedImageUrl(activeImage || product.imageUrl)}
                   alt={primaryTitle}
                   className="w-full h-full object-contain filter drop-shadow-md group-hover:drop-shadow-xl transition-all duration-500 ease-out group-hover:scale-110"
+                  style={{ imageRendering: '-webkit-optimize-contrast' }}
                 />
               )}
 

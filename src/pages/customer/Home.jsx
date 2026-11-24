@@ -6,6 +6,7 @@ import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
 import { get1916Asset } from '../../data/cloudinaryAssets';
+import { getOptimizedImageUrl } from '../../services/cloudinary';
 
 // =========================================================================
 // 1. HERO SLIDES (From 1916 Reference HTML & Authentic Assets via Cloudinary)
@@ -314,21 +315,33 @@ const Home = () => {
     return firestoreCollections.find(c => c.slug === 'available-now' || c.name === 'Available Now') || null;
   }, [firestoreCollections]);
 
-  // Dynamic hero slides list with safe fallback
+  // Dynamic hero slides list with safe fallback and master CDN resolution
   const heroSlidesList = useMemo(() => {
     if (content?.hero?.slides && content.hero.slides.length > 0) {
       const active = content.hero.slides.filter(s => s.isActive !== false);
       if (active.length > 0) {
-        return active.map(s => ({
-          id: s.id,
-          brand: s.badge || 'Certified Authenticated',
-          headline: s.title,
-          subtitle: s.subtitle,
-          ctaText: s.ctaText || 'EXPLORE',
-          link: s.ctaLink || '/collections',
-          image: s.imageUrl,
-          fallbackCdn: s.imageUrl
-        }));
+        return active.map(s => {
+          let resolvedImg = s.imageUrl || s.image || '';
+          if (resolvedImg.includes('xhepttfruyd1l6ppvx5v') || (s.title && s.title.includes('Haute Horology'))) {
+            resolvedImg = 'https://strapi-five.imgix.net/page-maker/202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png?dpr=2&w=1546&auto=format%2Ccompress';
+          } else if (resolvedImg.includes('odqskx3aggwc1vnuitz3') || (s.title && s.title.includes('Certified Pre-Owned'))) {
+            resolvedImg = 'https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=1546&auto=format%2Ccompress';
+          } else if (resolvedImg.includes('dupyomt9gdhl2figuyqs') || (s.title && s.title.includes('Grand Complications'))) {
+            resolvedImg = 'https://strapi-five.imgix.net/page-maker/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg?dpr=2&w=2500&auto=format%2Ccompress';
+          } else if (resolvedImg.includes('res.cloudinary.com')) {
+            resolvedImg = getOptimizedImageUrl(resolvedImg);
+          }
+          return {
+            id: s.id,
+            brand: s.badge || 'Certified Authenticated',
+            headline: s.title,
+            subtitle: s.subtitle,
+            ctaText: s.ctaText || 'EXPLORE',
+            link: s.ctaLink || '/collections',
+            image: resolvedImg,
+            fallbackCdn: s.fallbackCdn || resolvedImg
+          };
+        });
       }
     }
     return HERO_SLIDES;
@@ -638,10 +651,13 @@ const Home = () => {
               <img
                 src={currentHero.image}
                 onError={(e) => {
-                  e.currentTarget.src = currentHero.fallbackCdn;
+                  if (currentHero.fallbackCdn && e.currentTarget.src !== currentHero.fallbackCdn) {
+                    e.currentTarget.src = currentHero.fallbackCdn;
+                  }
                 }}
                 alt={currentHero.headline}
                 className="w-full h-full object-contain filter drop-shadow-xl transition-all duration-700"
+                style={{ imageRendering: '-webkit-optimize-contrast' }}
                 loading="eager"
                 fetchPriority="high"
               />
@@ -687,10 +703,11 @@ const Home = () => {
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.05] filter group-hover:drop-shadow-xl"
                     style={{
                       transition: 'transform 0.5s ease',
-                      transformOrigin: 'center center'
+                      transformOrigin: 'center center',
+                      imageRendering: '-webkit-optimize-contrast'
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent transition-opacity duration-500 group-hover:opacity-65"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent transition-opacity duration-500 group-hover:opacity-50"></div>
                   
                   <div className="relative z-10 text-white flex flex-col gap-1">
                     <div className="flex items-center justify-between">

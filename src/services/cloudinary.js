@@ -72,7 +72,25 @@ export const uploadImageToCloudinary = async (file, customPreset = null, customC
   }
 
   const data = await response.json();
-  return data.secure_url;
+  return getOptimizedImageUrl(data.secure_url);
+};
+
+/**
+ * Automatically applies near-lossless high-fidelity delivery transformation (q_auto:best, dpr_auto)
+ * to prevent blurry lossy compression on high-resolution and retina displays.
+ * @param {string} url - Image source URL
+ * @returns {string} Optimized URL with high-definition rendering parameters
+ */
+export const getOptimizedImageUrl = (url) => {
+  if (!url || typeof url !== 'string') return url || '';
+  if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+    if (url.includes('q_auto:best')) return url;
+    if (url.includes('q_auto')) {
+      return url.replace('q_auto', 'f_auto,q_auto:best,dpr_auto');
+    }
+    return url.replace('/upload/', '/upload/f_auto,q_auto:best,dpr_auto/');
+  }
+  return url;
 };
 
 /**

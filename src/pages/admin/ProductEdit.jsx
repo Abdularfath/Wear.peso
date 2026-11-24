@@ -5,6 +5,7 @@ import { useCategories } from '../../hooks/useCategories';
 import { useCollections } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
+import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
 const DEFAULT_FALLBACK_BRANDS = [
@@ -524,7 +525,8 @@ const ProductEdit = () => {
 
         if (!response.ok) throw new Error('Failed to upload image to Cloudinary');
         const data = await response.json();
-        setFormData(prev => ({ ...prev, imageUrl: data.secure_url }));
+        const optimizedUrl = getOptimizedImageUrl(data.secure_url);
+        setFormData(prev => ({ ...prev, imageUrl: optimizedUrl }));
         toast.success("Primary watch photography uploaded successfully");
       } catch (err) {
         toast.error("Image upload failed: " + err.message);
@@ -561,9 +563,10 @@ const ProductEdit = () => {
 
         if (!response.ok) throw new Error('Failed to upload gallery angle');
         const data = await response.json();
+        const optimizedUrl = getOptimizedImageUrl(data.secure_url);
         setFormData(prev => ({
           ...prev,
-          galleryImages: [...(prev.galleryImages || []), data.secure_url]
+          galleryImages: [...(prev.galleryImages || []), optimizedUrl]
         }));
         toast.success("Horological angle added to gallery");
       } catch (err) {

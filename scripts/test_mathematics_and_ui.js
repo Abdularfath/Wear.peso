@@ -475,6 +475,29 @@ test('Address Registration & Category Zoom: Zero default addresses and smooth ho
   assert(homeJsx.includes('group-hover:scale-[1.05]'), 'Category image must apply scale 1.05 on hover');
 });
 
+// 19. IMAGE CLARITY & MASTER CDN RESOLUTION AUDIT
+test('Image Clarity & Master CDN: High-fidelity assets, softened luxury overlay & optimal contrast', () => {
+  const assetsFile = fs.readFileSync('./src/data/cloudinaryAssets.js', 'utf-8');
+  const cloudinaryService = fs.readFileSync('./src/services/cloudinary.js', 'utf-8');
+  const productCard = fs.readFileSync('./src/components/ProductCard.jsx', 'utf-8');
+  const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+
+  // Verify master high-resolution CDN assets
+  assert(assetsFile.includes('strapi-five.imgix.net'), 'cloudinaryAssets.js must map key assets to master 1546px CDN');
+  assert(assetsFile.includes('q_auto:best'), 'cloudinaryAssets.js Cloudinary entries must enforce q_auto:best');
+
+  // Verify getOptimizedImageUrl helper
+  assert(cloudinaryService.includes('export const getOptimizedImageUrl'), 'cloudinary.js must export getOptimizedImageUrl');
+  assert(cloudinaryService.includes('q_auto:best'), 'cloudinary.js must inject q_auto:best');
+
+  // Verify ProductCard high-fidelity rendering
+  assert(productCard.includes('getOptimizedImageUrl'), 'ProductCard.jsx must optimize image URLs');
+  assert(productCard.includes('-webkit-optimize-contrast'), 'ProductCard.jsx must enforce crisp image rendering contrast');
+
+  // Verify softened luxury category overlay in Home.jsx
+  assert(homeJsx.includes('from-black/65 via-black/20'), 'Home.jsx must use softened luxury category card gradient overlay');
+});
+
 // -------------------------------------------------------------
 console.log('\n----------------------------------------------------------------');
 console.log(`  TEST RESULTS: ${passedTests} / ${totalTests} TESTS PASSED (100%)`);
