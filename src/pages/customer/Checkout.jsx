@@ -74,31 +74,6 @@ const Checkout = () => {
     }
   }, [currentUser]);
 
-  // Preset Addresses for quick testing / selection
-  const PRESET_ADDRESSES = [
-    {
-      id: 'preset-1',
-      title: 'City Center Residence',
-      tag: 'Home',
-      address: 'Suite 1401, Grand Avenue',
-      emirate: '[Your City]'
-    },
-    {
-      id: 'preset-2',
-      title: 'Executive Financial Suite',
-      tag: 'Office',
-      address: 'Precipice Tower, Level 22',
-      emirate: '[Your City]'
-    },
-    {
-      id: 'preset-3',
-      title: 'Private Estate',
-      tag: 'Home',
-      address: '12 West Boulevard',
-      emirate: '[Your City]'
-    }
-  ];
-
   const userSavedAddresses = (addresses || []).map((addr) => ({
     id: addr.id,
     title: addr.title || 'Saved Address',
@@ -108,9 +83,7 @@ const Checkout = () => {
     isDefault: addr.isDefault
   }));
 
-  const allAvailableAddresses = userSavedAddresses.length > 0 
-    ? userSavedAddresses 
-    : PRESET_ADDRESSES;
+  const allAvailableAddresses = userSavedAddresses;
 
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
@@ -145,9 +118,12 @@ const Checkout = () => {
       const rawLast = localStorage.getItem(LAST_CHECKOUT_KEY);
       const saved = rawLast ? JSON.parse(rawLast) : null;
 
-      const defaultAddr = (addresses || []).find(a => a.isDefault) || addresses?.[0] || PRESET_ADDRESSES[0];
-      const initialAddrId = defaultAddr?.id || 'preset-1';
+      const defaultAddr = (addresses || []).find(a => a.isDefault) || addresses?.[0];
+      const initialAddrId = defaultAddr?.id || '';
       setSelectedAddressId(initialAddrId);
+      if (!addresses || addresses.length === 0) {
+        setIsAddingNewAddress(true);
+      }
 
       let userPhone = profile?.phone || saved?.phone || '';
       let detectedCode = profile?.countryCode || saved?.countryCode || '+971';
@@ -661,103 +637,113 @@ const Checkout = () => {
                   {/* Saved Address Cards */}
                   {!isAddingNewAddress && (
                     <div className="flex flex-col gap-3">
-                      <div className="grid grid-cols-1 gap-3">
-                        {allAvailableAddresses.map((addr) => {
-                          const isSelected = selectedAddressId === addr.id;
-                          return (
-                            <div
-                              key={addr.id}
-                              onClick={() => handleSelectAddressCard(addr)}
-                              className={`p-4 sm:p-4.5 rounded-sm border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${
-                                isSelected
-                                  ? 'border-[#111827] bg-[#F9F9F8] ring-1 ring-[#111827]'
-                                  : 'border-gray-200 bg-white hover:border-gray-300'
-                              }`}
-                            >
-                              <div className="flex items-start gap-3 min-w-0">
-                                <input
-                                  type="radio"
-                                  name="addressChoice"
-                                  checked={isSelected}
-                                  onChange={() => handleSelectAddressCard(addr)}
-                                  className="w-4 h-4 mt-1 text-[#111827] accent-[#111827] cursor-pointer"
-                                />
-                                <div className="flex flex-col min-w-0">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="font-bold text-sm text-gray-900">
-                                      {formData.fullName || addr.title}
-                                    </span>
-                                    <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 border border-gray-200">
-                                      {addr.tag || 'Home'}
-                                    </span>
-                                    <span className="text-xs font-semibold text-gray-700">
-                                      {formData.phone ? `${formData.countryCode} ${formData.phone}` : ''}
-                                    </span>
-                                  </div>
-                                  <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                                    {addr.address}, {addr.emirate}
-                                  </p>
-                                </div>
-                              </div>
-
-                              {isSelected && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeliverHere();
-                                  }}
-                                  className="w-full sm:w-auto px-6 h-10 bg-[#111827] hover:bg-[#000000] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs self-end sm:self-center cursor-pointer shrink-0"
+                      {allAvailableAddresses.length > 0 ? (
+                        <>
+                          <div className="grid grid-cols-1 gap-3">
+                            {allAvailableAddresses.map((addr) => {
+                              const isSelected = selectedAddressId === addr.id;
+                              return (
+                                <div
+                                  key={addr.id}
+                                  onClick={() => handleSelectAddressCard(addr)}
+                                  className={`p-4 sm:p-4.5 rounded-sm border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${
+                                    isSelected
+                                      ? 'border-[#111827] bg-[#F9F9F8] ring-1 ring-[#111827]'
+                                      : 'border-gray-200 bg-white hover:border-gray-300'
+                                  }`}
                                 >
-                                  {'DELIVER HERE'}
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
+                                  <div className="flex items-start gap-3 min-w-0">
+                                    <input
+                                      type="radio"
+                                      name="addressChoice"
+                                      checked={isSelected}
+                                      onChange={() => handleSelectAddressCard(addr)}
+                                      className="w-4 h-4 mt-1 text-[#111827] accent-[#111827] cursor-pointer"
+                                    />
+                                    <div className="flex flex-col min-w-0">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="font-bold text-sm text-gray-900">
+                                          {formData.fullName || addr.title}
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 border border-gray-200">
+                                          {addr.tag || 'Home'}
+                                        </span>
+                                        <span className="text-xs font-semibold text-gray-700">
+                                          {formData.phone ? `${formData.countryCode} ${formData.phone}` : ''}
+                                        </span>
+                                      </div>
+                                      <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                                        {addr.address}, {addr.emirate}
+                                      </p>
+                                    </div>
+                                  </div>
 
-                      {/* Recipient Details Quick Inputs for Selected Address */}
-                      <div className="p-4 sm:p-5 bg-gray-50 border border-gray-200 rounded-sm grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
-                        <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {'Recipient Name *'}
-                          </label>
-                          <input
-                            type="text"
-                            name="fullName"
-                            value={formData.fullName}
-                            onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
-                            placeholder="Full Name"
-                            className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#111827]"
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {'Mobile Phone *'}
-                          </label>
-                          <div className="flex gap-2">
-                            <CountryCodeSelector
-                              selectedCode={formData.countryCode}
-                              onChange={(code) => setFormData(prev => ({ ...prev, countryCode: code }))}
-                            />
-                            <input
-                              type="tel"
-                              name="phone"
-                              value={formData.phone}
-                              onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                              placeholder="50 123 4567"
-                              className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#111827]"
-                            />
+                                  {isSelected && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleDeliverHere();
+                                      }}
+                                      className="w-full sm:w-auto px-6 h-10 bg-[#111827] hover:bg-[#000000] text-white rounded-sm font-bold text-xs uppercase tracking-wider transition-all shadow-xs self-end sm:self-center cursor-pointer shrink-0"
+                                    >
+                                      {'DELIVER HERE'}
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
+
+                          {/* Recipient Details Quick Inputs for Selected Address */}
+                          <div className="p-4 sm:p-5 bg-gray-50 border border-gray-200 rounded-sm grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[11px] font-bold text-gray-600 uppercase">
+                                {'Recipient Name *'}
+                              </label>
+                              <input
+                                type="text"
+                                name="fullName"
+                                value={formData.fullName}
+                                onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
+                                placeholder="Full Name"
+                                className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#111827]"
+                              />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[11px] font-bold text-gray-600 uppercase">
+                                {'Mobile Phone *'}
+                              </label>
+                              <div className="flex gap-2">
+                                <CountryCodeSelector
+                                  selectedCode={formData.countryCode}
+                                  onChange={(code) => setFormData(prev => ({ ...prev, countryCode: code }))}
+                                />
+                                <input
+                                  type="tel"
+                                  name="phone"
+                                  value={formData.phone}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                                  placeholder="50 123 4567"
+                                  className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#111827]"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="p-6 bg-gray-50 border border-dashed border-gray-300 rounded-sm text-center flex flex-col items-center justify-center gap-2">
+                          <span className="material-symbols-outlined text-gray-400 text-3xl">location_city</span>
+                          <p className="text-xs font-semibold text-gray-700">No Delivery Addresses Registered</p>
+                          <p className="text-[11px] text-gray-500 max-w-sm">Please register your delivery address to enable tailored courier dispatch.</p>
                         </div>
-                      </div>
+                      )}
 
                       {/* Option to Add New Address */}
                       <button
                         type="button"
                         onClick={() => setIsAddingNewAddress(true)}
-                        className="p-3.5 border border-dashed border-gray-300 hover:border-[#111827] hover:bg-gray-50 rounded-sm text-xs font-bold text-[#111827] flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="p-3.5 border border-dashed border-gray-300 hover:border-[#111827] hover:bg-gray-50 rounded-sm text-xs font-bold text-[#111827] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[18px]">add</span>
                         <span>+ ADD A NEW ADDRESS</span>

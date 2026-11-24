@@ -679,11 +679,16 @@ const Home = () => {
                   key={item.id || item.slug || title}
                   to={link}
                   className="group relative aspect-[3/4] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all duration-500 ease-out flex flex-col justify-end p-6 shadow-sm hover:shadow-[0_20px_45px_rgba(0,0,0,0.25)] hover:-translate-y-1.5 rounded-[2px]"
+                  style={{ overflow: 'hidden' }}
                 >
                   <img
                     src={image}
                     alt={title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-xl"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.05] filter group-hover:drop-shadow-xl"
+                    style={{
+                      transition: 'transform 0.5s ease',
+                      transformOrigin: 'center center'
+                    }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent transition-opacity duration-500 group-hover:opacity-65"></div>
                   

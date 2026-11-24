@@ -381,70 +381,33 @@ const Account = () => {
       ))}
     </div>
   ) : (
-    /* Fallback: Prompt user to add first address + show sample destinations */
-    <div className="space-y-space-sm">
-      <div className="p-space-sm rounded-[14px] bg-cream-parchment/80 border border-dashed border-gold-border/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <span className="material-symbols-outlined text-gold-burnished text-2xl shrink-0 mt-0.5">location_city</span>
-          <div>
-            <h4 className="font-title-editorial text-sm font-bold text-burgundy-royal">
-              No Custom Protocol Addresses Registered
-            </h4>
-            <p className="font-body-sm text-xs text-charcoal-muted mt-0.5">
-              Add your private villa, penthouse majlis, or corporate suite to enable tailored cold-transit dispatch.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (!currentUser) {
-              toast.error('Please sign in or create an account to register a protocol address.');
-              navigate('/login', { state: { from: { pathname: '/account' } } });
-              return;
-            }
-            setIsAddAddressOpen(true);
-          }}
-          className="px-3.5 py-1.5 rounded-[14px] bg-burgundy-royal text-pure-white text-xs font-semibold hover:bg-burgundy-deep transition-all shrink-0 cursor-pointer shadow-xs"
-        >
-          + Add First Address
-        </button>
-      </div>
-
-      <div className="space-y-space-xs pt-1">
-        <span className="text-[10px] font-label-caps uppercase tracking-wider text-charcoal-muted block">
-          Preset Sample Residences (Available for fast testing):
-        </span>
-        {/* Estate 1: Primary Majlis */}
-        <div className="p-space-sm rounded-[14px] bg-surface-container-low flex flex-col space-y-space-2xs opacity-85">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-space-xs">
-              <span className="material-symbols-outlined text-gold-burnished text-[20px]">villa</span>
-              <span className="font-title-editorial text-title-editorial text-charcoal-noir">Palm Jumeirah Villa</span>
-            </div>
-            <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-muted font-label-caps text-[10px] uppercase font-bold">
-              Preset Sample
-            </span>
-          </div>
-          <p className="font-body-sm text-body-sm text-charcoal-muted">Frond J, Private Gatehouse 14, Palm Jumeirah, Dubai</p>
-          <div className="flex items-center space-x-space-xs pt-space-2xs text-gold-antique font-label-caps text-label-caps">
-            <span className="flex items-center gap-space-2xs"><span className="material-symbols-outlined text-[14px]">lock</span> Chilled Parcel Vitrine Registered</span>
-          </div>
-        </div>
-        {/* Estate 2: Executive DIFC */}
-        <div className="p-space-sm rounded-[14px] bg-surface-container-low flex flex-col space-y-space-2xs opacity-85">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-space-xs">
-              <span className="material-symbols-outlined text-charcoal-muted text-[20px]">apartment</span>
-              <span className="font-title-editorial text-title-editorial text-charcoal-noir">DIFC Executive Suite</span>
-            </div>
-            <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-muted font-label-caps text-[10px] uppercase font-bold">
-              Preset Sample
-            </span>
-          </div>
-          <p className="font-body-sm text-body-sm text-charcoal-muted">Gate Precinct 4, Floor 18, VIP Boardroom reception</p>
+    /* Clean empty state: Prompt user to add their address */
+    <div className="p-space-sm rounded-[14px] bg-cream-parchment/80 border border-dashed border-gold-border/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="flex items-start gap-2.5">
+        <span className="material-symbols-outlined text-gold-burnished text-2xl shrink-0 mt-0.5">location_city</span>
+        <div>
+          <h4 className="font-title-editorial text-sm font-bold text-burgundy-royal">
+            No Delivery Addresses Registered Yet
+          </h4>
+          <p className="font-body-sm text-xs text-charcoal-muted mt-0.5">
+            Add your delivery address after signing in to enable tailored courier dispatch.
+          </p>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          if (!currentUser) {
+            toast.error('Please sign in or create an account to register a delivery address.');
+            navigate('/login', { state: { from: { pathname: '/account' } } });
+            return;
+          }
+          setIsAddAddressOpen(true);
+        }}
+        className="px-3.5 py-1.5 rounded-[14px] bg-burgundy-royal text-pure-white text-xs font-semibold hover:bg-burgundy-deep transition-all shrink-0 cursor-pointer shadow-xs"
+      >
+        + Add Delivery Address
+      </button>
     </div>
   )}
 </div>
@@ -543,7 +506,7 @@ const Account = () => {
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="e.g. Palm Jumeirah Villa 14, Emirates Hills Majlis"
+                  placeholder="e.g. Primary Residence, Downtown Suite, Private Villa"
                   className="w-full px-3.5 py-2.5 rounded-[14px] bg-surface-container-low border border-surface-container-high focus:border-gold-burnished focus:bg-pure-white text-charcoal-noir font-body-md text-sm outline-none transition-all"
                 />
               </div>

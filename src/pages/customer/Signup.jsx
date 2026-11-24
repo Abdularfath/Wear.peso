@@ -18,7 +18,6 @@ const Signup = () => {
   const [countryCode, setCountryCode] = useState('+971');
   const [phone, setPhone] = useState('');
   const [selectedInterests, setSelectedInterests] = useState(['Grand Complications', 'Collector Vault Reserves']);
-  const [estate, setEstate] = useState('dubai-palm');
   const [showPassword, setShowPassword] = useState(false);
   const [smsNotification, setSmsNotification] = useState(true);
   const [agreedToTerms, setAgreedToTerms] = useState(true);
@@ -56,7 +55,6 @@ const Signup = () => {
         displayName: fullPatronName,
         phone: cleanPhone,
         honorific,
-        estate,
         interests: selectedInterests,
         smsNotification
       });
@@ -273,33 +271,7 @@ const Signup = () => {
             </div>
           </div>
 
-          {/* Section 5: Primary Residence Emirate & Estates */}
-          <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-xs">
-            <div className="flex items-center justify-between">
-              <label className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
-                Primary Protocol Estate
-              </label>
-              <span className="font-body-sm text-body-sm text-gold-antique">Emirate &amp; Region</span>
-            </div>
-            <div className="relative">
-              <select 
-                className="w-full h-12 px-space-md rounded-[14px] bg-surface-container-low text-charcoal-noir font-body-md text-body-md appearance-none focus:outline-none focus:bg-cream-parchment transition-all"
-                value={estate}
-                onChange={(e) => setEstate(e.target.value)}
-              >
-                <option value="dubai-palm">Dubai — Palm Jumeirah &amp; Pearl Jumeirah</option>
-                <option value="dubai-emirates-hills">Dubai — Emirates Hills &amp; Al Barari</option>
-                <option value="dubai-difc">Dubai — DIFC &amp; Downtown Executive</option>
-                <option value="abudhabi-saadiyat">Abu Dhabi — Saadiyat &amp; Al Bateen</option>
-                <option value="international-courier">International — Bespoke Armored Courier Transit</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-space-md text-charcoal-muted">
-                <span className="material-symbols-outlined text-[18px]">expand_more</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 6: Secure Password Passcode */}
+          {/* Section 5: Secure Password Passcode */}
           <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-xs">
             <div className="flex items-center justify-between">
               <label className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">

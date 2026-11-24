@@ -456,6 +456,25 @@ test('SEO & Structured Data: JSON-LD, robots.txt, and sitemap.xml configured', (
   assert(sitemapExists, 'public/sitemap.xml must exist');
 });
 
+// 18. ADDRESS REGISTRATION & CATEGORY ZOOM AUDIT
+test('Address Registration & Category Zoom: Zero default addresses and smooth hover zoom', () => {
+  const accountJsx = fs.readFileSync('./src/pages/customer/Account.jsx', 'utf-8');
+  const signupJsx = fs.readFileSync('./src/pages/customer/Signup.jsx', 'utf-8');
+  const checkoutJsx = fs.readFileSync('./src/pages/customer/Checkout.jsx', 'utf-8');
+  const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+
+  // Verify zero preset sample residences
+  assert(!accountJsx.includes('Preset Sample Residences'), 'Account.jsx must not display preset sample residences');
+  assert(!accountJsx.includes('Palm Jumeirah Villa'), 'Account.jsx must not default to Palm Jumeirah Villa');
+  assert(!signupJsx.includes('Primary Protocol Estate'), 'Signup.jsx must not contain default estate selector');
+  assert(!checkoutJsx.includes('PRESET_ADDRESSES'), 'Checkout.jsx must not contain preset dummy addresses');
+
+  // Verify smooth category zoom
+  assert(homeJsx.includes('overflow-hidden') && homeJsx.includes("overflow: 'hidden'"), 'Category card container must enforce overflow: hidden');
+  assert(homeJsx.includes("transition: 'transform 0.5s ease'"), 'Category image must specify transition: transform 0.5s ease');
+  assert(homeJsx.includes('group-hover:scale-[1.05]'), 'Category image must apply scale 1.05 on hover');
+});
+
 // -------------------------------------------------------------
 console.log('\n----------------------------------------------------------------');
 console.log(`  TEST RESULTS: ${passedTests} / ${totalTests} TESTS PASSED (100%)`);
