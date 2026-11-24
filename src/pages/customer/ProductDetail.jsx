@@ -142,6 +142,7 @@ const ProductDetail = () => {
   const effectivePrice = hasDiscount ? Number(product.discountPrice) : (Number(product?.price) || 0);
   const comparePrice = hasDiscount ? Number(product.price) : (product?.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
   const affirmMonthly = Math.round(effectivePrice / 24);
+  const outOfStock = isProductOutOfStock(product);
 
   const availabilityText = product?.availabilityBadgeText || (
     product?.stockStatus === 'backorder' || product?.stockStatus === 'onbackorder' ? 'Vault Backorder' :
@@ -292,7 +293,6 @@ const ProductDetail = () => {
   const brandName = product.brand || content?.identity?.name || '[YOUR STORE]';
   const refNum = product.referenceNumber || product.sku || 'REF-VAULT';
   const gallery = getProductGallery(product);
-  const outOfStock = isProductOutOfStock(product);
   const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
 
   return (
