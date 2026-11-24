@@ -67,6 +67,55 @@ const WATCH_BADGES = [
   { value: 'SALE', label: '🏷️ Private Sale Privilege' }
 ];
 
+export const DEFAULT_GUARANTEE_BADGES = [
+  { icon: 'security', title: '2-Year Warranty', subtitle: 'Store Guarantee' },
+  { icon: 'verified_user', title: '100% Authentic', subtitle: 'Swiss Certified Watchmakers' },
+  { icon: 'local_shipping', title: 'Armored Transit', subtitle: 'Fully Insured Express Courier' }
+];
+
+export const GUARANTEE_ICON_OPTIONS = [
+  { value: 'security', label: 'Shield / Security (Warranty)' },
+  { value: 'verified_user', label: 'Verified Shield (Authenticity)' },
+  { value: 'local_shipping', label: 'Armored Van (Transit / Shipping)' },
+  { value: 'shield', label: 'Shield Outline (Protection)' },
+  { value: 'workspace_premium', label: 'Medal of Excellence' },
+  { value: 'lock', label: 'Vault Lock (Security)' },
+  { value: 'flight_takeoff', label: 'Air Express Courier' },
+  { value: 'military_tech', label: 'Certification Ribbon' },
+  { value: 'diamond', label: 'Gem / Haute Horlogerie' },
+  { value: 'published_with_changes', label: 'Full Atelier Service' }
+];
+
+export const DEFAULT_INSPECTION_CHECKLIST = [
+  {
+    category: '1. Authenticity & Diagnostics',
+    items: [
+      'Serial & Reference Verification',
+      'Lost & Stolen Registry Clearance',
+      'Dial & Hand Originality Check',
+      'Case & Bezel Geometry Analysis'
+    ]
+  },
+  {
+    category: '2. Mechanical Performance',
+    items: [
+      '5-Position Chronometer Timing',
+      'Amplitude & Beat Error Benchmarking',
+      'Full Power Reserve Verification',
+      'Demagnetization Treatment'
+    ]
+  },
+  {
+    category: '3. Water Resistance & Seal',
+    items: [
+      'Vacuum & Pressure Testing',
+      'Crown Gasket & Tube Inspection',
+      'Case Back Seal Replacement',
+      'Bracelet Tension & Clasp Locking Test'
+    ]
+  }
+];
+
 const ProductEdit = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -145,7 +194,23 @@ const ProductEdit = () => {
     variants: [],
     curatedPairingProductIds: [],
     customSpecifications: [],
-    customProvenance: []
+    customProvenance: [],
+
+    // Horology Guarantee Highlights Strip (Image 1)
+    guaranteeBadges: DEFAULT_GUARANTEE_BADGES,
+
+    // 30-Point Inspection Protocol & Stamp
+    showInspectionStamp: true,
+    inspectionStampText: '30-Point Certified',
+    inspectionProtocolTitle: 'Master Watchmaker 30-Point Certification',
+    inspectionProtocolSubtitle: 'CERTIFIED PRE-OWNED PROTOCOL',
+    inspectionProtocolDescription: '',
+    inspectionChecklist: DEFAULT_INSPECTION_CHECKLIST,
+
+    // Storefront Availability & Concierge (Image 2)
+    availabilityBadgeText: 'Ready to Ship',
+    conciergePhone: '',
+    conciergeLabel: 'Need advice on this reference?'
   });
 
   useEffect(() => {
@@ -329,7 +394,21 @@ const ProductEdit = () => {
                 : (Array.isArray(prod.customSpecs) ? prod.customSpecs : []),
               customProvenance: Array.isArray(prod.customProvenance) 
                 ? prod.customProvenance 
-                : []
+                : [],
+              guaranteeBadges: Array.isArray(prod.guaranteeBadges) && prod.guaranteeBadges.length > 0
+                ? prod.guaranteeBadges
+                : DEFAULT_GUARANTEE_BADGES,
+              showInspectionStamp: prod.showInspectionStamp !== undefined ? Boolean(prod.showInspectionStamp) : true,
+              inspectionStampText: prod.inspectionStampText || '30-Point Certified',
+              inspectionProtocolTitle: prod.inspectionProtocolTitle || 'Master Watchmaker 30-Point Certification',
+              inspectionProtocolSubtitle: prod.inspectionProtocolSubtitle || 'CERTIFIED PRE-OWNED PROTOCOL',
+              inspectionProtocolDescription: prod.inspectionProtocolDescription || '',
+              inspectionChecklist: Array.isArray(prod.inspectionChecklist) && prod.inspectionChecklist.length > 0
+                ? prod.inspectionChecklist
+                : DEFAULT_INSPECTION_CHECKLIST,
+              availabilityBadgeText: prod.availabilityBadgeText || 'Ready to Ship',
+              conciergePhone: prod.conciergePhone || '',
+              conciergeLabel: prod.conciergeLabel || 'Need advice on this reference?'
             });
             if (prod.imageUrl) setImagePreview(prod.imageUrl);
           } else {
@@ -356,7 +435,17 @@ const ProductEdit = () => {
         storyVideoUrl: dup.storyVideoUrl || dup.storyVideo || dup.wristReelUrl || '',
         curatedPairingProductIds: Array.isArray(dup.curatedPairingProductIds) ? [...dup.curatedPairingProductIds] : [],
         customSpecifications: Array.isArray(dup.customSpecifications) ? [...dup.customSpecifications] : [],
-        customProvenance: Array.isArray(dup.customProvenance) ? [...dup.customProvenance] : []
+        customProvenance: Array.isArray(dup.customProvenance) ? [...dup.customProvenance] : [],
+        guaranteeBadges: Array.isArray(dup.guaranteeBadges) ? JSON.parse(JSON.stringify(dup.guaranteeBadges)) : DEFAULT_GUARANTEE_BADGES,
+        showInspectionStamp: dup.showInspectionStamp !== undefined ? Boolean(dup.showInspectionStamp) : true,
+        inspectionStampText: dup.inspectionStampText || '30-Point Certified',
+        inspectionProtocolTitle: dup.inspectionProtocolTitle || 'Master Watchmaker 30-Point Certification',
+        inspectionProtocolSubtitle: dup.inspectionProtocolSubtitle || 'CERTIFIED PRE-OWNED PROTOCOL',
+        inspectionProtocolDescription: dup.inspectionProtocolDescription || '',
+        inspectionChecklist: Array.isArray(dup.inspectionChecklist) ? JSON.parse(JSON.stringify(dup.inspectionChecklist)) : DEFAULT_INSPECTION_CHECKLIST,
+        availabilityBadgeText: dup.availabilityBadgeText || 'Ready to Ship',
+        conciergePhone: dup.conciergePhone || '',
+        conciergeLabel: dup.conciergeLabel || 'Need advice on this reference?'
       }));
       if (dup.imageUrl) setImagePreview(dup.imageUrl);
       setLoading(false);
@@ -710,6 +799,65 @@ const ProductEdit = () => {
     }));
   };
 
+  // Guarantee Badges Handlers
+  const handleGuaranteeBadgeChange = (index, field, value) => {
+    setFormData(prev => {
+      const list = Array.isArray(prev.guaranteeBadges) && prev.guaranteeBadges.length > 0
+        ? [...prev.guaranteeBadges]
+        : JSON.parse(JSON.stringify(DEFAULT_GUARANTEE_BADGES));
+      while (list.length <= index) {
+        list.push({ icon: 'verified_user', title: '', subtitle: '' });
+      }
+      list[index] = { ...list[index], [field]: value };
+      return { ...prev, guaranteeBadges: list };
+    });
+  };
+
+  const handleResetGuaranteeBadges = () => {
+    setFormData(prev => ({
+      ...prev,
+      guaranteeBadges: JSON.parse(JSON.stringify(DEFAULT_GUARANTEE_BADGES))
+    }));
+    toast.success('Reset trust badges to atelier defaults.');
+  };
+
+  // Inspection Checklist Handlers
+  const handleInspectionCategoryNameChange = (catIndex, value) => {
+    setFormData(prev => {
+      const list = Array.isArray(prev.inspectionChecklist) && prev.inspectionChecklist.length > 0
+        ? [...prev.inspectionChecklist]
+        : JSON.parse(JSON.stringify(DEFAULT_INSPECTION_CHECKLIST));
+      if (list[catIndex]) {
+        list[catIndex] = { ...list[catIndex], category: value };
+      }
+      return { ...prev, inspectionChecklist: list };
+    });
+  };
+
+  const handleInspectionItemsTextChange = (catIndex, textValue) => {
+    const items = textValue.split('\n').map(s => s.trim()).filter(Boolean);
+    setFormData(prev => {
+      const list = Array.isArray(prev.inspectionChecklist) && prev.inspectionChecklist.length > 0
+        ? [...prev.inspectionChecklist]
+        : JSON.parse(JSON.stringify(DEFAULT_INSPECTION_CHECKLIST));
+      if (list[catIndex]) {
+        list[catIndex] = { ...list[catIndex], items };
+      }
+      return { ...prev, inspectionChecklist: list };
+    });
+  };
+
+  const handleResetInspectionChecklist = () => {
+    setFormData(prev => ({
+      ...prev,
+      inspectionChecklist: JSON.parse(JSON.stringify(DEFAULT_INSPECTION_CHECKLIST)),
+      inspectionProtocolTitle: 'Master Watchmaker 30-Point Certification',
+      inspectionProtocolSubtitle: 'CERTIFIED PRE-OWNED PROTOCOL',
+      inspectionProtocolDescription: ''
+    }));
+    toast.success('Reset inspection protocol to 30-point standards.');
+  };
+
   // Curated Companion Pairings
   const candidatePairingProducts = useMemo(() => {
     return (products || []).filter(p => {
@@ -806,6 +954,23 @@ const ProductEdit = () => {
             }))
         : [];
 
+      const cleanedGuaranteeBadges = Array.isArray(formData.guaranteeBadges)
+        ? formData.guaranteeBadges.map(b => ({
+            icon: (b.icon || 'verified').trim(),
+            title: (b.title || '').trim(),
+            subtitle: (b.subtitle || '').trim()
+          }))
+        : DEFAULT_GUARANTEE_BADGES;
+
+      const cleanedInspectionChecklist = Array.isArray(formData.inspectionChecklist)
+        ? formData.inspectionChecklist.map(cat => ({
+            category: (cat.category || '').trim(),
+            items: Array.isArray(cat.items)
+              ? cat.items.map(i => (typeof i === 'string' ? i.trim() : (i.text || '').trim())).filter(Boolean)
+              : []
+          }))
+        : DEFAULT_INSPECTION_CHECKLIST;
+
       const formattedData = {
         ...formData,
         sku: normalizedSku,
@@ -815,6 +980,16 @@ const ProductEdit = () => {
         variants: cleanedVariants,
         customSpecifications: cleanedCustomSpecifications,
         customProvenance: cleanedCustomProvenance,
+        guaranteeBadges: cleanedGuaranteeBadges,
+        showInspectionStamp: formData.showInspectionStamp !== false,
+        inspectionStampText: (formData.inspectionStampText || '30-Point Certified').trim(),
+        inspectionProtocolTitle: (formData.inspectionProtocolTitle || 'Master Watchmaker 30-Point Certification').trim(),
+        inspectionProtocolSubtitle: (formData.inspectionProtocolSubtitle || 'CERTIFIED PRE-OWNED PROTOCOL').trim(),
+        inspectionProtocolDescription: (formData.inspectionProtocolDescription || '').trim(),
+        inspectionChecklist: cleanedInspectionChecklist,
+        availabilityBadgeText: (formData.availabilityBadgeText || 'Ready to Ship').trim(),
+        conciergePhone: (formData.conciergePhone || '').trim(),
+        conciergeLabel: (formData.conciergeLabel || 'Need advice on this reference?').trim(),
         costPrice: parseFloat(formData.costPrice) || 0,
         discountPrice: dp || null,
         shippingCharge: Math.max(0, parseFloat(formData.shippingCharge) || 0),
@@ -1587,6 +1762,246 @@ const ProductEdit = () => {
             </div>
           </div>
 
+          {/* Card: Horological Trust & Guarantee Badges (Image 1 Highlight Strip) */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">shield</span>
+                <div>
+                  <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold block">
+                    Trust &amp; Guarantee Strip (3 Highlight Cards)
+                  </span>
+                  <span className="text-[11px] text-[#64748B]">
+                    Customizable store guarantee &amp; delivery badges displayed directly beneath the watch media gallery
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isFormDisabled}
+                onClick={handleResetGuaranteeBadges}
+                className="text-[10px] text-[#8B5A2B] font-blanka font-semibold uppercase hover:underline cursor-pointer disabled:opacity-50"
+              >
+                Reset to Defaults
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[0, 1, 2].map((idx) => {
+                const badge = (formData.guaranteeBadges && formData.guaranteeBadges[idx]) || {
+                  icon: idx === 0 ? 'security' : idx === 1 ? 'verified_user' : 'local_shipping',
+                  title: '',
+                  subtitle: ''
+                };
+                return (
+                  <div key={idx} className="p-3.5 bg-[#FBF9F5] border border-[#E5E5E2] rounded-lg space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-blanka text-[10px] uppercase font-bold text-[#8B5A2B]">
+                        Badge #{idx + 1}
+                      </span>
+                      <span className="material-symbols-outlined text-[#111827] text-base">
+                        {badge.icon || 'verified'}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[10px] uppercase font-bold text-[#64748B]">Icon</label>
+                      <select
+                        disabled={isFormDisabled}
+                        value={badge.icon || 'verified'}
+                        onChange={(e) => handleGuaranteeBadgeChange(idx, 'icon', e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none"
+                      >
+                        {GUARANTEE_ICON_OPTIONS.map(opt => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[10px] uppercase font-bold text-[#64748B]">Title</label>
+                      <input
+                        type="text"
+                        disabled={isFormDisabled}
+                        placeholder={idx === 0 ? '2-Year Warranty' : idx === 1 ? '100% Authentic' : 'Armored Transit'}
+                        value={badge.title || ''}
+                        onChange={(e) => handleGuaranteeBadgeChange(idx, 'title', e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[10px] uppercase font-bold text-[#64748B]">Subtitle / Guarantee</label>
+                      <input
+                        type="text"
+                        disabled={isFormDisabled}
+                        placeholder={idx === 0 ? 'Your Store Guarantee' : idx === 1 ? 'Swiss Certified Watchmakers' : 'Fully Insured Express Courier'}
+                        value={badge.subtitle || ''}
+                        onChange={(e) => handleGuaranteeBadgeChange(idx, 'subtitle', e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-normal focus:border-[#111827] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Card: 30-Point Inspection Protocol & Certification Stamp */}
+          <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E5E2]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#111827] text-[20px]">fact_check</span>
+                <div>
+                  <span className="font-blanka text-xs text-[#111827] tracking-wider uppercase font-semibold block">
+                    30-Point Inspection Protocol &amp; Image Stamp
+                  </span>
+                  <span className="text-[11px] text-[#64748B]">
+                    Horological testing criteria, certification dossier descriptions, and image overlay badge
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isFormDisabled}
+                onClick={handleResetInspectionChecklist}
+                className="text-[10px] text-[#8B5A2B] font-blanka font-semibold uppercase hover:underline cursor-pointer disabled:opacity-50"
+              >
+                Reset to 30-Point Standards
+              </button>
+            </div>
+
+            {/* Gallery Stamp Settings */}
+            <div className="p-3.5 bg-[#FBF9F5] border border-[#E5E5E2] rounded-lg grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div>
+                <label className="flex items-center gap-2 cursor-pointer font-blanka text-xs text-[#111827] font-semibold">
+                  <input
+                    type="checkbox"
+                    disabled={isFormDisabled}
+                    name="showInspectionStamp"
+                    checked={formData.showInspectionStamp !== false}
+                    onChange={handleChange}
+                    className="w-4 h-4 text-[#111827] accent-[#111827] rounded"
+                  />
+                  <span>Display "30-Point Certified" Stamp on Gallery Image</span>
+                </label>
+                <p className="text-[10px] text-[#64748B] mt-0.5 ml-6">
+                  Presents an authentic pulsating quality assurance watermark on the primary photo
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[10px] uppercase font-bold text-[#64748B]">Stamp Badge Text</label>
+                <input
+                  type="text"
+                  disabled={isFormDisabled || formData.showInspectionStamp === false}
+                  name="inspectionStampText"
+                  value={formData.inspectionStampText || ''}
+                  onChange={handleChange}
+                  placeholder="30-Point Certified"
+                  className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none disabled:opacity-50"
+                />
+              </div>
+            </div>
+
+            {/* Protocol Headers */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Protocol Eyebrow / Tag
+                </label>
+                <input
+                  type="text"
+                  disabled={isFormDisabled}
+                  name="inspectionProtocolSubtitle"
+                  value={formData.inspectionProtocolSubtitle || ''}
+                  onChange={handleChange}
+                  placeholder="CERTIFIED PRE-OWNED PROTOCOL"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Certification Protocol Heading
+                </label>
+                <input
+                  type="text"
+                  disabled={isFormDisabled}
+                  name="inspectionProtocolTitle"
+                  value={formData.inspectionProtocolTitle || ''}
+                  onChange={handleChange}
+                  placeholder="Master Watchmaker 30-Point Certification"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                  Protocol Atelier Overview (Leave blank for default atelier statement)
+                </label>
+                <textarea
+                  rows={2}
+                  disabled={isFormDisabled}
+                  name="inspectionProtocolDescription"
+                  value={formData.inspectionProtocolDescription || ''}
+                  onChange={handleChange}
+                  placeholder="Every timepiece acquired by our atelier is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers..."
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none resize-none"
+                />
+              </div>
+            </div>
+
+            {/* 3 Inspection Protocol Categories */}
+            <div className="pt-3 border-t border-[#E5E5E2] space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#111827] font-semibold">
+                  Inspection Protocol Checklist (1 Checkpoint per Line)
+                </label>
+                <span className="text-[10px] text-[#64748B]">3 Category Inspection Columns</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[0, 1, 2].map((catIdx) => {
+                  const cat = (formData.inspectionChecklist && formData.inspectionChecklist[catIdx]) || {
+                    category: catIdx === 0 ? '1. Authenticity & Diagnostics' : catIdx === 1 ? '2. Mechanical Performance' : '3. Water Resistance & Seal',
+                    items: []
+                  };
+                  const itemsText = Array.isArray(cat.items)
+                    ? cat.items.map(i => typeof i === 'string' ? i : (i.text || '')).join('\n')
+                    : '';
+
+                  return (
+                    <div key={catIdx} className="p-3 bg-[#FBF9F5] border border-[#E5E5E2] rounded-lg space-y-2">
+                      <div className="space-y-1">
+                        <label className="block text-[10px] uppercase font-bold text-[#8B5A2B]">Column #{catIdx + 1} Title</label>
+                        <input
+                          type="text"
+                          disabled={isFormDisabled}
+                          value={cat.category || ''}
+                          onChange={(e) => handleInspectionCategoryNameChange(catIdx, e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-bold focus:border-[#111827] focus:outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-[10px] uppercase font-bold text-[#64748B]">Verification Checkpoints</label>
+                        <textarea
+                          rows={5}
+                          disabled={isFormDisabled}
+                          value={itemsText}
+                          onChange={(e) => handleInspectionItemsTextChange(catIdx, e.target.value)}
+                          placeholder="One inspection checkpoint per line..."
+                          className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs font-mono text-[#111827] focus:border-[#111827] focus:outline-none resize-none leading-relaxed"
+                        />
+                        <span className="text-[9px] text-[#888888] block">Each line becomes a checked protocol standard.</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           {/* Card 4: Case Diameter & Size Options */}
           <div className="bg-white p-6 rounded-xl border border-[#E5E5E2] shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E5E2]">
@@ -2285,6 +2700,22 @@ const ProductEdit = () => {
                 <option value="onbackorder">On Sourcing Waitlist (Inquire Only)</option>
               </select>
             </div>
+
+            <div className="space-y-1 pt-3 border-t border-[#E5E5E2]">
+              <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#64748B] font-semibold">
+                Storefront Availability Badge (Image 2)
+              </label>
+              <input
+                type="text"
+                disabled={isFormDisabled}
+                name="availabilityBadgeText"
+                value={formData.availabilityBadgeText || ''}
+                onChange={handleChange}
+                placeholder="Ready to Ship / Vault Backorder / Reserved"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#E5E5E2] text-xs text-[#111827] font-semibold focus:border-[#111827] focus:outline-none transition-colors"
+              />
+              <span className="text-[10px] text-[#64748B]">Displays the prominent badge above Affirm pricing (default: "Ready to Ship").</span>
+            </div>
           </div>
 
           {/* Card: Merchandising & Visibility */}
@@ -2345,6 +2776,40 @@ const ProductEdit = () => {
                     <option key={b.value} value={b.value}>{b.label}</option>
                   ))}
                 </select>
+              </div>
+
+              {/* Concierge & Advisory Contact (Image 2) */}
+              <div className="pt-3 border-t border-[#E5E5E2] space-y-2">
+                <span className="block text-[11px] font-blanka uppercase tracking-wider text-[#111827] font-semibold">
+                  Concierge &amp; Advisory Hotline (Image 2)
+                </span>
+                <div className="space-y-2">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] uppercase font-bold text-[#64748B]">Advisory Prompt Text</label>
+                    <input
+                      type="text"
+                      disabled={isFormDisabled}
+                      name="conciergeLabel"
+                      value={formData.conciergeLabel || ''}
+                      onChange={handleChange}
+                      placeholder="Need advice on this reference?"
+                      className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] focus:border-[#111827] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[10px] uppercase font-bold text-[#64748B]">Hotline Telephone</label>
+                    <input
+                      type="text"
+                      disabled={isFormDisabled}
+                      name="conciergePhone"
+                      value={formData.conciergePhone || ''}
+                      onChange={handleChange}
+                      placeholder="+1 (844) 485-2929"
+                      className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-mono font-bold focus:border-[#111827] focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <span className="text-[10px] text-[#64748B] block">Leave telephone empty to use general store contact phone.</span>
               </div>
             </div>
           </div>

@@ -240,6 +240,30 @@ test('ProductDetail UI: Displays Custom Specifications and Custom Provenance', (
   assert(detailFile.includes('Additional Horological Specifications'), 'ProductDetail must render Additional Horological Specifications section');
 });
 
+test('ProductEdit & ProductDetail: Guarantees, 30-Point Inspection Protocol, and Availability Customization', () => {
+  const editFile = fs.readFileSync('./src/pages/admin/ProductEdit.jsx', 'utf8');
+  const detailFile = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf8');
+
+  // ProductEdit controls
+  assert(editFile.includes('DEFAULT_GUARANTEE_BADGES'), 'ProductEdit must have DEFAULT_GUARANTEE_BADGES');
+  assert(editFile.includes('DEFAULT_INSPECTION_CHECKLIST'), 'ProductEdit must have DEFAULT_INSPECTION_CHECKLIST');
+  assert(editFile.includes('handleGuaranteeBadgeChange'), 'ProductEdit must have handleGuaranteeBadgeChange');
+  assert(editFile.includes('handleResetGuaranteeBadges'), 'ProductEdit must have handleResetGuaranteeBadges');
+  assert(editFile.includes('handleInspectionCategoryNameChange'), 'ProductEdit must have handleInspectionCategoryNameChange');
+  assert(editFile.includes('handleInspectionItemsTextChange'), 'ProductEdit must have handleInspectionItemsTextChange');
+  assert(editFile.includes('handleResetInspectionChecklist'), 'ProductEdit must have handleResetInspectionChecklist');
+  assert(editFile.includes('availabilityBadgeText'), 'ProductEdit must support availabilityBadgeText');
+  assert(editFile.includes('conciergePhone'), 'ProductEdit must support conciergePhone');
+
+  // ProductDetail dynamic rendering
+  assert(detailFile.includes('product.guaranteeBadges'), 'ProductDetail must reference product.guaranteeBadges');
+  assert(detailFile.includes('product.inspectionChecklist'), 'ProductDetail must reference product.inspectionChecklist');
+  assert(detailFile.includes('product.inspectionProtocolTitle'), 'ProductDetail must reference product.inspectionProtocolTitle');
+  assert(detailFile.includes('product.showInspectionStamp'), 'ProductDetail must support product.showInspectionStamp');
+  assert(detailFile.includes('availabilityText'), 'ProductDetail must compute dynamic availabilityText');
+  assert(detailFile.includes('conciergePhone'), 'ProductDetail must support dynamic conciergePhone');
+});
+
 // -------------------------------------------------------------
 // 7. DYNAMIC CURRENCY INTEGRITY ACROSS STORE & ADMIN
 // -------------------------------------------------------------

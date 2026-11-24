@@ -129,8 +129,27 @@ const ProductDetail = () => {
     }
   }, [product, storeName]);
 
-  const effectivePrice = Number(product?.price) || 0;
+  const isDiscountActive = () => {
+    const dp = Number(product?.discountPrice);
+    const p = Number(product?.price);
+    if (!dp || dp <= 0 || dp >= p) return false;
+    const now = new Date();
+    if (product.discountStartDate && new Date(product.discountStartDate) > now) return false;
+    if (product.discountEndDate && new Date(product.discountEndDate) < now) return false;
+    return true;
+  };
+  const hasDiscount = isDiscountActive();
+  const effectivePrice = hasDiscount ? Number(product.discountPrice) : (Number(product?.price) || 0);
+  const comparePrice = hasDiscount ? Number(product.price) : (product?.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
   const affirmMonthly = Math.round(effectivePrice / 24);
+
+  const availabilityText = product?.availabilityBadgeText || (
+    product?.stockStatus === 'backorder' || product?.stockStatus === 'onbackorder' ? 'Vault Backorder' :
+    (product?.stockStatus === 'outofstock' || outOfStock ? 'Reserved' : 'Ready to Ship')
+  );
+
+  const conciergePhone = product?.conciergePhone || content?.identity?.phone || '+1 (844) 485-2929';
+  const conciergeLabel = product?.conciergeLabel || 'Need advice on this reference?';
 
   const handleAddToCart = () => {
     if (product) {
@@ -140,7 +159,7 @@ const ProductDetail = () => {
         }
         return;
       }
-      addToCart(product, 1);
+      addToCart({ ...product, price: effectivePrice }, 1);
       setIsAdded(true);
       toast.success('Timepiece added to your vault bag');
       setTimeout(() => setIsAdded(false), 2000);
@@ -155,6 +174,7 @@ const ProductDetail = () => {
       }
       const itemToAdd = {
         ...product,
+        price: effectivePrice,
         quantity: 1
       };
       navigate('/checkout', { state: { buyNowItem: itemToAdd } });
@@ -346,10 +366,14 @@ const ProductDetail = () => {
               )}
 
               {/* 30-Point Inspection Stamp */}
-              <div className="absolute bottom-4 right-4 bg-white/95 border border-[#EAEAEA] px-3 py-1 flex items-center gap-2 pointer-events-none rounded-[2px] shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-[#111827] animate-pulse"></span>
-                <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#111827]">30-Point Certified</span>
-              </div>
+              {product.showInspectionStamp !== false && (
+                <div className="absolute bottom-4 right-4 bg-white/95 border border-[#EAEAEA] px-3 py-1 flex items-center gap-2 pointer-events-none rounded-[2px] shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-[#111827] animate-pulse"></span>
+                  <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#111827]">
+                    {product.inspectionStampText || '30-Point Certified'}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Thumbnails & Video Showcase Strip */}
@@ -423,23 +447,38 @@ const ProductDetail = () => {
             )}
 
             {/* Horological Inspection Highlights Strip */}
-            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#EAEAEA] text-center text-xs">
-              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
-                <span className="material-symbols-outlined text-[#111827] text-lg mb-0.5 block">security</span>
-                <span className="font-semibold text-[#111111] block">2-Year Warranty</span>
-                <span className="text-[10px] text-[#666666]">{content?.identity?.name || 'Your Store'} Guarantee</span>
-              </div>
-              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
-                <span className="material-symbols-outlined text-[#111827] text-lg mb-0.5 block">verified_user</span>
-                <span className="font-semibold text-[#111111] block">100% Authentic</span>
-                <span className="text-[10px] text-[#666666]">Swiss Certified Watchmakers</span>
-              </div>
-              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
-                <span className="material-symbols-outlined text-[#111827] text-lg mb-0.5 block">local_shipping</span>
-                <span className="font-semibold text-[#111111] block">Armored Transit</span>
-                <span className="text-[10px] text-[#666666]">Fully Insured Express Courier</span>
-              </div>
-            </div>
+            {(() => {
+              const badges = Array.isArray(product.guaranteeBadges) && product.guaranteeBadges.length > 0
+                ? product.guaranteeBadges
+                : [
+                    {
+                      icon: 'security',
+                      title: product.warranty || '2-Year Warranty',
+                      subtitle: `${content?.identity?.name || 'Your Store'} Guarantee`
+                    },
+                    {
+                      icon: 'verified_user',
+                      title: '100% Authentic',
+                      subtitle: 'Swiss Certified Watchmakers'
+                    },
+                    {
+                      icon: 'local_shipping',
+                      title: 'Armored Transit',
+                      subtitle: 'Fully Insured Express Courier'
+                    }
+                  ];
+              return (
+                <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#EAEAEA] text-center text-xs">
+                  {badges.map((b, idx) => (
+                    <div key={idx} className="bg-[#F8F8F7] border border-[#EAEAEA] p-3 rounded-[2px]">
+                      <span className="material-symbols-outlined text-[#111827] text-lg mb-0.5 block">{b.icon || 'verified'}</span>
+                      <span className="font-semibold text-[#111111] block">{b.title}</span>
+                      <span className="text-[10px] text-[#666666]">{b.subtitle}</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Right Column: Sticky Horological Buy Box */}
@@ -495,14 +534,14 @@ const ProductDetail = () => {
                   <span className="font-sans text-3xl sm:text-4xl text-[#111111] font-bold tracking-tight">
                     {formatPrice(effectivePrice)}
                   </span>
-                  {product.originalPrice && Number(product.originalPrice) > effectivePrice && (
+                  {comparePrice && (
                     <span className="ml-3 text-sm text-[#888888] line-through">
-                      {formatPrice(product.originalPrice)}
+                      {formatPrice(comparePrice)}
                     </span>
                   )}
                 </div>
                 <span className="text-[10px] font-sans tracking-wider uppercase text-[#111827] bg-[#F4F4F3] border border-[#E5E5E2] px-2 py-0.5 font-bold rounded-[2px]">
-                  Ready to Ship
+                  {availabilityText}
                 </span>
               </div>
 
@@ -593,13 +632,13 @@ const ProductDetail = () => {
             <div className="mt-6 pt-4 border-t border-[#EAEAEA] flex items-center justify-between text-xs text-[#666666]">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#111827] text-base">support_agent</span>
-                <span>Need advice on this reference?</span>
+                <span>{conciergeLabel}</span>
               </div>
               <a
-                href="tel:8444852929"
+                href={`tel:${String(conciergePhone).replace(/[^0-9+]/g, '')}`}
                 className="text-[#111827] hover:underline font-bold"
               >
-                +1 (844) 485-2929
+                {conciergePhone}
               </a>
             </div>
           </div>
@@ -721,51 +760,71 @@ const ProductDetail = () => {
             )}
 
             {/* Tab 2: 30-Point Inspection */}
-            {activeTab === 'inspection' && (
-              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 sm:p-8 rounded-[2px]">
-                <div className="max-w-3xl">
-                  <span className="text-[#8B5A2B] font-sans text-xs uppercase tracking-widest block mb-1 font-bold">
-                    CERTIFIED PRE-OWNED PROTOCOL
-                  </span>
-                  <h3 className="font-['Playfair_Display',serif] text-2xl text-[#111111] mb-2">
-                    Master Watchmaker 30-Point Certification
-                  </h3>
-                  <p className="text-[#666666] text-sm leading-relaxed mb-6">
-                    {content?.guarantees?.certificationProtocol || `Every timepiece acquired by ${content?.identity?.name || 'our atelier'} is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers.`}
-                  </p>
-                </div>
+            {activeTab === 'inspection' && (() => {
+              const inspectionCategories = Array.isArray(product.inspectionChecklist) && product.inspectionChecklist.length > 0
+                ? product.inspectionChecklist
+                : [
+                    {
+                      category: '1. Authenticity & Diagnostics',
+                      items: [
+                        'Serial & Reference Verification',
+                        'Lost & Stolen Registry Clearance',
+                        'Dial & Hand Originality Check',
+                        'Case & Bezel Geometry Analysis'
+                      ]
+                    },
+                    {
+                      category: '2. Mechanical Performance',
+                      items: [
+                        '5-Position Chronometer Timing',
+                        'Amplitude & Beat Error Benchmarking',
+                        'Full Power Reserve Verification',
+                        'Demagnetization Treatment'
+                      ]
+                    },
+                    {
+                      category: '3. Water Resistance & Seal',
+                      items: [
+                        'Vacuum & Pressure Testing',
+                        'Crown Gasket & Tube Inspection',
+                        'Case Back Seal Replacement',
+                        'Bracelet Tension & Clasp Locking Test'
+                      ]
+                    }
+                  ];
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-[#E5E5E5]">
-                  <div className="space-y-2.5">
-                    <h4 className="text-[#111111] font-bold text-xs uppercase tracking-wider">1. Authenticity & Diagnostics</h4>
-                    <ul className="text-xs text-[#555555] space-y-2">
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Serial & Reference Verification</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Lost & Stolen Registry Clearance</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Dial & Hand Originality Check</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Case & Bezel Geometry Analysis</li>
-                    </ul>
+              return (
+                <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 sm:p-8 rounded-[2px]">
+                  <div className="max-w-3xl">
+                    <span className="text-[#8B5A2B] font-sans text-xs uppercase tracking-widest block mb-1 font-bold">
+                      {product.inspectionProtocolSubtitle || 'CERTIFIED PRE-OWNED PROTOCOL'}
+                    </span>
+                    <h3 className="font-['Playfair_Display',serif] text-2xl text-[#111111] mb-2">
+                      {product.inspectionProtocolTitle || 'Master Watchmaker 30-Point Certification'}
+                    </h3>
+                    <p className="text-[#666666] text-sm leading-relaxed mb-6">
+                      {product.inspectionProtocolDescription || content?.guarantees?.certificationProtocol || `Every timepiece acquired by ${content?.identity?.name || 'our atelier'} is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers.`}
+                    </p>
                   </div>
-                  <div className="space-y-2.5">
-                    <h4 className="text-[#111111] font-bold text-xs uppercase tracking-wider">2. Mechanical Performance</h4>
-                    <ul className="text-xs text-[#555555] space-y-2">
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> 5-Position Chronometer Timing</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Amplitude & Beat Error Benchmarking</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Full Power Reserve Verification</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Demagnetization Treatment</li>
-                    </ul>
-                  </div>
-                  <div className="space-y-2.5">
-                    <h4 className="text-[#111111] font-bold text-xs uppercase tracking-wider">3. Water Resistance & Seal</h4>
-                    <ul className="text-xs text-[#555555] space-y-2">
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Vacuum & Pressure Testing</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Crown Gasket & Tube Inspection</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Case Back Seal Replacement</li>
-                      <li className="flex items-center gap-2"><span className="text-[#111111] font-bold">✓</span> Bracelet Tension & Clasp Locking Test</li>
-                    </ul>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-[#E5E5E5]">
+                    {inspectionCategories.map((cat, catIdx) => (
+                      <div key={catIdx} className="space-y-2.5">
+                        <h4 className="text-[#111111] font-bold text-xs uppercase tracking-wider">{cat.category}</h4>
+                        <ul className="text-xs text-[#555555] space-y-2">
+                          {(cat.items || []).map((item, itemIdx) => (
+                            <li key={itemIdx} className="flex items-center gap-2">
+                              <span className="text-[#111111] font-bold">✓</span>
+                              <span>{typeof item === 'string' ? item : (item.text || item.label || '')}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Tab 3: Provenance & History */}
             {activeTab === 'provenance' && (
