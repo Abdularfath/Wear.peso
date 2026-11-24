@@ -49,12 +49,12 @@ export const defaultCollectionMeta = {
   'Rolex CPO': { 
     icon: 'verified', 
     subtitle: 'Official Rolex Certified Pre-Owned Guarantee with 2-Year International Warranty',
-    image: get1916Asset('202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png')
+    image: 'https://the1916company.imgix.net/CPOV7/landing/rolex-cpo-datejust-cover-m16220_2403ac_006-portrait.jpg?auto=format,compress&w=1200'
   },
   'Grand Complications': { 
     icon: 'timelapse', 
     subtitle: 'Perpetual Calendars, Minute Repeaters, Split-Seconds Chronographs & Celestial',
-    image: get1916Asset('Calatrava-Blog-Header-Image.jpg')
+    image: 'https://watchbox-blog.imgix.net/wp-content/uploads/2022/05/Calatrava-Blog-Header-Image.jpg?w=1600&auto=format%2Ccompress'
   },
   'Tourbillons': { 
     icon: 'timelapse', 

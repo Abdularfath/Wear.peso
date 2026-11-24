@@ -484,7 +484,13 @@ test('Image Clarity & Master CDN: High-fidelity assets, softened luxury overlay 
 
   // Verify master high-resolution CDN assets
   assert(assetsFile.includes('strapi-five.imgix.net'), 'cloudinaryAssets.js must map key assets to master 1546px CDN');
+  assert(assetsFile.includes('watchbox-blog.imgix.net'), 'cloudinaryAssets.js must map Calatrava to master 1600px WatchBox CDN');
   assert(assetsFile.includes('q_auto:best'), 'cloudinaryAssets.js Cloudinary entries must enforce q_auto:best');
+
+  // Verify collections hook uses master portrait and master calatrava CDN
+  const collectionsHook = fs.readFileSync('./src/hooks/useCollections.js', 'utf-8');
+  assert(collectionsHook.includes('watchbox-blog.imgix.net'), 'useCollections.js must map Grand Complications to master 1600px CDN');
+  assert(collectionsHook.includes('rolex-cpo-datejust-cover'), 'useCollections.js must map Rolex CPO to master portrait CDN');
 
   // Verify getOptimizedImageUrl helper
   assert(cloudinaryService.includes('export const getOptimizedImageUrl'), 'cloudinary.js must export getOptimizedImageUrl');

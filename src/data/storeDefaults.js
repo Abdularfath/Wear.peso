@@ -255,7 +255,7 @@ export const DEFAULT_SITE_CONTENT = {
       title: '[Authorized Atelier Partner]',
       subtitle: '[GENEVA SEAL MASTERPIECES]',
       description: '[Preserving legendary references and grand complications, masterfully finished by certified horologists.]',
-      image: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1794552818/zsw_watches/1916/sw25i7ylzcsasd3zgd2b.jpg',
+      image: 'https://watchbox-blog.imgix.net/wp-content/uploads/2022/05/Calatrava-Blog-Header-Image.jpg?w=1600&auto=format%2Ccompress',
       badgeImage: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1794552826/zsw_watches/1916/xuzjbulrmwlpqvjwnmpp.png',
       link: '/collections'
     },

@@ -563,7 +563,7 @@ const Home = () => {
         const filtered = products.filter(p => explicitIds.includes(p.id));
         if (filtered.length > 0) return filtered.slice(0, 8);
       }
-      return products.filter(p => 
+      return products.filter(p =>
         (p.category && p.category.toLowerCase() === matchedCol.name.toLowerCase()) ||
         (p.collection && (p.collection.toLowerCase() === matchedCol.name.toLowerCase() || slugify(p.collection) === matchedCol.slug)) ||
         (Array.isArray(p.collections) && p.collections.some(c => c && (c.toLowerCase() === matchedCol.name.toLowerCase() || slugify(c) === matchedCol.slug))) ||
@@ -591,17 +591,17 @@ const Home = () => {
 
   return (
     <div className="flex flex-col w-full bg-white text-[#111111] font-sans" data-testid="storefront-home-page">
-      
+
       {/* ============================================================== */}
       {/* 1. HERO SLIDER (Interactive Editorial from Reference)          */}
       {/* ============================================================== */}
-      <section 
+      <section
         className="relative w-full min-h-[75vh] lg:min-h-[85vh] flex items-center bg-[#F4F2EE] border-b border-[#e9e9e9] overflow-hidden"
         onMouseEnter={() => setHeroAutoplay(false)}
         onMouseLeave={() => setHeroAutoplay(true)}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 sm:py-16 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
+
           {/* Left Editorial Text & CTA Button */}
           <div className="lg:col-span-5 flex flex-col items-start z-10 pl-2 sm:pl-8">
             <span className="font-caslon text-2xl sm:text-3xl text-[#000000] leading-none mb-1">
@@ -628,9 +628,8 @@ const Home = () => {
                   key={slide.id || idx}
                   type="button"
                   onClick={() => setHeroIndex(idx)}
-                  className={`text-xs font-blanka font-medium tracking-widest transition-all cursor-pointer flex items-center gap-2 ${
-                    heroIndex === idx ? 'text-[#000000] font-bold' : 'text-[#888888] hover:text-black'
-                  }`}
+                  className={`text-xs font-blanka font-medium tracking-widest transition-all cursor-pointer flex items-center gap-2 ${heroIndex === idx ? 'text-[#000000] font-bold' : 'text-[#888888] hover:text-black'
+                    }`}
                 >
                   <span className={heroIndex === idx ? 'border-b-2 border-[#000000] pb-0.5' : ''}>
                     0{idx + 1}
@@ -687,7 +686,12 @@ const Home = () => {
               const link = isCol ? `/collections?collection=${item.slug}` : item.link;
               const title = item.name || item.title;
               const subtitle = item.subtitle || defaultCollectionMeta[title]?.subtitle || defaultCollectionMeta[item.slug]?.subtitle || 'Curated luxury timepiece collection';
-              const image = item.image || defaultCollectionMeta[title]?.image || defaultCollectionMeta[item.slug]?.image || get1916Asset('Category_Tiles_New_Watches_1fa8a377b9.jpg');
+              let image = item.image || defaultCollectionMeta[title]?.image || defaultCollectionMeta[item.slug]?.image || get1916Asset('Category_Tiles_New_Watches_1fa8a377b9.jpg');
+              if (image.includes('sw25i7ylzcsasd3zgd2b') || (title && title.toLowerCase().includes('grand complications')) || (item.slug === 'grand-complications')) {
+                image = 'https://watchbox-blog.imgix.net/wp-content/uploads/2022/05/Calatrava-Blog-Header-Image.jpg?w=1600&auto=format%2Ccompress';
+              } else if (image.includes('WOM_3abd39542d') || (title && title.toLowerCase().includes('rolex cpo')) || (item.slug === 'rolex-cpo')) {
+                image = 'https://the1916company.imgix.net/CPOV7/landing/rolex-cpo-datejust-cover-m16220_2403ac_006-portrait.jpg?auto=format,compress&w=1200';
+              }
               const count = item.count;
 
               return (
@@ -708,7 +712,7 @@ const Home = () => {
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent transition-opacity duration-500 group-hover:opacity-50"></div>
-                  
+
                   <div className="relative z-10 text-white flex flex-col gap-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-blanka uppercase tracking-[0.2em] text-[#EFE8DC] font-semibold">
@@ -757,10 +761,10 @@ const Home = () => {
         className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] overflow-hidden"
       >
         <div className="w-full min-h-[85vh] lg:min-h-[90vh] grid grid-cols-1 lg:grid-cols-2 items-stretch">
-          
+
           {/* Left Column (50% Width): Collection Banner Full-Bleed Edge-to-Edge */}
           <div className="w-full h-full min-h-[480px] lg:min-h-full relative overflow-hidden bg-[#111111] flex flex-col justify-between p-8 sm:p-12 lg:p-16 text-white group">
-            
+
             {/* Authentic 1916 Collection Banner Image Background via Cloudinary */}
             <img
               src={get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg')}
@@ -794,8 +798,8 @@ const Home = () => {
                 </span>
               </div>
 
-              <h2 
-                id="available-now-heading" 
+              <h2
+                id="available-now-heading"
                 className="font-caslon text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.05] tracking-tight"
               >
                 Available Now
@@ -835,7 +839,7 @@ const Home = () => {
           {/* Right Column (50% Width): Centered Editorial Text + 3-Watch Scaled Carousel + CTA */}
           <div className="w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-white">
             <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
-            
+
               {/* Centered Editorial Heading & Subtitle */}
               <div className="text-center mb-6 sm:mb-8 px-2">
                 <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
@@ -852,7 +856,7 @@ const Home = () => {
               {/* Interactive Carousel Cards with Controls */}
               {availableSeries && availableSeries.length > 0 && (
                 <div className="relative">
-                  
+
                   {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
                     {[-1, 0, 1].map((offset) => {
@@ -864,11 +868,10 @@ const Home = () => {
                         <Link
                           key={watch.id || itemIndex}
                           to={`/products/${watch.id}`}
-                          className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
-                            isCenter
+                          className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${isCenter
                               ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
                               : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
-                          }`}
+                            }`}
                         >
                           {/* Image Box on clean soft-gray background matching reference (#F4F4F4) with 1.1 Zoom + Soft Shadow */}
                           <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
@@ -934,11 +937,10 @@ const Home = () => {
                         key={idx}
                         type="button"
                         onClick={() => setAvailableIndex(idx)}
-                        className={`transition-all rounded-full cursor-pointer ${
-                          availableIndex === idx
+                        className={`transition-all rounded-full cursor-pointer ${availableIndex === idx
                             ? 'w-2 h-2 bg-black border-2 border-black'
                             : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
-                        }`}
+                          }`}
                         aria-label={`Slide ${idx + 1}`}
                       />
                     ))}
@@ -968,7 +970,7 @@ const Home = () => {
       {/* ============================================================== */}
       <section className="w-full bg-[#F4F2EE] border-b border-[#E5E5E5] py-16 sm:py-20 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          
+
           <div className="lg:col-span-6 flex flex-col items-start pl-2 sm:pl-8">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-[#8B5A2B] text-base leading-none">✤</span>
@@ -976,7 +978,7 @@ const Home = () => {
                 AUTHORIZED RETAILER
               </span>
             </div>
-            
+
             <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-[#111111] leading-tight mb-4">
               Patek Philippe
             </h2>
@@ -1001,6 +1003,8 @@ const Home = () => {
                 src={get1916Asset('Calatrava-Blog-Header-Image.jpg')}
                 alt="Patek Philippe Masterpiece"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                style={{ imageRendering: '-webkit-optimize-contrast' }}
+                loading="eager"
               />
               <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-4 py-2 border border-[#EAEAEA] shadow-sm flex items-center gap-3">
                 <img
@@ -1039,11 +1043,10 @@ const Home = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
-                className={`py-2 px-4 text-xs font-blanka font-semibold uppercase tracking-wider transition-all cursor-pointer rounded-[2px] ${
-                  activeTab === tab.id
+                className={`py-2 px-4 text-xs font-blanka font-semibold uppercase tracking-wider transition-all cursor-pointer rounded-[2px] ${activeTab === tab.id
                     ? 'bg-[#111111] text-white'
                     : 'bg-[#F8F8F7] text-[#555555] hover:text-black border border-[#EAEAEA]'
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -1054,7 +1057,7 @@ const Home = () => {
         {/* Horizontal Multi-Item Swiper Track with Floating Navigation Buttons */}
         <div className="relative group/swiper">
           <div className="overflow-hidden py-2 px-1">
-            <div 
+            <div
               className="flex gap-6 transition-transform duration-500 ease-out"
               style={{
                 transform: `translateX(-${extraordinaryIndex * 25}%)`
@@ -1098,11 +1101,10 @@ const Home = () => {
                   key={idx}
                   type="button"
                   onClick={() => setExtraordinaryIndex(idx)}
-                  className={`transition-all rounded-full cursor-pointer ${
-                    extraordinaryIndex === idx
+                  className={`transition-all rounded-full cursor-pointer ${extraordinaryIndex === idx
                       ? 'w-2 h-2 bg-black border-2 border-black'
                       : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
-                  }`}
+                    }`}
                   aria-label={`Slide ${idx + 1}`}
                 />
               ))}
@@ -1202,7 +1204,7 @@ const Home = () => {
                 {/* Right Column (50% Split): Editorial Text + 3-Watch Scaled Carousel + CTA (Image 1 Parity) */}
                 <div className="w-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-6 lg:py-8 bg-white order-2 lg:order-2">
                   <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between py-1">
-                    
+
                     {/* Editorial Heading & Subtitle */}
                     <div className="text-center sm:text-left mb-4 sm:mb-6">
                       <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[40px] font-normal text-[#111111] leading-tight">
@@ -1215,7 +1217,7 @@ const Home = () => {
 
                     {/* Interactive Carousel Cards with Controls */}
                     <div className="relative">
-                      
+
                       {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-4 sm:py-6">
                         {[-1, 0, 1].map((offset) => {
@@ -1227,11 +1229,10 @@ const Home = () => {
                             <Link
                               key={watch.ref}
                               to={`/collections?search=${encodeURIComponent(watch.name)}`}
-                              className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
-                                isCenter
+                              className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${isCenter
                                   ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
                                   : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
-                              }`}
+                                }`}
                             >
                               {/* Image Box with 1.1 Zoom-on-Hover + Soft Shadow */}
                               <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden">
@@ -1293,11 +1294,10 @@ const Home = () => {
                             key={idx}
                             type="button"
                             onClick={() => setCartierIndex(idx)}
-                            className={`transition-all rounded-full cursor-pointer ${
-                              cartierIndex === idx
+                            className={`transition-all rounded-full cursor-pointer ${cartierIndex === idx
                                 ? 'w-2 h-2 bg-black border-2 border-black'
                                 : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
-                            }`}
+                              }`}
                             aria-label={`Slide ${idx + 1}`}
                           />
                         ))}
@@ -1365,9 +1365,8 @@ const Home = () => {
 
                 {/* Column A: Large Brand Editorial Imagery (50% Split) */}
                 <div
-                  className={`w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group ${
-                    isEven ? 'order-1' : 'order-1 lg:order-2'
-                  }`}
+                  className={`w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group ${isEven ? 'order-1' : 'order-1 lg:order-2'
+                    }`}
                 >
                   <img
                     src={showcase.image}
@@ -1376,7 +1375,7 @@ const Home = () => {
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent pointer-events-none"></div>
-                  
+
                   {/* Floating Atelier Badge Overlay */}
                   <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white pointer-events-none z-10">
                     <span className="font-blanka text-[11px] uppercase tracking-[0.22em] font-semibold bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-[2px] border border-white/20">
@@ -1390,12 +1389,11 @@ const Home = () => {
 
                 {/* Column B: Editorial Narrative & 3-Product Curated Showcase (50% Split) */}
                 <div
-                  className={`w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-[#FAF9F8] ${
-                    isEven ? 'order-2' : 'order-2 lg:order-1'
-                  }`}
+                  className={`w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-[#FAF9F8] ${isEven ? 'order-2' : 'order-2 lg:order-1'
+                    }`}
                 >
                   <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
-                    
+
                     {/* Header: Tag, Caslon Title, and Description */}
                     <div>
                       <div className="flex items-center gap-2 mb-1.5">
@@ -1428,7 +1426,7 @@ const Home = () => {
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center">
                         {showcase.items.map((it, idx) => {
-                          const brandLabel = showcase.id === 'gold' 
+                          const brandLabel = showcase.id === 'gold'
                             ? (it.name.includes('Cartier') ? 'CARTIER' : 'VACHERON CONSTANTIN')
                             : (showcase.id === 'roberto-coin' ? 'ROBERTO COIN' : 'CHANEL');
                           const isCenter = idx === 1;
@@ -1437,11 +1435,10 @@ const Home = () => {
                             <Link
                               key={idx}
                               to={it.link || showcase.link}
-                              className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
-                                isCenter
+                              className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${isCenter
                                   ? 'scale-105 sm:scale-108 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-10 hover:scale-[1.08] sm:hover:scale-[1.12] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
                                   : 'border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)]'
-                              }`}
+                                }`}
                             >
                               {/* Image Box matching Image 1 with 1.1x Zoom-on-Hover + Soft Shadow */}
                               <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
@@ -1501,7 +1498,7 @@ const Home = () => {
       {/* ============================================================== */}
       <section className="w-full bg-[#111111] text-white py-16 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          
+
           <div className="lg:col-span-7 flex flex-col gap-3">
             <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#B89D6A] font-bold">
               FRIENDS OF THE HOUSE
@@ -1540,7 +1537,7 @@ const Home = () => {
       {/* ============================================================== */}
       <section className="w-full bg-white py-16 sm:py-20 px-4 sm:px-8 border-b border-[#EAEAEA]">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
-          
+
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#EAEAEA]">
             <div>
               <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
@@ -1559,7 +1556,7 @@ const Home = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
+
             {/* Featured Article (Col 1-7) */}
             <div className="lg:col-span-7 flex flex-col group">
               <div className="aspect-[16/10] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] mb-4">
@@ -1582,7 +1579,7 @@ const Home = () => {
 
             {/* Secondary Articles (Col 8-12) */}
             <div className="lg:col-span-5 flex flex-col gap-6">
-              
+
               <div className="p-5 bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col gap-2 rounded-[2px]">
                 <span className="text-[10px] font-blanka uppercase tracking-wider text-[#777777] font-semibold">
                   HANDBAG ARCHIVES • 5 MIN READ
@@ -1631,7 +1628,7 @@ const Home = () => {
       {/* ============================================================== */}
       <section className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-16 sm:py-20 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
-          
+
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-2">
               AUTHORIZED HOUSE PARTNERS
@@ -1688,7 +1685,7 @@ const Home = () => {
       {/* ============================================================== */}
       <section className="w-full bg-[#F4F2EE] border-b border-[#E5E5E5] py-16 sm:py-20 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
-          
+
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#D8D4CC]">
             <div>
               <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
@@ -1709,11 +1706,10 @@ const Home = () => {
                   key={salon.city || idx}
                   type="button"
                   onClick={() => setSelectedSalonIndex(idx)}
-                  className={`py-2 px-3.5 text-xs font-blanka font-semibold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer ${
-                    selectedSalonIndex === idx
+                  className={`py-2 px-3.5 text-xs font-blanka font-semibold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer ${selectedSalonIndex === idx
                       ? 'bg-[#111111] text-white shadow-sm'
                       : 'bg-white hover:bg-[#EAE6DF] text-[#444444] border border-[#D5D0C6]'
-                  }`}
+                    }`}
                 >
                   {salon.city}
                 </button>
@@ -1726,7 +1722,7 @@ const Home = () => {
             const currentSalon = salonsList[selectedSalonIndex % salonsList.length] || salonsList[0];
             return (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                
+
                 {/* Left Column: Salon Specs & Appointment CTA */}
                 <div className="lg:col-span-5 flex flex-col gap-4 pl-2 sm:pl-4">
                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#D5D0C6] rounded-[2px] w-fit">
