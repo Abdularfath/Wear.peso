@@ -4,6 +4,7 @@
  */
 
 import { DEFAULT_STORE_CONFIG } from '../config/store.config';
+import { get1916Asset } from '../data/cloudinaryAssets';
 
 export const getCloudinaryConfig = () => {
   try {
@@ -76,13 +77,25 @@ export const uploadImageToCloudinary = async (file, customPreset = null, customC
 };
 
 /**
- * Automatically applies near-lossless high-fidelity delivery transformation (q_auto:best, dpr_auto)
- * to prevent blurry lossy compression on high-resolution and retina displays.
+ * Automatically applies near-lossless high-fidelity delivery transformation (q_auto:best, dpr_auto, 2x retina)
+ * to prevent blurry lossy compression across Cloudinary, Unsplash, and local placeholder assets.
  * @param {string} url - Image source URL
  * @returns {string} Optimized URL with high-definition rendering parameters
  */
 export const getOptimizedImageUrl = (url) => {
   if (!url || typeof url !== 'string') return url || '';
+
+  // 1. Intercept local /1916_files/ links and resolve to master 2000px/4K CDN
+  if (url.includes('/1916_files/')) {
+    const parts = url.split('/1916_files/');
+    const fileName = parts[1]?.split('?')[0];
+    if (fileName) {
+      const master = get1916Asset(fileName);
+      if (master && master !== url) return master;
+    }
+  }
+
+  // 2. Cloudinary URLs: apply q_auto:best and dpr_auto
   if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
     if (url.includes('q_auto:best')) return url;
     if (url.includes('q_auto')) {
@@ -90,6 +103,14 @@ export const getOptimizedImageUrl = (url) => {
     }
     return url.replace('/upload/', '/upload/f_auto,q_auto:best,dpr_auto/');
   }
+
+  // 3. Unsplash URLs: force high-res Retina 2x & q=90
+  if (url.includes('images.unsplash.com')) {
+    let clean = url.replace(/w=\d+/, 'w=1200').replace(/q=\d+/, 'q=90');
+    if (!clean.includes('dpr=')) clean += '&dpr=2';
+    return clean;
+  }
+
   return url;
 };
 

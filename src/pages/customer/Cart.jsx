@@ -5,6 +5,7 @@ import { useCoupons } from '../../hooks/useCoupons';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
 const Cart = () => {
@@ -134,8 +135,9 @@ const Cart = () => {
                         className="w-20 h-20 sm:w-24 sm:h-24 bg-[#F8F8F8] border border-[#EAEAEA] shrink-0 p-2 flex items-center justify-center group rounded-[2px]"
                       >
                         <img
-                          src={item.imageUrl}
+                          src={getOptimizedImageUrl(item.imageUrl)}
                           alt={item.name}
+                          style={{ imageRendering: '-webkit-optimize-contrast' }}
                           className="w-full h-full object-contain filter drop-shadow-xs group-hover:scale-105 transition-transform"
                         />
                       </Link>

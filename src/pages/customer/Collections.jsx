@@ -4,6 +4,7 @@ import { useProducts } from '../../hooks/useProducts';
 import { useCollections, slugify } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
+import { getOptimizedImageUrl } from '../../services/cloudinary';
 import ProductCard from '../../components/ProductCard';
 
 const MAISONS = [
@@ -98,11 +99,17 @@ const Collections = () => {
 
     if (matched) {
       const banner = matched.banner || {};
+      let bannerImg = banner.imageUrl || '';
+      if (bannerImg.includes('Category_Tiles_Pre_Owned') || norm(matched.label) === 'pre-owned') {
+        bannerImg = 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress';
+      } else {
+        bannerImg = getOptimizedImageUrl(bannerImg);
+      }
       return {
         label: matched.label,
         title: banner.title || matched.label,
         subtitle: banner.subtitle || '',
-        imageUrl: banner.imageUrl || ''
+        imageUrl: bannerImg
       };
     }
 
@@ -116,7 +123,7 @@ const Collections = () => {
           label: preOwnedLink.label,
           title: banner.title || 'Pre-Owned Watches',
           subtitle: banner.subtitle || '',
-          imageUrl: banner.imageUrl || '/1916_files/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress'
         };
       }
     }
@@ -402,10 +409,12 @@ const Collections = () => {
             <img
               src={activeNavBanner.imageUrl}
               alt={activeNavBanner.title || 'Category Banner'}
+              loading="eager"
               onError={(e) => {
                 e.target.onerror = null;
-                e.target.src = '/1916_files/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg';
+                e.target.src = 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress';
               }}
+              style={{ imageRendering: '-webkit-optimize-contrast' }}
               className="w-full h-full object-cover"
             />
           </div>

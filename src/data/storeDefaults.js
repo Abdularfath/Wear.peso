@@ -125,7 +125,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Rolex Timepieces',
           subtitle: 'Certified, authenticated Rolex timepieces from the world’s most coveted collections.',
-          imageUrl: '/1916_files/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -135,7 +135,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Rolex Certified Pre-Owned',
           subtitle: 'Official Rolex Certified Pre-Owned watches with international guarantee plaque.',
-          imageUrl: '/1916_files/202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png?dpr=2&w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -145,7 +145,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Patek Philippe',
           subtitle: 'Geneva’s finest high horology, Grand Complications, and iconic Calatrava references.',
-          imageUrl: '/1916_files/Calatrava-Blog-Header-Image.jpg'
+          imageUrl: 'https://watchbox-blog.imgix.net/wp-content/uploads/2022/05/Calatrava-Blog-Header-Image.jpg?w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -155,7 +155,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Curated Timepieces',
           subtitle: 'Explore our comprehensive portfolio of authenticated luxury Swiss watches.',
-          imageUrl: '/1916_files/Category_Tiles_New_Watches_1fa8a377b9.jpg'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_New_Watches_1fa8a377b9.jpg?dpr=2&w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -165,7 +165,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Pre-Owned Watches',
           subtitle: "Discover The 1916 Company's curated collection of pre-owned watches, offering authenticated timepieces from the world's most prestigious brands, certified by our master watchmakers.",
-          imageUrl: '/1916_files/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -175,7 +175,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Fine Jewelry & Rarities',
           subtitle: 'High jewelry creations, diamonds, and precious metals.',
-          imageUrl: '/1916_files/Category_Tiles_Jewelry_d8297b961c.jpg'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Jewelry_d8297b961c.jpg?dpr=2&w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -185,7 +185,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Collectible Luxury Handbags',
           subtitle: 'Rare Hermès, Chanel, and curated luxury leathercraft.',
-          imageUrl: '/1916_files/Category_Tiles_Handbags_61fe17cf4c.jpg'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Handbags_61fe17cf4c.jpg?dpr=2&w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -195,7 +195,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'David Yurman Collection',
           subtitle: 'Sculptural sterling silver and gold cable designs.',
-          imageUrl: '/1916_files/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=2000&auto=format%2Ccompress'
         }
       },
       {
@@ -205,7 +205,7 @@ export const DEFAULT_SITE_CONTENT = {
         banner: {
           title: 'Horological Journal & Insights',
           subtitle: 'In-depth watch reviews, collector guides, and industry news.',
-          imageUrl: '/1916_files/202506_Walnut_5_3d4ebfef5a.png'
+          imageUrl: 'https://strapi-five.imgix.net/page-maker/202506_Walnut_5_3d4ebfef5a.png?dpr=2&w=2000&auto=format%2Ccompress'
         }
       }
     ]

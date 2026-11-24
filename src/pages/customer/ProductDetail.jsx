@@ -394,7 +394,12 @@ const ProductDetail = () => {
                         isActive ? 'border-[#111827] ring-1 ring-[#111827]' : 'border-[#EAEAEA] opacity-70 hover:opacity-100 hover:border-gray-400'
                       }`}
                     >
-                      <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-contain transition-transform duration-300 hover:scale-110" />
+                      <img 
+                        src={getOptimizedImageUrl(img)} 
+                        alt={`Angle ${idx + 1}`} 
+                        style={{ imageRendering: '-webkit-optimize-contrast' }}
+                        className="w-full h-full object-contain transition-transform duration-300 hover:scale-110" 
+                      />
                     </button>
                   );
                 })}

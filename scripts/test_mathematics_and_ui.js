@@ -481,6 +481,10 @@ test('Image Clarity & Master CDN: High-fidelity assets, softened luxury overlay 
   const cloudinaryService = fs.readFileSync('./src/services/cloudinary.js', 'utf-8');
   const productCard = fs.readFileSync('./src/components/ProductCard.jsx', 'utf-8');
   const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+  const collectionsJsx = fs.readFileSync('./src/pages/customer/Collections.jsx', 'utf-8');
+  const wishlistJsx = fs.readFileSync('./src/pages/customer/Wishlist.jsx', 'utf-8');
+  const cartJsx = fs.readFileSync('./src/pages/customer/Cart.jsx', 'utf-8');
+  const storeDefaults = fs.readFileSync('./src/data/storeDefaults.js', 'utf-8');
 
   // Verify master high-resolution CDN assets
   assert(assetsFile.includes('strapi-five.imgix.net'), 'cloudinaryAssets.js must map key assets to master 1546px CDN');
@@ -499,6 +503,20 @@ test('Image Clarity & Master CDN: High-fidelity assets, softened luxury overlay 
   // Verify ProductCard high-fidelity rendering
   assert(productCard.includes('getOptimizedImageUrl'), 'ProductCard.jsx must optimize image URLs');
   assert(productCard.includes('-webkit-optimize-contrast'), 'ProductCard.jsx must enforce crisp image rendering contrast');
+
+  // Verify Collections panoramic category banner high-resolution CDN & contrast
+  assert(collectionsJsx.includes('getOptimizedImageUrl'), 'Collections.jsx must optimize banner images');
+  assert(collectionsJsx.includes('-webkit-optimize-contrast'), 'Collections.jsx must enforce crisp contrast on category banner');
+  assert(collectionsJsx.includes('strapi-five.imgix.net'), 'Collections.jsx must map Pre-Owned banner to 2000px master CDN');
+
+  // Verify Wishlist and Cart image clarity
+  assert(wishlistJsx.includes('getOptimizedImageUrl'), 'Wishlist.jsx must optimize image URLs');
+  assert(wishlistJsx.includes('-webkit-optimize-contrast'), 'Wishlist.jsx must enforce crisp image contrast');
+  assert(cartJsx.includes('getOptimizedImageUrl'), 'Cart.jsx must optimize image URLs');
+  assert(cartJsx.includes('-webkit-optimize-contrast'), 'Cart.jsx must enforce crisp image contrast');
+
+  // Verify Store Defaults navigation links point to master 2000px CDN assets
+  assert(storeDefaults.includes('w=2000'), 'storeDefaults.js navigation banners must point to 2000px master CDN URLs');
 
   // Verify softened luxury category overlay in Home.jsx
   assert(homeJsx.includes('from-black/65 via-black/20'), 'Home.jsx must use softened luxury category card gradient overlay');

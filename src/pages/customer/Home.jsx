@@ -876,9 +876,10 @@ const Home = () => {
                           {/* Image Box on clean soft-gray background matching reference (#F4F4F4) with 1.1 Zoom + Soft Shadow */}
                           <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
                             <img
-                              src={watch.imageUrl}
+                              src={getOptimizedImageUrl(watch.imageUrl)}
                               alt={watch.name}
                               className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
+                              style={{ imageRendering: '-webkit-optimize-contrast' }}
                               loading="lazy"
                             />
                             {isCenter && (
@@ -1237,11 +1238,12 @@ const Home = () => {
                               {/* Image Box with 1.1 Zoom-on-Hover + Soft Shadow */}
                               <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden">
                                 <img
-                                  src={watch.image}
+                                  src={getOptimizedImageUrl(watch.image || watch.cdn)}
                                   onError={(e) => {
-                                    e.currentTarget.src = watch.cdn;
+                                    e.currentTarget.src = getOptimizedImageUrl(watch.cdn);
                                   }}
                                   alt={watch.name}
+                                  style={{ imageRendering: '-webkit-optimize-contrast' }}
                                   className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
                                 />
                               </div>
@@ -1443,8 +1445,9 @@ const Home = () => {
                               {/* Image Box matching Image 1 with 1.1x Zoom-on-Hover + Soft Shadow */}
                               <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
                                 <img
-                                  src={it.image}
+                                  src={getOptimizedImageUrl(it.image)}
                                   alt={it.name}
+                                  style={{ imageRendering: '-webkit-optimize-contrast' }}
                                   className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
                                   loading="lazy"
                                 />

@@ -6,6 +6,7 @@ import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useProducts } from '../../hooks/useProducts';
+import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
 const DEFAULT_WISHLIST_PAIRINGS = [
@@ -228,7 +229,12 @@ const Wishlist = () => {
                 <div>
                   <div className="relative aspect-square w-full rounded-[10px] bg-cream-alabaster overflow-hidden p-2 flex items-center justify-center">
                     {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.name} className="w-full h-full object-contain" />
+                      <img 
+                        src={getOptimizedImageUrl(item.imageUrl)} 
+                        alt={item.name} 
+                        style={{ imageRendering: '-webkit-optimize-contrast' }}
+                        className="w-full h-full object-contain" 
+                      />
                     ) : (
                       <span className="material-symbols-outlined text-4xl text-gray-300">watch</span>
                     )}
@@ -293,7 +299,12 @@ const Wishlist = () => {
                 <div>
                   <div className="aspect-[4/3] w-full rounded-[8px] bg-cream-parchment overflow-hidden p-2 flex items-center justify-center">
                     {pair.imageUrl ? (
-                      <img src={pair.imageUrl} alt={pair.name} className="w-full h-full object-contain" />
+                      <img 
+                        src={getOptimizedImageUrl(pair.imageUrl)} 
+                        alt={pair.name} 
+                        style={{ imageRendering: '-webkit-optimize-contrast' }}
+                        className="w-full h-full object-contain" 
+                      />
                     ) : (
                       <span className="material-symbols-outlined text-3xl text-gray-300">inventory_2</span>
                     )}
