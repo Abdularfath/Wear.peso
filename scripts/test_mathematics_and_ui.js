@@ -250,7 +250,11 @@ test('ProductEdit & ProductDetail: Guarantees, 30-Point Inspection Protocol, and
   assert(editFile.includes('handleGuaranteeBadgeChange'), 'ProductEdit must have handleGuaranteeBadgeChange');
   assert(editFile.includes('handleResetGuaranteeBadges'), 'ProductEdit must have handleResetGuaranteeBadges');
   assert(editFile.includes('handleInspectionCategoryNameChange'), 'ProductEdit must have handleInspectionCategoryNameChange');
-  assert(editFile.includes('handleInspectionItemsTextChange'), 'ProductEdit must have handleInspectionItemsTextChange');
+  assert(editFile.includes('handleInspectionItemChange'), 'ProductEdit must have handleInspectionItemChange');
+  assert(editFile.includes('handleAddInspectionItem'), 'ProductEdit must have handleAddInspectionItem');
+  assert(editFile.includes('handleRemoveInspectionItem'), 'ProductEdit must have handleRemoveInspectionItem');
+  assert(editFile.includes('handleAddInspectionCategory'), 'ProductEdit must have handleAddInspectionCategory');
+  assert(editFile.includes('handleRemoveInspectionCategory'), 'ProductEdit must have handleRemoveInspectionCategory');
   assert(editFile.includes('handleResetInspectionChecklist'), 'ProductEdit must have handleResetInspectionChecklist');
   assert(editFile.includes('availabilityBadgeText'), 'ProductEdit must support availabilityBadgeText');
   assert(editFile.includes('conciergePhone'), 'ProductEdit must support conciergePhone');

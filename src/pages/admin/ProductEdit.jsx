@@ -834,17 +834,77 @@ const ProductEdit = () => {
     });
   };
 
-  const handleInspectionItemsTextChange = (catIndex, textValue) => {
-    const items = textValue.split('\n').map(s => s.trim()).filter(Boolean);
+  const handleInspectionItemChange = (catIndex, itemIndex, value) => {
+    setFormData(prev => {
+      const list = Array.isArray(prev.inspectionChecklist) && prev.inspectionChecklist.length > 0
+        ? [...prev.inspectionChecklist]
+        : JSON.parse(JSON.stringify(DEFAULT_INSPECTION_CHECKLIST));
+      if (list[catIndex] && Array.isArray(list[catIndex].items)) {
+        const updatedItems = [...list[catIndex].items];
+        updatedItems[itemIndex] = value;
+        list[catIndex] = { ...list[catIndex], items: updatedItems };
+      }
+      return { ...prev, inspectionChecklist: list };
+    });
+  };
+
+  const handleAddInspectionItem = (catIndex) => {
     setFormData(prev => {
       const list = Array.isArray(prev.inspectionChecklist) && prev.inspectionChecklist.length > 0
         ? [...prev.inspectionChecklist]
         : JSON.parse(JSON.stringify(DEFAULT_INSPECTION_CHECKLIST));
       if (list[catIndex]) {
-        list[catIndex] = { ...list[catIndex], items };
+        const currentItems = Array.isArray(list[catIndex].items) ? list[catIndex].items : [];
+        list[catIndex] = { ...list[catIndex], items: [...currentItems, ''] };
       }
       return { ...prev, inspectionChecklist: list };
     });
+  };
+
+  const handleRemoveInspectionItem = (catIndex, itemIndex) => {
+    setFormData(prev => {
+      const list = Array.isArray(prev.inspectionChecklist) && prev.inspectionChecklist.length > 0
+        ? [...prev.inspectionChecklist]
+        : JSON.parse(JSON.stringify(DEFAULT_INSPECTION_CHECKLIST));
+      if (list[catIndex] && Array.isArray(list[catIndex].items)) {
+        const updatedItems = list[catIndex].items.filter((_, idx) => idx !== itemIndex);
+        list[catIndex] = { ...list[catIndex], items: updatedItems };
+      }
+      return { ...prev, inspectionChecklist: list };
+    });
+  };
+
+  const handleAddInspectionCategory = () => {
+    setFormData(prev => {
+      const list = Array.isArray(prev.inspectionChecklist) && prev.inspectionChecklist.length > 0
+        ? [...prev.inspectionChecklist]
+        : JSON.parse(JSON.stringify(DEFAULT_INSPECTION_CHECKLIST));
+      const nextNum = list.length + 1;
+      return {
+        ...prev,
+        inspectionChecklist: [
+          ...list,
+          {
+            category: `${nextNum}. Horological Benchmark`,
+            items: ['Initial Benchmark Verification']
+          }
+        ]
+      };
+    });
+    toast.success('Added new inspection category column.');
+  };
+
+  const handleRemoveInspectionCategory = (catIndex) => {
+    setFormData(prev => {
+      const list = Array.isArray(prev.inspectionChecklist) ? prev.inspectionChecklist : [];
+      if (list.length <= 1) {
+        toast.error('Minimum 1 inspection category is required.');
+        return prev;
+      }
+      const updated = list.filter((_, idx) => idx !== catIndex);
+      return { ...prev, inspectionChecklist: updated };
+    });
+    toast.success('Inspection category removed.');
   };
 
   const handleResetInspectionChecklist = () => {
@@ -1952,52 +2012,112 @@ const ProductEdit = () => {
               </div>
             </div>
 
-            {/* 3 Inspection Protocol Categories */}
-            <div className="pt-3 border-t border-[#E5E5E2] space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#111827] font-semibold">
-                  Inspection Protocol Checklist (1 Checkpoint per Line)
-                </label>
-                <span className="text-[10px] text-[#64748B]">3 Category Inspection Columns</span>
+            {/* Inspection Protocol Categories */}
+            <div className="pt-3 border-t border-[#E5E5E2] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <label className="block text-[11px] font-blanka uppercase tracking-wider text-[#111827] font-semibold">
+                    Inspection Protocol Checklist &amp; Categories
+                  </label>
+                  <p className="text-[11px] text-[#64748B]">
+                    Manage category columns and add individual verification checkpoints for this timepiece.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isFormDisabled}
+                    onClick={handleAddInspectionCategory}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#F4F4F3] hover:bg-[#EAEAEA] text-[#111827] border border-[#E5E5E2] text-xs font-blanka font-semibold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">add</span>
+                    <span>Add Column</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[0, 1, 2].map((catIdx) => {
-                  const cat = (formData.inspectionChecklist && formData.inspectionChecklist[catIdx]) || {
-                    category: catIdx === 0 ? '1. Authenticity & Diagnostics' : catIdx === 1 ? '2. Mechanical Performance' : '3. Water Resistance & Seal',
-                    items: []
-                  };
-                  const itemsText = Array.isArray(cat.items)
-                    ? cat.items.map(i => typeof i === 'string' ? i : (i.text || '')).join('\n')
-                    : '';
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {(Array.isArray(formData.inspectionChecklist) && formData.inspectionChecklist.length > 0
+                  ? formData.inspectionChecklist
+                  : DEFAULT_INSPECTION_CHECKLIST
+                ).map((cat, catIdx) => (
+                  <div key={catIdx} className="p-3.5 bg-[#FBF9F5] border border-[#E5E5E2] rounded-lg flex flex-col justify-between space-y-3">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#E5E5E2]">
+                        <span className="font-blanka text-[10px] uppercase font-bold text-[#8B5A2B]">
+                          Column #{catIdx + 1}
+                        </span>
+                        {formData.inspectionChecklist?.length > 1 && (
+                          <button
+                            type="button"
+                            disabled={isFormDisabled}
+                            onClick={() => handleRemoveInspectionCategory(catIdx)}
+                            className="text-rose-600 hover:text-rose-800 text-[10px] font-blanka font-semibold uppercase flex items-center gap-0.5 cursor-pointer disabled:opacity-50"
+                            title="Remove this category column"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">delete</span>
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
 
-                  return (
-                    <div key={catIdx} className="p-3 bg-[#FBF9F5] border border-[#E5E5E2] rounded-lg space-y-2">
                       <div className="space-y-1">
-                        <label className="block text-[10px] uppercase font-bold text-[#8B5A2B]">Column #{catIdx + 1} Title</label>
+                        <label className="block text-[10px] uppercase font-bold text-[#64748B]">Category Title</label>
                         <input
                           type="text"
                           disabled={isFormDisabled}
                           value={cat.category || ''}
                           onChange={(e) => handleInspectionCategoryNameChange(catIdx, e.target.value)}
+                          placeholder="e.g. 1. Authenticity & Diagnostics"
                           className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-bold focus:border-[#111827] focus:outline-none"
                         />
                       </div>
-                      <div className="space-y-1">
+
+                      <div className="space-y-2">
                         <label className="block text-[10px] uppercase font-bold text-[#64748B]">Verification Checkpoints</label>
-                        <textarea
-                          rows={5}
-                          disabled={isFormDisabled}
-                          value={itemsText}
-                          onChange={(e) => handleInspectionItemsTextChange(catIdx, e.target.value)}
-                          placeholder="One inspection checkpoint per line..."
-                          className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E5E5E2] text-xs font-mono text-[#111827] focus:border-[#111827] focus:outline-none resize-none leading-relaxed"
-                        />
-                        <span className="text-[9px] text-[#888888] block">Each line becomes a checked protocol standard.</span>
+                        <div className="space-y-1.5">
+                          {(Array.isArray(cat.items) ? cat.items : []).map((item, itemIdx) => {
+                            const itemStr = typeof item === 'string' ? item : (item.text || item.label || '');
+                            return (
+                              <div key={itemIdx} className="flex items-center gap-1.5">
+                                <span className="text-emerald-700 font-bold text-xs shrink-0">✓</span>
+                                <input
+                                  type="text"
+                                  disabled={isFormDisabled}
+                                  value={itemStr}
+                                  onChange={(e) => handleInspectionItemChange(catIdx, itemIdx, e.target.value)}
+                                  placeholder="Verification criterion..."
+                                  className="flex-1 px-2 py-1 rounded bg-white border border-[#E5E5E2] text-xs text-[#111827] font-medium focus:border-[#111827] focus:outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={isFormDisabled}
+                                  onClick={() => handleRemoveInspectionItem(catIdx, itemIdx)}
+                                  className="w-6 h-6 flex items-center justify-center text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded cursor-pointer shrink-0 disabled:opacity-50"
+                                  title="Delete checkpoint"
+                                >
+                                  <span className="material-symbols-outlined text-[15px]">close</span>
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
-                  );
-                })}
+
+                    <div className="pt-2 border-t border-[#EAEAEA]">
+                      <button
+                        type="button"
+                        disabled={isFormDisabled}
+                        onClick={() => handleAddInspectionItem(catIdx)}
+                        className="w-full py-1.5 rounded bg-white hover:bg-[#F2EFE9] text-[#8B5A2B] border border-[#D5D0C6] text-[11px] font-blanka font-semibold uppercase tracking-wider flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">add</span>
+                        <span>Add Checkpoint</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

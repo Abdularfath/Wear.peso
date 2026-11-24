@@ -138,10 +138,10 @@ const Account = () => {
   return (
     <>
 <div dir="ltr" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-space-lg pt-3 md:pt-6 pb-12">
-{/* Sovereign VIP Credential Card (Tactile Burgundy & Foil) */}
-<div className="relative w-full rounded-[14px] bg-burgundy-royal text-pure-white p-space-lg shadow-2xl overflow-hidden border border-gold-border/40">
+{/* Sovereign VIP Credential Card (Light Luxury Atelier Ivory & Warm Gold) */}
+<div className="relative w-full rounded-[14px] bg-gradient-to-br from-[#FAF8F5] via-[#F6F3EC] to-[#EFECE5] text-[#111111] p-space-lg shadow-sm overflow-hidden border border-[#D5CFBE]/60">
 {/* Subtle Guilloché Geometric Watermark */}
-<svg className="absolute -right-12 -top-12 w-64 h-64 opacity-10 text-gold-radiant pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 100 100">
+<svg className="absolute -right-12 -top-12 w-64 h-64 opacity-15 text-[#8B5A2B] pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 100 100">
 <circle cx="50" cy="50" r="48" strokeDasharray="2 3" strokeWidth="0.75"></circle>
 <circle cx="50" cy="50" r="38" strokeWidth="0.5"></circle>
 <polygon points="50,5 90,50 50,95 10,50" strokeWidth="0.75"></polygon>
@@ -152,122 +152,72 @@ const Account = () => {
 {/* Top Crest & Monogram Bar */}
 <div className="flex items-center justify-between">
 <div className="flex items-center space-x-space-xs">
-<div className="w-10 h-10 rounded-full bg-burgundy-deep flex items-center justify-center text-gold-radiant shadow-inner shrink-0 border border-gold-border/30">
+<div className="w-10 h-10 rounded-full bg-[#EFECE4] flex items-center justify-center text-[#8B5A2B] shadow-xs shrink-0 border border-[#D5CFBE]">
 <span className="material-symbols-outlined text-[22px]" style={{fontVariationSettings: "'FILL' 1"}}>workspace_premium</span>
 </div>
 <div className="flex flex-col">
-<span className="font-label-caps text-xs tracking-widest text-gold-radiant uppercase font-bold">Imperial Registry</span>
-<span className="font-mono text-xs font-bold text-pure-white tracking-wider">No. {shortUid}</span>
+<span className="font-label-caps text-xs tracking-widest text-[#8B5A2B] uppercase font-bold">Imperial Registry</span>
+<span className="font-mono text-xs font-bold text-[#111827] tracking-wider">No. {shortUid}</span>
 </div>
 </div>
-<span className="px-space-xs py-space-2xs rounded-[10px] bg-gold-burnished/20 text-gold-radiant font-label-caps text-label-caps uppercase tracking-wider font-bold border border-gold-border/30">
+<span className="px-space-xs py-space-2xs rounded-[10px] bg-[#EBE7DD] text-[#8B5A2B] font-label-caps text-label-caps uppercase tracking-wider font-bold border border-[#D5CFBE]">
           Active
         </span>
 </div>
 {/* Patron Name & Title */}
 <div className="flex flex-col pt-space-xs">
-<span className="font-label-caps text-label-caps text-gold-radiant uppercase tracking-widest font-semibold">Patron of the House</span>
-<h1 className="font-headline-md text-headline-md tracking-wide text-pure-white mt-space-2xs">
+<span className="font-label-caps text-label-caps text-[#8B5A2B] uppercase tracking-widest font-semibold">Patron of the House</span>
+<h1 className="font-headline-md text-headline-md tracking-wide text-[#111827] mt-space-2xs">
   {currentUser?.displayName || userData?.displayName || 'Sovereign Patron'}
 </h1>
 
 {/* User ID & Contact Phone Number Credentials Box */}
-<div className="mt-3.5 pt-3.5 border-t border-gold-border/30 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-  <div className="flex items-center gap-2.5 bg-burgundy-deep/75 px-3 py-2 rounded-[10px] border border-gold-border/25">
-    <span className="material-symbols-outlined text-gold-radiant text-[20px] shrink-0">badge</span>
+<div className="mt-3.5 pt-3.5 border-t border-[#E0D9CB] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+  <div className="flex items-center gap-2.5 bg-white/90 px-3 py-2 rounded-[10px] border border-[#DCD5C6] shadow-2xs">
+    <span className="material-symbols-outlined text-[#8B5A2B] text-[20px] shrink-0">badge</span>
     <div className="flex flex-col min-w-0">
-      <span className="text-[10px] font-label-caps text-gold-antique uppercase tracking-wider font-semibold">User ID / Registry</span>
-      <span className="font-mono text-xs font-bold text-pure-white tracking-wider truncate" title={fullUid}>
+      <span className="text-[10px] font-label-caps text-[#64748B] uppercase tracking-wider font-semibold">User ID / Registry</span>
+      <span className="font-mono text-xs font-bold text-[#111827] tracking-wider truncate" title={fullUid}>
         {fullUid.length > 16 ? `${fullUid.substring(0, 14)}...` : fullUid}
       </span>
     </div>
   </div>
 
-  <div className="flex items-center gap-2.5 bg-burgundy-deep/75 px-3 py-2 rounded-[10px] border border-gold-border/25">
-    <span className="material-symbols-outlined text-gold-radiant text-[20px] shrink-0">phone_iphone</span>
+  <div className="flex items-center gap-2.5 bg-white/90 px-3 py-2 rounded-[10px] border border-[#DCD5C6] shadow-2xs">
+    <span className="material-symbols-outlined text-[#8B5A2B] text-[20px] shrink-0">phone_iphone</span>
     <div className="flex flex-col min-w-0">
-      <span className="text-[10px] font-label-caps text-gold-antique uppercase tracking-wider font-semibold">Contact Mobile Number</span>
-      <span className="font-mono text-xs font-bold text-pure-white tracking-wider truncate">
+      <span className="text-[10px] font-label-caps text-[#64748B] uppercase tracking-wider font-semibold">Contact Mobile Number</span>
+      <span className="font-mono text-xs font-bold text-[#111827] tracking-wider truncate">
         {userPhone}
       </span>
     </div>
   </div>
 </div>
 
-{/* Email & Arabic Status */}
-<div className="flex flex-wrap items-center gap-2.5 text-xs text-pure-white/90 mt-2.5">
+{/* Email & Status */}
+<div className="flex flex-wrap items-center gap-2.5 text-xs text-[#4B5563] mt-2.5">
   <span className="flex items-center gap-1.5">
-    <span className="material-symbols-outlined text-[15px] text-gold-radiant">mail</span>
-    <span className="font-medium">{currentUser?.email}</span>
+    <span className="material-symbols-outlined text-[15px] text-[#8B5A2B]">mail</span>
+    <span className="font-medium text-[#111827]">{currentUser?.email}</span>
   </span>
-  <span className="text-gold-border/60">•</span>
-  <span className="font-headline-sm text-sm text-gold-burnished font-semibold">Distinguished VIP Member</span>
+  <span className="text-[#C5A880]">•</span>
+  <span className="font-headline-sm text-sm text-[#8B5A2B] font-semibold">Distinguished VIP Member</span>
 </div>
 </div>
 {/* Member Tenure & Security Chip */}
-<div className="flex items-end justify-between pt-space-sm border-t border-gold-border/20">
+<div className="flex items-end justify-between pt-space-sm border-t border-[#E0D9CB]">
 <div className="flex flex-col">
-<span className="font-label-caps text-label-caps text-surface-dim/80 uppercase font-semibold">Connoisseur Since</span>
-<span className="font-title-editorial text-title-editorial text-gold-radiant">{memberSince}</span>
+<span className="font-label-caps text-label-caps text-[#64748B] uppercase font-semibold">Connoisseur Since</span>
+<span className="font-title-editorial text-title-editorial text-[#8B5A2B] font-bold">{memberSince}</span>
 </div>
-<div className="flex items-center space-x-space-2xs px-space-xs py-space-2xs rounded-[10px] bg-burgundy-deep text-gold-antique border border-gold-border/20">
+<div className="flex items-center space-x-space-2xs px-space-xs py-space-2xs rounded-[10px] bg-white/90 text-[#8B5A2B] border border-[#D5CFBE] shadow-2xs">
 <span className="material-symbols-outlined text-[16px]">verified</span>
 <span className="font-label-caps text-label-caps font-semibold">Biometric VIP Token</span>
 </div>
 </div>
 </div>
 </div>
-{/* Sovereign Tier Progress & Bullion Privileges */}
-<div className="w-full rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm space-y-space-md">
-<div className="flex items-center justify-between">
-<div className="flex items-center space-x-space-xs">
-<div className="w-2 h-6 rounded-full bg-gold-antique"></div>
-<h2 className="font-headline-sm text-headline-sm text-charcoal-noir">24K Sovereign Privileges</h2>
-</div>
-<span className="font-label-caps text-label-caps text-gold-burnished font-semibold uppercase tracking-wider">Apex Status</span>
-</div>
-{/* Gold Bullion Progress Bar */}
-<div className="space-y-space-2xs">
-<div className="flex justify-between items-center text-charcoal-muted">
-<span className="font-body-sm text-body-sm">Royal Sovereign Threshold</span>
-<span className="font-label-button text-label-button text-burgundy-royal">100% Perpetual Guarantee</span>
-</div>
-<div className="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-<div className="h-full bg-gradient-to-r from-gold-burnished via-gold-radiant to-gold-antique w-full rounded-full"></div>
-</div>
-</div>
-{/* 4 Key Privileges Grid */}
-<div className="grid grid-cols-2 gap-space-xs pt-space-2xs">
-<div className="p-space-xs rounded-[10px] bg-surface-container-low flex flex-col space-y-space-2xs">
-<div className="w-7 h-7 rounded-full bg-burgundy-subtle flex items-center justify-center text-burgundy-royal">
-<span className="material-symbols-outlined text-[16px]" style={{fontVariationSettings: "'FILL' 1"}}>person_pin</span>
-</div>
-<span className="font-title-editorial text-title-editorial text-charcoal-noir leading-tight">Master Sommelier</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Dedicated personal sensory counselor</span>
-</div>
-<div className="p-space-xs rounded-[10px] bg-surface-container-low flex flex-col space-y-space-2xs">
-<div className="w-7 h-7 rounded-full bg-burgundy-subtle flex items-center justify-center text-burgundy-royal">
-<span className="material-symbols-outlined text-[16px]" style={{fontVariationSettings: "'FILL' 1"}}>spa</span>
-</div>
-<span className="font-title-editorial text-title-editorial text-charcoal-noir leading-tight">First Harvest Batch</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Guaranteed premier reserve allocation</span>
-</div>
-<div className="p-space-xs rounded-[10px] bg-surface-container-low flex flex-col space-y-space-2xs">
-<div className="w-7 h-7 rounded-full bg-burgundy-subtle flex items-center justify-center text-burgundy-royal">
-<span className="material-symbols-outlined text-[16px]" style={{fontVariationSettings: "'FILL' 1"}}>local_shipping</span>
-</div>
-<span className="font-title-editorial text-title-editorial text-charcoal-noir leading-tight">Mercedes Sprinter</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Complimentary chilled courier dispatch</span>
-</div>
-<div className="p-space-xs rounded-[10px] bg-surface-container-low flex flex-col space-y-space-2xs">
-<div className="w-7 h-7 rounded-full bg-burgundy-subtle flex items-center justify-center text-burgundy-royal">
-<span className="material-symbols-outlined text-[16px]" style={{fontVariationSettings: "'FILL' 1"}}>door_open</span>
-</div>
-<span className="font-title-editorial text-title-editorial text-charcoal-noir leading-tight">Private Vitrine</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Bespoke salon tasting access</span>
-</div>
-</div>
-</div>
+
 {/* Sommelier Diary & Sensory Palate Profile */}
 <div className="w-full rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm space-y-space-md">
 <div className="flex items-center justify-between">
@@ -504,40 +454,24 @@ const Account = () => {
 <div className="w-2 h-6 rounded-full bg-burgundy-royal"></div>
 <h2 className="font-headline-sm text-headline-sm text-charcoal-noir">Connoisseur Protocols</h2>
 </div>
-{/* Action: Order & Lab Archive */}
+{/* Action: Order History */}
 <Link to="/account/orders" className="w-full p-space-sm rounded-[14px] hover:bg-surface-container-low transition-colors flex items-center justify-between">
 <div className="flex items-center space-x-space-sm">
-<span className="material-symbols-outlined text-burgundy-royal text-[20px]">science</span>
+<span className="material-symbols-outlined text-burgundy-royal text-[20px]">receipt_long</span>
 <div className="flex flex-col">
-<span className="font-title-editorial text-title-editorial text-charcoal-noir">Order History &amp; Lab Archive</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Pollen certificates, NMR authenticity reports</span>
+<span className="font-title-editorial text-title-editorial text-charcoal-noir">Order History</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted">View order history, shipment tracking &amp; horological dossiers</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
 </Link>
-{/* Action: Bespoke Calligraphy & Monograms */}
+{/* Action: Edit User Profile */}
 <Link to="/account/profile" className="w-full p-space-sm rounded-[14px] hover:bg-surface-container-low transition-colors flex items-center justify-between">
 <div className="flex items-center space-x-space-sm">
-<span className="material-symbols-outlined text-gold-antique text-[20px]">draw</span>
+<span className="material-symbols-outlined text-burgundy-royal text-[20px]">manage_accounts</span>
 <div className="flex flex-col">
-<div className="flex items-center gap-2">
-  <span className="font-title-editorial text-title-editorial text-charcoal-noir">Calligraphy &amp; Monogram Settings</span>
-  <span className="font-label-caps text-[9px] uppercase px-1.5 py-0.5 bg-burgundy-subtle text-burgundy-royal rounded-[10px] font-semibold">
-    {profile?.calligraphy || userData?.calligraphy || 'Royal Diwani Jali'}
-  </span>
-</div>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Active Protocol: {profile?.calligraphy || userData?.calligraphy || 'Royal Diwani Jali'} • Stored crests &amp; 24K gold seals</span>
-</div>
-</div>
-<span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
-</Link>
-{/* Action: Allocation Alerts */}
-<Link to="/account/profile" className="w-full p-space-sm rounded-[14px] hover:bg-surface-container-low transition-colors flex items-center justify-between">
-<div className="flex items-center space-x-space-sm">
-<span className="material-symbols-outlined text-charcoal-muted text-[20px]">notifications_active</span>
-<div className="flex flex-col">
-<span className="font-title-editorial text-title-editorial text-charcoal-noir">Private Allocation Alerts</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Immediate SMS dispatch on rare vintage and discontinued references</span>
+<span className="font-title-editorial text-title-editorial text-charcoal-noir">Edit User Profile</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted">Update account credentials, contact information &amp; security</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
