@@ -31,9 +31,6 @@ const ProductCard = ({ product }) => {
   const refText = product.referenceNumber ? `Ref. ${product.referenceNumber}` : '';
   const specText = [refText, product.caseSize].filter(Boolean).join(' • ');
 
-  // Affirm 24-month calculation
-  const monthlyEstimate = Math.round((Number(product.price) || 0) / 24);
-
   const handleCardClick = () => {
     navigate(`/products/${product.id}`);
   };
@@ -152,11 +149,6 @@ const ProductCard = ({ product }) => {
               </span>
             )}
           </div>
-          {monthlyEstimate > 0 && (
-            <span className="text-[10px] text-[#666666] tracking-wide">
-              Starting at <strong className="text-[#111111]">{formatPrice(monthlyEstimate)}/mo</strong> with Affirm
-            </span>
-          )}
         </div>
       </div>
     </div>

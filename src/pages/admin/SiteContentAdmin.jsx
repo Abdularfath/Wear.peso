@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useCollections } from '../../hooks/useCollections';
-import { DEFAULT_PRE_OWNED_SUBMENUS, DEFAULT_PRE_OWNED_PROMO_CARD } from '../../data/storeDefaults';
+import { DEFAULT_PRE_OWNED_SUBMENUS, DEFAULT_PRE_OWNED_PROMO_CARD, DEFAULT_CART_TRUST_ITEMS } from '../../data/storeDefaults';
 import { uploadImageToCloudinary } from '../../services/cloudinary';
 import { sendTestEmail } from '../../services/emailService';
 import toast from 'react-hot-toast';
@@ -3114,6 +3114,146 @@ const SiteContentAdmin = () => {
                 placeholder="1000"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
+            </div>
+
+            {/* Cart / Vault Bag Trust Strip Editor */}
+            <div className="md:col-span-2 pt-4 border-t border-[#EAEAEA] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="font-caslon font-bold text-base text-[#111111] block">
+                    Vault Bag / Cart Trust Highlights
+                  </span>
+                  <span className="text-xs text-[#666666]">
+                    Customize the trust &amp; policy statements shown under "Proceed to Checkout" on the Cart page.
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleFieldChange('guarantees', 'cartTrustItems', JSON.parse(JSON.stringify(DEFAULT_CART_TRUST_ITEMS)));
+                      toast.success('Reset Cart trust highlights to defaults');
+                    }}
+                    className="px-3 py-1.5 bg-white hover:bg-[#F4F2EE] text-[#111111] border border-[#D4D4D4] rounded text-[11px] font-blanka font-semibold uppercase tracking-wider cursor-pointer"
+                  >
+                    Reset Defaults
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = Array.isArray(formData.guarantees?.cartTrustItems)
+                        ? formData.guarantees.cartTrustItems
+                        : JSON.parse(JSON.stringify(DEFAULT_CART_TRUST_ITEMS));
+                      handleFieldChange('guarantees', 'cartTrustItems', [
+                        ...current,
+                        { id: `trust-${Date.now()}`, icon: 'verified', text: 'New Store Guarantee', isActive: true }
+                      ]);
+                    }}
+                    className="px-3 py-1.5 bg-[#111111] hover:bg-black text-white rounded text-[11px] font-blanka font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">add</span>
+                    <span>Add Item</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {(Array.isArray(formData.guarantees?.cartTrustItems) ? formData.guarantees.cartTrustItems : DEFAULT_CART_TRUST_ITEMS).map((item, idx, arr) => (
+                  <div key={item.id || idx} className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center bg-[#FAF9F8] p-3 rounded-lg border border-[#EAEAEA]">
+                    <div className="md:col-span-3">
+                      <select
+                        value={item.icon || 'verified'}
+                        onChange={(e) => {
+                          const updated = [...arr];
+                          updated[idx] = { ...updated[idx], icon: e.target.value };
+                          handleFieldChange('guarantees', 'cartTrustItems', updated);
+                        }}
+                        className="w-full px-2.5 py-2 text-xs rounded border border-[#D4D4D4] bg-white outline-none"
+                      >
+                        <option value="verified">✓ Verified / Warranty</option>
+                        <option value="security">🛡️ Security / Insured</option>
+                        <option value="replay">↺ Return Policy</option>
+                        <option value="local_shipping">🚚 Express Delivery</option>
+                        <option value="shield">🛡️ Protection Shield</option>
+                        <option value="workspace_premium">🏅 Certified Quality</option>
+                        <option value="lock">🔒 Escrow / Vault Lock</option>
+                        <option value="support_agent">🎧 Concierge Support</option>
+                      </select>
+                    </div>
+                    <div className="md:col-span-6">
+                      <input
+                        type="text"
+                        value={item.text || ''}
+                        onChange={(e) => {
+                          const updated = [...arr];
+                          updated[idx] = { ...updated[idx], text: e.target.value };
+                          handleFieldChange('guarantees', 'cartTrustItems', updated);
+                        }}
+                        placeholder="e.g. 2-Year Global Mechanical Warranty"
+                        className="w-full px-3 py-2 text-xs rounded border border-[#D4D4D4] bg-white outline-none"
+                      />
+                    </div>
+                    <div className="md:col-span-3 flex items-center justify-between gap-2">
+                      <label className="flex items-center gap-1.5 text-xs text-[#333333] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={item.isActive !== false}
+                          onChange={(e) => {
+                            const updated = [...arr];
+                            updated[idx] = { ...updated[idx], isActive: e.target.checked };
+                            handleFieldChange('guarantees', 'cartTrustItems', updated);
+                          }}
+                          className="w-3.5 h-3.5 accent-[#111111]"
+                        />
+                        <span>Visible</span>
+                      </label>
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => {
+                            const updated = [...arr];
+                            const tmp = updated[idx];
+                            updated[idx] = updated[idx - 1];
+                            updated[idx - 1] = tmp;
+                            handleFieldChange('guarantees', 'cartTrustItems', updated);
+                          }}
+                          className="p-1 text-gray-500 hover:text-black disabled:opacity-30 cursor-pointer"
+                          title="Move Up"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === arr.length - 1}
+                          onClick={() => {
+                            const updated = [...arr];
+                            const tmp = updated[idx];
+                            updated[idx] = updated[idx + 1];
+                            updated[idx + 1] = tmp;
+                            handleFieldChange('guarantees', 'cartTrustItems', updated);
+                          }}
+                          className="p-1 text-gray-500 hover:text-black disabled:opacity-30 cursor-pointer"
+                          title="Move Down"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = arr.filter((_, i) => i !== idx);
+                            handleFieldChange('guarantees', 'cartTrustItems', updated);
+                          }}
+                          className="p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                          title="Remove Item"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

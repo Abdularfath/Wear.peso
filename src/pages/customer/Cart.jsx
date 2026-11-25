@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useCoupons } from '../../hooks/useCoupons';
 import { useLocalization } from '../../context/LocalizationContext';
-import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { DEFAULT_CART_TRUST_ITEMS } from '../../data/storeDefaults';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
@@ -22,7 +22,6 @@ const Cart = () => {
   } = useCart();
   const { validateCoupon, coupons } = useCoupons();
   const { formatPrice, t } = useLocalization();
-  const { settings } = useStorefrontSettings();
   const { content } = useSiteContent();
   const navigate = useNavigate();
 
@@ -56,9 +55,11 @@ const Cart = () => {
     }
   };
 
-  const FREE_SHIPPING_THRESHOLD = Number(settings?.freeShippingThreshold) || 1000;
-  const progressPercent = Math.min(100, (cartTotal / FREE_SHIPPING_THRESHOLD) * 100);
-  const affirmMonthly = Math.round(finalTotal / 24);
+  const cartTrustItems = (
+    Array.isArray(content?.guarantees?.cartTrustItems) && content.guarantees.cartTrustItems.length > 0
+      ? content.guarantees.cartTrustItems
+      : DEFAULT_CART_TRUST_ITEMS
+  ).filter(item => item && item.isActive !== false && item.text);
 
   return (
     <div className="bg-white text-[#111111] min-h-screen pb-32 font-sans" dir="ltr">
@@ -95,33 +96,6 @@ const Cart = () => {
             
             {/* Left 8 Cols: Watch Items List */}
             <div className="lg:col-span-8 space-y-4">
-              {/* Armored Transit Progress Bar */}
-              <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 sm:p-5 rounded-[2px]">
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#111827] text-base">local_shipping</span>
-                    <span className="text-[#111111] font-medium">Fully Insured Armored Courier</span>
-                  </div>
-                  <span className="text-[#111827] font-bold">
-                    {cartTotal >= FREE_SHIPPING_THRESHOLD ? 'COMPLIMENTARY' : `${Math.round(progressPercent)}%`}
-                  </span>
-                </div>
-                <div className="w-full h-1.5 bg-[#E5E5E5] overflow-hidden rounded-full">
-                  <div
-                    className="h-full bg-[#111827] transition-all duration-500 rounded-full"
-                    style={{ width: `${progressPercent}%` }}
-                  ></div>
-                </div>
-                <div className="flex justify-between items-center text-[11px] text-[#666666] mt-2">
-                  <span>Current Bag: <strong className="text-black">{formatPrice(cartTotal)}</strong></span>
-                  <span>
-                    {cartTotal >= FREE_SHIPPING_THRESHOLD
-                      ? '✓ Fully Insured Overnight Delivery Included'
-                      : `Add ${formatPrice(FREE_SHIPPING_THRESHOLD - cartTotal)} for Complimentary Courier`}
-                  </span>
-                </div>
-              </div>
-
               {/* Items List */}
               <div className="space-y-3">
                 {cartItems.map((item) => (
@@ -289,13 +263,6 @@ const Cart = () => {
                 )}
 
                 <div className="flex justify-between text-[#666666]">
-                  <span>Insured Armored Courier</span>
-                  <span className="text-[#111827] font-semibold">
-                    {cartTotal >= FREE_SHIPPING_THRESHOLD ? 'FREE' : formatPrice(150)}
-                  </span>
-                </div>
-
-                <div className="flex justify-between text-[#666666]">
                   <span>Sales Tax / VAT</span>
                   <span className="text-black">Included</span>
                 </div>
@@ -308,11 +275,6 @@ const Cart = () => {
                 </div>
               </div>
 
-              {/* Affirm Financing Callout */}
-              <div className="bg-white border border-[#EAEAEA] p-3 text-center text-xs rounded-[2px]">
-                <span className="text-[#555555]">Starting at <strong className="text-black font-semibold">{formatPrice(affirmMonthly)}/mo</strong> with Affirm</span>
-              </div>
-
               {/* Checkout Button */}
               <button
                 type="button"
@@ -323,21 +285,17 @@ const Cart = () => {
                 <span>PROCEED TO CHECKOUT</span>
               </button>
 
-              {/* Trust Strip */}
-              <div className="pt-3 border-t border-[#E5E5E5] space-y-2 text-[11px] text-[#666666]">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#111827] text-sm">verified</span>
-                  <span>2-Year Global Mechanical Warranty</span>
+              {/* Dynamic Trust Strip (Editable in Admin -> Guarantees & Badges) */}
+              {cartTrustItems.length > 0 && (
+                <div className="pt-3 border-t border-[#E5E5E5] space-y-2 text-[11px] text-[#666666]">
+                  {cartTrustItems.map((item, idx) => (
+                    <div key={item.id || idx} className="flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[#111827] text-sm">{item.icon || 'verified'}</span>
+                      <span>{item.text}</span>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#111827] text-sm">security</span>
-                  <span>100% Insured Against Loss or Damage</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#111827] text-sm">replay</span>
-                  <span>7-Day Return Policy for Unworn Items</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         ) : (

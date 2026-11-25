@@ -265,7 +265,6 @@ test('ProductEdit & ProductDetail: Guarantees, 30-Point Inspection Protocol, and
   assert(detailFile.includes('product.inspectionChecklist'), 'ProductDetail must reference product.inspectionChecklist');
   assert(detailFile.includes('product.inspectionProtocolTitle'), 'ProductDetail must reference product.inspectionProtocolTitle');
   assert(detailFile.includes('product.showInspectionStamp'), 'ProductDetail must support product.showInspectionStamp');
-  assert(detailFile.includes('availabilityText'), 'ProductDetail must compute dynamic availabilityText');
   assert(detailFile.includes('conciergePhone'), 'ProductDetail must support dynamic conciergePhone');
 });
 
@@ -587,12 +586,12 @@ test('Storefront UI: Clean Available Now cards/banner, ADD TO BAG on PDP, and Wh
   assert(!homeJsx.includes('Overnight Dispatch'), 'Home.jsx must not display Overnight Dispatch provenance tag');
   assert(!homeJsx.includes('2-Year Warranty'), 'Home.jsx must not display 2-Year Warranty provenance tag');
 
-  // ProductDetail.jsx: ADD TO BAG, no Book Private Lounge Viewing / Trade-In Valuation, keep availabilityText
+  // ProductDetail.jsx: ADD TO BAG, no Book Private Lounge Viewing / Trade-In Valuation, no availabilityText / Ready to Ship
   assert(pdpJsx.includes('ADD TO BAG'), 'ProductDetail.jsx must display ADD TO BAG');
   assert(!pdpJsx.includes('ADD TO VAULT'), 'ProductDetail.jsx must not display ADD TO VAULT');
   assert(!pdpJsx.includes('Book Private Lounge Viewing'), 'ProductDetail.jsx must not display Book Private Lounge Viewing');
   assert(!pdpJsx.includes('Trade-In Valuation'), 'ProductDetail.jsx must not display Trade-In Valuation');
-  assert(pdpJsx.includes('{availabilityText}'), 'ProductDetail.jsx must keep availabilityText badge');
+  assert(!pdpJsx.includes('{availabilityText}'), 'ProductDetail.jsx must not display availabilityText / Ready to Ship badge');
 
   // Header.jsx: no Locations, no top bar phone/announcementText, Sell & Trade linked to WhatsApp, anniversaryTagline kept
   assert(!headerJsx.includes('>Locations<'), 'Header.jsx must not display Locations link');
@@ -619,6 +618,38 @@ test('Navigation Sub-Menus: Admin builder in SiteContentAdmin and dynamic mega-m
   assert(headerJsx.includes('getNavMegaMenuData'), 'Header.jsx must resolve dynamic sub-menus for any nav menu');
   assert(!headerJsx.includes("activeMegaMenu === 'preowned'"), 'Header.jsx must not hardcode mega-menu strictly to preowned');
   assert(headerJsx.includes('expandedMobileMenuKey'), 'Header.jsx must support dynamic sub-menus in mobile drawer');
+});
+
+// 23. CART CLEANUP, EDITABLE TRUST STRIP, NO AFFIRM/READY TO SHIP & DYNAMIC MAISONS AUDIT
+test('Cart Trust Strip, Affirm Removal, PDP Ready-to-Ship Removal & Dynamic Maisons', () => {
+  const defaultsJs = fs.readFileSync('./src/data/storeDefaults.js', 'utf-8');
+  const adminJsx = fs.readFileSync('./src/pages/admin/SiteContentAdmin.jsx', 'utf-8');
+  const cartJsx = fs.readFileSync('./src/pages/customer/Cart.jsx', 'utf-8');
+  const productCardJsx = fs.readFileSync('./src/components/ProductCard.jsx', 'utf-8');
+  const pdpJsx = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf-8');
+  const collectionsJsx = fs.readFileSync('./src/pages/customer/Collections.jsx', 'utf-8');
+  const checkoutJsx = fs.readFileSync('./src/pages/customer/Checkout.jsx', 'utf-8');
+
+  // Cart cleanup: no Insured Armored Courier or Affirm
+  assert(!cartJsx.includes('Insured Armored Courier'), 'Cart.jsx must not display Insured Armored Courier');
+  assert(!cartJsx.includes('Affirm'), 'Cart.jsx must not display Affirm callout');
+  assert(cartJsx.includes('cartTrustItems'), 'Cart.jsx must render dynamic cartTrustItems');
+
+  // ProductCard & ProductDetail: no Affirm, no Ready to Ship
+  assert(!productCardJsx.includes('Affirm'), 'ProductCard.jsx must not display Affirm estimate');
+  assert(!pdpJsx.includes('Affirm'), 'ProductDetail.jsx must not display Affirm estimate');
+  assert(!pdpJsx.includes('Ready to Ship'), 'ProductDetail.jsx must not display Ready to Ship');
+
+  // Checkout keeps Insured Armored Courier line
+  assert(checkoutJsx.includes('Insured Armored Courier'), 'Checkout.jsx must keep Insured Armored Courier line');
+
+  // Admin & defaults support editable cartTrustItems
+  assert(defaultsJs.includes('DEFAULT_CART_TRUST_ITEMS'), 'storeDefaults.js must export DEFAULT_CART_TRUST_ITEMS');
+  assert(adminJsx.includes('cartTrustItems'), 'SiteContentAdmin.jsx must allow editing cartTrustItems');
+
+  // Dynamic MAISON / BRAND in Collections
+  assert(!collectionsJsx.includes('const MAISONS ='), 'Collections.jsx must not hardcode static MAISONS array');
+  assert(collectionsJsx.includes('dynamicMaisons'), 'Collections.jsx must compute dynamicMaisons from Admin & products');
 });
 
 // -------------------------------------------------------------

@@ -137,13 +137,7 @@ const ProductDetail = () => {
   const hasDiscount = isDiscountActive();
   const effectivePrice = hasDiscount ? Number(product.discountPrice) : (Number(product?.price) || 0);
   const comparePrice = hasDiscount ? Number(product.price) : (product?.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
-  const affirmMonthly = Math.round(effectivePrice / 24);
   const outOfStock = isProductOutOfStock(product);
-
-  const availabilityText = product?.availabilityBadgeText || (
-    product?.stockStatus === 'backorder' || product?.stockStatus === 'onbackorder' ? 'Vault Backorder' :
-    (product?.stockStatus === 'outofstock' || outOfStock ? 'Reserved' : 'Ready to Ship')
-  );
 
   const conciergePhone = product?.conciergePhone || content?.identity?.phone || '+1 (844) 485-2929';
   const conciergeLabel = product?.conciergeLabel || 'Need advice on this reference?';
@@ -519,7 +513,7 @@ const ProductDetail = () => {
               </div>
             )}
 
-            {/* Price & Financing Block */}
+            {/* Price Block */}
             <div className="mt-6 p-5 bg-[#F8F8F7] border border-[#EAEAEA] flex flex-col gap-3 rounded-[2px]">
               <div className="flex items-baseline justify-between">
                 <div>
@@ -532,23 +526,6 @@ const ProductDetail = () => {
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-sans tracking-wider uppercase text-[#111827] bg-[#F4F4F3] border border-[#E5E5E2] px-2 py-0.5 font-bold rounded-[2px]">
-                  {availabilityText}
-                </span>
-              </div>
-
-              {/* Affirm Financing Estimate */}
-              <div className="flex items-center justify-between pt-3 border-t border-[#E5E5E5] text-xs">
-                <span className="text-[#555555]">
-                  Starting at <strong className="text-black font-semibold">{formatPrice(affirmMonthly)}/mo</strong> with Affirm
-                </span>
-                <button
-                  type="button"
-                  onClick={() => toast('Affirm monthly payment options available at checkout.', { icon: '💳' })}
-                  className="text-[#111827] hover:underline text-xs font-semibold uppercase tracking-wider cursor-pointer"
-                >
-                  Prequalify
-                </button>
               </div>
             </div>
 

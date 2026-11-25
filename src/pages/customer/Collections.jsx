@@ -7,19 +7,6 @@ import { useLocalization } from '../../context/LocalizationContext';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
 import ProductCard from '../../components/ProductCard';
 
-const MAISONS = [
-  'All',
-  'Rolex',
-  'Patek Philippe',
-  'Audemars Piguet',
-  'F.P. Journe',
-  'A. Lange & Söhne',
-  'Vacheron Constantin',
-  'Cartier',
-  'Omega',
-  'De Bethune'
-];
-
 const Collections = () => {
   const { content } = useSiteContent();
   const { formatPrice } = useLocalization();
@@ -165,6 +152,45 @@ const Collections = () => {
       if (!b) setSelectedBrand('All');
     }
   }, [searchParams]);
+
+  // Dynamic Maisons / Brands list derived from Admin Brands & live Firestore products
+  const dynamicMaisons = useMemo(() => {
+    const brandMap = new Map();
+
+    // 1. Add active brands configured in Site Content -> Brands & Maisons
+    const configuredBrands = Array.isArray(content?.brands) ? content.brands : [];
+    configuredBrands.forEach(b => {
+      if (!b || b.isActive === false || !b.name) return;
+      const cleanName = b.name.trim();
+      if (!cleanName || cleanName.toLowerCase() === 'other luxury watchmaker') return;
+      const key = cleanName.toLowerCase();
+      if (!brandMap.has(key)) {
+        brandMap.set(key, cleanName);
+      }
+    });
+
+    // 2. Merge distinct brands present on live products (case-insensitively preserving Admin casing if present)
+    const safeProducts = Array.isArray(products) ? products : [];
+    safeProducts.forEach(p => {
+      if (!p || p.status === 'inactive' || !p.brand) return;
+      const cleanBrand = String(p.brand).trim();
+      if (!cleanBrand) return;
+      const key = cleanBrand.toLowerCase();
+      if (!brandMap.has(key)) {
+        // Format all-caps brands like "ROLEX" -> "Rolex" cleanly when not in content.brands
+        const formatted =
+          cleanBrand === cleanBrand.toUpperCase() && cleanBrand.length > 3
+            ? cleanBrand
+                .toLowerCase()
+                .replace(/\b\w/g, ch => ch.toUpperCase())
+            : cleanBrand;
+        brandMap.set(key, formatted);
+      }
+    });
+
+    const sortedBrands = Array.from(brandMap.values()).sort((a, b) => a.localeCompare(b));
+    return ['All', ...sortedBrands];
+  }, [content?.brands, products]);
 
   // Compute live timepiece counts per curated collection
   const collectionsWithCounts = useMemo(() => {
@@ -674,14 +700,14 @@ const Collections = () => {
               </div>
             </div>
 
-            {/* Maisons / Brands Filter */}
+            {/* Maisons / Brands Filter (Dynamic from Admin & Catalog) */}
             <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
               <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
                 Maison / Brand
               </h3>
               <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
-                {MAISONS.map(brand => {
-                  const isSelected = selectedBrand === brand;
+                {dynamicMaisons.map(brand => {
+                  const isSelected = selectedBrand.toLowerCase() === brand.toLowerCase();
                   return (
                     <button
                       key={brand}

@@ -73,6 +73,12 @@ export const DEFAULT_PRE_OWNED_PROMO_CARD = {
   imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop'
 };
 
+export const DEFAULT_CART_TRUST_ITEMS = [
+  { id: 'trust-warranty', icon: 'verified', text: '2-Year Global Mechanical Warranty', isActive: true },
+  { id: 'trust-insured', icon: 'security', text: '100% Insured Against Loss or Damage', isActive: true },
+  { id: 'trust-returns', icon: 'replay', text: '7-Day Return Policy for Unworn Items', isActive: true }
+];
+
 export const DEFAULT_SITE_CONTENT = {
   // 1. Brand Identity & SEO
   identity: {
@@ -359,7 +365,8 @@ export const DEFAULT_SITE_CONTENT = {
     boxAndPapers: '[Accompanied by manufacturer presentation box, dated certificate of authenticity, user manual, and diagnostic certification dossier.]',
     certificationProtocol: '[Every timepiece acquired by Your Store is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers.]',
     complimentaryGiftName: '[Horology Care Kit & Travel Pouch]',
-    complimentaryGiftThreshold: 1000
+    complimentaryGiftThreshold: 1000,
+    cartTrustItems: DEFAULT_CART_TRUST_ITEMS
   },
 
   // 7. Footer, Social & Legal Notices
