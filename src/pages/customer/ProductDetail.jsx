@@ -37,11 +37,6 @@ const ProductDetail = () => {
   const [activeTab, setActiveTab] = useState('specs'); // 'specs' | 'inspection' | 'provenance' | 'reviews'
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
-  const [showLoungeModal, setShowLoungeModal] = useState(false);
-  const [loungeCity, setLoungeCity] = useState('Dubai');
-  const [loungeName, setLoungeName] = useState('');
-  const [loungePhone, setLoungePhone] = useState('');
-  const [loungeDate, setLoungeDate] = useState('');
 
   const [reviewForm, setReviewForm] = useState({
     rating: 5,
@@ -163,7 +158,7 @@ const ProductDetail = () => {
       }
       addToCart({ ...product, price: effectivePrice }, 1);
       setIsAdded(true);
-      toast.success('Timepiece added to your vault bag');
+      toast.success('Timepiece added to your bag');
       setTimeout(() => setIsAdded(false), 2000);
     }
   };
@@ -181,16 +176,6 @@ const ProductDetail = () => {
       };
       navigate('/checkout', { state: { buyNowItem: itemToAdd } });
     }
-  };
-
-  const handleLoungeSubmit = (e) => {
-    e.preventDefault();
-    if (!loungeName || !loungePhone) {
-      toast.error('Please provide your name and direct contact number.');
-      return;
-    }
-    toast.success(`Private viewing request confirmed at ${loungeCity} Collector Lounge. A Senior Horologist will contact you.`);
-    setShowLoungeModal(false);
   };
 
   const handleReviewSubmit = async (e) => {
@@ -612,26 +597,8 @@ const ProductDetail = () => {
                   className="w-full py-3.5 bg-white hover:bg-[#F6F6F6] text-[#111111] border border-[#111111] font-bold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 rounded-[2px]"
                 >
                   <span className="material-symbols-outlined text-base">add_box</span>
-                  <span>{isAdded ? 'ADDED TO VAULT' : 'ADD TO VAULT'}</span>
+                  <span>{isAdded ? 'ADDED TO BAG' : 'ADD TO BAG'}</span>
                 </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowLoungeModal(true)}
-                  className="w-full py-2.5 bg-[#F8F8F7] hover:bg-white text-[#111111] border border-[#D1D5DB] hover:border-black text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-[2px]"
-                >
-                  <span className="material-symbols-outlined text-sm">storefront</span>
-                  <span>Book Private Lounge Viewing</span>
-                </button>
-                <Link
-                  to="/collections"
-                  className="w-full py-2.5 bg-[#F8F8F7] hover:bg-white text-[#111111] border border-[#D1D5DB] hover:border-black text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-[2px]"
-                >
-                  <span className="material-symbols-outlined text-sm">swap_horiz</span>
-                  <span>Trade-In Valuation</span>
-                </Link>
               </div>
             </div>
 
@@ -943,82 +910,6 @@ const ProductDetail = () => {
           </div>
         )}
       </div>
-
-      {/* Private Lounge Viewing Modal */}
-      {showLoungeModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-[#E5E5E5] max-w-md w-full p-6 relative rounded-[2px] shadow-2xl">
-            <button
-              onClick={() => setShowLoungeModal(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-black font-bold"
-            >
-              ✕
-            </button>
-            <span className="text-[#8B5A2B] font-sans text-xs uppercase tracking-widest block mb-1 font-bold">
-              EXCLUSIVE CLIENT SERVICE
-            </span>
-            <h3 className="font-['Playfair_Display',serif] text-xl text-[#111111] mb-1">Book Private Lounge Viewing</h3>
-            <p className="text-xs text-[#666666] mb-4">
-              Schedule a personalized consultation with a Senior Watch Specialist to view Ref. {refNum}.
-            </p>
-
-            <form onSubmit={handleLoungeSubmit} className="space-y-3 text-xs">
-              <div>
-                <label className="block text-[#444444] mb-1 font-medium">Select Collector Lounge</label>
-                <select
-                  value={loungeCity}
-                  onChange={(e) => setLoungeCity(e.target.value)}
-                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
-                >
-                  <option value="Dubai">Dubai — DIFC Gate Precinct</option>
-                  <option value="Geneva">Geneva — Rue du Rhône</option>
-                  <option value="New York">New York — 5th Avenue</option>
-                  <option value="London">London — Mayfair</option>
-                  <option value="Hong Kong">Hong Kong — Central</option>
-                  <option value="Zurich">Zurich — Bahnhofstrasse</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[#444444] mb-1 font-medium">Your Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={loungeName}
-                  onChange={(e) => setLoungeName(e.target.value)}
-                  placeholder="e.g. Alexander Hamilton"
-                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
-                />
-              </div>
-              <div>
-                <label className="block text-[#444444] mb-1 font-medium">Telephone / WhatsApp</label>
-                <input
-                  type="tel"
-                  required
-                  value={loungePhone}
-                  onChange={(e) => setLoungePhone(e.target.value)}
-                  placeholder="+971 50 000 0000"
-                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
-                />
-              </div>
-              <div>
-                <label className="block text-[#444444] mb-1 font-medium">Preferred Date</label>
-                <input
-                  type="date"
-                  value={loungeDate}
-                  onChange={(e) => setLoungeDate(e.target.value)}
-                  className="w-full bg-[#F8F8F7] border border-[#D1D5DB] p-2 text-black rounded-[2px]"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full mt-4 py-3 bg-[#111111] hover:bg-[#333333] text-white font-semibold text-xs uppercase tracking-widest cursor-pointer rounded-[2px]"
-              >
-                Confirm Appointment Request
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Review Submission Modal */}
       {showReviewModal && (

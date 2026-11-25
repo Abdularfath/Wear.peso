@@ -576,6 +576,31 @@ test('Dynamic Showcase Panels: Supports explicit collections, auto-matching, >3 
   assert.strictEqual(resolveShowcaseProducts('cartier', sampleProducts, explicitCols).length, 2);
 });
 
+// 21. STOREFRONT UI REFINEMENTS AUDIT
+test('Storefront UI: Clean Available Now cards/banner, ADD TO BAG on PDP, and WhatsApp Sell & Trade Header', () => {
+  const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+  const pdpJsx = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf-8');
+  const headerJsx = fs.readFileSync('./src/components/Header.jsx', 'utf-8');
+
+  // Home.jsx: no READY TO SHIP or provenance strip in Available Now section
+  assert(!homeJsx.includes('READY TO SHIP'), 'Home.jsx must not display READY TO SHIP badge on Available Now cards');
+  assert(!homeJsx.includes('Overnight Dispatch'), 'Home.jsx must not display Overnight Dispatch provenance tag');
+  assert(!homeJsx.includes('2-Year Warranty'), 'Home.jsx must not display 2-Year Warranty provenance tag');
+
+  // ProductDetail.jsx: ADD TO BAG, no Book Private Lounge Viewing / Trade-In Valuation, keep availabilityText
+  assert(pdpJsx.includes('ADD TO BAG'), 'ProductDetail.jsx must display ADD TO BAG');
+  assert(!pdpJsx.includes('ADD TO VAULT'), 'ProductDetail.jsx must not display ADD TO VAULT');
+  assert(!pdpJsx.includes('Book Private Lounge Viewing'), 'ProductDetail.jsx must not display Book Private Lounge Viewing');
+  assert(!pdpJsx.includes('Trade-In Valuation'), 'ProductDetail.jsx must not display Trade-In Valuation');
+  assert(pdpJsx.includes('{availabilityText}'), 'ProductDetail.jsx must keep availabilityText badge');
+
+  // Header.jsx: no Locations, no top bar phone/announcementText, Sell & Trade linked to WhatsApp, anniversaryTagline kept
+  assert(!headerJsx.includes('>Locations<'), 'Header.jsx must not display Locations link');
+  assert(!headerJsx.includes('content?.navigation?.announcementText'), 'Header.jsx must not display announcementText in top bar');
+  assert(headerJsx.includes('https://wa.me/'), 'Header.jsx must link Sell & Trade to WhatsApp');
+  assert(headerJsx.includes('content.identity.anniversaryTagline'), 'Header.jsx must keep anniversaryTagline');
+});
+
 // -------------------------------------------------------------
 console.log('\n----------------------------------------------------------------');
 console.log(`  TEST RESULTS: ${passedTests} / ${totalTests} TESTS PASSED (100%)`);

@@ -101,6 +101,10 @@ const Header = () => {
     ? content.navigation.links
     : defaultTopNavLinks;
 
+  const rawWhatsapp = content?.contact?.whatsapp || '+971500000000';
+  const whatsappDigits = String(rawWhatsapp).replace(/[^0-9]/g, '') || '971500000000';
+  const sellAndTradeWhatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent('Hello, I would like to inquire about selling or trading a timepiece.')}`;
+
   return (
     <>
       {/* ============================================================== */}
@@ -117,26 +121,25 @@ const Header = () => {
         <div className="bg-[#F6F6F6] border-b border-[#E5E5E5] text-[12px] text-[#444444] px-4 sm:px-8 py-2 relative">
           <div className="max-w-[1440px] mx-auto flex items-center justify-between">
             
-            {/* Left Links: Locations | Contact Us | Sell & Trade | Telephone */}
+            {/* Left Links: Contact Us | Sell & Trade */}
             <div className="hidden md:flex items-center gap-5 text-[12px] font-normal">
-              <Link to="/collections" className="hover:text-black transition-colors">Locations</Link>
               <Link to="/collections" className="hover:text-black transition-colors">Contact Us</Link>
-              <Link to="/collections" className="hover:text-black transition-colors">Sell & Trade</Link>
-              <a href={`tel:${(content?.contact?.phone || '+18668535388').replace(/[^0-9+]/g, '')}`} className="hover:text-black transition-colors font-medium text-[#111111] flex items-center gap-1">
-                <span className="material-symbols-outlined text-[13px]">call</span>
-                <span>{content?.contact?.phone || '+1 (866) 853-5388'}</span>
+              <a
+                href={sellAndTradeWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-black transition-colors"
+              >
+                Sell &amp; Trade
               </a>
             </div>
 
-            {/* Center Announcement: Dynamic Configurable Announcement Bar */}
-            {showAnnouncement && content?.navigation?.announcementActive !== false && (
+            {/* Center Announcement: Dynamic Tagline Link */}
+            {showAnnouncement && content?.navigation?.announcementActive !== false && content?.identity?.anniversaryTagline && (
               <div className="flex-1 text-center text-[12px] text-[#222222] truncate px-2">
-                <span>{content?.navigation?.announcementText || `${content?.identity?.name || 'Your Store'} • Curated Luxury Timepieces`}</span>
-                {content?.identity?.anniversaryTagline && (
-                  <Link to={content?.navigation?.announcementLink || '/collections'} className="underline hover:text-black font-medium ml-1">
-                    {content.identity.anniversaryTagline}
-                  </Link>
-                )}
+                <Link to={content?.navigation?.announcementLink || '/collections'} className="underline hover:text-black font-medium">
+                  {content.identity.anniversaryTagline}
+                </Link>
               </div>
             )}
 
@@ -401,7 +404,14 @@ const Header = () => {
               <div>
                 <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Client Services</h4>
                 <div className="space-y-2 text-sm text-gray-700">
-                  <Link to="/collections" className="block">Sell & Trade Your Watch</Link>
+                  <a
+                    href={sellAndTradeWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    Sell &amp; Trade Your Watch
+                  </a>
                   <Link to="/collections" className="block">Book Lounge Appointment</Link>
                   <a href="tel:+18668535388" className="block font-mono text-[#111827] font-bold">+1 (866) 853-5388</a>
                 </div>

@@ -1063,22 +1063,6 @@ const Home = () => {
                 {availableNowDoc?.subtitle || 'Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary armored overnight delivery. Every timepiece is backed by our 2-Year Global Mechanical Warranty and complete documentation.'}
               </p>
 
-              {/* Provenance Key Points */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 w-full border-t border-b border-white/15 my-1">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#10B981] text-base">verified</span>
-                  <span className="font-blanka text-[11px] text-white uppercase tracking-wider">100% Certified</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#10B981] text-base">local_shipping</span>
-                  <span className="font-blanka text-[11px] text-white uppercase tracking-wider">Overnight Dispatch</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#10B981] text-base">shield</span>
-                  <span className="font-blanka text-[11px] text-white uppercase tracking-wider">2-Year Warranty</span>
-                </div>
-              </div>
-
               <Link
                 to="/collections?collection=available-now"
                 className="mt-2 py-3.5 px-8 bg-[#111827] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
@@ -1136,12 +1120,6 @@ const Home = () => {
                               style={{ imageRendering: '-webkit-optimize-contrast' }}
                               loading="lazy"
                             />
-                            {isCenter && (
-                              <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-[8px] font-blanka font-semibold text-[#8B5A2B] bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded-[2px] shadow-2xs">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#111827] animate-pulse"></span>
-                                READY TO SHIP
-                              </span>
-                            )}
                           </div>
 
                           {/* Watch Specs matching reference typographic hierarchy */}
