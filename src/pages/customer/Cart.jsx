@@ -61,6 +61,13 @@ const Cart = () => {
       : DEFAULT_CART_TRUST_ITEMS
   ).filter(item => item && item.isActive !== false && item.text);
 
+  const commerce = content?.commerce || {};
+  const taxEnabled = commerce.taxEnabled ?? true;
+  const taxRatePercent = Number(commerce.taxRatePercent ?? 5);
+  const taxLabel = commerce.taxLabel || 'Tax / VAT';
+  const estimatedTax = taxEnabled ? Math.round(finalTotal * (taxRatePercent / 100) * 100) / 100 : 0;
+  const grandTotal = finalTotal + estimatedTax;
+
   return (
     <div className="bg-white text-[#111111] min-h-screen pb-32 font-sans" dir="ltr">
       {/* Top Advisory Bar */}
@@ -72,7 +79,7 @@ const Cart = () => {
           </Link>
           <div className="flex items-center gap-1 text-[#111827] text-xs font-semibold uppercase">
             <span className="material-symbols-outlined text-sm">lock</span>
-            <span>256-Bit Escrow & Armored Transit Guarantee</span>
+            <span>{commerce.cartTopNotice || '256-Bit Escrow & Insured Delivery Guarantee'}</span>
           </div>
         </div>
       </div>
@@ -81,13 +88,13 @@ const Cart = () => {
         {/* Editorial Heading */}
         <div className="text-center pb-6 border-b border-[#E5E5E5]">
           <span className="text-xs uppercase tracking-[0.2em] font-bold text-[#8B5A2B] block mb-1">
-            {content?.identity?.name ? content.identity.name.toUpperCase() : '[YOUR STORE]'}
+            {content?.identity?.name ? content.identity.name.toUpperCase() : 'YOUR STORE'}
           </span>
           <h1 className="font-caslon text-3xl sm:text-4xl text-[#111111] font-normal">
-            Your Vault Bag
+            {commerce.cartTitle || 'Your Bag'}
           </h1>
           <p className="text-[#666666] text-xs sm:text-sm mt-1">
-            Certified pre-owned timepieces reserved with 2-year warranty and fully insured express delivery.
+            {commerce.cartSubtitle || 'Certified timepieces reserved with mechanical warranty and insured express delivery.'}
           </p>
         </div>
 
@@ -262,15 +269,17 @@ const Cart = () => {
                   </div>
                 )}
 
-                <div className="flex justify-between text-[#666666]">
-                  <span>Sales Tax / VAT</span>
-                  <span className="text-black">Included</span>
-                </div>
+                {taxEnabled && (
+                  <div className="flex justify-between text-[#666666]">
+                    <span>{`${taxLabel} (${taxRatePercent}%)`}</span>
+                    <span className="text-black font-semibold">{formatPrice(estimatedTax)}</span>
+                  </div>
+                )}
 
                 <div className="pt-3 border-t border-[#E5E5E5] flex justify-between items-baseline">
                   <span className="text-sm text-[#111111] uppercase tracking-wider font-semibold">Total Due</span>
                   <span className="font-sans text-2xl text-[#111111] font-bold">
-                    {formatPrice(finalTotal)}
+                    {formatPrice(grandTotal)}
                   </span>
                 </div>
               </div>
@@ -282,7 +291,7 @@ const Cart = () => {
                 className="w-full py-3.5 bg-[#111827] hover:bg-black text-white font-semibold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm rounded-[2px]"
               >
                 <span className="material-symbols-outlined text-base">lock</span>
-                <span>PROCEED TO CHECKOUT</span>
+                <span>{commerce.cartCheckoutCta || 'PROCEED TO CHECKOUT'}</span>
               </button>
 
               {/* Dynamic Trust Strip (Editable in Admin -> Guarantees & Badges) */}
@@ -301,9 +310,9 @@ const Cart = () => {
         ) : (
           <div className="text-center py-20 max-w-md mx-auto">
             <span className="material-symbols-outlined text-[64px] text-gray-400 mb-3">watch</span>
-            <h2 className="font-caslon text-2xl text-[#111111] mb-2">Your Vault Bag is Empty</h2>
+            <h2 className="font-caslon text-2xl text-[#111111] mb-2">{commerce.cartEmptyTitle || 'Your Bag is Empty'}</h2>
             <p className="text-xs text-[#666666] mb-6 leading-relaxed">
-              Explore our master collection of certified pre-owned timepieces from Rolex, Patek Philippe, Audemars Piguet, and F.P. Journe.
+              {commerce.cartEmptySubtitle || 'Explore our master collection of certified timepieces and rare horological pieces.'}
             </p>
             <Link
               to="/collections"

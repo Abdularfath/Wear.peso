@@ -5,6 +5,7 @@ import { useSiteContent } from '../../hooks/useSiteContent';
 const Team = () => {
   const { content } = useSiteContent();
   const storeName = content?.identity?.name || 'Your Store';
+  const portal = content?.clientPortal || {};
 
   const teamMembers = (content?.team || [])
     .filter(m => m && m.isActive !== false)
@@ -16,13 +17,13 @@ const Team = () => {
       <section className="w-full bg-white border-b border-[#EAE6DC] py-16 sm:py-20 px-6 sm:px-12 text-center">
         <div className="max-w-4xl mx-auto space-y-4">
           <span className="text-[11px] font-blanka font-semibold uppercase tracking-[0.2em] text-[#8B5A2B]">
-            HAUTE HORLOGERIE LEADERSHIP
+            {portal.teamEyebrow || 'HAUTE HORLOGERIE LEADERSHIP'}
           </span>
           <h1 className="font-caslon text-3xl sm:text-5xl lg:text-[54px] font-normal text-[#111111] leading-tight tracking-tight">
-            Our Horological Specialists
+            {portal.teamTitle || 'Our Horological Specialists'}
           </h1>
           <p className="font-caslon text-base sm:text-lg text-[#555555] max-w-2xl mx-auto leading-relaxed">
-            From technical diagnostics and escapement regulation to private collector portfolio advisory, our team brings peerless expertise to {storeName}.
+            {portal.teamSubtitle || `From technical diagnostics and escapement regulation to private collector portfolio advisory, our team brings peerless expertise to ${storeName}.`}
           </p>
         </div>
       </section>
@@ -98,13 +99,13 @@ const Team = () => {
       <section className="max-w-6xl mx-auto px-6 sm:px-10 lg:px-12 mt-16">
         <div className="bg-[#DFDDD1] border border-[#D5D1C3] p-8 sm:p-12 rounded-xl text-center space-y-4">
           <span className="text-[10px] font-blanka font-semibold uppercase tracking-[0.2em] text-[#8B5A2B]">
-            BESPOKE HOROLOGICAL SERVICES
+            {portal.teamCtaEyebrow || 'BESPOKE HOROLOGICAL SERVICES'}
           </span>
           <h2 className="font-caslon text-2xl sm:text-4xl text-[#111111] font-normal">
-            Private Viewings &amp; Collector Consultations
+            {portal.teamCtaTitle || 'Private Viewings & Collector Consultations'}
           </h2>
           <p className="font-caslon text-sm sm:text-base text-[#444444] max-w-xl mx-auto">
-            Schedule an appointment with our master horologists for portfolio appraisals, consignment verifications, and rare timepiece sourcing.
+            {portal.teamCtaSubtitle || 'Schedule an appointment with our master horologists for portfolio appraisals, consignment verifications, and rare timepiece sourcing.'}
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
             <a

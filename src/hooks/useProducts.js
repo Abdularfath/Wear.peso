@@ -13,7 +13,6 @@ import {
     orderBy
 } from 'firebase/firestore';
 import { uploadImageToCloudinary } from '../services/cloudinary';
-import { DEFAULT_PRODUCTS, THE_1916_PRODUCTS } from '../data/storeProducts';
 import { slugify } from './useCollections';
 import toast from 'react-hot-toast';
 
@@ -77,8 +76,8 @@ export const isProductOutOfStock = (product) => {
 };
 
 export const useProducts = () => {
-    const [products, setProducts] = useState(DEFAULT_PRODUCTS);
-    const [loading, setLoading] = useState(false);
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const fetchProducts = async (category = null) => {
@@ -94,24 +93,11 @@ export const useProducts = () => {
                 ...doc.data()
             }));
 
-            if (fetched && fetched.length > 0) {
-                // If category was specified, filter defaults as well
-                const relevantDefaults = category 
-                    ? DEFAULT_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase())
-                    : DEFAULT_PRODUCTS;
-                
-                // Merge without duplicate IDs
-                const existingIds = new Set(fetched.map(p => p.id));
-                const merged = [...fetched, ...relevantDefaults.filter(p => !existingIds.has(p.id))];
-                setProducts(merged);
-            } else {
-                setProducts(category ? DEFAULT_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : DEFAULT_PRODUCTS);
-            }
+            setProducts(fetched || []);
             setError(null);
         } catch (err) {
-            console.warn("Notice: Operating with local catalog cache:", err.message);
-            // Fallback cleanly to our curated collection
-            setProducts(category ? DEFAULT_PRODUCTS.filter(p => p.category?.toLowerCase() === category.toLowerCase()) : DEFAULT_PRODUCTS);
+            console.warn("Notice: Failed to load Firestore catalog:", err.message);
+            setProducts([]);
         } finally {
             setLoading(false);
         }
@@ -125,12 +111,8 @@ export const useProducts = () => {
                 return { id: docSnap.id, ...docSnap.data() };
             }
         } catch (err) {
-            console.warn("Falling back to local catalog for ID:", id);
+            console.warn("Error fetching product by ID:", id, err.message);
         }
-        
-        // Search in master curated collection
-        const localMatch = DEFAULT_PRODUCTS.find(p => p.id === id || p.sku === id);
-        if (localMatch) return localMatch;
         return null;
     };
 

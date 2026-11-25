@@ -4,7 +4,8 @@ import {
     signInWithEmailAndPassword, 
     createUserWithEmailAndPassword, 
     signOut,
-    updateProfile
+    updateProfile,
+    sendPasswordResetEmail
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '../firebase';
@@ -126,6 +127,11 @@ export const AuthProvider = ({ children }) => {
         return signOut(auth);
     };
 
+    // Password reset
+    const resetPassword = async (email) => {
+        return sendPasswordResetEmail(auth, email);
+    };
+
     const isStoreAdmin = userRole === 'admin' || userRole === 'store_admin' || userRole === 'master_admin';
 
     const value = {
@@ -140,6 +146,7 @@ export const AuthProvider = ({ children }) => {
         login,
         signup,
         logout,
+        resetPassword,
         signOut: logout, // alias for components expecting signOut
         loading
     };

@@ -2,7 +2,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useCollections } from '../../hooks/useCollections';
-import { DEFAULT_PRE_OWNED_SUBMENUS, DEFAULT_PRE_OWNED_PROMO_CARD, DEFAULT_CART_TRUST_ITEMS } from '../../data/storeDefaults';
+import {
+  DEFAULT_PRE_OWNED_SUBMENUS,
+  DEFAULT_PRE_OWNED_PROMO_CARD,
+  DEFAULT_CART_TRUST_ITEMS,
+  DEFAULT_HOME_CATEGORY_TILES,
+  DEFAULT_SEASONAL_SHOWCASES,
+  DEFAULT_FOOTER_COLUMNS,
+  DEFAULT_INSPECTION_CHECKLIST,
+  DEFAULT_CURRENCY_RATES
+} from '../../data/storeDefaults';
 import { uploadImageToCloudinary } from '../../services/cloudinary';
 import { sendTestEmail } from '../../services/emailService';
 import toast from 'react-hot-toast';
@@ -16,6 +25,9 @@ const TABS = [
   { id: 'navigation', label: 'Header & Search', icon: 'navigation' },
   { id: 'editorial', label: 'Hero & Editorial', icon: 'view_carousel' },
   { id: 'guarantees', label: 'Guarantees & Badges', icon: 'workspace_premium' },
+  { id: 'catalog_pdp', label: 'Catalog & Product Page', icon: 'watch' },
+  { id: 'commerce', label: 'Checkout, Tax & Rates', icon: 'payments' },
+  { id: 'client_portal', label: 'Auth, Account & Team', icon: 'badge' },
   { id: 'footer', label: 'Footer & Legal', icon: 'gavel' },
   { id: 'integrations', label: 'Cloud & Shipping', icon: 'tune' },
 ];
@@ -185,9 +197,12 @@ const SiteContentAdmin = () => {
     const newLounge = {
       id: `lounge-${Date.now()}`,
       city: 'New Boutique City',
+      country: 'United States',
+      tag: 'COLLECTOR LOUNGE',
       address: 'Suite 100, Luxury Promenade',
       phone: '+1 (800) 000-0000',
       hours: 'Mon-Fri: 10:00 AM – 6:00 PM',
+      image: 'https://images.unsplash.com/photo-1541123437800-1bb1317badc2?q=80&w=1200&auto=format&fit=crop',
       isActive: true
     };
     setFormData(prev => ({
@@ -2004,60 +2019,116 @@ const SiteContentAdmin = () => {
 
             <div className="space-y-3">
               {(formData.contact?.lounges || []).map((lounge, idx) => (
-                <div key={lounge.id || idx} className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                  <div className="md:col-span-3">
-                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">City / Name</label>
-                    <input
-                      type="text"
-                      value={lounge.city || ''}
-                      onChange={(e) => handleUpdateLounge(idx, 'city', e.target.value)}
-                      placeholder="e.g. New York City"
-                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs font-semibold"
-                    />
+                <div key={lounge.id || idx} className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                    <div className="md:col-span-3">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">City / Name</label>
+                      <input
+                        type="text"
+                        value={lounge.city || ''}
+                        onChange={(e) => handleUpdateLounge(idx, 'city', e.target.value)}
+                        placeholder="e.g. New York City"
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs font-semibold"
+                      />
+                    </div>
+
+                    <div className="md:col-span-4">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Physical Address</label>
+                      <input
+                        type="text"
+                        value={lounge.address || ''}
+                        onChange={(e) => handleUpdateLounge(idx, 'address', e.target.value)}
+                        placeholder="535 Madison Ave, 11th Fl"
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Phone</label>
+                      <input
+                        type="text"
+                        value={lounge.phone || ''}
+                        onChange={(e) => handleUpdateLounge(idx, 'phone', e.target.value)}
+                        placeholder="+1 (212) 465-2255"
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Operating Hours</label>
+                      <input
+                        type="text"
+                        value={lounge.hours || ''}
+                        onChange={(e) => handleUpdateLounge(idx, 'hours', e.target.value)}
+                        placeholder="Mon-Fri: 10am-6pm"
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+
+                    <div className="md:col-span-1 flex items-center justify-end gap-1.5 pt-4 md:pt-0">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteLounge(idx)}
+                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                        title="Remove Boutique"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="md:col-span-4">
-                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Physical Address</label>
-                    <input
-                      type="text"
-                      value={lounge.address || ''}
-                      onChange={(e) => handleUpdateLounge(idx, 'address', e.target.value)}
-                      placeholder="535 Madison Ave, 11th Fl"
-                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Phone</label>
-                    <input
-                      type="text"
-                      value={lounge.phone || ''}
-                      onChange={(e) => handleUpdateLounge(idx, 'phone', e.target.value)}
-                      placeholder="+1 (212) 465-2255"
-                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Operating Hours</label>
-                    <input
-                      type="text"
-                      value={lounge.hours || ''}
-                      onChange={(e) => handleUpdateLounge(idx, 'hours', e.target.value)}
-                      placeholder="Mon-Fri: 10am-6pm"
-                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
-                    />
-                  </div>
-
-                  <div className="md:col-span-1 flex items-center justify-end gap-1.5 pt-4 md:pt-0">
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteLounge(idx)}
-                      className="p-1.5 text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
-                      title="Remove Boutique"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">delete</span>
-                    </button>
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pt-2 border-t border-[#F0F0F0]">
+                    <div className="md:col-span-3">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Country</label>
+                      <input
+                        type="text"
+                        value={lounge.country || ''}
+                        onChange={(e) => handleUpdateLounge(idx, 'country', e.target.value)}
+                        placeholder="United States"
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+                    <div className="md:col-span-3">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Lounge Badge Tag</label>
+                      <input
+                        type="text"
+                        value={lounge.tag || ''}
+                        onChange={(e) => handleUpdateLounge(idx, 'tag', e.target.value)}
+                        placeholder="COLLECTOR LOUNGE"
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+                    <div className="md:col-span-6">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#777777] mb-1">Showroom Photography URL</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={lounge.image || ''}
+                          onChange={(e) => handleUpdateLounge(idx, 'image', e.target.value)}
+                          placeholder="https://..."
+                          className="flex-1 px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs font-mono"
+                        />
+                        <label className="px-2.5 py-1.5 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] rounded text-[10px] font-blanka font-bold uppercase cursor-pointer shrink-0">
+                          Upload
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              try {
+                                const url = await uploadImageToCloudinary(file);
+                                handleUpdateLounge(idx, 'image', url);
+                                toast.success('Showroom image uploaded!');
+                              } catch (err) {
+                                toast.error('Upload failed: ' + err.message);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -2696,6 +2767,76 @@ const SiteContentAdmin = () => {
             </div>
           </div>
 
+          {/* Top Utility Bar & Mobile Concierge Links */}
+          <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+            <div>
+              <span className="font-caslon font-bold text-base text-[#111111] block">Header Utility Links &amp; Mobile Concierge</span>
+              <span className="text-xs text-[#666666]">Customize Contact Us, Sell &amp; Trade (WhatsApp), and mobile drawer appointment link.</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Contact Link Label</label>
+                <input
+                  type="text"
+                  value={formData.navigation?.contactLabel || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'contactLabel', e.target.value)}
+                  placeholder="Contact Us"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Contact Link Path</label>
+                <input
+                  type="text"
+                  value={formData.navigation?.contactPath || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'contactPath', e.target.value)}
+                  placeholder="/team"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Sell &amp; Trade Label (WhatsApp)</label>
+                <input
+                  type="text"
+                  value={formData.navigation?.sellTradeLabel || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'sellTradeLabel', e.target.value)}
+                  placeholder="Sell & Trade"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">WhatsApp Prefilled Inquiry Message</label>
+                <input
+                  type="text"
+                  value={formData.navigation?.sellTradeWhatsappMessage || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'sellTradeWhatsappMessage', e.target.value)}
+                  placeholder="Hello, I would like to inquire about selling or trading a timepiece."
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Mobile Appointment Link Label</label>
+                <input
+                  type="text"
+                  value={formData.navigation?.mobileAppointmentLabel || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'mobileAppointmentLabel', e.target.value)}
+                  placeholder="Book Lounge Appointment"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Mobile Appointment Path</label>
+                <input
+                  type="text"
+                  value={formData.navigation?.mobileAppointmentPath || ''}
+                  onChange={(e) => handleFieldChange('navigation', 'mobileAppointmentPath', e.target.value)}
+                  placeholder="/team"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Announcement Ticker */}
           <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
             <div className="flex items-center justify-between">
@@ -2919,14 +3060,332 @@ const SiteContentAdmin = () => {
             </div>
           </div>
 
-          {/* Brand Editorial Sections */}
+          {/* All Homepage Sections & Editorial Stories */}
           <div className="pt-6 border-t border-[#EAEAEA] space-y-6">
-            <h3 className="font-caslon text-lg font-bold text-[#111111]">Featured Brand Story Banners</h3>
+            <h3 className="font-caslon text-lg font-bold text-[#111111]">Homepage Sections &amp; Editorial Stories</h3>
+
+            {/* Section: Curated Selections */}
+            <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-caslon font-bold text-base text-[#111111]">Explore Curated Selections Grid</span>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.editorial?.curatedSelectionsSection?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'curatedSelectionsSection', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Section Active</span>
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Section Title</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.curatedSelectionsSection?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'curatedSelectionsSection', 'title', e.target.value)}
+                    placeholder="Explore Curated Selections"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Section Subtitle</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.curatedSelectionsSection?.subtitle || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'curatedSelectionsSection', 'subtitle', e.target.value)}
+                    placeholder="Timepieces, Fine Jewelry & Collectible Luxury"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Card CTA Label</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.curatedSelectionsSection?.cardCtaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'curatedSelectionsSection', 'cardCtaText', e.target.value)}
+                    placeholder="EXPLORE COLLECTION"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Bottom Link Text &amp; Route</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={formData.editorial?.curatedSelectionsSection?.bottomCtaText || ''}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'curatedSelectionsSection', 'bottomCtaText', e.target.value)}
+                      placeholder="DISCOVER ALL COLLECTIONS"
+                      className="w-2/3 px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={formData.editorial?.curatedSelectionsSection?.bottomCtaLink || ''}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'curatedSelectionsSection', 'bottomCtaLink', e.target.value)}
+                      placeholder="/collections"
+                      className="w-1/3 px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Section: Available Now Showcase */}
+            <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-caslon font-bold text-base text-[#111111]">50/50 Showcase: Available Now</span>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.editorial?.availableNowSection?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Section Active</span>
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Left Banner Heading</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.availableNowSection?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'title', e.target.value)}
+                    placeholder="Available Now"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Left Badge Label</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.availableNowSection?.leftBadge || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'leftBadge', e.target.value)}
+                    placeholder="PERMANENT LUXURY COLLECTION"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Right Column Eyebrow</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.availableNowSection?.rightEyebrow || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'rightEyebrow', e.target.value)}
+                    placeholder="COLLECTION SERIES • IMMEDIATE ACQUISITION"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Right Column Heading</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.availableNowSection?.rightTitle || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'rightTitle', e.target.value)}
+                    placeholder="Available for Immediate Acquisition"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Right Column Description</label>
+                  <textarea
+                    rows={2}
+                    value={formData.editorial?.availableNowSection?.rightDescription || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'rightDescription', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Left Banner CTA Text</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.availableNowSection?.leftCtaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'leftCtaText', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Right Carousel CTA Text</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.availableNowSection?.rightCtaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'rightCtaText', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Left Column Background Image URL</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={formData.editorial?.availableNowSection?.imageUrl || ''}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'availableNowSection', 'imageUrl', e.target.value)}
+                      className="flex-1 px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                    />
+                    <label className="px-3 py-2 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] rounded text-[11px] font-blanka font-bold uppercase cursor-pointer">
+                      Upload
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'editorial', 'imageUrl', 'availableNowSection')} />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Patek Philippe Brand Spotlight */}
+            <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-caslon font-bold text-base text-[#111111]">Patek Philippe Brand Spotlight</span>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.editorial?.patekSection?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Section Active</span>
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Eyebrow Label</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.patekSection?.eyebrow || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'eyebrow', e.target.value)}
+                    placeholder="AUTHORIZED RETAILER"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Headline</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.patekSection?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'title', e.target.value)}
+                    placeholder="Patek Philippe"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Italic Quote / Tagline</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.patekSection?.quote || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'quote', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={formData.editorial?.patekSection?.description || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'description', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">CTA Text</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.patekSection?.ctaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'ctaText', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Target Link</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.patekSection?.link || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'link', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Spotlight Image URL</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={formData.editorial?.patekSection?.image || ''}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'patekSection', 'image', e.target.value)}
+                      className="flex-1 px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                    />
+                    <label className="px-3 py-2 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] rounded text-[11px] font-blanka font-bold uppercase cursor-pointer">
+                      Upload
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'editorial', 'image', 'patekSection')} />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Discover Something Extraordinary Section */}
+            <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-caslon font-bold text-base text-[#111111]">Discover Something Extraordinary Section</span>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.editorial?.extraordinarySection?.enabled ?? true}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'extraordinarySection', 'enabled', e.target.checked)}
+                    className="w-4 h-4 rounded text-[#111827]"
+                  />
+                  <span className="text-xs font-blanka font-bold uppercase">Section Active</span>
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Eyebrow</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.extraordinarySection?.eyebrow || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'extraordinarySection', 'eyebrow', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.extraordinarySection?.title || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'extraordinarySection', 'title', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">"All" Filter Tab Label</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.extraordinarySection?.allTabLabel || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'extraordinarySection', 'allTabLabel', e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Bottom CTA Text &amp; Route</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={formData.editorial?.extraordinarySection?.ctaText || ''}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'extraordinarySection', 'ctaText', e.target.value)}
+                      className="w-2/3 px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={formData.editorial?.extraordinarySection?.ctaLink || ''}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'extraordinarySection', 'ctaLink', e.target.value)}
+                      className="w-1/3 px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Cartier Section */}
             <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
               <div className="flex items-center justify-between">
-                <span className="font-caslon font-bold text-base text-[#111111]">Cartier Online Showcase</span>
+                <span className="font-caslon font-bold text-base text-[#111111]">Cartier Online Showcase (Parallax Panel 0)</span>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -2950,12 +3409,12 @@ const SiteContentAdmin = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle</label>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">CTA Button Text</label>
                   <input
                     type="text"
-                    value={formData.editorial?.cartierSection?.subtitle || ''}
-                    onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'subtitle', e.target.value)}
-                    placeholder="PANTHÈRE, ROADSTER & SANTOS"
+                    value={formData.editorial?.cartierSection?.ctaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'ctaText', e.target.value)}
+                    placeholder="SHOP THE CARTIER COLLECTION"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
                   />
                 </div>
@@ -2969,7 +3428,168 @@ const SiteContentAdmin = () => {
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
                   />
                 </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Featured Image URL</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={formData.editorial?.cartierSection?.image || ''}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'image', e.target.value)}
+                      className="flex-1 px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                    />
+                    <label className="px-3 py-2 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] rounded text-[11px] font-blanka font-bold uppercase cursor-pointer">
+                      Upload
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'editorial', 'image', 'cartierSection')} />
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Target Route</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.cartierSection?.link || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'cartierSection', 'link', e.target.value)}
+                    placeholder="/collections?search=Cartier"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                  />
+                </div>
               </div>
+            </div>
+
+            {/* Seasonal Showcases (Panels 1-3) */}
+            <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+              <div>
+                <span className="font-caslon font-bold text-base text-[#111111] block">Parallax Showcase Panels (Panels 1–3)</span>
+                <span className="text-xs text-[#666666]">Customize titles, editorial copy, banner photography, and CTAs for Wrapped in Gold, Roberto Coin, and Chanel showcases.</span>
+              </div>
+              {(Array.isArray(formData.editorial?.seasonalShowcases) && formData.editorial.seasonalShowcases.length > 0
+                ? formData.editorial.seasonalShowcases
+                : DEFAULT_SEASONAL_SHOWCASES
+              ).map((panel, pIdx, pArr) => (
+                <div key={panel.id || pIdx} className="p-4 bg-white rounded border border-[#EAEAEA] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-blanka text-xs font-bold uppercase text-[#8B5A2B]">
+                      Panel {pIdx + 1}: {panel.title || panel.id}
+                    </span>
+                    <label className="flex items-center gap-2 cursor-pointer text-xs">
+                      <input
+                        type="checkbox"
+                        checked={panel.enabled !== false}
+                        onChange={(e) => {
+                          const next = [...pArr];
+                          next[pIdx] = { ...next[pIdx], enabled: e.target.checked };
+                          handleFieldChange('editorial', 'seasonalShowcases', next);
+                        }}
+                        className="w-3.5 h-3.5 accent-[#111111]"
+                      />
+                      <span>Active</span>
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-1">Eyebrow Tag</label>
+                      <input
+                        type="text"
+                        value={panel.tag || ''}
+                        onChange={(e) => {
+                          const next = [...pArr];
+                          next[pIdx] = { ...next[pIdx], tag: e.target.value };
+                          handleFieldChange('editorial', 'seasonalShowcases', next);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-1">Title</label>
+                      <input
+                        type="text"
+                        value={panel.title || ''}
+                        onChange={(e) => {
+                          const next = [...pArr];
+                          next[pIdx] = { ...next[pIdx], title: e.target.value };
+                          handleFieldChange('editorial', 'seasonalShowcases', next);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-1">Description</label>
+                      <textarea
+                        rows={2}
+                        value={panel.description || ''}
+                        onChange={(e) => {
+                          const next = [...pArr];
+                          next[pIdx] = { ...next[pIdx], description: e.target.value };
+                          handleFieldChange('editorial', 'seasonalShowcases', next);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs resize-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-1">CTA Text</label>
+                      <input
+                        type="text"
+                        value={panel.ctaText || ''}
+                        onChange={(e) => {
+                          const next = [...pArr];
+                          next[pIdx] = { ...next[pIdx], ctaText: e.target.value };
+                          handleFieldChange('editorial', 'seasonalShowcases', next);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-1">Target Link</label>
+                      <input
+                        type="text"
+                        value={panel.link || ''}
+                        onChange={(e) => {
+                          const next = [...pArr];
+                          next[pIdx] = { ...next[pIdx], link: e.target.value };
+                          handleFieldChange('editorial', 'seasonalShowcases', next);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs font-mono"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-1">Editorial Image URL</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={panel.image || ''}
+                          onChange={(e) => {
+                            const next = [...pArr];
+                            next[pIdx] = { ...next[pIdx], image: e.target.value };
+                            handleFieldChange('editorial', 'seasonalShowcases', next);
+                          }}
+                          className="flex-1 px-2.5 py-1.5 rounded border border-[#D4D4D4] text-xs font-mono"
+                        />
+                        <label className="px-2.5 py-1.5 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] rounded text-[10px] font-blanka font-bold uppercase cursor-pointer">
+                          Upload
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              try {
+                                const url = await uploadImageToCloudinary(file);
+                                const next = [...pArr];
+                                next[pIdx] = { ...next[pIdx], image: url };
+                                handleFieldChange('editorial', 'seasonalShowcases', next);
+                                toast.success('Showcase panel image uploaded!');
+                              } catch (err) {
+                                toast.error('Upload failed: ' + err.message);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
 
             {/* Heritage Section */}
@@ -2994,18 +3614,18 @@ const SiteContentAdmin = () => {
                     type="text"
                     value={formData.editorial?.heritageSection?.title || ''}
                     onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'title', e.target.value)}
-                    placeholder="[Celebrating Our Heritage]"
+                    placeholder="Wrapped in Heritage"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Established Heritage Year</label>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle / Eyebrow</label>
                   <input
                     type="text"
-                    value={formData.editorial?.heritageSection?.establishedYear || ''}
-                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'establishedYear', e.target.value)}
-                    placeholder="2026"
-                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-bold"
+                    value={formData.editorial?.heritageSection?.subtitle || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'subtitle', e.target.value)}
+                    placeholder="Celebrating Our Heritage"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -3014,8 +3634,125 @@ const SiteContentAdmin = () => {
                     rows={2}
                     value={formData.editorial?.heritageSection?.description || ''}
                     onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'description', e.target.value)}
-                    placeholder="[Delivering peerless authentication, rare provenance, and personal client advisory...]"
                     className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">CTA Text</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.heritageSection?.ctaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'ctaText', e.target.value)}
+                    placeholder="DISCOVER CURATED TIMEPIECES"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">CTA Link</label>
+                  <input
+                    type="text"
+                    value={formData.editorial?.heritageSection?.ctaLink || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'heritageSection', 'ctaLink', e.target.value)}
+                    placeholder="/collections"
+                    className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Brands Houses & Salons Experience Headings */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-caslon font-bold text-base text-[#111111]">Authorized Brands Grid Section</span>
+                  <label className="flex items-center gap-2 cursor-pointer text-xs">
+                    <input
+                      type="checkbox"
+                      checked={formData.editorial?.brandsSection?.enabled ?? true}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'brandsSection', 'enabled', e.target.checked)}
+                      className="w-4 h-4 rounded accent-[#111111]"
+                    />
+                    <span>Active</span>
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  value={formData.editorial?.brandsSection?.eyebrow || ''}
+                  onChange={(e) => handleDeepFieldChange('editorial', 'brandsSection', 'eyebrow', e.target.value)}
+                  placeholder="AUTHORIZED HOUSE PARTNERS"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+                <input
+                  type="text"
+                  value={formData.editorial?.brandsSection?.subtitle || ''}
+                  onChange={(e) => handleDeepFieldChange('editorial', 'brandsSection', 'subtitle', e.target.value)}
+                  placeholder="Subtitle headline"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+                <textarea
+                  rows={2}
+                  value={formData.editorial?.brandsSection?.description || ''}
+                  onChange={(e) => handleDeepFieldChange('editorial', 'brandsSection', 'description', e.target.value)}
+                  placeholder="Supporting paragraph"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
+                />
+                <input
+                  type="text"
+                  value={formData.editorial?.brandsSection?.ctaText || ''}
+                  onChange={(e) => handleDeepFieldChange('editorial', 'brandsSection', 'ctaText', e.target.value)}
+                  placeholder="EXPLORE ALL AUTHORIZED BRANDS →"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+              </div>
+
+              <div className="p-5 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-caslon font-bold text-base text-[#111111]">Salons / Find a Store Section</span>
+                  <label className="flex items-center gap-2 cursor-pointer text-xs">
+                    <input
+                      type="checkbox"
+                      checked={formData.editorial?.experienceSection?.enabled ?? true}
+                      onChange={(e) => handleDeepFieldChange('editorial', 'experienceSection', 'enabled', e.target.checked)}
+                      className="w-4 h-4 rounded accent-[#111111]"
+                    />
+                    <span>Active</span>
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  value={formData.editorial?.experienceSection?.title || ''}
+                  onChange={(e) => handleDeepFieldChange('editorial', 'experienceSection', 'title', e.target.value)}
+                  placeholder="EXPERIENCE OUR ATELIER IN PERSON"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+                <input
+                  type="text"
+                  value={formData.editorial?.salonsSection?.title || ''}
+                  onChange={(e) => handleDeepFieldChange('editorial', 'salonsSection', 'title', e.target.value)}
+                  placeholder="Find a Store Near You"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+                <textarea
+                  rows={2}
+                  value={formData.editorial?.salonsSection?.description || ''}
+                  onChange={(e) => handleDeepFieldChange('editorial', 'salonsSection', 'description', e.target.value)}
+                  placeholder="Salon finder description"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs resize-none"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={formData.editorial?.salonsSection?.primaryCtaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'salonsSection', 'primaryCtaText', e.target.value)}
+                    placeholder="Primary CTA Label"
+                    className="w-full px-2.5 py-2 rounded border border-[#D4D4D4] text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={formData.editorial?.salonsSection?.secondaryCtaText || ''}
+                    onChange={(e) => handleDeepFieldChange('editorial', 'salonsSection', 'secondaryCtaText', e.target.value)}
+                    placeholder="Secondary CTA Label"
+                    className="w-full px-2.5 py-2 rounded border border-[#D4D4D4] text-xs"
                   />
                 </div>
               </div>
@@ -3371,6 +4108,595 @@ const SiteContentAdmin = () => {
                   className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
                 />
               </div>
+
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Pinterest URL</label>
+                <input
+                  type="text"
+                  value={formData.footer?.socialLinks?.pinterest || ''}
+                  onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'pinterest', e.target.value)}
+                  placeholder="https://www.pinterest.com/yourstore"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">X / Twitter URL</label>
+                <input
+                  type="text"
+                  value={formData.footer?.socialLinks?.twitter || ''}
+                  onChange={(e) => handleDeepFieldChange('footer', 'socialLinks', 'twitter', e.target.value)}
+                  placeholder="https://x.com/yourstore"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Proclamation & Floating Help Desk */}
+          <div className="pt-4 border-t border-[#EAEAEA] grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Top Footer Proclamation Statement</label>
+              <input
+                type="text"
+                value={formData.footer?.mergerBanner || ''}
+                onChange={(e) => handleFieldChange('footer', 'mergerBanner', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Newsletter CTA Button Label</label>
+              <input
+                type="text"
+                value={formData.footer?.newsletterButtonText || ''}
+                onChange={(e) => handleFieldChange('footer', 'newsletterButtonText', e.target.value)}
+                placeholder="SUBSCRIBE"
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs outline-none"
+              />
+            </div>
+            <div className="flex items-center justify-between p-3 bg-[#FAF9F8] rounded border border-[#EAEAEA]">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={formData.footer?.showHelpDeskButton ?? true}
+                  onChange={(e) => handleFieldChange('footer', 'showHelpDeskButton', e.target.checked)}
+                  className="w-4 h-4 accent-[#111111]"
+                />
+                <span>Show Floating Help Desk Button</span>
+              </label>
+              <input
+                type="text"
+                value={formData.footer?.helpDeskLabel || 'HELP DESK'}
+                onChange={(e) => handleFieldChange('footer', 'helpDeskLabel', e.target.value)}
+                className="w-28 px-2 py-1 text-xs rounded border border-[#D4D4D4] bg-white"
+              />
+            </div>
+          </div>
+
+          {/* Dynamic Footer Link Columns */}
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-caslon text-lg font-bold text-[#111111]">Footer Navigation Columns</h3>
+                <span className="text-xs text-[#666666]">Customize column headings and every destination link.</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const cols = Array.isArray(formData.footer?.columns) ? formData.footer.columns : JSON.parse(JSON.stringify(DEFAULT_FOOTER_COLUMNS));
+                  handleFieldChange('footer', 'columns', [...cols, { id: `col-${Date.now()}`, title: 'NEW COLUMN', links: [{ id: `fl-${Date.now()}`, label: 'New Link', path: '/collections' }] }]);
+                }}
+                className="px-3 py-1.5 bg-[#111111] text-white rounded text-[11px] font-blanka font-bold uppercase cursor-pointer"
+              >
+                + Add Column
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {(Array.isArray(formData.footer?.columns) ? formData.footer.columns : DEFAULT_FOOTER_COLUMNS).map((col, cIdx, cArr) => (
+                <div key={col.id || cIdx} className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FAF9F8] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      value={col.title || ''}
+                      onChange={(e) => {
+                        const updated = [...cArr];
+                        updated[cIdx] = { ...updated[cIdx], title: e.target.value };
+                        handleFieldChange('footer', 'columns', updated);
+                      }}
+                      className="flex-1 px-2.5 py-1.5 text-xs font-bold uppercase rounded border border-[#D4D4D4] bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleFieldChange('footer', 'columns', cArr.filter((_, i) => i !== cIdx))}
+                      className="text-rose-600 p-1 cursor-pointer"
+                      title="Delete Column"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    {(col.links || []).map((lnk, lIdx) => (
+                      <div key={lnk.id || lIdx} className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={lnk.label || ''}
+                          onChange={(e) => {
+                            const updated = [...cArr];
+                            const links = [...(updated[cIdx].links || [])];
+                            links[lIdx] = { ...links[lIdx], label: e.target.value };
+                            updated[cIdx] = { ...updated[cIdx], links };
+                            handleFieldChange('footer', 'columns', updated);
+                          }}
+                          placeholder="Label"
+                          className="w-1/2 px-2 py-1 text-xs rounded border border-[#D4D4D4] bg-white"
+                        />
+                        <input
+                          type="text"
+                          value={lnk.path || ''}
+                          onChange={(e) => {
+                            const updated = [...cArr];
+                            const links = [...(updated[cIdx].links || [])];
+                            links[lIdx] = { ...links[lIdx], path: e.target.value };
+                            updated[cIdx] = { ...updated[cIdx], links };
+                            handleFieldChange('footer', 'columns', updated);
+                          }}
+                          placeholder="/path"
+                          className="w-1/2 px-2 py-1 text-xs font-mono rounded border border-[#D4D4D4] bg-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = [...cArr];
+                            updated[cIdx] = { ...updated[cIdx], links: (updated[cIdx].links || []).filter((_, i) => i !== lIdx) };
+                            handleFieldChange('footer', 'columns', updated);
+                          }}
+                          className="text-rose-600 cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[15px]">close</span>
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = [...cArr];
+                        const links = [...(updated[cIdx].links || []), { id: `fl-${Date.now()}`, label: 'New Link', path: '/collections' }];
+                        updated[cIdx] = { ...updated[cIdx], links };
+                        handleFieldChange('footer', 'columns', updated);
+                      }}
+                      className="text-[11px] font-semibold text-[#8B5A2B] hover:underline cursor-pointer"
+                    >
+                      + Add Link
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Legal Links */}
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-caslon text-base font-bold text-[#111111]">Bottom Legal Bar Links</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  const current = Array.isArray(formData.footer?.legalLinks) ? formData.footer.legalLinks : [];
+                  handleFieldChange('footer', 'legalLinks', [...current, { id: `leg-${Date.now()}`, label: 'Policy Link', path: '/collections' }]);
+                }}
+                className="px-3 py-1 bg-[#DFDDD1] text-[#111111] rounded text-[11px] font-blanka font-bold uppercase cursor-pointer"
+              >
+                + Add Legal Link
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {(Array.isArray(formData.footer?.legalLinks) ? formData.footer.legalLinks : []).map((leg, lIdx, lArr) => (
+                <div key={leg.id || lIdx} className="flex items-center gap-2 bg-[#FAF9F8] p-2 rounded border border-[#EAEAEA]">
+                  <input
+                    type="text"
+                    value={leg.label || ''}
+                    onChange={(e) => {
+                      const next = [...lArr];
+                      next[lIdx] = { ...next[lIdx], label: e.target.value };
+                      handleFieldChange('footer', 'legalLinks', next);
+                    }}
+                    placeholder="Privacy Policy"
+                    className="w-1/2 px-2 py-1 text-xs rounded border border-[#D4D4D4] bg-white"
+                  />
+                  <input
+                    type="text"
+                    value={leg.path || ''}
+                    onChange={(e) => {
+                      const next = [...lArr];
+                      next[lIdx] = { ...next[lIdx], path: e.target.value };
+                      handleFieldChange('footer', 'legalLinks', next);
+                    }}
+                    placeholder="/collections"
+                    className="w-1/2 px-2 py-1 text-xs font-mono rounded border border-[#D4D4D4] bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleFieldChange('footer', 'legalLinks', lArr.filter((_, i) => i !== lIdx))}
+                    className="text-rose-600 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB: CATALOG FILTERS & PRODUCT DETAIL PAGE DEFAULTS            */}
+      {/* ============================================================== */}
+      {activeTab === 'catalog_pdp' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Catalog Filters &amp; Product Detail Defaults</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Customize collections page banners, price filter brackets, provenance conditions, and default product page labels.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Default Collections Heading</label>
+              <input
+                type="text"
+                value={formData.catalog?.defaultTitle || ''}
+                onChange={(e) => handleFieldChange('catalog', 'defaultTitle', e.target.value)}
+                placeholder="Curated Timepieces"
+                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Default Breadcrumb Label</label>
+              <input
+                type="text"
+                value={formData.catalog?.defaultBreadcrumb || ''}
+                onChange={(e) => handleFieldChange('catalog', 'defaultBreadcrumb', e.target.value)}
+                placeholder="PRE-OWNED WATCHES"
+                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Default Collections Subtitle</label>
+              <textarea
+                rows={2}
+                value={formData.catalog?.defaultSubtitle || ''}
+                onChange={(e) => handleFieldChange('catalog', 'defaultSubtitle', e.target.value)}
+                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm resize-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Price Filter Brackets (USD, comma-separated)</label>
+              <input
+                type="text"
+                value={(Array.isArray(formData.catalog?.priceBrackets) ? formData.catalog.priceBrackets : [20000, 50000, 100000]).join(', ')}
+                onChange={(e) => {
+                  const nums = e.target.value.split(',').map(v => Number(v.trim())).filter(n => !Number.isNaN(n) && n > 0);
+                  handleFieldChange('catalog', 'priceBrackets', nums);
+                }}
+                placeholder="20000, 50000, 100000"
+                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Default Collections Banner URL</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={formData.catalog?.defaultBannerImage || ''}
+                  onChange={(e) => handleFieldChange('catalog', 'defaultBannerImage', e.target.value)}
+                  className="flex-1 px-3 py-2 rounded border border-[#D4D4D4] text-xs font-mono"
+                />
+                <label className="px-3 py-2 bg-[#DFDDD1] rounded text-xs font-blanka font-bold uppercase cursor-pointer">
+                  Upload
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'catalog', 'defaultBannerImage')} />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-4">
+            <h3 className="font-caslon text-lg font-bold text-[#111111]">Product Detail Page (PDP) Labels</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-[11px] font-blanka font-bold uppercase mb-1">Buy Now Button Text</label>
+                <input
+                  type="text"
+                  value={formData.pdp?.buyNowLabel || ''}
+                  onChange={(e) => handleFieldChange('pdp', 'buyNowLabel', e.target.value)}
+                  placeholder="BUY NOW"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold uppercase mb-1">Add To Bag Button Text</label>
+                <input
+                  type="text"
+                  value={formData.pdp?.addToBagLabel || ''}
+                  onChange={(e) => handleFieldChange('pdp', 'addToBagLabel', e.target.value)}
+                  placeholder="ADD TO BAG"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold uppercase mb-1">Inspection Stamp Badge</label>
+                <input
+                  type="text"
+                  value={formData.pdp?.inspectionStampText || ''}
+                  onChange={(e) => handleFieldChange('pdp', 'inspectionStampText', e.target.value)}
+                  placeholder="30-Point Certified"
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-blanka font-bold uppercase mb-1">Inspection Protocol Section Title</label>
+                <input
+                  type="text"
+                  value={formData.pdp?.inspectionProtocolTitle || ''}
+                  onChange={(e) => handleFieldChange('pdp', 'inspectionProtocolTitle', e.target.value)}
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-blanka font-bold uppercase mb-1">Concierge Advisor Prompt</label>
+                <input
+                  type="text"
+                  value={formData.pdp?.conciergeLabel || ''}
+                  onChange={(e) => handleFieldChange('pdp', 'conciergeLabel', e.target.value)}
+                  className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-xs"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB: CHECKOUT, TAX/VAT, SHIPPING REGIONS & CURRENCY RATES      */}
+      {/* ============================================================== */}
+      {activeTab === 'commerce' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-8">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Checkout, Tax / VAT, Regions &amp; Currency Exchange Rates</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Control tax calculation across Cart and Checkout, supported delivery regions, payment methods, and exchange multipliers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="flex items-center gap-3 p-3.5 bg-[#FAF9F8] rounded border border-[#EAEAEA]">
+              <input
+                type="checkbox"
+                checked={formData.commerce?.taxEnabled ?? true}
+                onChange={(e) => handleFieldChange('commerce', 'taxEnabled', e.target.checked)}
+                className="w-4 h-4 accent-[#111111]"
+              />
+              <div>
+                <span className="text-xs font-bold block">Enable Checkout Tax / VAT</span>
+                <span className="text-[11px] text-[#666666]">Applies percentage on Cart &amp; Checkout</span>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Tax / VAT Label</label>
+              <input
+                type="text"
+                value={formData.commerce?.taxLabel || ''}
+                onChange={(e) => handleFieldChange('commerce', 'taxLabel', e.target.value)}
+                placeholder="Tax / VAT"
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Tax Rate (%)</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                value={formData.commerce?.taxRatePercent ?? 5}
+                onChange={(e) => handleFieldChange('commerce', 'taxRatePercent', parseFloat(e.target.value) || 0)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-[#EAEAEA]">
+            <div className="flex items-center justify-between p-4 bg-[#FAF9F8] rounded border border-[#EAEAEA]">
+              <div>
+                <span className="text-xs font-bold block">Enable Online Card Payment (Stripe)</span>
+                <span className="text-[11px] text-[#666666]">Allow Visa/Mastercard/Amex on Step 4 of Checkout</span>
+              </div>
+              <input
+                type="checkbox"
+                checked={Boolean(formData.commerce?.enableOnlinePayment)}
+                onChange={(e) => handleFieldChange('commerce', 'enableOnlinePayment', e.target.checked)}
+                className="w-4 h-4 accent-[#111111]"
+              />
+            </div>
+            <div className="flex items-center justify-between p-4 bg-[#FAF9F8] rounded border border-[#EAEAEA]">
+              <div>
+                <span className="text-xs font-bold block">Enable Cash on Delivery (COD)</span>
+                <span className="text-[11px] text-[#666666]">Allow pay-on-delivery option during Checkout</span>
+              </div>
+              <input
+                type="checkbox"
+                checked={formData.commerce?.enableCodPayment ?? true}
+                onChange={(e) => handleFieldChange('commerce', 'enableCodPayment', e.target.checked)}
+                className="w-4 h-4 accent-[#111111]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Default Phone Country Dial Code</label>
+              <input
+                type="text"
+                value={formData.commerce?.defaultCountryCode || '+1'}
+                onChange={(e) => handleFieldChange('commerce', 'defaultCountryCode', e.target.value)}
+                placeholder="+1"
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Default City / Region</label>
+              <input
+                type="text"
+                value={formData.commerce?.defaultCity || 'New York'}
+                onChange={(e) => handleFieldChange('commerce', 'defaultCity', e.target.value)}
+                placeholder="New York"
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Supported Delivery Cities / Regions (comma-separated)</label>
+              <input
+                type="text"
+                value={(Array.isArray(formData.commerce?.shippingRegions) ? formData.commerce.shippingRegions : []).join(', ')}
+                onChange={(e) => handleFieldChange('commerce', 'shippingRegions', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+                placeholder="New York, Dubai, Abu Dhabi, London, Geneva, Singapore"
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Cart Heading Title</label>
+              <input
+                type="text"
+                value={formData.commerce?.cartTitle || ''}
+                onChange={(e) => handleFieldChange('commerce', 'cartTitle', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Checkout Trust Banner Copy</label>
+              <input
+                type="text"
+                value={formData.commerce?.checkoutTrustBanner || ''}
+                onChange={(e) => handleFieldChange('commerce', 'checkoutTrustBanner', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-3">
+            <h3 className="font-caslon text-lg font-bold text-[#111111]">Currency Conversion Multipliers (Base = USD 1.0)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {Object.entries(formData.commerce?.currencyRates || DEFAULT_CURRENCY_RATES).map(([code, meta]) => (
+                <div key={code} className="p-3 bg-[#FAF9F8] rounded border border-[#EAEAEA] space-y-2">
+                  <span className="font-blanka text-xs font-bold block">{code} ({meta.symbol})</span>
+                  <input
+                    type="number"
+                    step="0.0001"
+                    value={meta.rate}
+                    onChange={(e) => {
+                      const nextRates = {
+                        ...(formData.commerce?.currencyRates || DEFAULT_CURRENCY_RATES),
+                        [code]: { ...meta, rate: parseFloat(e.target.value) || 1 }
+                      };
+                      handleFieldChange('commerce', 'currencyRates', nextRates);
+                    }}
+                    className="w-full px-2 py-1 text-xs font-mono rounded border border-[#D4D4D4] bg-white"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB: AUTH, ACCOUNT, WISHLIST & TEAM PAGE LABELS                */}
+      {/* ============================================================== */}
+      {activeTab === 'client_portal' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs p-6 sm:p-8 space-y-6">
+          <div className="border-b border-[#EAEAEA] pb-4">
+            <h2 className="font-caslon text-xl font-bold text-[#111111]">Team Page, Wishlist, Account &amp; Auth Portal Copy</h2>
+            <p className="text-xs text-[#666666] font-blanka tracking-wide mt-0.5">
+              Customize headings, honorifics, collector tiers, and customer-facing portal messages.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Team Page Heading</label>
+              <input
+                type="text"
+                value={formData.clientPortal?.teamTitle || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'teamTitle', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Team Page Eyebrow</label>
+              <input
+                type="text"
+                value={formData.clientPortal?.teamEyebrow || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'teamEyebrow', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Team Page Subtitle</label>
+              <textarea
+                rows={2}
+                value={formData.clientPortal?.teamSubtitle || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'teamSubtitle', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm resize-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Wishlist Heading</label>
+              <input
+                type="text"
+                value={formData.clientPortal?.wishlistTitle || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'wishlistTitle', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Wishlist Subtitle</label>
+              <input
+                type="text"
+                value={formData.clientPortal?.wishlistSubtitle || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'wishlistSubtitle', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Login Portal Subtitle</label>
+              <input
+                type="text"
+                value={formData.clientPortal?.loginSubtitle || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'loginSubtitle', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Signup Heading</label>
+              <input
+                type="text"
+                value={formData.clientPortal?.signupTitle || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'signupTitle', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Account Tier Badge Label</label>
+              <input
+                type="text"
+                value={formData.clientPortal?.accountMemberTierLabel || ''}
+                onChange={(e) => handleFieldChange('clientPortal', 'accountMemberTierLabel', e.target.value)}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Customer Honorifics (comma-separated)</label>
+              <input
+                type="text"
+                value={(Array.isArray(formData.clientPortal?.honorifics) ? formData.clientPortal.honorifics : ['Mr.', 'Mrs.', 'Ms.', 'Dr.']).join(', ')}
+                onChange={(e) => handleFieldChange('clientPortal', 'honorifics', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+                className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
             </div>
           </div>
         </div>

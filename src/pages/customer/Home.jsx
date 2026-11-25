@@ -8,6 +8,7 @@ import ProductCard from '../../components/ProductCard';
 import { get1916Asset } from '../../data/cloudinaryAssets';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
 import { resolveShowcaseProducts } from '../../utils/productHelpers';
+import { DEFAULT_SEASONAL_SHOWCASES, DEFAULT_HOME_CATEGORY_TILES } from '../../data/storeDefaults';
 
 // =========================================================================
 // 1. HERO SLIDES (From 1916 Reference HTML & Authentic Assets via Cloudinary)
@@ -480,13 +481,13 @@ const Home = () => {
       if (active.length > 0) {
         return active.map((l, i) => ({
           city: l.city,
-          country: l.address?.includes('UAE') ? 'UAE' : l.address?.includes('Switzerland') ? 'Switzerland' : 'United States',
-          name: `${l.city} Boutique`,
+          country: l.country || (l.address?.includes('UAE') ? 'UAE' : l.address?.includes('Switzerland') ? 'Switzerland' : 'United States'),
+          name: l.name || `${l.city} Boutique`,
           address: l.address,
           phone: l.phone,
           hours: l.hours,
-          image: SALON_LOCATIONS[i % SALON_LOCATIONS.length]?.image || get1916Asset('202506_Walnut_5_3d4ebfef5a.png'),
-          tag: 'COLLECTOR LOUNGE'
+          image: l.image || SALON_LOCATIONS[i % SALON_LOCATIONS.length]?.image || get1916Asset('202506_Walnut_5_3d4ebfef5a.png'),
+          tag: l.tag || 'COLLECTOR LOUNGE'
         }));
       }
     }
@@ -572,7 +573,26 @@ const Home = () => {
       chanel: ['chanel', 'chanel-for-the-season', 'chanel-archives', 'handbags']
     };
 
-    return SEASONAL_SHOWCASES.map((showcase) => {
+    const configuredPanels = Array.isArray(content?.editorial?.seasonalShowcases) && content.editorial.seasonalShowcases.length > 0
+      ? content.editorial.seasonalShowcases
+      : DEFAULT_SEASONAL_SHOWCASES;
+
+    return SEASONAL_SHOWCASES.map((baseShowcase) => {
+      const cmsPanel = configuredPanels.find(p => p.id === baseShowcase.id) || {};
+      if (cmsPanel.enabled === false) return null;
+
+      const showcase = {
+        ...baseShowcase,
+        ...cmsPanel,
+        tag: cmsPanel.tag || baseShowcase.tag,
+        archiveLabel: cmsPanel.archiveLabel || `${content?.identity?.name || 'Atelier'} Archives`,
+        title: cmsPanel.title || baseShowcase.title,
+        description: cmsPanel.description || baseShowcase.description,
+        image: cmsPanel.image || baseShowcase.image,
+        ctaText: cmsPanel.ctaText || baseShowcase.ctaText,
+        link: cmsPanel.link || baseShowcase.link
+      };
+
       const liveItems = resolveShowcaseProducts(showcase.id, products, firestoreCollections);
       const matchedCol = (firestoreCollections || []).find(col => {
         const s = col.slug || slugify(col.name);
@@ -590,11 +610,11 @@ const Home = () => {
               : (p.caseMaterial || p.sku || showcase.tag),
             price: p.discountPrice || p.price,
             image: p.imageUrl,
-            fallbackImage: showcase.items?.[0]?.image || showcase.image,
+            fallbackImage: baseShowcase.items?.[0]?.image || showcase.image,
             link: `/products/${p.id}`,
             isFallback: false
           }))
-        : showcase.items.map((it, idx) => ({
+        : baseShowcase.items.map((it, idx) => ({
             key: `${showcase.id}-fallback-${idx}`,
             brandLabel:
               showcase.id === 'gold'
@@ -615,24 +635,22 @@ const Home = () => {
         liveCount: liveItems.length,
         resolvedItems
       };
-    });
-  }, [products, firestoreCollections]);
+    }).filter(Boolean);
+  }, [products, firestoreCollections, content?.editorial?.seasonalShowcases, content?.identity?.name]);
 
   const cartierCollectionLink = useMemo(() => {
+    if (content?.editorial?.cartierSection?.link && content.editorial.cartierSection.link !== '/collections?search=Cartier') {
+      return content.editorial.cartierSection.link;
+    }
     const matchedCol = (firestoreCollections || []).find(col => {
       const s = col.slug || slugify(col.name);
       return ['cartier', 'cartier-collection', 'now-available-online'].includes(s);
     });
-    return matchedCol ? `/collections?collection=${matchedCol.slug || slugify(matchedCol.name)}` : '/collections?search=Cartier';
-  }, [firestoreCollections]);
+    return matchedCol ? `/collections?collection=${matchedCol.slug || slugify(matchedCol.name)}` : (content?.editorial?.cartierSection?.link || '/collections?search=Cartier');
+  }, [firestoreCollections, content?.editorial?.cartierSection?.link]);
 
   // Available Now Carousel State
   const [availableIndex, setAvailableIndex] = useState(0);
-
-  // Cookie Consent banner
-  const [cookieConsentDismissed, setCookieConsentDismissed] = useState(() => {
-    return localStorage.getItem('1916_cookie_consent') === 'true';
-  });
 
   // Hero auto-advance every 7 seconds
   useEffect(() => {
@@ -642,11 +660,6 @@ const Home = () => {
     }, 7000);
     return () => clearInterval(interval);
   }, [heroAutoplay, heroSlidesList.length]);
-
-  const handleAcceptCookies = () => {
-    localStorage.setItem('1916_cookie_consent', 'true');
-    setCookieConsentDismissed(true);
-  };
 
   const handleNextCartier = () => {
     if (cartierShowcaseItems.length === 0) return;
@@ -786,7 +799,7 @@ const Home = () => {
 
   // Dynamic Tabs for "Discover Something Extraordinary"
   const showcaseTabs = useMemo(() => {
-    const base = [{ id: 'ALL', label: 'All Curated' }];
+    const base = [{ id: 'ALL', label: content?.editorial?.extraordinarySection?.allTabLabel || 'All Curated' }];
     if (curatedCollectionsList && curatedCollectionsList.length > 0) {
       curatedCollectionsList
         .filter(c => c.slug !== 'available-now')
@@ -803,7 +816,7 @@ const Home = () => {
       );
     }
     return base;
-  }, [curatedCollectionsList]);
+  }, [curatedCollectionsList, content?.editorial?.extraordinarySection?.allTabLabel]);
 
   const getFilteredProducts = () => {
     if (!products || products.length === 0) return [];
@@ -923,19 +936,23 @@ const Home = () => {
       {/* ============================================================== */}
       {/* 2. EXPLORE CURATED SELECTIONS (Live Curated Collections Cards)  */}
       {/* ============================================================== */}
+      {content?.editorial?.curatedSelectionsSection?.enabled !== false && (
       <section className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-16 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-8">
           <div className="text-center">
             <h2 className="font-caslon text-3xl sm:text-4xl text-[#111111] font-normal tracking-tight">
-              Explore Curated Selections
+              {content?.editorial?.curatedSelectionsSection?.title || 'Explore Curated Selections'}
             </h2>
             <p className="font-blanka text-xs sm:text-sm text-[#777777] mt-1 uppercase tracking-[0.14em]">
-              Timepieces, Fine Jewelry &amp; Collectible Luxury
+              {content?.editorial?.curatedSelectionsSection?.subtitle || 'Timepieces, Fine Jewelry & Collectible Luxury'}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {(homeSelectedCollections.length > 0 ? homeSelectedCollections : CATEGORY_TILES).map((item) => {
+            {(homeSelectedCollections.length > 0
+              ? homeSelectedCollections
+              : (content?.editorial?.curatedSelectionsSection?.fallbackTiles || CATEGORY_TILES)
+            ).map((item) => {
               const isCol = Boolean(item.slug);
               const link = isCol ? `/collections?collection=${item.slug}` : item.link;
               const title = item.name || item.title;
@@ -982,7 +999,7 @@ const Home = () => {
                       {title}
                     </h3>
                     <span className="text-[11px] font-blanka tracking-wider uppercase underline underline-offset-4 mt-2 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform text-[#EFE8DC]">
-                      <span>EXPLORE COLLECTION</span>
+                      <span>{content?.editorial?.curatedSelectionsSection?.cardCtaText || 'EXPLORE COLLECTION'}</span>
                       <span className="material-symbols-outlined text-xs">arrow_forward</span>
                     </span>
                   </div>
@@ -993,19 +1010,21 @@ const Home = () => {
 
           <div className="text-center mt-2">
             <Link
-              to="/collections"
+              to={content?.editorial?.curatedSelectionsSection?.bottomCtaLink || '/collections'}
               className="inline-flex items-center gap-2 text-xs font-blanka font-semibold uppercase tracking-[0.16em] text-[#111111] hover:text-[#8B5A2B] underline underline-offset-8 transition-colors cursor-pointer"
             >
-              <span>DISCOVER ALL CURATED ATELIER COLLECTIONS</span>
+              <span>{content?.editorial?.curatedSelectionsSection?.bottomCtaText || 'DISCOVER ALL CURATED ATELIER COLLECTIONS'}</span>
               <span className="material-symbols-outlined text-sm">arrow_forward</span>
             </Link>
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 3. 50/50 SHOWCASE: PERMANENT "AVAILABLE NOW" COLLECTION SECTION */}
       {/* ============================================================== */}
+      {content?.editorial?.availableNowSection?.enabled !== false && (
       <section
         id="section-available-now"
         data-section-id="section-available-now"
@@ -1019,36 +1038,37 @@ const Home = () => {
           {/* Left Column (50% Width): Collection Banner Full-Bleed Edge-to-Edge */}
           <div className="w-full h-full min-h-[480px] lg:min-h-full relative overflow-hidden bg-[#111111] flex flex-col justify-between p-8 sm:p-12 lg:p-16 text-white group">
 
-            {/* Authentic 1916 Collection Banner Image Background via Cloudinary */}
             <img
-              src={get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg')}
+              src={content?.editorial?.availableNowSection?.imageUrl || get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg')}
               onError={(e) => {
                 e.currentTarget.src = get1916Asset('hero_B02_B09_Breitling-scaled.jpg');
               }}
-              alt="Available Now Permanent Collection"
+              alt={content?.editorial?.availableNowSection?.title || 'Available Now Collection'}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/35 pointer-events-none"></div>
 
-            {/* Banner Top Row: Category Meta + System Identifier */}
+            {/* Banner Top Row */}
             <div className="relative z-10 flex items-center justify-between w-full">
               <div className="flex items-center gap-2 px-3 py-1.5 bg-black/70 backdrop-blur-md rounded-[2px] border border-white/20">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
                 <span className="font-blanka text-[10px] uppercase tracking-[0.2em] font-semibold text-white">
-                  PERMANENT LUXURY COLLECTION
+                  {content?.editorial?.availableNowSection?.leftBadge || 'PERMANENT LUXURY COLLECTION'}
                 </span>
               </div>
-              <div className="px-2.5 py-1 bg-white/10 backdrop-blur-md rounded-[2px] border border-white/20 text-[10px] font-blanka uppercase tracking-wider text-[#EAEAEA]">
-                COLLECTION ID: AVAILABLE-NOW
-              </div>
+              {content?.editorial?.availableNowSection?.leftCodeBadge && (
+                <div className="px-2.5 py-1 bg-white/10 backdrop-blur-md rounded-[2px] border border-white/20 text-[10px] font-blanka uppercase tracking-wider text-[#EAEAEA]">
+                  {content.editorial.availableNowSection.leftCodeBadge}
+                </div>
+              )}
             </div>
 
-            {/* Banner Bottom Content: Title, Tagline, Guarantees & CTA */}
+            {/* Banner Bottom Content */}
             <div className="relative z-10 flex flex-col items-start gap-4 mt-auto pt-16">
               <div className="flex items-center gap-2">
                 <span className="text-[#D4AF37] text-lg leading-none">✦</span>
                 <span className="font-blanka text-xs uppercase tracking-[0.24em] text-[#E5E5E5] font-semibold">
-                  {content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT` : '[YOUR STORE VAULT]'}
+                  {content?.editorial?.availableNowSection?.leftEyebrow || (content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT` : 'ATELIER VAULT')}
                 </span>
               </div>
 
@@ -1056,38 +1076,38 @@ const Home = () => {
                 id="available-now-heading"
                 className="font-caslon text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.05] tracking-tight"
               >
-                Available Now
+                {content?.editorial?.availableNowSection?.title || 'Available Now'}
               </h2>
 
               <p className="font-blanka text-xs sm:text-sm text-[#DDDDDD] leading-relaxed max-w-xl">
-                {availableNowDoc?.subtitle || 'Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary armored overnight delivery. Every timepiece is backed by our 2-Year Global Mechanical Warranty and complete documentation.'}
+                {content?.editorial?.availableNowSection?.description || availableNowDoc?.subtitle || 'Curated horological masterpieces authenticated, mechanically inspected, and ready for insured delivery.'}
               </p>
 
               <Link
-                to="/collections?collection=available-now"
+                to={content?.editorial?.availableNowSection?.leftCtaLink || '/collections?collection=available-now'}
                 className="mt-2 py-3.5 px-8 bg-[#111827] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2 group/btn"
               >
-                <span>EXPLORE AVAILABLE NOW COLLECTION</span>
+                <span>{content?.editorial?.availableNowSection?.leftCtaText || 'EXPLORE AVAILABLE NOW COLLECTION'}</span>
                 <span className="material-symbols-outlined text-[16px] group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
               </Link>
             </div>
 
           </div>
 
-          {/* Right Column (50% Width): Centered Editorial Text + 3-Watch Scaled Carousel + CTA */}
+          {/* Right Column (50% Width): Centered Editorial Text + Carousel + CTA */}
           <div className="w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-white">
             <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
 
               {/* Centered Editorial Heading & Subtitle */}
               <div className="text-center mb-6 sm:mb-8 px-2">
                 <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-                  COLLECTION SERIES • IMMEDIATE ACQUISITION
+                  {content?.editorial?.availableNowSection?.rightEyebrow || 'COLLECTION SERIES • IMMEDIATE ACQUISITION'}
                 </span>
                 <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
-                  Available for Immediate Acquisition
+                  {content?.editorial?.availableNowSection?.rightTitle || 'Available for Immediate Acquisition'}
                 </h2>
                 <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-3 leading-relaxed">
-                  From Rolex and Patek Philippe to Cartier and Audemars Piguet, discover certified timepieces ready for overnight dispatch with worldwide insurance.
+                  {content?.editorial?.availableNowSection?.rightDescription || 'Discover certified timepieces ready for dispatch with worldwide insurance.'}
                 </p>
               </div>
 
@@ -1095,7 +1115,6 @@ const Home = () => {
               {availableSeries && availableSeries.length > 0 && (
                 <div className="relative">
 
-                  {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
                     {[-1, 0, 1].map((offset) => {
                       const itemIndex = (availableIndex + offset + availableSeries.length) % availableSeries.length;
@@ -1111,7 +1130,6 @@ const Home = () => {
                               : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
                             }`}
                         >
-                          {/* Image Box on clean soft-gray background matching reference (#F4F4F4) with 1.1 Zoom + Soft Shadow */}
                           <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
                             <img
                               src={getOptimizedImageUrl(watch.imageUrl)}
@@ -1122,7 +1140,6 @@ const Home = () => {
                             />
                           </div>
 
-                          {/* Watch Specs matching reference typographic hierarchy */}
                           <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
                             <div className="flex flex-col gap-0.5">
                               <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
@@ -1182,13 +1199,13 @@ const Home = () => {
                 </div>
               )}
 
-              {/* Bottom CTA Button matching reference layout and alignment */}
+              {/* Bottom CTA Button */}
               <div className="mt-8 flex justify-center sm:justify-end">
                 <Link
-                  to="/collections?collection=available-now"
+                  to={content?.editorial?.availableNowSection?.leftCtaLink || '/collections?collection=available-now'}
                   className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
                 >
-                  SHOP THE AVAILABLE NOW COLLECTION
+                  {content?.editorial?.availableNowSection?.rightCtaText || 'SHOP THE AVAILABLE NOW COLLECTION'}
                 </Link>
               </div>
 
@@ -1197,10 +1214,12 @@ const Home = () => {
 
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 4. PATEK PHILIPPE BRAND SPOTLIGHT                              */}
       {/* ============================================================== */}
+      {content?.editorial?.patekSection?.enabled !== false && (
       <section className="w-full bg-[#F4F2EE] border-b border-[#E5E5E5] py-16 sm:py-20 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
 
@@ -1208,45 +1227,47 @@ const Home = () => {
             <div className="flex items-center gap-2 mb-2">
               <span className="text-[#8B5A2B] text-base leading-none">✤</span>
               <span className="font-caslon text-xs uppercase tracking-[0.2em] text-[#8B5A2B] font-semibold">
-                AUTHORIZED RETAILER
+                {content?.editorial?.patekSection?.eyebrow || 'AUTHORIZED RETAILER'}
               </span>
             </div>
 
             <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-[#111111] leading-tight mb-4">
-              Patek Philippe
+              {content?.editorial?.patekSection?.title || 'Patek Philippe'}
             </h2>
-            <p className="font-caslon italic text-lg sm:text-xl text-[#444444] mb-3 leading-snug">
-              "You never actually own a Patek Philippe. You merely look after it for the next generation."
-            </p>
+            {content?.editorial?.patekSection?.quote && (
+              <p className="font-caslon italic text-lg sm:text-xl text-[#444444] mb-3 leading-snug">
+                {content.editorial.patekSection.quote}
+              </p>
+            )}
             <p className="font-blanka text-xs sm:text-sm text-[#666666] leading-relaxed max-w-lg mb-8">
-              Explore legendary references from the Calatrava, Aquanaut, and Grand Complications. Masterfully finished by Swiss horologists with Geneva Seal pedigree.
+              {content?.editorial?.patekSection?.description || 'Explore legendary references from the Calatrava, Aquanaut, and Grand Complications.'}
             </p>
 
             <Link
-              to="/collections?search=Patek"
+              to={content?.editorial?.patekSection?.link || '/collections?search=Patek'}
               className="py-3 px-8 bg-[#111111] hover:bg-[#333333] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px]"
             >
-              DISCOVER PATEK PHILIPPE
+              {content?.editorial?.patekSection?.ctaText || 'DISCOVER PATEK PHILIPPE'}
             </Link>
           </div>
 
           <div className="lg:col-span-6 relative flex items-center justify-center">
             <div className="relative aspect-[16/11] w-full overflow-hidden bg-white border border-[#E5E5E5] shadow-md group">
               <img
-                src={get1916Asset('Calatrava-Blog-Header-Image.jpg')}
-                alt="Patek Philippe Masterpiece"
+                src={content?.editorial?.patekSection?.image || get1916Asset('Calatrava-Blog-Header-Image.jpg')}
+                alt={content?.editorial?.patekSection?.title || 'Patek Philippe Masterpiece'}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 style={{ imageRendering: '-webkit-optimize-contrast' }}
                 loading="eager"
               />
               <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-4 py-2 border border-[#EAEAEA] shadow-sm flex items-center gap-3">
                 <img
-                  src={get1916Asset('PatekPhilippe_authorized_retailer_Large_500pxl.webp')}
-                  alt="Patek Authorized Retailer"
+                  src={content?.editorial?.patekSection?.badgeImage || get1916Asset('PatekPhilippe_authorized_retailer_Large_500pxl.webp')}
+                  alt={content?.editorial?.patekSection?.partnerBadgeLabel || 'Official Partner'}
                   className="h-7 w-auto object-contain"
                 />
                 <span className="font-caslon text-xs font-semibold text-[#111111]">
-                  Official House Partner
+                  {content?.editorial?.patekSection?.partnerBadgeLabel || 'Official House Partner'}
                 </span>
               </div>
             </div>
@@ -1254,18 +1275,20 @@ const Home = () => {
 
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 4. DISCOVER SOMETHING EXTRAORDINARY (Multi-Tab Showcase)       */}
       {/* ============================================================== */}
+      {content?.editorial?.extraordinarySection?.enabled !== false && (
       <section className="w-full py-16 px-4 sm:px-8 max-w-[1440px] mx-auto bg-white">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-4 border-b border-[#EAEAEA]">
           <div>
             <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-              {content?.identity?.name ? `${content.identity.name.toUpperCase()} INVENTORY` : '[YOUR STORE INVENTORY]'}
+              {content?.editorial?.extraordinarySection?.eyebrow || (content?.identity?.name ? `${content.identity.name.toUpperCase()} INVENTORY` : 'CURATED INVENTORY')}
             </span>
             <h2 className="font-caslon text-3xl sm:text-4xl font-normal text-[#111111]">
-              Discover Something Extraordinary
+              {content?.editorial?.extraordinarySection?.title || 'Discover Something Extraordinary'}
             </h2>
           </div>
 
@@ -1304,7 +1327,6 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Floating Left and Right Navigation Buttons */}
           {displayedWatches.length > 4 && (
             <>
               <button
@@ -1326,7 +1348,6 @@ const Home = () => {
             </>
           )}
 
-          {/* Swiper Pagination Dots */}
           {displayedWatches.length > 4 && (
             <div className="flex items-center justify-center gap-2 mt-6">
               {Array.from({ length: Math.max(1, displayedWatches.length - 3) }).map((_, idx) => (
@@ -1347,17 +1368,19 @@ const Home = () => {
 
         <div className="text-center mt-12">
           <Link
-            to="/collections"
+            to={content?.editorial?.extraordinarySection?.ctaLink || '/collections'}
             className="inline-block py-3.5 px-8 bg-transparent hover:bg-[#111111] hover:text-white border border-[#111111] text-[#111111] font-blanka font-bold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px]"
           >
-            DISCOVER ALL {products?.length || 'AVAILABLE'} TIMEPIECES →
+            {content?.editorial?.extraordinarySection?.ctaText || `DISCOVER ALL ${products?.length || 'AVAILABLE'} TIMEPIECES →`}
           </Link>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
-      {/* 5. HERITAGE INTERSTITIAL (Wrapped in Heritage • Celebrating 1916) */}
+      {/* 5. HERITAGE INTERSTITIAL                                       */}
       {/* ============================================================== */}
+      {content?.editorial?.heritageSection?.enabled !== false && (
       <section className="w-full bg-[#111111] text-white py-14 px-4 sm:px-8 border-t border-b border-[#222222]">
         <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex flex-col gap-1 text-center md:text-left">
@@ -1373,27 +1396,24 @@ const Home = () => {
           </div>
 
           <Link
-            to="/collections"
+            to={content?.editorial?.heritageSection?.ctaLink || '/collections'}
             className="py-3 px-8 bg-[#B89D6A] hover:bg-[#A3834C] text-black font-blanka font-bold text-xs uppercase tracking-widest transition-colors rounded-[2px] shrink-0"
           >
-            DISCOVER THE HOLIDAY SELECTION
+            {content?.editorial?.heritageSection?.ctaText || 'DISCOVER CURATED TIMEPIECES'}
           </Link>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 6. CONTINUOUS 4-PANEL OVERLAPPING PARALLAX STACK                */}
-      {/* Panel 0: Cartier "Now Available Online" (50/50 Split)          */}
-      {/* Panel 1: "Wrapped in Gold" (50/50 Split, Slides Over Panel 0)   */}
-      {/* Panel 2: "Roberto Coin for the Holidays" (50/50 Split Reversed) */}
-      {/* Panel 3: "Chanel for the Season" (50/50 Split, Slides Over 2)  */}
       {/* ============================================================== */}
       <section className="relative w-full bg-white">
 
         {/* ------------------------------------------------------------ */}
         {/* PANEL 0: NOW AVAILABLE ONLINE (CARTIER SPOTLIGHT)            */}
         {/* ------------------------------------------------------------ */}
-        {(() => {
+        {content?.editorial?.cartierSection?.enabled !== false && (() => {
           const progress0 = scrollProgresses[0] || 0;
           const scale0 = 1 - progress0 * 0.05;
           const translateY0 = progress0 * -18;
@@ -1414,41 +1434,36 @@ const Home = () => {
                 }}
                 className="relative w-full h-full grid grid-cols-1 lg:grid-cols-2 items-stretch"
               >
-                {/* Dimming overlay when Panel 1 slides over */}
                 <div
                   style={{ opacity: overlayOpacity0 }}
                   className="absolute inset-0 bg-black pointer-events-none z-30 transition-opacity duration-100 ease-out"
                 />
 
-                {/* Left Column (50% Split): Featured Panther & Roadster Visual with full cursive Cartier logo (Image 1 Parity) */}
                 <div className="w-full h-full min-h-[380px] lg:min-h-full flex items-center justify-center p-4 sm:p-8 lg:p-10 bg-white order-1 lg:order-1">
                   <div className="relative w-full max-w-[540px] aspect-square flex flex-col items-center justify-center group">
                     <img
-                      src={get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
+                      src={content?.editorial?.cartierSection?.image || get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
                       onError={(e) => {
                         e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
                       }}
-                      alt="Cartier Panther, Roadster & Cursive Logo"
+                      alt={content?.editorial?.cartierSection?.title || 'Cartier Showcase'}
                       className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </div>
                 </div>
 
-                {/* Right Column (50% Split): Editorial Text + 3-Watch Scaled Carousel + CTA (Image 1 Parity) */}
                 <div className="w-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-6 lg:py-8 bg-white order-2 lg:order-2">
                   <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between py-1">
 
-                    {/* Editorial Heading & Subtitle */}
                     <div className="text-center sm:text-left mb-4 sm:mb-6">
                       <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[40px] font-normal text-[#111111] leading-tight">
-                        Now Available Online
+                        {content?.editorial?.cartierSection?.title || 'Now Available Online'}
                       </h2>
                       <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mt-2.5 leading-relaxed">
-                        From the Roadster to the Santos, Cartier watches are now available for purchase through our website. Browse the collection and complete your purchase directly online.
+                        {content?.editorial?.cartierSection?.description || 'Explore authenticated luxury timepieces available for immediate online acquisition.'}
                       </p>
                     </div>
 
-                    {/* Interactive Carousel Cards with Controls */}
                     <ShowcaseProductCarousel
                       items={cartierShowcaseItems}
                       activeIndex={cartierIndex}
@@ -1462,13 +1477,12 @@ const Home = () => {
                       nextLabel="Next Cartier Slide"
                     />
 
-                    {/* Bottom CTA Button matching Image 1 */}
                     <div className="mt-6 flex justify-center sm:justify-end">
                       <Link
                         to={cartierCollectionLink}
                         className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
                       >
-                        SHOP THE CARTIER COLLECTION
+                        {content?.editorial?.cartierSection?.ctaText || 'SHOP THE CARTIER COLLECTION'}
                       </Link>
                     </div>
 
@@ -1484,12 +1498,11 @@ const Home = () => {
         {/* PANELS 1, 2, 3: THREE DISTINCTIVE 50/50 SPLIT-SCREEN SECTIONS */}
         {/* ------------------------------------------------------------ */}
         {seasonalShowcasesList.map((showcase, index) => {
-          const panelIndex = index + 1; // Panels 1, 2, 3
-          const isEven = panelIndex % 2 === 1; // Panel 1 (isEven=true): Image Left / Details Right; Panel 2 (false): Details Left / Image Right; Panel 3 (true): Image Left / Details Right
-          const zIndex = (panelIndex + 1) * 10; // Stacking z-indices: 20, 30, 40
+          const panelIndex = index + 1;
+          const isEven = panelIndex % 2 === 1;
+          const zIndex = (panelIndex + 1) * 10;
           const progress = scrollProgresses[panelIndex] || 0;
 
-          // Parallax dynamics: as next card overlaps, current card scales gently and shifts up
           const scale = 1 - progress * 0.05;
           const translateY = progress * -18;
           const overlayOpacity = progress * 0.35;
@@ -1512,7 +1525,6 @@ const Home = () => {
                 }}
                 className="relative w-full h-full grid grid-cols-1 lg:grid-cols-2 items-stretch"
               >
-                {/* Parallax Depth Dimming Overlay (fades out as user scrolls up) */}
                 {panelIndex < 3 && (
                   <div
                     style={{ opacity: overlayOpacity }}
@@ -1520,7 +1532,6 @@ const Home = () => {
                   />
                 )}
 
-                {/* Column A: Large Brand Editorial Imagery (50% Split) */}
                 <div
                   className={`w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group ${isEven ? 'order-1' : 'order-1 lg:order-2'
                     }`}
@@ -1533,25 +1544,22 @@ const Home = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent pointer-events-none"></div>
 
-                  {/* Floating Atelier Badge Overlay */}
                   <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white pointer-events-none z-10">
                     <span className="font-blanka text-[11px] uppercase tracking-[0.22em] font-semibold bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-[2px] border border-white/20">
                       {showcase.tag}
                     </span>
                     <span className="font-caslon text-xs italic tracking-wider text-white/80 hidden sm:inline">
-                      The 1916 Company Archives
+                      {showcase.archiveLabel}
                     </span>
                   </div>
                 </div>
 
-                {/* Column B: Editorial Narrative & 3-Product Curated Showcase (50% Split) */}
                 <div
                   className={`w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-[#FAF9F8] ${isEven ? 'order-2' : 'order-2 lg:order-1'
                     }`}
                 >
                   <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
 
-                    {/* Header: Tag, Caslon Title, and Description */}
                     <div>
                       <div className="flex items-center gap-2 mb-1.5">
                         <span className="text-[#8B5A2B] text-sm leading-none">✦</span>
@@ -1569,7 +1577,6 @@ const Home = () => {
                       </p>
                     </div>
 
-                    {/* Curated Product Showcase Carousel (Supports > 3 Live Products) */}
                     <div className="my-5">
                       <div className="flex items-center justify-between pb-1.5 mb-3 border-b border-[#EAEAEA]">
                         <span className="text-[10px] font-blanka uppercase tracking-widest text-[#888888] font-semibold">
@@ -1595,7 +1602,6 @@ const Home = () => {
                       />
                     </div>
 
-                    {/* Call to Action Button */}
                     <div className="pt-2 flex items-center">
                       <Link
                         to={showcase.link}
@@ -1616,157 +1622,27 @@ const Home = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 8. MOVEMENTS MOVE US: GOLF (House Ambassadors Spotlight)       */}
+      {/* 10. AUTHORIZED BRAND HOUSES PORTFOLIO GRID                      */}
       {/* ============================================================== */}
-      <section className="w-full bg-[#111111] text-white py-16 px-4 sm:px-8">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-
-          <div className="lg:col-span-7 flex flex-col gap-3">
-            <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#B89D6A] font-bold">
-              FRIENDS OF THE HOUSE
-            </span>
-            <h2 className="font-caslon text-3xl sm:text-5xl font-normal text-white leading-tight">
-              Movements Move Us: Golf
-            </h2>
-            <p className="font-blanka text-xs sm:text-sm text-[#A1A1A6] max-w-xl leading-relaxed mt-2">
-              {content?.editorial?.friendsOfTheHouse || `${content?.identity?.name || 'Our Atelier'}'s Friends of the House share a commitment to precision and excellence that mirrors the world's finest watchmakers, choosing timepieces that represent distinction and artistry.`}
-            </p>
-            <div className="pt-4">
-              <Link
-                to="/collections"
-                className="py-3 px-8 bg-[#B89D6A] hover:bg-[#A3834C] text-black font-blanka font-bold text-xs uppercase tracking-widest transition-colors rounded-[2px] inline-block"
-              >
-                LEARN MORE
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 relative">
-            <div className="aspect-[16/10] bg-[#222222] border border-white/10 overflow-hidden rounded-[2px] shadow-lg">
-              <img
-                src="https://images.unsplash.com/photo-1535131749006-b7f58c99034b?q=80&w=1200&auto=format&fit=crop"
-                alt="Precision Golf Horology"
-                className="w-full h-full object-cover filter brightness-95"
-              />
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 9. FROM THE JOURNAL (Jack Forster & Horological Editorial)     */}
-      {/* ============================================================== */}
-      <section className="w-full bg-white py-16 sm:py-20 px-4 sm:px-8 border-b border-[#EAEAEA]">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
-
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#EAEAEA]">
-            <div>
-              <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
-                COLLECTOR PERSPECTIVES
-              </span>
-              <h2 className="font-caslon text-3xl sm:text-4xl font-normal text-[#111111]">
-                From the Journal
-              </h2>
-            </div>
-            <Link
-              to="/collections"
-              className="text-xs font-blanka font-semibold text-[#111111] hover:text-[#8B5A2B] uppercase tracking-wider underline underline-offset-4"
-            >
-              VIEW ALL ARTICLES →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-            {/* Featured Article (Col 1-7) */}
-            <div className="lg:col-span-7 flex flex-col group">
-              <div className="aspect-[16/10] overflow-hidden bg-[#F8F8F7] border border-[#EAEAEA] mb-4">
-                <img
-                  src={get1916Asset('Calatrava-Blog-Header-Image.jpg')}
-                  alt="The Strange History of the Word Calatrava"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <span className="text-[10px] font-blanka uppercase tracking-widest text-[#8B5A2B] font-bold">
-                FEATURED ARTICLE • JACK FORSTER
-              </span>
-              <h3 className="font-caslon text-2xl sm:text-3xl font-normal text-[#111111] group-hover:text-[#8B5A2B] transition-colors mt-1">
-                The Strange History of the Word ‘Calatrava’
-              </h3>
-              <p className="font-blanka text-xs sm:text-sm text-[#666666] leading-relaxed mt-2">
-                From an eighth-century Islamic fortress to Patek Philippe, this is how one word traveled 1,200 years to become watch-collecting’s most revered emblem of classicism.
-              </p>
-            </div>
-
-            {/* Secondary Articles (Col 8-12) */}
-            <div className="lg:col-span-5 flex flex-col gap-6">
-
-              <div className="p-5 bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col gap-2 rounded-[2px]">
-                <span className="text-[10px] font-blanka uppercase tracking-wider text-[#777777] font-semibold">
-                  HANDBAG ARCHIVES • 5 MIN READ
-                </span>
-                <h4 className="font-caslon text-lg font-normal text-[#111111]">
-                  The Best Black Handbags: Hermès, Chanel, and Louis Vuitton’s Most Iconic Styles
-                </h4>
-                <p className="text-xs font-blanka text-[#666666]">
-                  A curator's guide to the timeless silhouettes that appreciate in value across seasons.
-                </p>
-              </div>
-
-              <div className="p-5 bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col gap-2 rounded-[2px]">
-                <span className="text-[10px] font-blanka uppercase tracking-wider text-[#777777] font-semibold">
-                  CHRONOGRAPHS &amp; SPEED • 7 MIN READ
-                </span>
-                <h4 className="font-caslon text-lg font-normal text-[#111111]">
-                  Breitling Introduces Two New Hand-Wound Chronographs To Permanent Vault
-                </h4>
-                <p className="text-xs font-blanka text-[#666666]">
-                  Celebrating the dual-register heritage of the Premier B09 and vintage Navitimer movements.
-                </p>
-              </div>
-
-              <div className="p-5 bg-[#F8F8F7] border border-[#EAEAEA] hover:border-[#111111] transition-all flex flex-col gap-2 rounded-[2px]">
-                <span className="text-[10px] font-blanka uppercase tracking-wider text-[#777777] font-semibold">
-                  HAUTE JOAILLERIE • 4 MIN READ
-                </span>
-                <h4 className="font-caslon text-lg font-normal text-[#111111]">
-                  My Fall Jewelry Wishlist: 5 Pieces I Can’t Stop Thinking About
-                </h4>
-                <p className="text-xs font-blanka text-[#666666]">
-                  Editorial highlights in 18k yellow gold, hand-set diamonds, and secret Italian rubies.
-                </p>
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 10. AUTHORIZED BRAND HOUSES PORTFOLIO GRID (__brands in Ref)    */}
-      {/* ============================================================== */}
+      {content?.editorial?.brandsSection?.enabled !== false && (
       <section className="w-full bg-[#FFFFFF] border-b border-[#EAEAEA] py-16 sm:py-20 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
 
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-xs font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-2">
-              AUTHORIZED HOUSE PARTNERS
+              {content?.editorial?.brandsSection?.eyebrow || 'AUTHORIZED HOUSE PARTNERS'}
             </span>
             <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111] leading-tight">
-              {content?.identity?.name || 'Your Store'}
+              {content?.editorial?.brandsSection?.title || content?.identity?.name || 'Your Store'}
             </h2>
             <p className="font-blanka text-xs sm:text-sm text-[#444444] mt-2 leading-relaxed font-medium">
-              Authorized New Watches from the World's Most Respected Watchmakers
+              {content?.editorial?.brandsSection?.subtitle || "Authorized New Watches from the World's Most Respected Watchmakers"}
             </p>
             <p className="font-blanka text-xs text-[#777777] mt-1 leading-relaxed">
-              Shop directly from the brands you trust, with personalized guidance and certified mechanical guarantee from our horological team.
+              {content?.editorial?.brandsSection?.description || 'Shop directly from the brands you trust, with personalized guidance and certified mechanical guarantee from our horological team.'}
             </p>
           </div>
 
-          {/* 12-Brand Grid (6 columns desktop, 3 tablet, 2 mobile) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
             {brandsList.map((brand) => (
               <Link
@@ -1792,19 +1668,21 @@ const Home = () => {
 
           <div className="text-center pt-2">
             <Link
-              to="/collections"
+              to={content?.editorial?.brandsSection?.ctaLink || '/collections'}
               className="inline-block py-3 px-8 bg-[#111111] hover:bg-[#333333] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] cursor-pointer"
             >
-              EXPLORE ALL 14+ AUTHORIZED BRANDS →
+              {content?.editorial?.brandsSection?.ctaText || 'EXPLORE ALL AUTHORIZED BRANDS →'}
             </Link>
           </div>
 
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
-      {/* 11. EXPERIENCE THE 1916 COMPANY IN PERSON (City Tab Switcher)   */}
+      {/* 11. SALONS & SHOWROOMS IN-PERSON EXPERIENCE                    */}
       {/* ============================================================== */}
+      {content?.editorial?.experienceSection?.enabled !== false && salonsList.length > 0 && (
       <section className="w-full bg-[#F4F2EE] border-b border-[#E5E5E5] py-16 sm:py-20 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
 
@@ -1814,14 +1692,13 @@ const Home = () => {
                 {content?.editorial?.experienceSection?.title || `EXPERIENCE ${content?.identity?.name ? content.identity.name.toUpperCase() : 'YOUR STORE'} IN PERSON`}
               </span>
               <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111]">
-                Find a Store Near You
+                {content?.editorial?.salonsSection?.title || 'Find a Store Near You'}
               </h2>
               <p className="font-blanka text-xs sm:text-sm text-[#555555] max-w-xl mt-2 leading-relaxed">
-                From our flagship showrooms to our brand boutiques across the United States, Europe, Asia, and the Middle East, explore our collections in person or meet with a dedicated Client Advisor.
+                {content?.editorial?.salonsSection?.description || 'Explore our collections in person or meet with a dedicated Client Advisor.'}
               </p>
             </div>
 
-            {/* City Selector Tabs */}
             <div className="flex flex-wrap items-center gap-2">
               {salonsList.map((salon, idx) => (
                 <button
@@ -1839,13 +1716,11 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Active Salon Spotlight (50/50 Layout) */}
           {(() => {
             const currentSalon = salonsList[selectedSalonIndex % salonsList.length] || salonsList[0];
             return (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
-                {/* Left Column: Salon Specs & Appointment CTA */}
                 <div className="lg:col-span-5 flex flex-col gap-4 pl-2 sm:pl-4">
                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#D5D0C6] rounded-[2px] w-fit">
                     <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
@@ -1875,21 +1750,20 @@ const Home = () => {
 
                   <div className="pt-2 flex flex-wrap items-center gap-4">
                     <Link
-                      to="/collections"
+                      to={content?.editorial?.salonsSection?.primaryCtaLink || '/team'}
                       className="py-3 px-8 bg-[#111111] hover:bg-[#333333] text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm cursor-pointer"
                     >
-                      SCHEDULE PRIVATE ADVISORY
+                      {content?.editorial?.salonsSection?.primaryCtaText || 'SCHEDULE PRIVATE ADVISORY'}
                     </Link>
                     <Link
-                      to="/collections"
+                      to={content?.editorial?.salonsSection?.secondaryCtaLink || '/collections'}
                       className="py-3 px-8 border border-[#111111] hover:bg-white text-[#111111] font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] cursor-pointer"
                     >
-                      EXPLORE ALL SALONS
+                      {content?.editorial?.salonsSection?.secondaryCtaText || 'EXPLORE ALL SALONS'}
                     </Link>
                   </div>
                 </div>
 
-                {/* Right Column: Showroom Image with Prestige Overlay */}
                 <div className="lg:col-span-7 relative">
                   <div className="aspect-[16/10] overflow-hidden bg-white border border-[#D5D0C6] shadow-md rounded-[4px] relative group">
                     <img
@@ -1903,7 +1777,7 @@ const Home = () => {
                       </span>
                       <span className="text-[#888888]">•</span>
                       <span className="text-[10px] font-blanka uppercase text-[#8B5A2B] font-bold">
-                        OPEN FOR APPOINTMENTS
+                        {content?.editorial?.salonsSection?.openBadgeText || 'OPEN FOR APPOINTMENTS'}
                       </span>
                     </div>
                   </div>
@@ -1915,45 +1789,19 @@ const Home = () => {
 
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
-      {/* 11. MERGER STATEMENT STRIP                                     */}
+      {/* 11b. MERGER STATEMENT STRIP                                    */}
       {/* ============================================================== */}
-      <section className="w-full bg-white py-12 px-4 sm:px-8 border-b border-[#EAEAEA] text-center">
-        <div className="max-w-[1000px] mx-auto">
-          <p className="font-caslon text-lg sm:text-2xl text-[#111111] font-normal leading-relaxed">
-            {content?.editorial?.experienceSection?.description || content?.footer?.mergerBanner || `${content?.identity?.name || 'Your Store'} merges world-class horology and authenticated luxury watchmaking for a new era in fine timepieces.`}
-          </p>
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* 12. COOKIE CONSENT BANNER (OneTrust Match in Ecru #dfddd2)     */}
-      {/* ============================================================== */}
-      {!cookieConsentDismissed && (
-        <div className="fixed bottom-0 left-0 w-full bg-[#dfddd2] border-t border-[#d5d3ce] py-3.5 px-4 sm:px-8 z-50 shadow-2xl animate-in slide-in-from-bottom duration-300">
-          <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#000000] font-blanka">
-            <p className="text-center sm:text-left leading-relaxed max-w-4xl font-light">
-              By clicking "Accept All Cookies", you agree to the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts.
+      {content?.editorial?.experienceSection?.description && (
+        <section className="w-full bg-white py-12 px-4 sm:px-8 border-b border-[#EAEAEA] text-center">
+          <div className="max-w-[1000px] mx-auto">
+            <p className="font-caslon text-lg sm:text-2xl text-[#111111] font-normal leading-relaxed">
+              {content.editorial.experienceSection.description}
             </p>
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={handleAcceptCookies}
-                className="px-5 py-2.5 bg-white border border-[#000000] text-[#000000] font-medium text-xs rounded-[4px] hover:bg-[#eae8e3] transition-colors cursor-pointer"
-              >
-                Cookie Settings
-              </button>
-              <button
-                type="button"
-                onClick={handleAcceptCookies}
-                className="px-6 py-2.5 bg-[#000000] hover:bg-[#262626] text-white font-medium text-xs rounded-[4px] transition-colors cursor-pointer"
-              >
-                Accept Cookies
-              </button>
-            </div>
           </div>
-        </div>
+        </section>
       )}
 
     </div>

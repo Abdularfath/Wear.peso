@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import {
   Elements,
@@ -10,6 +10,7 @@ import {
 } from '@stripe/react-stripe-js';
 import toast from 'react-hot-toast';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import { createPaymentIntent } from '../../services/stripe';
 
 const rawKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
@@ -250,9 +251,20 @@ const StripePaymentSection = ({
   stepNumber = 4
 }) => {
   const { formatPrice, currency } = useLocalization();
-  // Store policy: Online payment options disabled/invisible, Cash on Delivery (COD) only
-  const ENABLE_ONLINE_PAYMENT = false;
-  const [selectedMethod, setSelectedMethod] = useState('cod'); // 'cod' | 'card' | 'apple_pay' | 'simulate'
+  const { content } = useSiteContent();
+  const enableOnlinePayment = Boolean(content?.commerce?.enableOnlinePayment);
+  const enableCodPayment = content?.commerce?.enableCodPayment ?? true;
+  const [selectedMethod, setSelectedMethod] = useState(
+    enableOnlinePayment && !enableCodPayment ? 'card' : 'cod'
+  );
+
+  useEffect(() => {
+    if (!enableCodPayment && enableOnlinePayment && selectedMethod === 'cod') {
+      setSelectedMethod('card');
+    } else if (!enableOnlinePayment && enableCodPayment && selectedMethod !== 'cod') {
+      setSelectedMethod('cod');
+    }
+  }, [enableOnlinePayment, enableCodPayment, selectedMethod]);
 
   const handleSimulatedSuccess = () => {
     if (validateCustomerInfo && !validateCustomerInfo()) {
@@ -335,7 +347,7 @@ const StripePaymentSection = ({
       {/* Payment Methods */}
       <div className="divide-y divide-gray-200">
         {/* Method 1: Credit / Debit / ATM Card (Online Payment) */}
-        {ENABLE_ONLINE_PAYMENT && (
+        {enableOnlinePayment && (
           <div className={`p-4 transition-colors ${selectedMethod === 'card' ? 'bg-[#F9F9F8]' : 'bg-white'}`}>
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input
@@ -391,8 +403,9 @@ const StripePaymentSection = ({
           </div>
         )}
 
-        {/* Method 2: Cash on Delivery (Active & Default) */}
-        <div className="p-4 sm:p-5 bg-[#F9F9F8]">
+        {/* Method 2: Cash on Delivery (COD) */}
+        {enableCodPayment && (
+        <div className={`p-4 sm:p-5 ${selectedMethod === 'cod' ? 'bg-[#F9F9F8]' : 'bg-white'}`}>
           <label className="flex items-center gap-3 cursor-pointer select-none">
             <input
               type="radio"
@@ -412,6 +425,7 @@ const StripePaymentSection = ({
             </div>
           </label>
 
+          {selectedMethod === 'cod' && (
           <div className="mt-3.5 pl-7 flex flex-col gap-3">
             <p className="text-xs text-gray-600 leading-relaxed">
               Pay with cash upon arrival of your courier. Please keep exact change ready for a seamless delivery.
@@ -430,10 +444,12 @@ const StripePaymentSection = ({
               </span>
             </button>
           </div>
+          )}
         </div>
+        )}
 
         {/* Method 3: Apple Pay / Google Pay (Online Payment) */}
-        {ENABLE_ONLINE_PAYMENT && (
+        {enableOnlinePayment && (
           <div className={`p-4 transition-colors ${selectedMethod === 'apple_pay' ? 'bg-[#F9F9F8]' : 'bg-white'}`}>
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input
@@ -475,7 +491,7 @@ const StripePaymentSection = ({
         )}
 
         {/* Method 4: Test Simulator (Online Payment) */}
-        {ENABLE_ONLINE_PAYMENT && (
+        {enableOnlinePayment && (
           <div className={`p-4 transition-colors ${selectedMethod === 'simulate' ? 'bg-[#F9F9F8]' : 'bg-white'}`}>
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useOrders } from '../../hooks/useOrders';
 import { useLocalization } from '../../context/LocalizationContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
@@ -9,8 +10,12 @@ const OrderSuccess = () => {
   const { id } = useParams();
   const { getOrderById } = useOrders();
   const { formatPrice } = useLocalization();
+  const { content } = useSiteContent();
   const { storeConfig } = useStoreConfig();
-  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
+  const commerce = content?.commerce || {};
+  const taxLabel = commerce.taxLabel || 'Tax / VAT';
+  const taxRatePercent = Number(commerce.taxRatePercent ?? 5);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -66,7 +71,7 @@ const OrderSuccess = () => {
               </p>
               <div className="flex flex-wrap items-center justify-between gap-space-2xs mt-space-xs pt-space-xs bg-burgundy-deep/60 px-space-sm py-space-xs rounded-[10px]">
                 <div className="flex flex-col">
-                  <span className="font-label-caps text-label-caps text-surface-container-high uppercase">Imperial Reference</span>
+                  <span className="font-label-caps text-label-caps text-surface-container-high uppercase">Order Reference</span>
                   <span className="font-body-md text-body-md font-semibold text-pure-white truncate max-w-[200px]">#{order.id}</span>
                 </div>
               </div>
@@ -111,7 +116,7 @@ const OrderSuccess = () => {
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-[18px] text-gold-burnished">card_giftcard</span>
                   <div>
-                    <span className="font-semibold text-burgundy-royal block">Complimentary Royal Gift</span>
+                    <span className="font-semibold text-burgundy-royal block">Complimentary Gift</span>
                     <span className="text-charcoal-noir text-[11px]">{order.complimentaryGift.name}</span>
                   </div>
                 </div>
@@ -131,7 +136,7 @@ const OrderSuccess = () => {
                 <span>{formatPrice(order.pricing?.shipping || 0)}</span>
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-charcoal-muted">
-                <span>UAE VAT (5%)</span>
+                <span>{`${taxLabel} (${taxRatePercent}%)`}</span>
                 <span>{formatPrice(order.pricing?.vat || 0)}</span>
               </div>
               <div className="flex justify-between font-body-md text-body-md font-bold text-charcoal-noir pt-space-2xs">
@@ -142,7 +147,7 @@ const OrderSuccess = () => {
                 <div className="flex items-center justify-between font-body-sm text-body-sm pt-space-2xs border-t border-surface-container-highest">
                   <span className="flex items-center gap-1 text-emerald-700 font-medium">
                     <span className="material-symbols-outlined text-[16px]">verified</span>
-                    <span>Payment Confirmed ({order.payment.method?.includes('stripe') ? 'Stripe UAE' : order.payment.method})</span>
+                    <span>Payment Confirmed ({order.payment.method?.includes('stripe') ? 'Card Payment' : order.payment.method})</span>
                   </span>
                   <span className="font-mono text-[11px] text-charcoal-muted">
                     {order.payment.paymentIntentId?.slice(0, 18)}...

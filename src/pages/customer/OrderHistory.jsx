@@ -40,15 +40,13 @@ const OrderHistory = () => {
         <div className="flex flex-col pt-space-xs">
           <div className="flex items-center gap-space-xs text-gold-antique mb-space-2xs">
             <span className="material-symbols-outlined text-[18px]">verified</span>
-            <span className="font-label-caps text-label-caps uppercase tracking-widest">Royal Heritage Archives</span>
+            <span className="font-label-caps text-label-caps uppercase tracking-widest">Client Order Archive</span>
           </div>
           <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-burgundy-royal leading-tight">
-            Order History &amp; Dispatch Archive
+            Order History
           </h1>
           <p className="font-body-sm text-body-sm text-charcoal-muted mt-space-2xs flex items-center gap-space-xs">
-            <span>Royal Archive &amp; Concierge Dispatches</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-gold-antique inline-block"></span>
-            <span>Concierge Dispatch Vault</span>
+            <span>Track your past acquisitions and dispatch statuses</span>
           </p>
         </div>
 
@@ -71,8 +69,8 @@ const OrderHistory = () => {
         ) : orders.length === 0 ? (
            <div className="text-center p-8 bg-surface-container-lowest rounded-[14px] flex flex-col items-center gap-4 mt-4">
               <span className="material-symbols-outlined text-[48px] text-charcoal-muted">inventory_2</span>
-              <p className="text-charcoal-muted font-body-sm">You have no royal dispatches in your archive yet.</p>
-              <Link to="/collections" className="px-6 py-2 bg-burgundy-royal text-pure-white rounded-[14px] font-label-button">Begin Curating</Link>
+              <p className="text-charcoal-muted font-body-sm">You have no orders yet.</p>
+              <Link to="/collections" className="px-6 py-2 bg-burgundy-royal text-pure-white rounded-[14px] font-label-button">Explore Collections</Link>
            </div>
         ) : (
           <div className="flex flex-col gap-space-md">

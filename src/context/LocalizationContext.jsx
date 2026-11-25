@@ -45,6 +45,20 @@ const TRANSLATIONS = {
 
 export const LocalizationProvider = ({ children }) => {
   const language = 'EN';
+  const [currencyRates, setCurrencyRates] = useState(() => {
+    try {
+      const siteCache = localStorage.getItem('site_content_cache');
+      if (siteCache) {
+        const parsed = JSON.parse(siteCache);
+        if (parsed?.commerce?.currencyRates && typeof parsed.commerce.currencyRates === 'object') {
+          return { ...CURRENCY_RATES, ...parsed.commerce.currencyRates };
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return CURRENCY_RATES;
+  });
 
   const [currency, setCurrencyState] = useState(() => {
     try {
@@ -65,7 +79,7 @@ export const LocalizationProvider = ({ children }) => {
   const [storeDefaultCurrency, setStoreDefaultCurrency] = useState('USD');
   const userOverriddenRef = useRef(false);
 
-  // Sync with Firestore settings/site_content for live admin portal currency updates
+  // Sync with Firestore settings/site_content for live admin portal currency & exchange rate updates
   useEffect(() => {
     let unsubscribe = () => {};
     try {
@@ -73,10 +87,12 @@ export const LocalizationProvider = ({ children }) => {
       unsubscribe = onSnapshot(docRef, (snap) => {
         if (snap.exists()) {
           const liveData = snap.data();
+          if (liveData?.commerce?.currencyRates && typeof liveData.commerce.currencyRates === 'object') {
+            setCurrencyRates({ ...CURRENCY_RATES, ...liveData.commerce.currencyRates });
+          }
           const adminCurr = liveData?.integrations?.defaultCurrency || liveData?.identity?.defaultCurrency;
           if (adminCurr && CURRENCY_RATES[adminCurr]) {
             setStoreDefaultCurrency(adminCurr);
-            // Storefront currency is strictly locked to Admin Portal configuration
             setCurrencyState(adminCurr);
             localStorage.setItem('store_currency', adminCurr);
           }
@@ -105,7 +121,7 @@ export const LocalizationProvider = ({ children }) => {
   };
 
   const setCurrency = (curr) => {
-    if (CURRENCY_RATES[curr]) {
+    if (currencyRates[curr]) {
       userOverriddenRef.current = true;
       setCurrencyState(curr);
       localStorage.setItem('store_currency', curr);
@@ -123,25 +139,22 @@ export const LocalizationProvider = ({ children }) => {
   // Convert and format price according to current currency
   const formatPrice = (amountInUSD) => {
     const num = Number(amountInUSD) || 0;
-    const currData = CURRENCY_RATES[currency] || CURRENCY_RATES.USD;
-    const converted = num * currData.rate;
+    const currData = currencyRates[currency] || currencyRates.USD || CURRENCY_RATES.USD;
+    const converted = num * (Number(currData.rate) || 1);
 
     const formattedNum = converted.toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
 
-    if (currency === 'USD' || currency === 'EUR' || currency === 'GBP') {
-      return `${currData.symbol} ${formattedNum}`;
-    }
     return `${currData.symbol} ${formattedNum}`;
   };
 
   // Raw numerical converted value for checkout/cart calculations
   const convertPrice = (amountInUSD) => {
     const num = Number(amountInUSD) || 0;
-    const currData = CURRENCY_RATES[currency] || CURRENCY_RATES.USD;
-    return num * currData.rate;
+    const currData = currencyRates[currency] || currencyRates.USD || CURRENCY_RATES.USD;
+    return num * (Number(currData.rate) || 1);
   };
 
   const isRTL = false;
@@ -155,8 +168,8 @@ export const LocalizationProvider = ({ children }) => {
     convertPrice,
     t,
     isRTL,
-    availableCurrencies: Object.keys(CURRENCY_RATES),
-    currencyData: CURRENCY_RATES[currency] || CURRENCY_RATES.USD,
+    availableCurrencies: Object.keys(currencyRates),
+    currencyData: currencyRates[currency] || CURRENCY_RATES.USD,
     storeDefaultCurrency,
     storeCurrency: storeDefaultCurrency,
     baseCurrency: storeDefaultCurrency

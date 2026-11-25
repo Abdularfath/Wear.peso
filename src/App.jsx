@@ -77,9 +77,6 @@ function App() {
                   <Route path="/wishlist" element={<Wishlist />} />
                   <Route path="/team" element={<Team />} />
                   <Route path="/about" element={<Team />} />
-                  {/* Legacy routes redirected to collections */}
-                  <Route path="/concierge" element={<Navigate to="/collections" replace />} />
-                  <Route path="/gift-box" element={<Navigate to="/collections" replace />} />
                   <Route path="/account/orders/:id" element={<OrderSuccess />} />
 
                   {/* Protected Customer Routes */}

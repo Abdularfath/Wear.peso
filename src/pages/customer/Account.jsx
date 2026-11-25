@@ -5,53 +5,62 @@ import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useProfile } from '../../hooks/useProfile';
 import { useAddresses } from '../../hooks/useAddresses';
-import { useLocalization } from '../../context/LocalizationContext';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import toast from 'react-hot-toast';
 
 const Account = () => {
-  const { formatPrice } = useLocalization();
   const { logout, currentUser } = useAuth();
   const { profile } = useProfile();
   const { addresses, addAddress, deleteAddress, setDefaultAddress, loading: addressesLoading } = useAddresses();
+  const { content } = useSiteContent();
   const { storeConfig } = useStoreConfig();
   const navigate = useNavigate();
   const [userData, setUserData] = useState(null);
 
-  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'ZSW_Watches';
+  const portal = content?.clientPortal || {};
+  const shippingRegions =
+    Array.isArray(content?.commerce?.shippingRegions) && content.commerce.shippingRegions.length > 0
+      ? content.commerce.shippingRegions
+      : ['New York', 'Dubai', 'Abu Dhabi', 'London', 'Geneva', 'Singapore', 'Zurich'];
+  const defaultCity = content?.commerce?.defaultCity || shippingRegions[0] || 'New York';
+  const conciergePhone = content?.contact?.conciergePhone || content?.contact?.phone || '';
 
   // Address modal states
   const [isAddAddressOpen, setIsAddAddressOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newCity, setNewCity] = useState('Dubai');
+  const [newCity, setNewCity] = useState(defaultCity);
   const [newProtocol, setNewProtocol] = useState('');
-  const [newHasVitrine, setNewHasVitrine] = useState(true);
   const [newIsDefault, setNewIsDefault] = useState(false);
   const [isSubmittingAddress, setIsSubmittingAddress] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
 
+  useEffect(() => {
+    setNewCity((prev) => (prev && shippingRegions.includes(prev) ? prev : defaultCity));
+  }, [defaultCity, shippingRegions]);
+
   const handleCloseAddressModal = () => {
     setIsAddAddressOpen(false);
     setNewTitle('');
-    setNewCity('Dubai');
+    setNewCity(defaultCity);
     setNewProtocol('');
-    setNewHasVitrine(true);
     setNewIsDefault(false);
   };
 
   const handleSaveAddress = async (e) => {
     if (e) e.preventDefault();
     if (!currentUser) {
-      toast.error('Please sign in or create an account to save protocol addresses.');
+      toast.error('Please sign in or create an account to save delivery addresses.');
       navigate('/login', { state: { from: { pathname: '/account' } } });
       return;
     }
     if (!newTitle.trim()) {
-      toast.error('Please enter an address or estate title.');
+      toast.error('Please enter an address label or title.');
       return;
     }
     if (!newProtocol.trim()) {
-      toast.error('Please enter the street address or gatehouse instructions.');
+      toast.error('Please enter the street address and delivery instructions.');
       return;
     }
 
@@ -61,10 +70,9 @@ const Account = () => {
         title: newTitle.trim(),
         city: newCity,
         gatehouseProtocol: newProtocol.trim(),
-        hasChilledVitrine: newHasVitrine,
         isDefault: newIsDefault || (addresses && addresses.length === 0)
       });
-      toast.success('Protocol address registered to your Imperial Registry.');
+      toast.success('Delivery address saved to your account.');
       handleCloseAddressModal();
     } catch (err) {
       toast.error(err?.message || 'Failed to save address.');
@@ -74,7 +82,7 @@ const Account = () => {
   };
 
   const handleDeleteAddress = async (id, title) => {
-    if (!window.confirm(`Are you sure you wish to remove "${title}" from your registered estates?`)) {
+    if (!window.confirm(`Are you sure you wish to remove "${title}" from your saved addresses?`)) {
       return;
     }
     setDeletingId(id);
@@ -91,7 +99,7 @@ const Account = () => {
   const handleSetDefault = async (id) => {
     try {
       await setDefaultAddress(id);
-      toast.success('Default delivery majlis updated.');
+      toast.success('Default delivery address updated.');
     } catch (err) {
       toast.error(err?.message || 'Failed to update default address.');
     }
@@ -120,10 +128,21 @@ const Account = () => {
     }
   }, [currentUser]);
 
-  const memberSince = userData?.createdAt ? new Date(userData.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'November 2019';
-  const shortUid = currentUser?.uid ? currentUser.uid.substring(0, 8).toUpperCase() : 'W63TGPEX';
-  const fullUid = currentUser?.uid || 'W63TGPEX';
-  const userPhone = userData?.phone || profile?.phone || currentUser?.phoneNumber || '050 123 4567';
+  const memberSince = userData?.createdAt
+    ? new Date(userData.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    : 'Active Member';
+  const shortUid = currentUser?.uid ? currentUser.uid.substring(0, 8).toUpperCase() : '—';
+  const fullUid = currentUser?.uid || '—';
+  const userPhone = userData?.phone || profile?.phone || currentUser?.phoneNumber || 'Not provided';
+
+  const preferenceLookup = Array.isArray(portal.collectingPreferences)
+    ? Object.fromEntries(portal.collectingPreferences.map((p) => [p.id, p]))
+    : {};
+  const savedPreferences = Array.isArray(userData?.selectedPalates) && userData.selectedPalates.length > 0
+    ? userData.selectedPalates
+    : Array.isArray(userData?.sensoryNotes) && userData.sensoryNotes.length > 0
+      ? userData.sensoryNotes
+      : [];
 
   const handleLogout = async () => {
     try {
@@ -156,7 +175,7 @@ const Account = () => {
 <span className="material-symbols-outlined text-[22px]" style={{fontVariationSettings: "'FILL' 1"}}>workspace_premium</span>
 </div>
 <div className="flex flex-col">
-<span className="font-label-caps text-xs tracking-widest text-[#8B5A2B] uppercase font-bold">Imperial Registry</span>
+<span className="font-label-caps text-xs tracking-widest text-[#8B5A2B] uppercase font-bold">{portal.accountBadgeLabel || 'Client Registry'}</span>
 <span className="font-mono text-xs font-bold text-[#111827] tracking-wider">No. {shortUid}</span>
 </div>
 </div>
@@ -164,11 +183,11 @@ const Account = () => {
           Active
         </span>
 </div>
-{/* Patron Name & Title */}
+{/* Collector Name & Title */}
 <div className="flex flex-col pt-space-xs">
-<span className="font-label-caps text-label-caps text-[#8B5A2B] uppercase tracking-widest font-semibold">Patron of the House</span>
+<span className="font-label-caps text-label-caps text-[#8B5A2B] uppercase tracking-widest font-semibold">{portal.accountMemberTierLabel || 'Verified Collector'}</span>
 <h1 className="font-headline-md text-headline-md tracking-wide text-[#111827] mt-space-2xs">
-  {currentUser?.displayName || userData?.displayName || 'Sovereign Patron'}
+  {currentUser?.displayName || userData?.displayName || 'Collector Account'}
 </h1>
 
 {/* User ID & Contact Phone Number Credentials Box */}
@@ -176,7 +195,7 @@ const Account = () => {
   <div className="flex items-center gap-2.5 bg-white/90 px-3 py-2 rounded-[10px] border border-[#DCD5C6] shadow-2xs">
     <span className="material-symbols-outlined text-[#8B5A2B] text-[20px] shrink-0">badge</span>
     <div className="flex flex-col min-w-0">
-      <span className="text-[10px] font-label-caps text-[#64748B] uppercase tracking-wider font-semibold">User ID / Registry</span>
+      <span className="text-[10px] font-label-caps text-[#64748B] uppercase tracking-wider font-semibold">Client ID</span>
       <span className="font-mono text-xs font-bold text-[#111827] tracking-wider truncate" title={fullUid}>
         {fullUid.length > 16 ? `${fullUid.substring(0, 14)}...` : fullUid}
       </span>
@@ -186,7 +205,7 @@ const Account = () => {
   <div className="flex items-center gap-2.5 bg-white/90 px-3 py-2 rounded-[10px] border border-[#DCD5C6] shadow-2xs">
     <span className="material-symbols-outlined text-[#8B5A2B] text-[20px] shrink-0">phone_iphone</span>
     <div className="flex flex-col min-w-0">
-      <span className="text-[10px] font-label-caps text-[#64748B] uppercase tracking-wider font-semibold">Contact Mobile Number</span>
+      <span className="text-[10px] font-label-caps text-[#64748B] uppercase tracking-wider font-semibold">Contact Phone</span>
       <span className="font-mono text-xs font-bold text-[#111827] tracking-wider truncate">
         {userPhone}
       </span>
@@ -201,78 +220,58 @@ const Account = () => {
     <span className="font-medium text-[#111827]">{currentUser?.email}</span>
   </span>
   <span className="text-[#C5A880]">•</span>
-  <span className="font-headline-sm text-sm text-[#8B5A2B] font-semibold">Distinguished VIP Member</span>
+  <span className="font-headline-sm text-sm text-[#8B5A2B] font-semibold">{portal.accountMemberTierLabel || 'Verified Collector'}</span>
 </div>
 </div>
-{/* Member Tenure & Security Chip */}
+{/* Member Tenure & Verification */}
 <div className="flex items-end justify-between pt-space-sm border-t border-[#E0D9CB]">
 <div className="flex flex-col">
-<span className="font-label-caps text-label-caps text-[#64748B] uppercase font-semibold">Connoisseur Since</span>
+<span className="font-label-caps text-label-caps text-[#64748B] uppercase font-semibold">Member Since</span>
 <span className="font-title-editorial text-title-editorial text-[#8B5A2B] font-bold">{memberSince}</span>
 </div>
 <div className="flex items-center space-x-space-2xs px-space-xs py-space-2xs rounded-[10px] bg-white/90 text-[#8B5A2B] border border-[#D5CFBE] shadow-2xs">
 <span className="material-symbols-outlined text-[16px]">verified</span>
-<span className="font-label-caps text-label-caps font-semibold">Biometric VIP Token</span>
+<span className="font-label-caps text-label-caps font-semibold">Verified Account</span>
 </div>
 </div>
 </div>
 </div>
 
-{/* Sommelier Diary & Sensory Palate Profile */}
+{/* Collector Horology Profile */}
 <div className="w-full rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm space-y-space-md">
 <div className="flex items-center justify-between">
 <div className="flex items-center space-x-space-xs">
 <div className="w-2 h-6 rounded-full bg-burgundy-royal"></div>
 <div>
-<h2 className="font-headline-sm text-headline-sm text-charcoal-noir">Palate &amp; Sensory Archive</h2>
-<span className="font-body-sm text-body-sm text-charcoal-muted">VIP Horology Portfolio</span>
+<h2 className="font-headline-sm text-headline-sm text-charcoal-noir">Collecting Preferences</h2>
+<span className="font-body-sm text-body-sm text-charcoal-muted">Saved Horology Interests</span>
 </div>
 </div>
-<span className="material-symbols-outlined text-gold-burnished">neurology</span>
+<Link to="/account/profile" className="text-xs font-semibold text-burgundy-royal hover:underline">
+  Edit
+</Link>
 </div>
-{/* Assigned Master Horologist Card */}
-<div className="p-space-sm rounded-[14px] bg-cream-parchment flex items-center justify-between">
-<div className="flex items-center space-x-space-sm">
-<div className="w-12 h-12 rounded-full bg-surface-container-highest overflow-hidden shrink-0 flex items-center justify-center">
-<span className="material-symbols-outlined text-burgundy-royal text-[24px]">watch</span>
-</div>
-<div className="flex flex-col">
-<span className="font-label-caps text-label-caps text-gold-burnished uppercase">Dedicated Master Horologist</span>
-<span className="font-title-editorial text-title-editorial text-charcoal-noir">Master Horologist Liaison</span>
-<span className="font-body-sm text-body-sm text-burgundy-royal flex items-center gap-space-2xs">
-<span className="w-1.5 h-1.5 rounded-full bg-gold-radiant inline-block"></span> Direct Encrypted Line
-          </span>
-</div>
-</div>
-<button aria-label="Contact Concierge" onClick={() => toast.success('Connecting to Master Horologist Concierge...')} className="w-9 h-9 rounded-full bg-burgundy-royal text-pure-white flex items-center justify-center hover:bg-burgundy-deep shadow-sm">
-<span className="material-symbols-outlined text-[18px]">call</span>
-</button>
-</div>
-{/* Horological Preference Parameters */}
 <div className="space-y-space-xs">
-<span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">Horological Parameters &amp; Complications</span>
+<span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">Selected Categories &amp; Complications</span>
 <div className="flex flex-wrap gap-space-2xs">
-  {userData?.selectedPalates && userData.selectedPalates.length > 0 ? (
-    userData.selectedPalates.map((palate, idx) => (
-      <span key={idx} className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-        <span className="material-symbols-outlined text-[14px] text-gold-burnished">watch</span> {palate}
-      </span>
-    ))
+  {savedPreferences.length > 0 ? (
+    savedPreferences.map((prefId, idx) => {
+      const matched = preferenceLookup[prefId];
+      return (
+        <span key={idx} className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
+          <span className="material-symbols-outlined text-[14px] text-gold-burnished">{matched?.icon || 'watch'}</span>
+          {matched?.name || prefId}
+        </span>
+      );
+    })
   ) : (
-    <>
-      <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">watch</span> Perpetual Calendar
-              </span>
-      <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">schedule</span> High-Beat 36,000 vph
-              </span>
-      <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">verified</span> Chronometer Regulated
-              </span>
-      <span className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-      <span className="material-symbols-outlined text-[14px] text-gold-burnished">diamond</span> Platinum &amp; White Gold
-              </span>
-    </>
+    <p className="text-xs text-charcoal-muted">
+      No collecting preferences saved yet.{' '}
+      <Link to="/account/profile" className="text-burgundy-royal underline font-medium">
+        Select your interests in Profile Settings
+      </Link>
+      .
+    </p>
   )}
 </div>
 </div>
@@ -288,7 +287,6 @@ const Account = () => {
       <Link 
         to="/account/addresses" 
         className="text-xs font-semibold text-charcoal-muted hover:text-burgundy-royal transition-colors underline underline-offset-4 flex items-center gap-1"
-        title="View full estate specifications & cold-chain protocols"
       >
         <span>Manage All</span>
         <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -297,7 +295,7 @@ const Account = () => {
         type="button"
         onClick={() => {
           if (!currentUser) {
-            toast.error('Please sign in or create an account to register a protocol address.');
+            toast.error('Please sign in or create an account to save a delivery address.');
             navigate('/login', { state: { from: { pathname: '/account' } } });
             return;
           }
@@ -316,7 +314,7 @@ const Account = () => {
   {addressesLoading ? (
     <div className="p-space-sm rounded-[10px] bg-surface-container-low flex items-center justify-center gap-2 text-charcoal-muted text-xs">
       <span className="w-4 h-4 border-2 border-gold-radiant border-t-transparent rounded-full animate-spin"></span>
-      <span>Loading verified protocol residences...</span>
+      <span>Loading saved addresses...</span>
     </div>
   ) : addresses && addresses.length > 0 ? (
     <div className="space-y-space-xs">
@@ -329,7 +327,7 @@ const Account = () => {
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center space-x-space-xs min-w-0">
-              <span className="material-symbols-outlined text-gold-burnished text-[20px] shrink-0">villa</span>
+              <span className="material-symbols-outlined text-gold-burnished text-[20px] shrink-0">home</span>
               <span className="font-title-editorial text-title-editorial text-charcoal-noir truncate font-semibold">
                 {addr.title}
               </span>
@@ -337,16 +335,16 @@ const Account = () => {
             <div className="flex items-center gap-1.5 shrink-0">
               {addr.isDefault ? (
                 <span className="px-space-xs py-0.5 rounded-[10px] bg-burgundy-royal text-pure-white font-label-caps text-label-caps uppercase font-bold text-[10px]">
-                  Primary Majlis
+                  Default
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleSetDefault(addr.id)}
                   className="px-2 py-0.5 rounded-[10px] bg-surface-container text-charcoal-muted hover:text-burgundy-royal hover:bg-gold-fill-soft transition-colors font-label-caps text-[10px] uppercase font-semibold cursor-pointer border border-charcoal-muted/20"
-                  title="Set as your primary delivery address"
+                  title="Set as your default delivery address"
                 >
-                  Set Primary
+                  Set Default
                 </button>
               )}
               <button
@@ -363,20 +361,8 @@ const Account = () => {
             </div>
           </div>
           <p className="font-body-sm text-body-sm text-charcoal-muted leading-relaxed">
-            {addr.gatehouseProtocol || addr.street || 'Registered delivery address'} • {addr.city || 'Dubai'}
+            {addr.gatehouseProtocol || addr.street || 'Registered delivery address'} • {addr.city || defaultCity}
           </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-space-2xs text-gold-antique font-label-caps text-label-caps text-[11px]">
-            {addr.hasChilledVitrine && (
-              <span className="flex items-center gap-1 text-burgundy-royal font-medium">
-                <span className="material-symbols-outlined text-[13px]">ac_unit</span>
-                Chilled Parcel Vitrine Registered
-              </span>
-            )}
-            <span className="flex items-center gap-1 text-charcoal-muted">
-              <span className="material-symbols-outlined text-[13px]">lock</span>
-              Verified Diplomatic Protocol
-            </span>
-          </div>
         </div>
       ))}
     </div>
@@ -390,7 +376,7 @@ const Account = () => {
             No Delivery Addresses Registered Yet
           </h4>
           <p className="font-body-sm text-xs text-charcoal-muted mt-0.5">
-            Add your delivery address after signing in to enable tailored courier dispatch.
+            Add your delivery address to enable tailored courier dispatch.
           </p>
         </div>
       </div>
@@ -411,11 +397,11 @@ const Account = () => {
     </div>
   )}
 </div>
-{/* Account Protocols & Management Actions */}
+{/* Account Management Actions */}
 <div className="w-full rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm space-y-space-xs">
 <div className="flex items-center space-x-space-xs pb-space-xs">
 <div className="w-2 h-6 rounded-full bg-burgundy-royal"></div>
-<h2 className="font-headline-sm text-headline-sm text-charcoal-noir">Connoisseur Protocols</h2>
+<h2 className="font-headline-sm text-headline-sm text-charcoal-noir">Account Management</h2>
 </div>
 {/* Action: Order History */}
 <Link to="/account/orders" className="w-full p-space-sm rounded-[14px] hover:bg-surface-container-low transition-colors flex items-center justify-between">
@@ -423,7 +409,7 @@ const Account = () => {
 <span className="material-symbols-outlined text-burgundy-royal text-[20px]">receipt_long</span>
 <div className="flex flex-col">
 <span className="font-title-editorial text-title-editorial text-charcoal-noir">Order History</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">View order history, shipment tracking &amp; horological dossiers</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted">View order history, shipment tracking &amp; invoices</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
@@ -434,31 +420,38 @@ const Account = () => {
 <span className="material-symbols-outlined text-burgundy-royal text-[20px]">manage_accounts</span>
 <div className="flex flex-col">
 <span className="font-title-editorial text-title-editorial text-charcoal-noir">Edit User Profile</span>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Update account credentials, contact information &amp; security</span>
+<span className="font-body-sm text-body-sm text-charcoal-muted">Update account details, contact information &amp; preferences</span>
 </div>
 </div>
 <span className="material-symbols-outlined text-charcoal-muted text-[18px]">chevron_right</span>
 </Link>
-{/* Action: Direct Concierge Protocol Hotline */}
+{/* Action: Contact Horological Specialists */}
 <div className="pt-space-xs">
-<button onClick={() => navigate('/collections')} className="w-full py-space-sm px-space-md rounded-[14px] bg-burgundy-royal text-pure-white flex items-center justify-center space-x-space-xs hover:bg-burgundy-deep transition-all shadow-md">
-<span className="material-symbols-outlined text-[20px] text-gold-radiant">support_agent</span>
-<span className="font-label-button text-label-button tracking-wider uppercase">Direct Concierge Protocol Hotline</span>
-</button>
+{conciergePhone ? (
+  <a href={`tel:${conciergePhone.replace(/[^+\d]/g, '')}`} className="w-full py-space-sm px-space-md rounded-[14px] bg-burgundy-royal text-pure-white flex items-center justify-center space-x-space-xs hover:bg-burgundy-deep transition-all shadow-md">
+    <span className="material-symbols-outlined text-[20px] text-gold-radiant">support_agent</span>
+    <span className="font-label-button text-label-button tracking-wider uppercase">Contact Client Concierge ({conciergePhone})</span>
+  </a>
+) : (
+  <button onClick={() => navigate('/team')} type="button" className="w-full py-space-sm px-space-md rounded-[14px] bg-burgundy-royal text-pure-white flex items-center justify-center space-x-space-xs hover:bg-burgundy-deep transition-all shadow-md">
+    <span className="material-symbols-outlined text-[20px] text-gold-radiant">support_agent</span>
+    <span className="font-label-button text-label-button tracking-wider uppercase">Meet Our Horological Specialists</span>
+  </button>
+)}
 </div>
 </div>
 {/* Sign-out & Security Footer Note */}
 <div className="w-full text-center pb-space-lg space-y-space-xs">
 <button onClick={handleLogout} type="button" className="font-label-button text-label-button text-charcoal-muted hover:text-burgundy-royal transition-colors">
-      Sign Out of Sovereign Portal
+      {portal.accountLogoutLabel || 'Sign Out'}
     </button>
 <p className="font-body-sm text-body-sm text-outline">
-      {storeName} Client Lounge • Encrypted Sovereign Session ID #{shortUid}-SECURE
+      {storeName} • Client ID #{shortUid}
     </p>
 </div>
 </div>
 
-      {/* Add Address Royal Modal */}
+      {/* Add Address Modal */}
       {isAddAddressOpen && (
         <div 
           className="fixed inset-0 z-50 bg-charcoal-noir/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
@@ -477,10 +470,10 @@ const Account = () => {
                 </div>
                 <div>
                   <h3 className="font-headline-sm text-headline-sm text-pure-white font-bold leading-tight">
-                    Register Protocol Address
+                    Add Delivery Address
                   </h3>
                   <p className="text-xs text-gold-radiant mt-0.5">
-                    Register your residence or office address
+                    Save a residential or business delivery destination
                   </p>
                 </div>
               </div>
@@ -499,30 +492,30 @@ const Account = () => {
               {/* Title */}
               <div className="space-y-1">
                 <label className="block font-label-caps text-xs uppercase tracking-wider text-charcoal-muted font-bold">
-                  Estate / Residence Designation Title <span className="text-rose-600">*</span>
+                  Address Label <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="e.g. Primary Residence, Downtown Suite, Private Villa"
+                  placeholder="e.g. Home, Office, Downtown Residence"
                   className="w-full px-3.5 py-2.5 rounded-[14px] bg-surface-container-low border border-surface-container-high focus:border-gold-burnished focus:bg-pure-white text-charcoal-noir font-body-md text-sm outline-none transition-all"
                 />
               </div>
 
-              {/* Emirate / City */}
+              {/* City / Region */}
               <div className="space-y-1.5">
                 <label className="block font-label-caps text-xs uppercase tracking-wider text-charcoal-muted font-bold">
-                  Emirate / Region <span className="text-rose-600">*</span>
+                  City / Region <span className="text-rose-600">*</span>
                 </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {['Dubai', 'Abu Dhabi', 'Sharjah'].map((c) => (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {shippingRegions.map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => setNewCity(c)}
-                      className={`py-2 px-2 rounded-[10px] text-xs font-semibold text-center transition-all cursor-pointer border ${
+                      className={`py-2 px-2 rounded-[10px] text-xs font-semibold text-center transition-all cursor-pointer border truncate ${
                         newCity === c
                           ? 'bg-burgundy-royal text-pure-white border-burgundy-royal shadow-xs'
                           : 'bg-surface-container-low text-charcoal-noir border-surface-container-high hover:border-gold-burnished'
@@ -532,59 +525,25 @@ const Account = () => {
                     </button>
                   ))}
                 </div>
-                <div className="grid grid-cols-4 gap-1.5 pt-1">
-                  {['Ajman', 'Ras Al Khaimah', 'Umm Al Quwain', 'Fujairah'].map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setNewCity(c)}
-                      className={`py-1.5 px-1 rounded-[10px] text-[11px] font-medium text-center transition-all cursor-pointer border truncate ${
-                        newCity === c
-                          ? 'bg-burgundy-royal text-pure-white border-burgundy-royal shadow-xs'
-                          : 'bg-surface-container-low text-charcoal-muted border-surface-container-high hover:border-gold-burnished'
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
               </div>
 
-              {/* Street / Gatehouse / Details */}
+              {/* Street / Details */}
               <div className="space-y-1">
                 <label className="block font-label-caps text-xs uppercase tracking-wider text-charcoal-muted font-bold">
-                  Detailed Address & Gatehouse Protocol <span className="text-rose-600">*</span>
+                  Street Address &amp; Delivery Instructions <span className="text-rose-600">*</span>
                 </label>
                 <textarea
                   required
                   rows={3}
                   value={newProtocol}
                   onChange={(e) => setNewProtocol(e.target.value)}
-                  placeholder="Security gate number, Frond/Sector, Villa/Suite number, chamberlain contact..."
+                  placeholder="Street address, suite or apartment number, delivery instructions..."
                   className="w-full px-3.5 py-2.5 rounded-[14px] bg-surface-container-low border border-surface-container-high focus:border-gold-burnished focus:bg-pure-white text-charcoal-noir font-body-md text-sm outline-none transition-all resize-none"
                 />
               </div>
 
               {/* Options */}
               <div className="space-y-2 pt-1">
-                <label className="flex items-center gap-3 p-3 rounded-[10px] bg-cream-parchment/60 border border-gold-border/30 cursor-pointer hover:bg-cream-parchment transition-colors">
-                  <input
-                    type="checkbox"
-                    checked={newHasVitrine}
-                    onChange={(e) => setNewHasVitrine(e.target.checked)}
-                    className="w-4 h-4 text-burgundy-royal accent-burgundy-royal rounded cursor-pointer"
-                  />
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-semibold text-burgundy-royal flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[15px]">ac_unit</span>
-                      Chilled Parcel Vitrine (18°C Controlled)
-                    </span>
-                    <span className="text-[11px] text-charcoal-muted">
-                      Authorized for climate-controlled temperature preservation dropoff
-                    </span>
-                  </div>
-                </label>
-
                 <label className="flex items-center gap-3 p-3 rounded-[10px] bg-surface-container-low border border-surface-container-high cursor-pointer hover:bg-cream-alabaster transition-colors">
                   <input
                     type="checkbox"
@@ -595,7 +554,7 @@ const Account = () => {
                   <div className="flex flex-col min-w-0">
                     <span className="text-xs font-semibold text-charcoal-noir flex items-center gap-1.5">
                       <span className="material-symbols-outlined text-[15px] text-gold-burnished">star</span>
-                      Set as Primary Majlis (Default Delivery Destination)
+                      Set as Default Delivery Address
                     </span>
                     <span className="text-[11px] text-charcoal-muted">
                       Automatically selected during checkout
@@ -626,7 +585,7 @@ const Account = () => {
                   ) : (
                     <>
                       <span className="material-symbols-outlined text-[16px] text-gold-radiant">save</span>
-                      <span>Save Estate Address</span>
+                      <span>Save Address</span>
                     </>
                   )}
                 </button>

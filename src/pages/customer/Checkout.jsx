@@ -46,8 +46,15 @@ const Checkout = () => {
   const navigate = useNavigate();
 
   const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
-  const storeLogo = storeConfig?.identity?.logoUrl || '/logo.png';
-  const storeTagline = storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES';
+  const storeLogo = content?.branding?.logoUrl || storeConfig?.identity?.logoUrl || '/logo.png';
+  const storeTagline = content?.identity?.tagline || storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES';
+
+  const commerce = content?.commerce || {};
+  const shippingRegions = Array.isArray(commerce.shippingRegions) && commerce.shippingRegions.length > 0
+    ? commerce.shippingRegions
+    : ['New York', 'Dubai', 'Abu Dhabi', 'London', 'Geneva', 'Singapore', 'Zurich'];
+  const defaultCountryCode = commerce.defaultCountryCode || '+1';
+  const defaultCity = commerce.defaultCity || shippingRegions[0] || 'New York';
 
   // Single-item direct checkout state (isolated from user's regular cart)
   const [directItems, setDirectItems] = useState(() => {
@@ -90,19 +97,19 @@ const Checkout = () => {
 
   const [formData, setFormData] = useState({
     fullName: currentUser?.displayName || '',
-    countryCode: '+971',
+    countryCode: defaultCountryCode,
     phone: '',
     email: currentUser?.email || '',
-    emirate: 'Dubai',
+    emirate: defaultCity,
     address: '',
     isGift: false
   });
 
   const [newAddressForm, setNewAddressForm] = useState({
     fullName: '',
-    countryCode: '+971',
+    countryCode: defaultCountryCode,
     phone: '',
-    emirate: 'Dubai',
+    emirate: defaultCity,
     address: '',
     tag: 'Home',
     isDefault: false
@@ -126,7 +133,7 @@ const Checkout = () => {
       }
 
       let userPhone = profile?.phone || saved?.phone || '';
-      let detectedCode = profile?.countryCode || saved?.countryCode || '+971';
+      let detectedCode = profile?.countryCode || saved?.countryCode || defaultCountryCode;
 
       if (userPhone.startsWith('+')) {
         const parts = userPhone.split(' ');
@@ -141,8 +148,8 @@ const Checkout = () => {
         phone: userPhone,
         countryCode: detectedCode,
         email: profile?.email || currentUser?.email || saved?.email || '',
-        emirate: defaultAddr?.emirate || profile?.city || saved?.emirate || 'Dubai',
-        address: defaultAddr?.address || saved?.address || '',
+        emirate: defaultAddr?.emirate || defaultAddr?.city || profile?.city || saved?.emirate || defaultCity,
+        address: defaultAddr?.address || defaultAddr?.street || saved?.address || '',
         isGift: saved?.isGift || false
       });
 
@@ -150,12 +157,13 @@ const Checkout = () => {
         ...prev,
         fullName: profile?.displayName || currentUser?.displayName || '',
         phone: userPhone,
-        countryCode: detectedCode
+        countryCode: detectedCode,
+        emirate: defaultCity
       }));
     } catch {
       // ignore
     }
-  }, [profile, addresses, currentUser]);
+  }, [profile, addresses, currentUser, defaultCountryCode, defaultCity]);
 
   // Real-time verification: Clear deleted or expired coupons based on active checkout subtotal
   useEffect(() => {
@@ -190,23 +198,26 @@ const Checkout = () => {
     return acc + charge * (item.quantity || 1);
   }, 0);
 
-  const isChilledTransitActive = settings?.isChilledTransitActive ?? true;
-  const chilledTransitBaseFee = Number(settings?.chilledTransitFee !== undefined ? settings.chilledTransitFee : 35);
-  const FREE_SHIPPING_THRESHOLD = Number(settings?.freeShippingThreshold) || 1000;
+  const FREE_SHIPPING_THRESHOLD = Number(content?.integrations?.freeShippingThreshold ?? settings?.freeShippingThreshold) || 1000;
   const effectiveSubtotal = Math.max(0, itemsSubtotal - effectiveDiscount);
 
+  const isChilledTransitActive = settings?.isChilledTransitActive ?? true;
+  const chilledTransitBaseFee = Number(settings?.chilledTransitFee !== undefined ? settings.chilledTransitFee : 35);
   const qualifiesForFreeChilled = effectiveSubtotal >= FREE_SHIPPING_THRESHOLD;
   const customDeduction = Number(settings?.chilledTransitDeductionAmount !== undefined ? settings.chilledTransitDeductionAmount : chilledTransitBaseFee);
   const chilledTransitDeduction = qualifiesForFreeChilled ? Math.min(chilledTransitBaseFee, customDeduction) : 0;
   const effectiveChilledTransitCost = isChilledTransitActive ? Math.max(0, chilledTransitBaseFee - chilledTransitDeduction) : 0;
 
   const shippingCost = productShippingTotal + effectiveChilledTransitCost;
-  const vat = effectiveSubtotal * 0.05;
+  const taxEnabled = commerce.taxEnabled ?? true;
+  const taxRatePercent = Number(commerce.taxRatePercent ?? 5);
+  const taxLabel = commerce.taxLabel || 'Tax / VAT';
+  const vat = taxEnabled ? Math.round(effectiveSubtotal * (taxRatePercent / 100) * 100) / 100 : 0;
   const totalPayable = effectiveSubtotal + shippingCost + vat;
 
   const isGiftActive = settings?.isComplimentaryGiftActive ?? true;
-  const giftThreshold = Number(settings?.complimentaryGiftThreshold) || 1000;
-  const giftName = settings?.complimentaryGiftName || content?.guarantees?.complimentaryGiftName || 'Complimentary Horological Care Kit & Leather Travel Pouch';
+  const giftThreshold = Number(content?.guarantees?.complimentaryGiftThreshold ?? settings?.complimentaryGiftThreshold) || 1000;
+  const giftName = content?.guarantees?.complimentaryGiftName || settings?.complimentaryGiftName || 'Complimentary Horological Care Kit & Leather Travel Pouch';
   const isGiftUnlocked = isGiftActive && effectiveSubtotal >= giftThreshold;
 
   // Total savings calculation
@@ -356,7 +367,7 @@ const Checkout = () => {
     }
 
     try {
-      const fullPhone = `${formData.countryCode || '+971'} ${formData.phone}`.trim();
+      const fullPhone = `${formData.countryCode || defaultCountryCode} ${formData.phone}`.trim();
       const customerEmail = (formData.email || currentUser?.email || '').trim();
       const orderPayload = {
         customerEmail,
@@ -365,7 +376,7 @@ const Checkout = () => {
           email: customerEmail,
           phone: fullPhone,
           rawPhone: formData.phone,
-          countryCode: formData.countryCode || '+971'
+          countryCode: formData.countryCode || defaultCountryCode
         },
         items: checkoutItems,
         complimentaryGift: isGiftUnlocked ? {
@@ -498,7 +509,9 @@ const Checkout = () => {
               )}
               <div className="flex flex-col text-left">
                 <span className="font-caslon text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight">{storeName}</span>
-                <span className="text-[9px] font-bold text-[#8B5A2B] tracking-[0.16em] uppercase mt-0.5 font-blanka">SECURE CHECKOUT</span>
+                <span className="text-[9px] font-bold text-[#8B5A2B] tracking-[0.16em] uppercase mt-0.5 font-blanka">
+                  {commerce.checkoutHeaderSubtitle || 'SECURE CHECKOUT'}
+                </span>
               </div>
             </Link>
           </div>
@@ -513,7 +526,7 @@ const Checkout = () => {
             </Link>
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-sm bg-gray-50 border border-gray-200 text-gray-600 text-xs">
               <span className="material-symbols-outlined text-[16px] text-slate-700">verified_user</span>
-              <span className="font-semibold">{'100% Safe & Secure'}</span>
+              <span className="font-semibold">{commerce.checkoutSafeBadge || '100% Safe & Secure'}</span>
             </div>
           </div>
         </div>
@@ -806,20 +819,16 @@ const Checkout = () => {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-gray-600 uppercase">
-                            {'Emirate / City *'}
+                            {'City / Region *'}
                           </label>
                           <select
                             value={newAddressForm.emirate}
                             onChange={(e) => setNewAddressForm(prev => ({ ...prev, emirate: e.target.value }))}
                             className="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-sm focus:outline-none focus:border-[#111827]"
                           >
-                            <option value="Dubai">Dubai (Same-Day Express Available)</option>
-                            <option value="Abu Dhabi">Abu Dhabi</option>
-                            <option value="Sharjah">Sharjah & Northern Emirates</option>
-                            <option value="Ajman">Ajman</option>
-                            <option value="Ras Al Khaimah">Ras Al Khaimah</option>
-                            <option value="Fujairah">Fujairah</option>
-                            <option value="Umm Al Quwain">Umm Al Quwain</option>
+                            {shippingRegions.map((region) => (
+                              <option key={region} value={region}>{region}</option>
+                            ))}
                           </select>
                         </div>
 
@@ -1133,7 +1142,7 @@ const Checkout = () => {
                 {isChilledTransitActive && (
                   <div className="flex justify-between items-center text-gray-700">
                     <span className="flex items-center gap-1">
-                      <span>Insured Armored Courier</span>
+                      <span>{commerce.checkoutCourierLabel || 'Insured Armored Courier'}</span>
                       <span className="material-symbols-outlined text-[13px] text-[#C5A880]">security</span>
                     </span>
                     {effectiveChilledTransitCost === 0 ? (
@@ -1163,11 +1172,13 @@ const Checkout = () => {
                   </div>
                 )}
 
-                {/* VAT (5%) */}
-                <div className="flex justify-between items-center text-gray-700">
-                  <span>{'UAE VAT (5%)'}</span>
-                  <span className="font-semibold">{formatPrice(vat)}</span>
-                </div>
+                {/* Dynamic Tax / VAT */}
+                {taxEnabled && (
+                  <div className="flex justify-between items-center text-gray-700">
+                    <span>{`${taxLabel} (${taxRatePercent}%)`}</span>
+                    <span className="font-semibold">{formatPrice(vat)}</span>
+                  </div>
+                )}
 
                 <div className="border-t border-dashed border-gray-200 my-1"></div>
 
@@ -1232,7 +1243,7 @@ const Checkout = () => {
             <div className="bg-white border border-gray-200 rounded-sm p-5 shadow-xs flex items-center gap-3">
               <span className="material-symbols-outlined text-[32px] text-gray-400 shrink-0">shield</span>
               <p className="text-xs text-gray-500 leading-relaxed font-medium">
-                Safe and Secure Payments. 100% Authentic Products. Easy returns and customer support.
+                {commerce.checkoutTrustBanner || 'Safe and Secure Payments. 100% Authentic Products. Easy returns and customer support.'}
               </p>
             </div>
 

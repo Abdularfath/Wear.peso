@@ -79,6 +79,142 @@ export const DEFAULT_CART_TRUST_ITEMS = [
   { id: 'trust-returns', icon: 'replay', text: '7-Day Return Policy for Unworn Items', isActive: true }
 ];
 
+export const DEFAULT_HOME_CATEGORY_TILES = [
+  {
+    id: 'watches',
+    title: 'Watches',
+    subtitle: 'Authorized & Curated',
+    image: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_New_Watches_1fa8a377b9.jpg?dpr=2&w=1200&auto=format%2Ccompress',
+    link: '/collections?category=Watches'
+  },
+  {
+    id: 'preowned',
+    title: 'Pre-Owned Watches',
+    subtitle: 'Certified & Inspected',
+    image: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=1200&auto=format%2Ccompress',
+    link: '/collections?filter=preowned'
+  },
+  {
+    id: 'jewelry',
+    title: 'Jewelry',
+    subtitle: 'Roberto Coin & Maisons',
+    image: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Jewelry_d8297b961c.jpg?dpr=2&w=1200&auto=format%2Ccompress',
+    link: '/collections?category=Jewelry'
+  },
+  {
+    id: 'handbags',
+    title: 'Pre-Owned Handbags',
+    subtitle: 'Chanel & Hermès',
+    image: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Handbags_61fe17cf4c.jpg?dpr=2&w=1200&auto=format%2Ccompress',
+    link: '/collections?category=Handbags'
+  }
+];
+
+export const DEFAULT_SEASONAL_SHOWCASES = [
+  {
+    id: 'gold',
+    enabled: true,
+    tag: 'CURATED HOROLOGY',
+    archiveLabel: 'Atelier Archives',
+    title: 'Wrapped in Gold',
+    description: 'Rich in color and warm in a way only gold can be. Discover pre-owned gold watches from the most coveted names in watchmaking.',
+    image: 'https://strapi-five.imgix.net/page-maker/Featured_Collection_Images_Gold_9131d48492.jpg?dpr=2&w=1400&auto=format%2Ccompress',
+    ctaText: 'SHOP GOLD COLLECTION',
+    link: '/collections?search=Gold'
+  },
+  {
+    id: 'roberto-coin',
+    enabled: true,
+    tag: 'HAUTE JOAILLERIE',
+    archiveLabel: 'Fine Jewelry Curation',
+    title: 'Roberto Coin Collection',
+    description: 'Italian craftsmanship with a secret: a ruby tucked inside every piece. Discover Roberto Coin fine jewelry creations.',
+    image: 'https://strapi-five.imgix.net/page-maker/Featured_Collection_Images_Roberto_Coin_e7682c9f7f.jpg?dpr=2&w=1400&auto=format%2Ccompress',
+    ctaText: 'SHOP ROBERTO COIN',
+    link: '/collections?category=Jewelry'
+  },
+  {
+    id: 'chanel',
+    enabled: true,
+    tag: 'PRE-OWNED LUXURY',
+    archiveLabel: 'Collectible Archives',
+    title: 'Chanel Archives',
+    description: 'Pieces that never go out of style. Discover pre-owned Chanel creations in timeless silhouettes and rare finds.',
+    image: 'https://strapi-five.imgix.net/page-maker/Featured_Collection_Images_Handbags_84cac033dc.jpg?dpr=2&w=1400&auto=format%2Ccompress',
+    ctaText: 'SHOP CHANEL ARCHIVES',
+    link: '/collections?category=Handbags'
+  }
+];
+
+export const DEFAULT_FOOTER_COLUMNS = [
+  {
+    id: 'col-about',
+    title: 'ABOUT US',
+    links: [
+      { id: 'f-story', label: 'Our Story', path: '/about' },
+      { id: 'f-team', label: 'Our Team', path: '/team' },
+      { id: 'f-locations', label: 'Showrooms', path: '/collections' }
+    ]
+  },
+  {
+    id: 'col-services',
+    title: 'SERVICES',
+    links: [
+      { id: 'f-sell', label: 'Sell Your Watch', path: '/collections' },
+      { id: 'f-trade', label: 'Trade Your Watch', path: '/collections' },
+      { id: 'f-care', label: 'Watch Servicing', path: '/collections' }
+    ]
+  },
+  {
+    id: 'col-support',
+    title: 'SUPPORT',
+    links: [
+      { id: 'f-account', label: 'My Account', path: '/account' },
+      { id: 'f-orders', label: 'Order History', path: '/account/orders' },
+      { id: 'f-wishlist', label: 'Wishlist', path: '/wishlist' },
+      { id: 'f-warranty', label: 'Warranties & Care', path: '/collections' }
+    ]
+  }
+];
+
+export const DEFAULT_INSPECTION_CHECKLIST = [
+  {
+    category: '1. Authenticity & Diagnostics',
+    items: [
+      'Serial & Reference Verification',
+      'Lost & Stolen Registry Clearance',
+      'Dial & Hand Originality Check',
+      'Case & Bezel Geometry Analysis'
+    ]
+  },
+  {
+    category: '2. Mechanical Performance',
+    items: [
+      '5-Position Chronometer Timing',
+      'Amplitude & Beat Error Benchmarking',
+      'Full Power Reserve Verification',
+      'Demagnetization Treatment'
+    ]
+  },
+  {
+    category: '3. Water Resistance & Seal',
+    items: [
+      'Vacuum & Pressure Testing',
+      'Crown Gasket & Tube Inspection',
+      'Case Back Seal Replacement',
+      'Bracelet Tension & Clasp Locking Test'
+    ]
+  }
+];
+
+export const DEFAULT_CURRENCY_RATES = {
+  USD: { rate: 1.0, symbol: '$', name: 'US Dollar' },
+  AED: { rate: 3.6725, symbol: 'AED', name: 'UAE Dirham' },
+  EUR: { rate: 0.92, symbol: '€', name: 'Euro' },
+  GBP: { rate: 0.79, symbol: '£', name: 'British Pound' },
+  SAR: { rate: 3.75, symbol: 'SAR', name: 'Saudi Riyal' }
+};
+
 export const DEFAULT_SITE_CONTENT = {
   // 1. Brand Identity & SEO
   identity: {
@@ -103,6 +239,12 @@ export const DEFAULT_SITE_CONTENT = {
     logoUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
     faviconUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
     ogImageUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
+    patekPlaque: {
+      enabled: true,
+      title: 'PATEK PHILIPPE',
+      subtitle: 'GENEVE • AUTHORIZED RETAILER',
+      link: '/collections?search=Patek'
+    },
     rolexPlaque: {
       enabled: true,
       title: '[OFFICIAL PARTNER]',
@@ -119,65 +261,53 @@ export const DEFAULT_SITE_CONTENT = {
 
   // 3. Contact Channels & Global Lounges
   contact: {
-    phone: '[+1 (800) 000-0000]',
-    conciergePhone: '[+1 (800) 000-0001]',
+    phone: '+1 (800) 000-0000',
+    conciergePhone: '+1 (800) 000-0001',
     email: 'concierge@yourstore.com',
     whatsapp: '+971 50 000 0000',
     lounges: [
       {
         id: 'lounge-1',
-        city: '[Your Flagship Atelier]',
-        address: '[123 Luxury Boulevard, New York, NY 10022]',
-        phone: '[+1 (800) 000-0000]',
+        city: 'New York',
+        country: 'United States',
+        tag: 'PRIVATE COLLECTOR LOUNGE',
+        address: '123 Luxury Boulevard, New York, NY 10022',
+        phone: '+1 (800) 000-0000',
         hours: 'Mon-Fri: 10:00 AM – 6:00 PM • Sat: By Appt',
+        image: 'https://images.unsplash.com/photo-1541123437800-1bb1317badc2?q=80&w=1200&auto=format&fit=crop',
         isActive: true
       },
       {
         id: 'lounge-2',
-        city: '[Your Dubai Boutique]',
-        address: '[Gate Village, Building 3, DIFC, Dubai, UAE]',
-        phone: '[+971 4 000 0000]',
+        city: 'Dubai',
+        country: 'United Arab Emirates',
+        tag: 'MIDDLE EAST COLLECTORS LOUNGE',
+        address: 'Gate Village, Building 3, DIFC, Dubai, UAE',
+        phone: '+971 4 000 0000',
         hours: 'Sun-Thu: 10:00 AM – 8:00 PM',
+        image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop',
         isActive: true
       },
       {
         id: 'lounge-3',
-        city: '[Your Geneva Salon]',
-        address: '[Rue du Rhône 42, 1204 Genève, Switzerland]',
-        phone: '[+41 22 000 00 00]',
+        city: 'Geneva',
+        country: 'Switzerland',
+        tag: 'SWISS HERITAGE ATELIER',
+        address: 'Rue du Rhône 42, 1204 Genève, Switzerland',
+        phone: '+41 22 000 00 00',
         hours: 'Mon-Fri: 9:30 AM – 6:30 PM',
+        image: 'https://images.unsplash.com/photo-1509356843151-3e7d96241e11?q=80&w=1200&auto=format&fit=crop',
         isActive: true
       },
       {
         id: 'lounge-4',
-        city: '[Your London Showroom]',
-        address: '[14 Old Bond Street, Mayfair, London W1S 4PP]',
-        phone: '[+44 20 7000 0000]',
+        city: 'London',
+        country: 'United Kingdom',
+        tag: 'EUROPEAN SHOWROOM',
+        address: '14 Old Bond Street, Mayfair, London W1S 4PP',
+        phone: '+44 20 7000 0000',
         hours: 'Mon-Sat: 10:00 AM – 6:30 PM',
-        isActive: true
-      },
-      {
-        id: 'lounge-5',
-        city: '[Your Singapore Lounge]',
-        address: '[2 Bayfront Avenue, Marina Bay Sands, Singapore]',
-        phone: '[+65 6000 0000]',
-        hours: 'Mon-Sun: 10:30 AM – 9:00 PM',
-        isActive: true
-      },
-      {
-        id: 'lounge-6',
-        city: '[Your Zurich Vault]',
-        address: '[Bahnhofstrasse 28, 8001 Zürich, Switzerland]',
-        phone: '[+41 44 000 00 00]',
-        hours: 'Mon-Fri: 9:00 AM – 6:30 PM',
-        isActive: true
-      },
-      {
-        id: 'lounge-7',
-        city: '[Your Tokyo Atelier]',
-        address: '[6-10-1 Roppongi, Minato-ku, Tokyo 106-6108, Japan]',
-        phone: '[+81 3 0000 0000]',
-        hours: 'Mon-Sun: 11:00 AM – 8:00 PM',
+        image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1200&auto=format&fit=crop',
         isActive: true
       }
     ]
@@ -188,8 +318,14 @@ export const DEFAULT_SITE_CONTENT = {
     announcementText: '[Complimentary Insured Worldwide Delivery • 2-Year Mechanical Warranty • 100% Certified Authentic]',
     announcementActive: true,
     announcementLink: '/collections',
+    contactLabel: 'Contact Us',
+    contactPath: '/team',
+    sellTradeLabel: 'Sell & Trade',
+    sellTradeWhatsappMessage: 'Hello, I would like to inquire about selling or trading a timepiece.',
+    mobileAppointmentLabel: 'Book Lounge Appointment',
+    mobileAppointmentPath: '/team',
     searchPlaceholder: '[Search reference numbers, brands, complications...]',
-    searchPills: ['[Featured Brand]', '[Chronograph]', '[Tourbillon]', '[Available Now]'],
+    searchPills: ['Rolex Daytona', 'Patek Philippe', 'Cartier', 'Available Now'],
     links: [
       {
         id: 'nav-rolex',
@@ -237,7 +373,7 @@ export const DEFAULT_SITE_CONTENT = {
         path: '/collections?category=Pre-Owned',
         banner: {
           title: 'Pre-Owned Watches',
-          subtitle: "Discover The 1916 Company's curated collection of pre-owned watches, offering authenticated timepieces from the world's most prestigious brands, certified by our master watchmakers.",
+          subtitle: "Discover our curated collection of pre-owned watches, offering authenticated timepieces from the world's most prestigious brands, certified by our master watchmakers.",
           imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress'
         },
         subMenuGroups: DEFAULT_PRE_OWNED_SUBMENUS,
@@ -272,16 +408,6 @@ export const DEFAULT_SITE_CONTENT = {
           subtitle: 'Sculptural sterling silver and gold cable designs.',
           imageUrl: 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=2000&auto=format%2Ccompress'
         }
-      },
-      {
-        id: 'nav-journal',
-        label: 'Journal',
-        path: '/collections?category=Journal',
-        banner: {
-          title: 'Horological Journal & Insights',
-          subtitle: 'In-depth watch reviews, collector guides, and industry news.',
-          imageUrl: 'https://strapi-five.imgix.net/page-maker/202506_Walnut_5_3d4ebfef5a.png?dpr=2&w=2000&auto=format%2Ccompress'
-        }
       }
     ]
   },
@@ -291,10 +417,10 @@ export const DEFAULT_SITE_CONTENT = {
     slides: [
       {
         id: 'slide-1',
-        title: '[Certified Pre-Owned Timepieces]',
-        subtitle: '[Discover hand-selected certified authentic luxury watches. Backed by our master horologist guarantee.]',
-        badge: '[CERTIFIED AUTHENTIC]',
-        ctaText: '[Explore Collection]',
+        title: 'Certified Pre-Owned Timepieces',
+        subtitle: 'Discover hand-selected certified authentic luxury watches. Backed by our master horologist guarantee.',
+        badge: 'CERTIFIED AUTHENTIC',
+        ctaText: 'Explore Collection',
         ctaLink: '/collections',
         imageUrl: 'https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=1546&auto=format%2Ccompress',
         fallbackCdn: 'https://strapi-five.imgix.net/page-maker/202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png?dpr=2&w=1546&auto=format%2Ccompress',
@@ -302,10 +428,10 @@ export const DEFAULT_SITE_CONTENT = {
       },
       {
         id: 'slide-2',
-        title: '[Iconic Haute Horology]',
-        subtitle: '[From timeless classics to modern grand complications, acquire legendary designs restored to factory tolerance.]',
-        badge: '[ICONIC DESIGN]',
-        ctaText: '[Discover Timepieces]',
+        title: 'Iconic Haute Horology',
+        subtitle: 'From timeless classics to modern grand complications, acquire legendary designs restored to factory tolerance.',
+        badge: 'ICONIC DESIGN',
+        ctaText: 'Discover Timepieces',
         ctaLink: '/collections',
         imageUrl: 'https://strapi-five.imgix.net/page-maker/202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png?dpr=2&w=1546&auto=format%2Ccompress',
         fallbackCdn: 'https://strapi-five.imgix.net/page-maker/202605_Desktop_Homepage_Hero_Cartier_v5_b7557f4ffd.png?dpr=2&w=1546&auto=format%2Ccompress',
@@ -313,10 +439,10 @@ export const DEFAULT_SITE_CONTENT = {
       },
       {
         id: 'slide-3',
-        title: '[Grand Complications & Rare Provenance]',
-        subtitle: '[Minute repeaters, perpetual calendars, and tourbillons from the world\'s most prestigious ateliers.]',
-        badge: '[HAUTE HOROLOGY]',
-        ctaText: '[View Vault]',
+        title: 'Grand Complications & Rare Provenance',
+        subtitle: 'Minute repeaters, perpetual calendars, and tourbillons from the world’s most prestigious ateliers.',
+        badge: 'HAUTE HOROLOGY',
+        ctaText: 'View Vault',
         ctaLink: '/collections',
         imageUrl: 'https://strapi-five.imgix.net/page-maker/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg?dpr=2&w=2500&auto=format%2Ccompress',
         fallbackCdn: 'https://strapi-five.imgix.net/page-maker/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg?dpr=2&w=2500&auto=format%2Ccompress',
@@ -325,73 +451,234 @@ export const DEFAULT_SITE_CONTENT = {
     ]
   },
   editorial: {
+    curatedSelectionsSection: {
+      enabled: true,
+      title: 'Explore Curated Selections',
+      subtitle: 'Timepieces, Fine Jewelry & Collectible Luxury',
+      cardCtaText: 'EXPLORE COLLECTION',
+      bottomCtaText: 'DISCOVER ALL CURATED ATELIER COLLECTIONS',
+      bottomCtaLink: '/collections',
+      fallbackTiles: DEFAULT_HOME_CATEGORY_TILES
+    },
+    availableNowSection: {
+      enabled: true,
+      leftBadge: 'PERMANENT LUXURY COLLECTION',
+      leftCodeBadge: 'COLLECTION ID: AVAILABLE-NOW',
+      leftEyebrow: 'CURATED VAULT',
+      title: 'Available Now',
+      description: 'Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary insured delivery. Every timepiece is backed by our mechanical warranty and complete documentation.',
+      leftCtaText: 'EXPLORE AVAILABLE NOW COLLECTION',
+      leftCtaLink: '/collections?collection=available-now',
+      imageUrl: 'https://strapi-five.imgix.net/page-maker/TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg?dpr=2&w=2000&auto=format%2Ccompress',
+      rightEyebrow: 'COLLECTION SERIES • IMMEDIATE ACQUISITION',
+      rightTitle: 'Available for Immediate Acquisition',
+      rightDescription: 'From Rolex and Patek Philippe to Cartier and Audemars Piguet, discover certified timepieces ready for dispatch with worldwide insurance.',
+      rightCtaText: 'SHOP THE AVAILABLE NOW COLLECTION'
+    },
     patekSection: {
       enabled: true,
-      title: '[Authorized Atelier Partner]',
-      subtitle: '[GENEVA SEAL MASTERPIECES]',
-      description: '[Preserving legendary references and grand complications, masterfully finished by certified horologists.]',
+      eyebrow: 'AUTHORIZED RETAILER',
+      title: 'Patek Philippe',
+      quote: '"You never actually own a Patek Philippe. You merely look after it for the next generation."',
+      subtitle: 'GENEVA SEAL MASTERPIECES',
+      description: 'Explore legendary references from the Calatrava, Aquanaut, and Grand Complications. Masterfully finished by Swiss horologists with Geneva Seal pedigree.',
+      ctaText: 'DISCOVER PATEK PHILIPPE',
+      partnerBadgeLabel: 'Official House Partner',
       image: 'https://watchbox-blog.imgix.net/wp-content/uploads/2022/05/Calatrava-Blog-Header-Image.jpg?w=1600&auto=format%2Ccompress',
       badgeImage: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1794552826/zsw_watches/1916/xuzjbulrmwlpqvjwnmpp.png',
-      link: '/collections'
+      link: '/collections?search=Patek'
+    },
+    extraordinarySection: {
+      enabled: true,
+      eyebrow: 'CURATED INVENTORY',
+      title: 'Discover Something Extraordinary',
+      allTabLabel: 'All Curated',
+      ctaText: 'DISCOVER ALL TIMEPIECES →',
+      ctaLink: '/collections'
     },
     cartierSection: {
       enabled: true,
-      title: '[Now Available Online: Curated Collection]',
-      subtitle: '[CLASSIC & CONTEMPORARY DESIGNS]',
-      description: '[Explore authenticated luxury timepieces available for immediate online acquisition and bespoke white-glove delivery.]',
+      title: 'Now Available Online',
+      subtitle: 'CLASSIC & CONTEMPORARY DESIGNS',
+      description: 'Explore authenticated luxury timepieces available for immediate online acquisition and bespoke white-glove delivery.',
+      ctaText: 'SHOP THE CARTIER COLLECTION',
       image: 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1546&auto=format%2Ccompress',
-      link: '/collections'
+      link: '/collections?search=Cartier'
     },
+    seasonalShowcases: DEFAULT_SEASONAL_SHOWCASES,
     heritageSection: {
       enabled: true,
-      title: '[Wrapped in Heritage]',
-      subtitle: '[Celebrating Our Heritage]',
-      description: '[Delivering peerless authentication, rare provenance, and personal client advisory across private collector vaults worldwide.]',
+      title: 'Wrapped in Heritage',
+      subtitle: 'Celebrating Our Heritage',
+      description: 'Delivering peerless authentication, rare provenance, and personal client advisory across private collector vaults worldwide.',
+      ctaText: 'DISCOVER CURATED TIMEPIECES',
+      ctaLink: '/collections',
       establishedYear: '2026'
+    },
+    brandsSection: {
+      enabled: true,
+      eyebrow: 'AUTHORIZED HOUSE PARTNERS',
+      title: '',
+      subtitle: "Authorized New Watches from the World's Most Respected Watchmakers",
+      description: 'Shop directly from the brands you trust, with personalized guidance and certified mechanical guarantee from our horological team.',
+      ctaText: 'EXPLORE ALL AUTHORIZED BRANDS →',
+      ctaLink: '/collections'
+    },
+    salonsSection: {
+      enabled: true,
+      title: 'Find a Store Near You',
+      description: 'From our flagship showrooms to our brand boutiques worldwide, explore our collections in person or meet with a dedicated Client Advisor.',
+      primaryCtaText: 'SCHEDULE PRIVATE ADVISORY',
+      primaryCtaLink: '/team',
+      secondaryCtaText: 'EXPLORE ALL SALONS',
+      secondaryCtaLink: '/collections',
+      openBadgeText: 'OPEN FOR APPOINTMENTS'
     },
     experienceSection: {
       enabled: true,
-      title: '[EXPERIENCE YOUR STORE IN PERSON]',
-      subtitle: '[COLLECTOR LOUNGES WORLDWIDE]',
-      description: '[Your Store is your dedicated destination for certified luxury watches, curated collections, and master horological care.]'
-    },
-    friendsOfTheHouse: '[Our Friends of the House share a commitment to precision and excellence that mirrors the world\'s finest watchmakers, choosing timepieces that represent distinction and artistry.]'
+      title: 'EXPERIENCE OUR ATELIER IN PERSON',
+      subtitle: 'COLLECTOR LOUNGES WORLDWIDE',
+      description: 'Your destination for certified luxury watches, curated collections, and master horological care.'
+    }
   },
 
   // 6. Horology Guarantees & Protocols
   guarantees: {
-    defaultBadge: '[CERTIFIED PRE-OWNED]',
-    defaultWarranty: '[Your Store 2-Year Global Mechanical Warranty]',
-    boxAndPapers: '[Accompanied by manufacturer presentation box, dated certificate of authenticity, user manual, and diagnostic certification dossier.]',
-    certificationProtocol: '[Every timepiece acquired by Your Store is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers.]',
-    complimentaryGiftName: '[Horology Care Kit & Travel Pouch]',
+    defaultBadge: 'CERTIFIED PRE-OWNED',
+    defaultWarranty: '2-Year Global Mechanical Warranty',
+    boxAndPapers: 'Accompanied by manufacturer presentation box, dated certificate of authenticity, user manual, and diagnostic certification dossier.',
+    certificationProtocol: 'Every timepiece acquired by our house is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers.',
+    complimentaryGiftName: 'Horology Care Kit & Travel Pouch',
     complimentaryGiftThreshold: 1000,
     cartTrustItems: DEFAULT_CART_TRUST_ITEMS
   },
 
   // 7. Footer, Social & Legal Notices
   footer: {
-    newsletterTitle: '[THE COLLECTOR CIRCLE]',
-    newsletterSubtitle: '[Subscribe to receive curated allocations, private vault access, and horological editorial drops.]',
-    copyright: '© 2026 [YOUR STORE]. ALL RIGHTS RESERVED.',
-    legalDisclaimer: '[Your Store is an independent luxury watch retailer and is not affiliated with any brand or manufacturer mentioned.]',
-    mergerBanner: '[Your Store merges world-class horology and authenticated luxury watchmaking for a new era in fine timepieces.]',
+    enabled: true,
+    newsletterTitle: 'COLLECT WITH US',
+    newsletterSubtitle: 'Insider updates on our latest collections, invites to private events, and other personalized offerings in your inbox.',
+    newsletterPlaceholder: 'Enter your email',
+    newsletterButtonText: 'SUBSCRIBE',
+    copyright: '© 2026 YOUR STORE. ALL RIGHTS RESERVED.',
+    legalDisclaimer: 'An independent luxury watch retailer.',
+    mergerBanner: 'Merging world-class horology and authenticated luxury watchmaking for a new era in fine timepieces.',
+    columns: DEFAULT_FOOTER_COLUMNS,
+    legalLinks: [
+      { id: 'leg-privacy', label: 'Privacy Policy', path: '/collections' },
+      { id: 'leg-terms', label: 'Terms & Conditions', path: '/collections' },
+      { id: 'leg-contact', label: 'Contact Concierge', path: '/team' }
+    ],
     socialLinks: {
       instagram: 'https://instagram.com/yourstore',
       youtube: 'https://youtube.com/@yourstore',
       linkedin: 'https://linkedin.com/company/yourstore',
       facebook: 'https://facebook.com/yourstore',
-      twitter: 'https://x.com/yourstore'
+      twitter: 'https://x.com/yourstore',
+      pinterest: 'https://pinterest.com/yourstore'
+    },
+    showHelpDeskButton: true,
+    helpDeskLabel: 'HELP DESK'
+  },
+
+  // 8. Catalog, PDP, Commerce, Tax, Regions & Payment Configuration
+  catalog: {
+    defaultBreadcrumb: 'PRE-OWNED WATCHES',
+    defaultTitle: 'Curated Timepieces',
+    defaultSubtitle: 'Explore our curated collection of authenticated luxury watches, certified by our master watchmakers and concierge advisors.',
+    defaultBannerImage: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress',
+    priceBrackets: [20000, 50000, 100000],
+    conditionFilters: [
+      { id: 'All', label: 'All Conditions', keywords: '' },
+      { id: 'CPO', label: 'Certified Pre-Owned', keywords: 'certified,pre-owned' },
+      { id: 'Unworn', label: 'Unworn Condition', keywords: 'unworn' },
+      { id: 'Vault', label: 'Collector Vault', keywords: 'vault' }
+    ],
+    sortLabels: {
+      featured: 'Featured',
+      'price-desc': 'Price: High to Low',
+      'price-asc': 'Price: Low to High',
+      'name-asc': 'Brand: A to Z'
     }
   },
 
-  // 8. Integrations, Shipping & Email Notifications Defaults
+  pdp: {
+    buyNowLabel: 'BUY NOW',
+    addToBagLabel: 'ADD TO BAG',
+    addedToBagLabel: 'ADDED TO BAG',
+    conciergeLabel: 'Need advice on this reference?',
+    inspectionStampText: '30-Point Certified',
+    inspectionProtocolSubtitle: 'CERTIFIED PRE-OWNED PROTOCOL',
+    inspectionProtocolTitle: 'Master Watchmaker 30-Point Certification',
+    defaultCondition: 'Certified Pre-Owned',
+    defaultGuaranteeBadges: [
+      { icon: 'security', title: '2-Year Warranty', subtitle: 'Mechanical Guarantee' },
+      { icon: 'verified_user', title: '100% Authentic', subtitle: 'Certified Watchmakers' },
+      { icon: 'local_shipping', title: 'Insured Transit', subtitle: 'Express Courier Delivery' }
+    ],
+    defaultInspectionChecklist: DEFAULT_INSPECTION_CHECKLIST
+  },
+
+  commerce: {
+    taxEnabled: true,
+    taxRatePercent: 5,
+    taxLabel: 'Tax / VAT',
+    cartTitle: 'Your Bag',
+    cartSubtitle: 'Certified timepieces reserved with mechanical warranty and insured express delivery.',
+    cartTopNotice: '256-Bit Escrow & Insured Delivery Guarantee',
+    cartEmptyTitle: 'Your Bag is Empty',
+    cartEmptySubtitle: 'Explore our master collection of certified timepieces and rare horological pieces.',
+    cartCheckoutCta: 'PROCEED TO CHECKOUT',
+    checkoutHeaderSubtitle: 'SECURE CHECKOUT',
+    checkoutSafeBadge: '100% Safe & Secure',
+    checkoutCourierLabel: 'Insured Armored Courier',
+    checkoutTrustBanner: 'Safe and Secure Payments. 100% Authentic Products. Easy returns and customer support.',
+    enableOnlinePayment: false,
+    enableCodPayment: true,
+    defaultCountryCode: '+1',
+    defaultCity: 'New York',
+    shippingRegions: ['New York', 'Dubai', 'Abu Dhabi', 'London', 'Geneva', 'Singapore', 'Zurich'],
+    currencyRates: DEFAULT_CURRENCY_RATES
+  },
+
+  clientPortal: {
+    teamEyebrow: 'HAUTE HORLOGERIE LEADERSHIP',
+    teamTitle: 'Our Horological Specialists',
+    teamSubtitle: 'From technical diagnostics and escapement regulation to private collector portfolio advisory, our team brings peerless expertise.',
+    teamCtaEyebrow: 'BESPOKE HOROLOGICAL SERVICES',
+    teamCtaTitle: 'Private Viewings & Collector Consultations',
+    teamCtaSubtitle: 'Schedule an appointment with our master horologists for portfolio appraisals, consignment verifications, and rare timepiece sourcing.',
+    wishlistTitle: 'Saved Curations',
+    wishlistSubtitle: 'Curated Timepieces & Collector Favorites',
+    wishlistGuaranteeTitle: 'Authenticity Guarantee',
+    wishlistGuaranteeSubtitle: 'Certified Authenticity & Provenance',
+    accountBadgeLabel: 'Client Registry',
+    accountMemberTierLabel: 'Verified Collector',
+    accountLogoutLabel: 'Sign Out',
+    loginTitleSuffix: 'CLIENT LOUNGE',
+    loginSubtitle: 'Exclusive Client & Horology Portal',
+    loginButtonText: 'Sign In',
+    signupTitle: 'Create Collector Account',
+    signupSubtitle: 'Access curated allocations, insured logistics, and private client consultations.',
+    signupButtonText: 'Create Account',
+    honorifics: ['Mr.', 'Mrs.', 'Ms.', 'Dr.'],
+    collectingPreferences: [
+      { id: 'grand_complications', name: 'Grand Complications', desc: 'Tourbillons, Minute Repeaters & Perpetual Calendars', icon: 'watch' },
+      { id: 'vintage_archives', name: 'Vintage & Historical Archive Pieces', desc: 'Rare references from mid-century Swiss ateliers', icon: 'history_edu' },
+      { id: 'chronographs', name: 'Sports & Racing Chronographs', desc: 'Daytona, Speedmaster & Precision Tachymeters', icon: 'timer' },
+      { id: 'independent_maisons', name: 'Independent Haute Horlogerie', desc: 'F.P. Journe, De Bethune & Atelier Craft', icon: 'stars' },
+      { id: 'gemset_jewelry', name: 'High Jewelry & Gem-Set Bezels', desc: 'Diamonds, gemstones & precious metals', icon: 'diamond' },
+      { id: 'modern_materials', name: 'Advanced Materials & Titanium', desc: 'Carbon composite, ceramic & titanium', icon: 'architecture' }
+    ]
+  },
+
+  // 9. Integrations, Shipping & Email Notifications Defaults
   integrations: {
     cloudinaryCloudName: 'dwbrabkha',
     cloudinaryUploadPreset: 'store_preset',
     defaultCurrency: 'USD',
     freeShippingThreshold: 1000,
-    shippingNotice: '[Complimentary insured express delivery • Worldwide courier.]',
+    shippingNotice: 'Complimentary insured express delivery • Worldwide courier.',
     adminNotificationEmail: 'admin@the1916company.com',
     enableCustomerReceipts: true,
     enableAdminOrderAlerts: true,

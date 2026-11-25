@@ -15,13 +15,35 @@ const Collections = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const priceTiers = useMemo(() => [
-    { label: 'All Values', min: 0, max: Infinity },
-    { label: `Under ${formatPrice(20000)}`, min: 0, max: 20000 },
-    { label: `${formatPrice(20000)} – ${formatPrice(50000)}`, min: 20000, max: 50000 },
-    { label: `${formatPrice(50000)} – ${formatPrice(100000)}`, min: 50000, max: 100000 },
-    { label: `${formatPrice(100000)}+`, min: 100000, max: Infinity }
-  ], [formatPrice]);
+  const priceTiers = useMemo(() => {
+    const rawBrackets = Array.isArray(content?.catalog?.priceBrackets) && content.catalog.priceBrackets.length > 0
+      ? [...content.catalog.priceBrackets].map(Number).filter(n => !Number.isNaN(n) && n > 0).sort((a, b) => a - b)
+      : [20000, 50000, 100000];
+
+    const tiers = [{ label: 'All Values', min: 0, max: Infinity }];
+    tiers.push({ label: `Under ${formatPrice(rawBrackets[0])}`, min: 0, max: rawBrackets[0] });
+    for (let i = 0; i < rawBrackets.length - 1; i++) {
+      tiers.push({
+        label: `${formatPrice(rawBrackets[i])} – ${formatPrice(rawBrackets[i + 1])}`,
+        min: rawBrackets[i],
+        max: rawBrackets[i + 1]
+      });
+    }
+    const last = rawBrackets[rawBrackets.length - 1];
+    tiers.push({ label: `${formatPrice(last)}+`, min: last, max: Infinity });
+    return tiers;
+  }, [formatPrice, content?.catalog?.priceBrackets]);
+
+  const conditionOptions = useMemo(() => {
+    const configured = content?.catalog?.conditionFilters;
+    if (Array.isArray(configured) && configured.length > 0) return configured;
+    return [
+      { id: 'All', label: 'All Conditions', keywords: '' },
+      { id: 'CPO', label: 'Certified Pre-Owned', keywords: 'certified,pre-owned' },
+      { id: 'Unworn', label: 'Unworn Condition', keywords: 'unworn' },
+      { id: 'Vault', label: 'Collector Vault', keywords: 'vault' }
+    ];
+  }, [content?.catalog?.conditionFilters]);
 
   // URL Query Sync
   const collectionParam = searchParams.get('collection') || '';
@@ -104,19 +126,19 @@ const Collections = () => {
     const isRootCollections = !categoryParam && !searchQuery && !collectionParam;
     if (isRootCollections) {
       const preOwnedLink = links.find(l => norm(l.label) === 'pre-owned');
-      if (preOwnedLink) {
-        const banner = preOwnedLink.banner || {};
-        return {
-          label: preOwnedLink.label,
-          title: banner.title || 'Pre-Owned Watches',
-          subtitle: banner.subtitle || '',
-          imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress'
-        };
-      }
+      const banner = preOwnedLink?.banner || {};
+      return {
+        label: preOwnedLink?.label || content?.catalog?.defaultBreadcrumb || 'Collections',
+        title: banner.title || content?.catalog?.defaultTitle || 'Curated Timepieces',
+        subtitle: banner.subtitle || content?.catalog?.defaultSubtitle || '',
+        imageUrl: banner.imageUrl
+          ? getOptimizedImageUrl(banner.imageUrl)
+          : (content?.catalog?.defaultBannerImage || 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress')
+      };
     }
 
     return null;
-  }, [content?.navigation?.links, location.pathname, location.search, categoryParam, searchQuery, collectionParam]);
+  }, [content?.navigation?.links, content?.catalog, location.pathname, location.search, categoryParam, searchQuery, collectionParam]);
 
   // Active Curated Collection resolution
   const activeCollection = useMemo(() => {
@@ -310,10 +332,20 @@ const Collections = () => {
       }
 
       // 3. Condition match
-      const conditionMatches = selectedCondition === 'All' ||
-        (selectedCondition === 'CPO' && (p.badge?.includes('CERTIFIED') || p.condition?.includes('Pre-Owned'))) ||
-        (selectedCondition === 'Unworn' && (p.badge?.includes('UNWORN') || p.condition?.includes('Unworn'))) ||
-        (selectedCondition === 'Vault' && (p.badge?.includes('VAULT') || p.isVip));
+      let conditionMatches = selectedCondition === 'All';
+      if (!conditionMatches) {
+        const condObj = conditionOptions.find(c => c.id === selectedCondition);
+        const kws = condObj?.keywords ? condObj.keywords.split(',').map(k => k.trim().toLowerCase()).filter(Boolean) : [];
+        const hay = `${p.badge || ''} ${p.condition || ''}`.toLowerCase();
+        if (kws.length > 0) {
+          conditionMatches = kws.some(kw => hay.includes(kw));
+        } else {
+          conditionMatches =
+            (selectedCondition === 'CPO' && (p.badge?.includes('CERTIFIED') || p.condition?.includes('Pre-Owned'))) ||
+            (selectedCondition === 'Unworn' && (p.badge?.includes('UNWORN') || p.condition?.includes('Unworn'))) ||
+            (selectedCondition === 'Vault' && (p.badge?.includes('VAULT') || p.isVip));
+        }
+      }
 
       // 4. Price match
       const priceVal = Number(p.price) || 0;
@@ -424,16 +456,16 @@ const Collections = () => {
 
   return (
     <div className="bg-white text-[#111111] min-h-screen pb-24 font-sans" dir="ltr">
-      {/* Breadcrumb Navigation (Direct Image 2 Parity) */}
+      {/* Breadcrumb Navigation */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-4 pb-2 text-[11px] font-sans text-[#777777] uppercase tracking-wider flex items-center gap-2">
         <Link to="/" className="hover:text-black transition-colors">HOME</Link>
         <span>/</span>
         <span className="text-[#111111] font-semibold">
-          {activeNavBanner?.title?.toUpperCase() || (activeCollection?.name ? activeCollection.name.toUpperCase() : 'PRE-OWNED WATCHES')}
+          {activeNavBanner?.title?.toUpperCase() || (activeCollection?.name ? activeCollection.name.toUpperCase() : (content?.catalog?.defaultBreadcrumb || 'PRE-OWNED WATCHES'))}
         </span>
       </div>
 
-      {/* Wide Panoramic Category Banner (Direct Parity with Image 2) */}
+      {/* Wide Panoramic Category Banner */}
       {activeNavBanner?.imageUrl && (
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 mb-6">
           <div className="relative w-full aspect-[21/9] sm:aspect-[28/9] max-h-[420px] overflow-hidden rounded-[2px] border border-[#EAEAEA] bg-[#F4F2EE] shadow-2xs">
@@ -443,7 +475,7 @@ const Collections = () => {
               loading="eager"
               onError={(e) => {
                 e.target.onerror = null;
-                e.target.src = 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress';
+                e.target.src = content?.catalog?.defaultBannerImage || 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress';
               }}
               style={{ imageRendering: '-webkit-optimize-contrast' }}
               className="w-full h-full object-cover"
@@ -452,23 +484,23 @@ const Collections = () => {
         </div>
       )}
 
-      {/* Editorial Horological Category Header (Direct Parity with Image 2) */}
+      {/* Editorial Horological Category Header */}
       <section className="border-b border-[#E5E5E5] bg-[#FAF9F8] py-8 sm:py-10 relative overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
           <div className="flex flex-col items-start text-left">
             <div className="flex items-center gap-3 text-[#8B5A2B] mb-2">
               <span className="w-8 h-px bg-[#8B5A2B]/40"></span>
               <span className="text-xs uppercase tracking-[0.2em] font-bold flex items-center gap-1.5">
-                <span>CURATED HOROLOGY • {content?.identity?.name?.toUpperCase() || 'THE 1916 COMPANY'}</span>
+                <span>CURATED HOROLOGY • {content?.identity?.name?.toUpperCase() || 'YOUR STORE'}</span>
               </span>
             </div>
 
             <h1 className="font-caslon text-3xl sm:text-4xl lg:text-5xl text-[#111111] font-normal tracking-tight mb-2">
-              {activeNavBanner?.title || activeCollection?.name || 'Pre-Owned Watches'}
+              {activeNavBanner?.title || activeCollection?.name || content?.catalog?.defaultTitle || 'Curated Timepieces'}
             </h1>
             
             <p className="text-[#555555] text-sm sm:text-base max-w-3xl font-light leading-relaxed mb-4">
-              {activeNavBanner?.subtitle || activeCollection?.subtitle || "Discover The 1916 Company's curated collection of pre-owned watches, offering authenticated timepieces from the world's most prestigious brands, certified by our master watchmakers, concierge advisors, or visit our showrooms worldwide to find your next exceptional pre-owned luxury watch."}
+              {activeNavBanner?.subtitle || activeCollection?.subtitle || content?.catalog?.defaultSubtitle || "Discover our curated collection of authenticated luxury watches."}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -758,12 +790,7 @@ const Collections = () => {
                 Provenance &amp; Condition
               </h3>
               <div className="space-y-1">
-                {[
-                  { id: 'All', label: 'All Conditions' },
-                  { id: 'CPO', label: 'Certified Pre-Owned' },
-                  { id: 'Unworn', label: 'Unworn / Vault Condition' },
-                  { id: 'Vault', label: 'Numbered Collector Vault' }
-                ].map(cond => {
+                {conditionOptions.map(cond => {
                   const isSelected = selectedCondition === cond.id;
                   return (
                     <button

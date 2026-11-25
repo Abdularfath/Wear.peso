@@ -139,8 +139,16 @@ const ProductDetail = () => {
   const comparePrice = hasDiscount ? Number(product.price) : (product?.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
   const outOfStock = isProductOutOfStock(product);
 
-  const conciergePhone = product?.conciergePhone || content?.identity?.phone || '+1 (844) 485-2929';
-  const conciergeLabel = product?.conciergeLabel || 'Need advice on this reference?';
+  const conciergePhone =
+    product?.conciergePhone ||
+    content?.contact?.conciergePhone ||
+    content?.contact?.phone ||
+    content?.identity?.phone ||
+    '+1 (800) 000-0000';
+  const conciergeLabel =
+    product?.conciergeLabel ||
+    content?.pdp?.conciergeLabel ||
+    'Need advice on this reference?';
 
   const handleAddToCart = () => {
     if (product) {
@@ -351,7 +359,7 @@ const ProductDetail = () => {
                 <div className="absolute bottom-4 right-4 bg-white/95 border border-[#EAEAEA] px-3 py-1 flex items-center gap-2 pointer-events-none rounded-[2px] shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-[#111827] animate-pulse"></span>
                   <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#111827]">
-                    {product.inspectionStampText || '30-Point Certified'}
+                    {product.inspectionStampText || content?.pdp?.inspectionStampText || '30-Point Certified'}
                   </span>
                 </div>
               )}
@@ -436,23 +444,25 @@ const ProductDetail = () => {
             {(() => {
               const badges = Array.isArray(product.guaranteeBadges) && product.guaranteeBadges.length > 0
                 ? product.guaranteeBadges
-                : [
-                    {
-                      icon: 'security',
-                      title: product.warranty || '2-Year Warranty',
-                      subtitle: `${content?.identity?.name || 'Your Store'} Guarantee`
-                    },
-                    {
-                      icon: 'verified_user',
-                      title: '100% Authentic',
-                      subtitle: 'Swiss Certified Watchmakers'
-                    },
-                    {
-                      icon: 'local_shipping',
-                      title: 'Armored Transit',
-                      subtitle: 'Fully Insured Express Courier'
-                    }
-                  ];
+                : (Array.isArray(content?.pdp?.defaultGuaranteeBadges) && content.pdp.defaultGuaranteeBadges.length > 0
+                    ? content.pdp.defaultGuaranteeBadges
+                    : [
+                        {
+                          icon: 'security',
+                          title: product.warranty || content?.guarantees?.defaultWarranty || '2-Year Warranty',
+                          subtitle: `${content?.identity?.name || 'Your Store'} Guarantee`
+                        },
+                        {
+                          icon: 'verified_user',
+                          title: '100% Authentic',
+                          subtitle: 'Swiss Certified Watchmakers'
+                        },
+                        {
+                          icon: 'local_shipping',
+                          title: 'Insured Transit',
+                          subtitle: 'Express Courier Delivery'
+                        }
+                      ]);
               return (
                 <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#EAEAEA] text-center text-xs">
                   {badges.map((b, idx) => (
@@ -534,7 +544,7 @@ const ProductDetail = () => {
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#111827] text-sm">check_circle</span>
                 <span className="text-[#666666]">Condition:</span>
-                <strong className="text-[#111111] font-medium">{product.condition || 'Mint Certified Pre-Owned (9.8/10)'}</strong>
+                <strong className="text-[#111111] font-medium">{product.condition || content?.pdp?.defaultCondition || 'Certified Pre-Owned'}</strong>
               </div>
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#111827] text-sm">check_circle</span>
@@ -565,7 +575,7 @@ const ProductDetail = () => {
                   className="w-full py-3.5 font-bold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm rounded-[2px] bg-[#111111] hover:bg-black text-white"
                 >
                   <span className="material-symbols-outlined text-base">shopping_bag</span>
-                  <span>BUY NOW</span>
+                  <span>{content?.pdp?.buyNowLabel || 'BUY NOW'}</span>
                 </button>
                 <button
                   type="button"
@@ -574,7 +584,11 @@ const ProductDetail = () => {
                   className="w-full py-3.5 bg-white hover:bg-[#F6F6F6] text-[#111111] border border-[#111111] font-bold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 rounded-[2px]"
                 >
                   <span className="material-symbols-outlined text-base">add_box</span>
-                  <span>{isAdded ? 'ADDED TO BAG' : 'ADD TO BAG'}</span>
+                  <span>
+                    {isAdded
+                      ? (content?.pdp?.addedToBagLabel || 'ADDED TO BAG')
+                      : (content?.pdp?.addToBagLabel || 'ADD TO BAG')}
+                  </span>
                 </button>
               </div>
             </div>
@@ -714,44 +728,46 @@ const ProductDetail = () => {
             {activeTab === 'inspection' && (() => {
               const inspectionCategories = Array.isArray(product.inspectionChecklist) && product.inspectionChecklist.length > 0
                 ? product.inspectionChecklist
-                : [
-                    {
-                      category: '1. Authenticity & Diagnostics',
-                      items: [
-                        'Serial & Reference Verification',
-                        'Lost & Stolen Registry Clearance',
-                        'Dial & Hand Originality Check',
-                        'Case & Bezel Geometry Analysis'
-                      ]
-                    },
-                    {
-                      category: '2. Mechanical Performance',
-                      items: [
-                        '5-Position Chronometer Timing',
-                        'Amplitude & Beat Error Benchmarking',
-                        'Full Power Reserve Verification',
-                        'Demagnetization Treatment'
-                      ]
-                    },
-                    {
-                      category: '3. Water Resistance & Seal',
-                      items: [
-                        'Vacuum & Pressure Testing',
-                        'Crown Gasket & Tube Inspection',
-                        'Case Back Seal Replacement',
-                        'Bracelet Tension & Clasp Locking Test'
-                      ]
-                    }
-                  ];
+                : (Array.isArray(content?.pdp?.defaultInspectionChecklist) && content.pdp.defaultInspectionChecklist.length > 0
+                    ? content.pdp.defaultInspectionChecklist
+                    : [
+                        {
+                          category: '1. Authenticity & Diagnostics',
+                          items: [
+                            'Serial & Reference Verification',
+                            'Lost & Stolen Registry Clearance',
+                            'Dial & Hand Originality Check',
+                            'Case & Bezel Geometry Analysis'
+                          ]
+                        },
+                        {
+                          category: '2. Mechanical Performance',
+                          items: [
+                            '5-Position Chronometer Timing',
+                            'Amplitude & Beat Error Benchmarking',
+                            'Full Power Reserve Verification',
+                            'Demagnetization Treatment'
+                          ]
+                        },
+                        {
+                          category: '3. Water Resistance & Seal',
+                          items: [
+                            'Vacuum & Pressure Testing',
+                            'Crown Gasket & Tube Inspection',
+                            'Case Back Seal Replacement',
+                            'Bracelet Tension & Clasp Locking Test'
+                          ]
+                        }
+                      ]);
 
               return (
                 <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-6 sm:p-8 rounded-[2px]">
                   <div className="max-w-3xl">
                     <span className="text-[#8B5A2B] font-sans text-xs uppercase tracking-widest block mb-1 font-bold">
-                      {product.inspectionProtocolSubtitle || 'CERTIFIED PRE-OWNED PROTOCOL'}
+                      {product.inspectionProtocolSubtitle || content?.pdp?.inspectionProtocolSubtitle || 'CERTIFIED PRE-OWNED PROTOCOL'}
                     </span>
                     <h3 className="font-['Playfair_Display',serif] text-2xl text-[#111111] mb-2">
-                      {product.inspectionProtocolTitle || 'Master Watchmaker 30-Point Certification'}
+                      {product.inspectionProtocolTitle || content?.pdp?.inspectionProtocolTitle || 'Master Watchmaker 30-Point Certification'}
                     </h3>
                     <p className="text-[#666666] text-sm leading-relaxed mb-6">
                       {product.inspectionProtocolDescription || content?.guarantees?.certificationProtocol || `Every timepiece acquired by ${content?.identity?.name || 'our atelier'} is subjected to a comprehensive diagnostic and physical inspection conducted by certified master watchmakers.`}

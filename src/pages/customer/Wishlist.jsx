@@ -3,49 +3,29 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocalization } from '../../context/LocalizationContext';
-import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useProducts } from '../../hooks/useProducts';
+import { DEFAULT_CART_TRUST_ITEMS } from '../../data/storeDefaults';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
-const DEFAULT_WISHLIST_PAIRINGS = [
-  {
-    id: 'wish-rec-1',
-    name: 'Heritage Leather Travel Pouch',
-    price: 185,
-    category: 'Watch Accessories',
-    badge: 'Italian Calfskin',
-    imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=800&auto=format&fit=crop'
-  },
-  {
-    id: 'wish-rec-2',
-    name: 'Dual Watch Automatic Winder Coffret',
-    price: 490,
-    category: 'Horology Maintenance',
-    badge: 'Lacquered Piano Wood',
-    imageUrl: 'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?q=80&w=800&auto=format&fit=crop'
-  },
-  {
-    id: 'wish-rec-3',
-    name: 'Microfiber Horological Polishing Cloth',
-    price: 45,
-    category: 'Watch Care',
-    badge: 'Signature',
-    imageUrl: 'https://images.unsplash.com/photo-1547996160-71dfabb1a7b1?q=80&w=800&auto=format&fit=crop'
-  }
-];
-
 const Wishlist = () => {
   const { formatPrice } = useLocalization();
-  const { settings } = useStorefrontSettings();
+  const { content } = useSiteContent();
   const { storeConfig } = useStoreConfig();
   const { products } = useProducts();
-  const storeName = storeConfig?.identity?.name || 'ZSW_Watches';
+  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
+  const portal = content?.clientPortal || {};
+  const guarantees = (
+    Array.isArray(content?.guarantees?.cartTrustItems) && content.guarantees.cartTrustItems.length > 0
+      ? content.guarantees.cartTrustItems
+      : DEFAULT_CART_TRUST_ITEMS
+  ).filter(item => item && item.isActive !== false && item.text);
+
   const [activeTab, setActiveTab] = useState('all');
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [addedItemIds, setAddedItemIds] = useState([]);
   const { addToCart } = useCart();
   const { wishlistItems, removeFromWishlist, wishlistCount } = useWishlist();
   const navigate = useNavigate();
@@ -67,8 +47,8 @@ const Wishlist = () => {
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: `${storeName} Client Wishlist`,
-        text: 'Curated luxury timepieces and gifting desires.',
+        title: `${storeName} Wishlist`,
+        text: 'Saved luxury timepieces.',
         url: window.location.href,
       }).catch(() => {});
     } else {
@@ -81,11 +61,7 @@ const Wishlist = () => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(item, 1);
-    setAddedItemIds(prev => [...prev, item.id]);
     showToast(`${item.name} added to your bag.`);
-    setTimeout(() => {
-      setAddedItemIds(prev => prev.filter(id => id !== item.id));
-    }, 2000);
   };
 
   const isGiftingIdea = (item) => {
@@ -94,14 +70,13 @@ const Wishlist = () => {
     return cat.includes('gift') || cat.includes('accessories') || title.includes('coffret') || title.includes('pouch');
   };
 
-  const sommelierPairings = useMemo(() => {
+  const recommendedPairings = useMemo(() => {
     if (products && products.length > 0) {
-      const candidates = products
+      return products
         .filter(p => !wishlistItems.some(w => w.id === p.id))
-        .slice(0, 4);
-      if (candidates.length >= 2) return candidates;
+        .slice(0, 3);
     }
-    return DEFAULT_WISHLIST_PAIRINGS;
+    return [];
   }, [products, wishlistItems]);
 
   const categories = useMemo(() => {
@@ -153,13 +128,13 @@ const Wishlist = () => {
             <div className="flex flex-col gap-space-2xs">
               <div className="inline-flex items-center gap-space-2xs px-space-xs py-[2px] rounded-[10px] bg-burgundy-royal text-gold-antique w-fit">
                 <span className="material-symbols-outlined text-[14px]">stars</span>
-                <span className="font-label-caps text-label-caps uppercase tracking-wider">{wishlistCount} Saved Treasures</span>
+                <span className="font-label-caps text-label-caps uppercase tracking-wider">{wishlistCount} Saved Pieces</span>
               </div>
               <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-burgundy-royal tracking-tight pt-space-2xs">
-                Royal Curations
+                {portal.wishlistTitle || 'Saved Curations'}
               </h1>
               <p className="font-title-editorial text-title-editorial text-charcoal-muted italic">
-                Curated Masterpieces &amp; Gifting Desires
+                {portal.wishlistSubtitle || 'Curated Timepieces & Collector Favorites'}
               </p>
             </div>
             <button onClick={handleShare} className="px-space-sm py-space-xs rounded-[14px] bg-surface-container text-charcoal-noir active:scale-95 transition-transform flex items-center gap-space-2xs shadow-sm cursor-pointer" id="share-btn" type="button">
@@ -280,12 +255,13 @@ const Wishlist = () => {
           </div>
         )}
 
-        {/* Horological Pairings Section */}
+        {/* Live Recommended Pieces Section */}
+        {recommendedPairings.length > 0 && (
         <section className="bg-cream-alabaster rounded-[14px] p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <span className="font-label-caps text-xs uppercase text-gold-burnished font-bold tracking-wider">Recommended Pairings</span>
-              <h2 className="font-headline-sm text-base text-burgundy-royal">Accessories &amp; Vault Pairings</h2>
+              <span className="font-label-caps text-xs uppercase text-gold-burnished font-bold tracking-wider">Recommended</span>
+              <h2 className="font-headline-sm text-base text-burgundy-royal">Complementary Selections</h2>
             </div>
             <Link to="/collections" className="text-xs font-bold text-burgundy-royal hover:underline flex items-center gap-1">
               <span>View All</span>
@@ -294,7 +270,7 @@ const Wishlist = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {sommelierPairings.map((pair, idx) => (
+            {recommendedPairings.map((pair, idx) => (
               <div key={pair.id || idx} className="bg-white rounded-[12px] p-3 border border-gold-border/20 flex flex-col justify-between">
                 <div>
                   <div className="aspect-[4/3] w-full rounded-[8px] bg-cream-parchment overflow-hidden p-2 flex items-center justify-center">
@@ -310,8 +286,8 @@ const Wishlist = () => {
                     )}
                   </div>
                   <div className="mt-2.5">
-                    <span className="text-[10px] uppercase text-charcoal-muted font-label-caps tracking-wider block">{pair.category}</span>
-                    <h3 className="font-bold text-xs text-charcoal-noir truncate mt-0.5">{pair.name}</h3>
+                    <span className="text-[10px] uppercase text-charcoal-muted font-label-caps tracking-wider block">{pair.brand || pair.category}</span>
+                    <Link to={`/products/${pair.id}`} className="font-bold text-xs text-charcoal-noir truncate mt-0.5 block hover:underline">{pair.name}</Link>
                     <p className="font-bold text-xs text-burgundy-royal mt-1">{formatPrice(pair.price)}</p>
                   </div>
                 </div>
@@ -320,12 +296,13 @@ const Wishlist = () => {
                   className="mt-3 w-full py-2 bg-surface-container hover:bg-gold-burnished hover:text-white text-charcoal-noir rounded-[8px] font-label-caps text-[11px] uppercase tracking-wider flex items-center justify-center gap-1 transition-colors cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[14px]">add</span>
-                  <span>Add Pair</span>
+                  <span>Add to Bag</span>
                 </button>
               </div>
             ))}
           </div>
         </section>
+        )}
 
         {/* Authenticity Guarantee Footer Banner */}
         <footer className="w-full bg-cream-parchment px-gutter-mobile py-space-lg mb-space-3xl flex flex-col gap-space-md rounded-[14px]">
@@ -334,33 +311,26 @@ const Wishlist = () => {
               <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
             </div>
             <div className="flex flex-col">
-              <span className="font-headline-sm text-headline-sm text-burgundy-royal">{storeName} Authenticity Guarantee</span>
-              <span className="font-body-sm text-body-sm text-charcoal-muted">Guaranteed Certified Authenticity &amp; Provenance</span>
+              <span className="font-headline-sm text-headline-sm text-burgundy-royal">
+                {`${storeName} ${portal.wishlistGuaranteeTitle || 'Authenticity Guarantee'}`}
+              </span>
+              <span className="font-body-sm text-body-sm text-charcoal-muted">
+                {portal.wishlistGuaranteeSubtitle || 'Certified Authenticity & Provenance'}
+              </span>
             </div>
           </div>
+          {guarantees.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
-            <div className="flex items-start gap-space-2xs">
-              <span className="material-symbols-outlined text-gold-burnished text-[18px]">verified_user</span>
-              <div className="flex flex-col">
-                <span className="font-label-caps text-label-caps text-charcoal-noir uppercase">100% Certified</span>
-                <span className="font-body-sm text-[12px] text-charcoal-muted">Multi-point horological inspection</span>
+            {guarantees.slice(0, 3).map((g, idx) => (
+              <div key={g.id || idx} className="flex items-start gap-space-2xs">
+                <span className="material-symbols-outlined text-gold-burnished text-[18px]">{g.icon || 'verified'}</span>
+                <div className="flex flex-col">
+                  <span className="font-label-caps text-label-caps text-charcoal-noir uppercase">{g.text}</span>
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-space-2xs">
-              <span className="material-symbols-outlined text-gold-burnished text-[18px]">local_shipping</span>
-              <div className="flex flex-col">
-                <span className="font-label-caps text-label-caps text-charcoal-noir uppercase">Armored Courier</span>
-                <span className="font-body-sm text-[12px] text-charcoal-muted">Fully insured door-to-door transit</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-space-2xs">
-              <span className="material-symbols-outlined text-gold-burnished text-[18px]">verified</span>
-              <div className="flex flex-col">
-                <span className="font-label-caps text-label-caps text-charcoal-noir uppercase">2-Year Warranty</span>
-                <span className="font-body-sm text-[12px] text-charcoal-muted">Full internal movement coverage</span>
-              </div>
-            </div>
+            ))}
           </div>
+          )}
         </footer>
 
         {/* Action Toast notification */}

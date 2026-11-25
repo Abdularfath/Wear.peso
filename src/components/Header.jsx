@@ -95,8 +95,7 @@ const Header = () => {
     { id: 'pre-owned', label: 'Pre-Owned', path: '/collections?category=Pre-Owned' },
     { id: 'jewelry', label: 'Jewelry', path: '/collections?category=Jewelry' },
     { id: 'handbags', label: 'Handbags', path: '/collections?category=Handbags' },
-    { id: 'david-yurman', label: 'David Yurman', path: '/collections?search=David%20Yurman' },
-    { id: 'journal', label: 'Journal', path: '/collections?category=Journal' }
+    { id: 'david-yurman', label: 'David Yurman', path: '/collections?search=David%20Yurman' }
   ];
 
   const navLinks = (content?.navigation?.links && content.navigation.links.length > 0)
@@ -105,7 +104,15 @@ const Header = () => {
 
   const rawWhatsapp = content?.contact?.whatsapp || '+971500000000';
   const whatsappDigits = String(rawWhatsapp).replace(/[^0-9]/g, '') || '971500000000';
-  const sellAndTradeWhatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent('Hello, I would like to inquire about selling or trading a timepiece.')}`;
+  const whatsappGreeting = content?.navigation?.sellTradeWhatsappMessage || 'Hello, I would like to inquire about selling or trading a timepiece.';
+  const sellAndTradeWhatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(whatsappGreeting)}`;
+  const contactLabel = content?.navigation?.contactLabel || 'Contact Us';
+  const contactPath = content?.navigation?.contactPath || '/team';
+  const sellTradeLabel = content?.navigation?.sellTradeLabel || 'Sell & Trade';
+  const mobileAppointmentLabel = content?.navigation?.mobileAppointmentLabel || 'Book Lounge Appointment';
+  const mobileAppointmentPath = content?.navigation?.mobileAppointmentPath || '/team';
+  const storePhone = content?.contact?.phone || '+1 (800) 000-0000';
+  const cleanStorePhone = String(storePhone).replace(/[^0-9+]/g, '') || '+18000000000';
 
   const getNavMegaMenuData = (link) => {
     if (!link) return { groups: [], promoCard: null, hasSubMenus: false };
@@ -191,16 +198,16 @@ const Header = () => {
         <div className="bg-[#F6F6F6] border-b border-[#E5E5E5] text-[12px] text-[#444444] px-4 sm:px-8 py-2 relative">
           <div className="max-w-[1440px] mx-auto flex items-center justify-between">
             
-            {/* Left Links: Contact Us | Sell & Trade */}
+            {/* Left Links: Dynamic Contact & Sell & Trade */}
             <div className="hidden md:flex items-center gap-5 text-[12px] font-normal">
-              <Link to="/collections" className="hover:text-black transition-colors">Contact Us</Link>
+              <Link to={contactPath} className="hover:text-black transition-colors">{contactLabel}</Link>
               <a
                 href={sellAndTradeWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-black transition-colors"
               >
-                Sell &amp; Trade
+                {sellTradeLabel}
               </a>
             </div>
 
@@ -532,10 +539,10 @@ const Header = () => {
                     rel="noopener noreferrer"
                     className="block"
                   >
-                    Sell &amp; Trade Your Watch
+                    {sellTradeLabel}
                   </a>
-                  <Link to="/collections" className="block">Book Lounge Appointment</Link>
-                  <a href="tel:+18668535388" className="block font-mono text-[#111827] font-bold">+1 (866) 853-5388</a>
+                  <Link to={mobileAppointmentPath} className="block">{mobileAppointmentLabel}</Link>
+                  <a href={`tel:${cleanStorePhone}`} className="block font-mono text-[#111827] font-bold">{storePhone}</a>
                 </div>
               </div>
             </div>
