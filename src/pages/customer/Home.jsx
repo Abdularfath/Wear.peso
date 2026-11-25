@@ -7,6 +7,7 @@ import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
 import { get1916Asset } from '../../data/cloudinaryAssets';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
+import { resolveShowcaseProducts } from '../../utils/productHelpers';
 
 // =========================================================================
 // 1. HERO SLIDES (From 1916 Reference HTML & Authentic Assets via Cloudinary)
@@ -268,6 +269,131 @@ const SALON_LOCATIONS = [
   }
 ];
 
+const ShowcaseProductCarousel = ({
+  items,
+  activeIndex,
+  onPrev,
+  onNext,
+  onSelect,
+  formatPrice,
+  trackPaddingClass = 'py-4 sm:py-6',
+  cardBodyMinHeight = 'min-h-[5.5rem] sm:min-h-[6rem]',
+  prevLabel = 'Previous Slide',
+  nextLabel = 'Next Slide'
+}) => {
+  if (!items || items.length === 0) return null;
+
+  const total = items.length;
+  const safeIndex = ((activeIndex % total) + total) % total;
+  const hasCarouselControls = total > 3;
+
+  const visibleEntries = hasCarouselControls
+    ? [-1, 0, 1].map((offset) => {
+        const idx = (safeIndex + offset + total) % total;
+        return { item: items[idx], idx, isCenter: offset === 0 };
+      })
+    : items.map((item, idx) => ({
+        item,
+        idx,
+        isCenter: total === 3 ? idx === 1 : total === 1
+      }));
+
+  const gridClass =
+    total === 1
+      ? 'grid grid-cols-1 max-w-[240px] mx-auto items-center'
+      : total === 2
+      ? 'grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[460px] mx-auto items-center'
+      : 'grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center';
+
+  return (
+    <div className="relative">
+      <div className={`${gridClass} ${trackPaddingClass}`}>
+        {visibleEntries.map(({ item, idx, isCenter }) => (
+          <Link
+            key={item.key || item.id || `${item.name}-${idx}`}
+            to={item.link}
+            className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
+              isCenter
+                ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
+                : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
+            }`}
+          >
+            <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
+              <img
+                src={getOptimizedImageUrl(item.image || item.fallbackImage)}
+                onError={(e) => {
+                  if (item.fallbackImage && e.currentTarget.src !== item.fallbackImage) {
+                    e.currentTarget.src = getOptimizedImageUrl(item.fallbackImage);
+                  }
+                }}
+                alt={item.name}
+                style={{ imageRendering: '-webkit-optimize-contrast' }}
+                className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
+                loading="lazy"
+              />
+            </div>
+
+            <div className={`flex flex-col justify-between p-3.5 sm:p-4 ${cardBodyMinHeight} bg-white rounded-b-lg`}>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
+                  {item.brandLabel}
+                </span>
+                <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
+                  {item.name}
+                </h4>
+                <span className="text-[11px] font-blanka text-[#777777] truncate">
+                  {item.refLabel}
+                </span>
+              </div>
+              <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-2.5 sm:mt-3">
+                {formatPrice(item.price)}
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {hasCarouselControls && (
+        <>
+          <button
+            type="button"
+            onClick={onPrev}
+            className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+            aria-label={prevLabel}
+          >
+            <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onNext}
+            className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
+            aria-label={nextLabel}
+          >
+            <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
+          </button>
+
+          <div className="flex items-center justify-center gap-2.5 mt-4 sm:mt-6 flex-wrap">
+            {items.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => onSelect(idx)}
+                className={`transition-all rounded-full cursor-pointer ${
+                  safeIndex === idx
+                    ? 'w-2 h-2 bg-black border-2 border-black'
+                    : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
+                }`}
+                aria-label={`Slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 const Home = () => {
   const { products } = useProducts();
   const { collections: firestoreCollections } = useCollections();
@@ -394,8 +520,111 @@ const Home = () => {
   // Selected Global Salon Location State
   const [selectedSalonIndex, setSelectedSalonIndex] = useState(0);
 
-  // Cartier Carousel State (Centered on Panthère Small Model matching Image 1)
+  // Cartier & Seasonal Showcase Carousel States
   const [cartierIndex, setCartierIndex] = useState(3);
+  const [seasonalIndices, setSeasonalIndices] = useState({
+    gold: 0,
+    'roberto-coin': 0,
+    chanel: 0
+  });
+
+  // Live Cartier Showcase Items (explicit collection OR auto-matched Cartier products, fallback to CARTIER_WATCHES)
+  const cartierShowcaseItems = useMemo(() => {
+    const liveCartier = resolveShowcaseProducts('cartier', products, firestoreCollections);
+    if (liveCartier.length > 0) {
+      return liveCartier.map(p => ({
+        key: p.id,
+        id: p.id,
+        brandLabel: (p.brand || 'CARTIER').toUpperCase(),
+        name: p.name,
+        refLabel: p.referenceNumber || p.sku || 'Cartier Collection',
+        price: p.discountPrice || p.price,
+        image: p.imageUrl,
+        fallbackImage: get1916Asset('20251120_112404_983_AM_WSPN0013.png'),
+        link: `/products/${p.id}`,
+        isFallback: false
+      }));
+    }
+    return CARTIER_WATCHES.map((w, idx) => ({
+      key: w.ref || idx,
+      brandLabel: 'CARTIER',
+      name: w.name,
+      refLabel: w.ref,
+      price: w.price,
+      image: w.image || w.cdn,
+      fallbackImage: w.cdn,
+      link: `/collections?search=${encodeURIComponent(w.name)}`,
+      isFallback: true
+    }));
+  }, [products, firestoreCollections]);
+
+  // Live Seasonal Showcase Panels (Wrapped in Gold, Roberto Coin, Chanel) supporting > 3 real products
+  const seasonalShowcasesList = useMemo(() => {
+    const defaultBrandMap = {
+      gold: 'CURATED HOROLOGY',
+      'roberto-coin': 'ROBERTO COIN',
+      chanel: 'CHANEL'
+    };
+
+    const collectionSlugsByPanel = {
+      gold: ['wrapped-in-gold', 'gold', 'gold-collection'],
+      'roberto-coin': ['roberto-coin', 'roberto-coin-for-the-holidays', 'jewelry'],
+      chanel: ['chanel', 'chanel-for-the-season', 'chanel-archives', 'handbags']
+    };
+
+    return SEASONAL_SHOWCASES.map((showcase) => {
+      const liveItems = resolveShowcaseProducts(showcase.id, products, firestoreCollections);
+      const matchedCol = (firestoreCollections || []).find(col => {
+        const s = col.slug || slugify(col.name);
+        return (collectionSlugsByPanel[showcase.id] || []).includes(s);
+      });
+
+      const resolvedItems = liveItems.length > 0
+        ? liveItems.map(p => ({
+            key: p.id,
+            id: p.id,
+            brandLabel: (p.brand || defaultBrandMap[showcase.id] || 'ATELIER').toUpperCase(),
+            name: p.name,
+            refLabel: p.referenceNumber
+              ? `Ref. ${p.referenceNumber}${p.caseMaterial ? ` • ${p.caseMaterial}` : ''}`
+              : (p.caseMaterial || p.sku || showcase.tag),
+            price: p.discountPrice || p.price,
+            image: p.imageUrl,
+            fallbackImage: showcase.items?.[0]?.image || showcase.image,
+            link: `/products/${p.id}`,
+            isFallback: false
+          }))
+        : showcase.items.map((it, idx) => ({
+            key: `${showcase.id}-fallback-${idx}`,
+            brandLabel:
+              showcase.id === 'gold'
+                ? (it.name.includes('Cartier') ? 'CARTIER' : 'VACHERON CONSTANTIN')
+                : (showcase.id === 'roberto-coin' ? 'ROBERTO COIN' : 'CHANEL'),
+            name: it.name,
+            refLabel: it.ref,
+            price: it.price,
+            image: it.image,
+            fallbackImage: it.image,
+            link: it.link || showcase.link,
+            isFallback: true
+          }));
+
+      return {
+        ...showcase,
+        link: matchedCol ? `/collections?collection=${matchedCol.slug || slugify(matchedCol.name)}` : showcase.link,
+        liveCount: liveItems.length,
+        resolvedItems
+      };
+    });
+  }, [products, firestoreCollections]);
+
+  const cartierCollectionLink = useMemo(() => {
+    const matchedCol = (firestoreCollections || []).find(col => {
+      const s = col.slug || slugify(col.name);
+      return ['cartier', 'cartier-collection', 'now-available-online'].includes(s);
+    });
+    return matchedCol ? `/collections?collection=${matchedCol.slug || slugify(matchedCol.name)}` : '/collections?search=Cartier';
+  }, [firestoreCollections]);
 
   // Available Now Carousel State
   const [availableIndex, setAvailableIndex] = useState(0);
@@ -420,11 +649,36 @@ const Home = () => {
   };
 
   const handleNextCartier = () => {
-    setCartierIndex((prev) => (prev + 1) % CARTIER_WATCHES.length);
+    if (cartierShowcaseItems.length === 0) return;
+    setCartierIndex((prev) => (prev + 1) % cartierShowcaseItems.length);
   };
 
   const handlePrevCartier = () => {
-    setCartierIndex((prev) => (prev - 1 + CARTIER_WATCHES.length) % CARTIER_WATCHES.length);
+    if (cartierShowcaseItems.length === 0) return;
+    setCartierIndex((prev) => (prev - 1 + cartierShowcaseItems.length) % cartierShowcaseItems.length);
+  };
+
+  const handleNextSeasonal = (panelId, totalLen) => {
+    if (!totalLen) return;
+    setSeasonalIndices(prev => ({
+      ...prev,
+      [panelId]: (((prev[panelId] || 0) + 1) % totalLen)
+    }));
+  };
+
+  const handlePrevSeasonal = (panelId, totalLen) => {
+    if (!totalLen) return;
+    setSeasonalIndices(prev => ({
+      ...prev,
+      [panelId]: (((prev[panelId] || 0) - 1 + totalLen) % totalLen)
+    }));
+  };
+
+  const handleSelectSeasonal = (panelId, idx) => {
+    setSeasonalIndices(prev => ({
+      ...prev,
+      [panelId]: idx
+    }));
   };
 
   const handleNextAvailable = () => {
@@ -1217,100 +1471,23 @@ const Home = () => {
                     </div>
 
                     {/* Interactive Carousel Cards with Controls */}
-                    <div className="relative">
-
-                      {/* Carousel Track: 3 Visible Cards with Center Scaled, Elevated, and 1.1 Zoom + Soft Shadow Lift */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-4 sm:py-6">
-                        {[-1, 0, 1].map((offset) => {
-                          const itemIndex = (cartierIndex + offset + CARTIER_WATCHES.length) % CARTIER_WATCHES.length;
-                          const watch = CARTIER_WATCHES[itemIndex];
-                          const isCenter = offset === 0;
-
-                          return (
-                            <Link
-                              key={watch.ref}
-                              to={`/collections?search=${encodeURIComponent(watch.name)}`}
-                              className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${isCenter
-                                  ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
-                                  : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
-                                }`}
-                            >
-                              {/* Image Box with 1.1 Zoom-on-Hover + Soft Shadow */}
-                              <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden">
-                                <img
-                                  src={getOptimizedImageUrl(watch.image || watch.cdn)}
-                                  onError={(e) => {
-                                    e.currentTarget.src = getOptimizedImageUrl(watch.cdn);
-                                  }}
-                                  alt={watch.name}
-                                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                                  className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
-                                />
-                              </div>
-
-                              {/* Watch Specs matching reference typographic hierarchy */}
-                              <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.25rem] sm:min-h-[5.5rem] bg-white rounded-b-lg">
-                                <div className="flex flex-col gap-0.5">
-                                  <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
-                                    CARTIER
-                                  </span>
-                                  <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
-                                    {watch.name}
-                                  </h4>
-                                  <span className="text-[11px] font-blanka text-[#777777]">
-                                    {watch.ref}
-                                  </span>
-                                </div>
-                                <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-2.5 sm:mt-3">
-                                  {formatPrice(watch.price)}
-                                </span>
-                              </div>
-                            </Link>
-                          );
-                        })}
-                      </div>
-
-                      {/* Prev & Next Floating Circular Navigation Arrows */}
-                      <button
-                        type="button"
-                        onClick={handlePrevCartier}
-                        className="absolute left-0 sm:-left-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
-                        aria-label="Previous Slide"
-                      >
-                        <span className="material-symbols-outlined text-lg sm:text-xl">chevron_left</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleNextCartier}
-                        className="absolute right-0 sm:-right-3 top-[44%] -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#E0E0E0] hover:border-black flex items-center justify-center shadow-md text-[#111111] transition-all cursor-pointer z-30 hover:scale-105"
-                        aria-label="Next Slide"
-                      >
-                        <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
-                      </button>
-
-                      {/* Pagination Dots (10 Bullets - Reference Styling) */}
-                      <div className="flex items-center justify-center gap-2.5 mt-4 sm:mt-6">
-                        {CARTIER_WATCHES.map((_, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setCartierIndex(idx)}
-                            className={`transition-all rounded-full cursor-pointer ${cartierIndex === idx
-                                ? 'w-2 h-2 bg-black border-2 border-black'
-                                : 'w-2 h-2 bg-white border-2 border-[#9D9D9D] hover:border-black'
-                              }`}
-                            aria-label={`Slide ${idx + 1}`}
-                          />
-                        ))}
-                      </div>
-
-                    </div>
+                    <ShowcaseProductCarousel
+                      items={cartierShowcaseItems}
+                      activeIndex={cartierIndex}
+                      onPrev={handlePrevCartier}
+                      onNext={handleNextCartier}
+                      onSelect={setCartierIndex}
+                      formatPrice={formatPrice}
+                      trackPaddingClass="py-4 sm:py-6"
+                      cardBodyMinHeight="min-h-[5.25rem] sm:min-h-[5.5rem]"
+                      prevLabel="Previous Cartier Slide"
+                      nextLabel="Next Cartier Slide"
+                    />
 
                     {/* Bottom CTA Button matching Image 1 */}
                     <div className="mt-6 flex justify-center sm:justify-end">
                       <Link
-                        to="/collections?search=Cartier"
+                        to={cartierCollectionLink}
                         className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
                       >
                         SHOP THE CARTIER COLLECTION
@@ -1328,7 +1505,7 @@ const Home = () => {
         {/* ------------------------------------------------------------ */}
         {/* PANELS 1, 2, 3: THREE DISTINCTIVE 50/50 SPLIT-SCREEN SECTIONS */}
         {/* ------------------------------------------------------------ */}
-        {SEASONAL_SHOWCASES.map((showcase, index) => {
+        {seasonalShowcasesList.map((showcase, index) => {
           const panelIndex = index + 1; // Panels 1, 2, 3
           const isEven = panelIndex % 2 === 1; // Panel 1 (isEven=true): Image Left / Details Right; Panel 2 (false): Details Left / Image Right; Panel 3 (true): Image Left / Details Right
           const zIndex = (panelIndex + 1) * 10; // Stacking z-indices: 20, 30, 40
@@ -1414,11 +1591,11 @@ const Home = () => {
                       </p>
                     </div>
 
-                    {/* Curated 3-Item Product Showcase Grid matching Image 1 exactly */}
+                    {/* Curated Product Showcase Carousel (Supports > 3 Live Products) */}
                     <div className="my-5">
                       <div className="flex items-center justify-between pb-1.5 mb-3 border-b border-[#EAEAEA]">
                         <span className="text-[10px] font-blanka uppercase tracking-widest text-[#888888] font-semibold">
-                          FEATURED TIMEPIECES &amp; RARITIES
+                          FEATURED TIMEPIECES &amp; RARITIES{showcase.liveCount > 0 ? ` (${showcase.liveCount})` : ''}
                         </span>
                         <span className="text-[10px] font-blanka uppercase tracking-widest text-[#10B981] font-semibold flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
@@ -1426,54 +1603,18 @@ const Home = () => {
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center">
-                        {showcase.items.map((it, idx) => {
-                          const brandLabel = showcase.id === 'gold'
-                            ? (it.name.includes('Cartier') ? 'CARTIER' : 'VACHERON CONSTANTIN')
-                            : (showcase.id === 'roberto-coin' ? 'ROBERTO COIN' : 'CHANEL');
-                          const isCenter = idx === 1;
-
-                          return (
-                            <Link
-                              key={idx}
-                              to={it.link || showcase.link}
-                              className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${isCenter
-                                  ? 'scale-105 sm:scale-108 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-10 hover:scale-[1.08] sm:hover:scale-[1.12] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
-                                  : 'border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)]'
-                                }`}
-                            >
-                              {/* Image Box matching Image 1 with 1.1x Zoom-on-Hover + Soft Shadow */}
-                              <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
-                                <img
-                                  src={getOptimizedImageUrl(it.image)}
-                                  alt={it.name}
-                                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                                  className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 filter group-hover:drop-shadow-md"
-                                  loading="lazy"
-                                />
-                              </div>
-
-                              {/* Watch Specs matching Image 1 */}
-                              <div className="flex flex-col justify-between p-3.5 sm:p-4 min-h-[5.5rem] sm:min-h-[6rem] bg-white rounded-b-lg">
-                                <div className="flex flex-col gap-0.5">
-                                  <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
-                                    {brandLabel}
-                                  </span>
-                                  <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
-                                    {it.name}
-                                  </h4>
-                                  <span className="text-[11px] font-blanka text-[#777777]">
-                                    {it.ref}
-                                  </span>
-                                </div>
-                                <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-3 sm:mt-4">
-                                  {formatPrice(it.price)}
-                                </span>
-                              </div>
-                            </Link>
-                          );
-                        })}
-                      </div>
+                      <ShowcaseProductCarousel
+                        items={showcase.resolvedItems}
+                        activeIndex={seasonalIndices[showcase.id] || 0}
+                        onPrev={() => handlePrevSeasonal(showcase.id, showcase.resolvedItems.length)}
+                        onNext={() => handleNextSeasonal(showcase.id, showcase.resolvedItems.length)}
+                        onSelect={(idx) => handleSelectSeasonal(showcase.id, idx)}
+                        formatPrice={formatPrice}
+                        trackPaddingClass="py-3 sm:py-4"
+                        cardBodyMinHeight="min-h-[5.5rem] sm:min-h-[6rem]"
+                        prevLabel={`Previous ${showcase.title} Item`}
+                        nextLabel={`Next ${showcase.title} Item`}
+                      />
                     </div>
 
                     {/* Call to Action Button */}

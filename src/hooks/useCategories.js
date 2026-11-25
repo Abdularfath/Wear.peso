@@ -29,6 +29,8 @@ export const defaultCategoriesList = [
     "Grand Complications",
     "Tourbillons",
     "Automatic & Mechanical",
+    "Jewelry",
+    "Handbags",
     "Watch Winders & Cases",
     "Straps & Accessories"
 ];

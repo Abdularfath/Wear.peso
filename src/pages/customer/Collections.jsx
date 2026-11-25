@@ -295,11 +295,16 @@ const Collections = () => {
       const priceMatches = priceVal >= tier.min && priceVal < tier.max;
 
       // 5. Search match
-      const searchMatches = !searchQuery ||
-        p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.brand?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.referenceNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.model?.toLowerCase().includes(searchQuery.toLowerCase());
+      const q = searchQuery.toLowerCase();
+      const searchMatches = !q ||
+        p.name?.toLowerCase().includes(q) ||
+        p.brand?.toLowerCase().includes(q) ||
+        p.referenceNumber?.toLowerCase().includes(q) ||
+        p.model?.toLowerCase().includes(q) ||
+        p.caseMaterial?.toLowerCase().includes(q) ||
+        p.category?.toLowerCase().includes(q) ||
+        p.collection?.toLowerCase().includes(q) ||
+        (Array.isArray(p.collections) && p.collections.some(c => c && c.toLowerCase().includes(q)));
 
       return brandMatches && collectionMatches && conditionMatches && priceMatches && searchMatches;
     }).sort((a, b) => {

@@ -31,6 +31,10 @@ export const isPermanentCollection = (nameOrSlug) => {
 export const defaultCollectionsList = [
     'Available Now',
     'Rolex CPO',
+    'Cartier',
+    'Wrapped in Gold',
+    'Roberto Coin',
+    'Chanel',
     'Grand Complications',
     'Tourbillons',
     'Chronographs',
@@ -50,6 +54,26 @@ export const defaultCollectionMeta = {
     icon: 'verified', 
     subtitle: 'Official Rolex Certified Pre-Owned Guarantee with 2-Year International Warranty',
     image: 'https://the1916company.imgix.net/CPOV7/landing/rolex-cpo-datejust-cover-m16220_2403ac_006-portrait.jpg?auto=format,compress&w=1200'
+  },
+  'Cartier': {
+    icon: 'watch',
+    subtitle: 'From the Roadster to the Santos, Iconic Cartier Shapes Now Available Online',
+    image: get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')
+  },
+  'Wrapped in Gold': {
+    icon: 'stars',
+    subtitle: 'Pre-Owned 18k Yellow, Rose & Pink Gold Timepieces from Coveted Maisons',
+    image: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg')
+  },
+  'Roberto Coin': {
+    icon: 'diamond',
+    subtitle: 'Italian Haute Joaillerie Craftsmanship with a Signature Secret Ruby',
+    image: get1916Asset('Featured_Collection_Images_Roberto_Coin_e7682c9f7f.jpg')
+  },
+  'Chanel': {
+    icon: 'lock',
+    subtitle: 'Authenticated Pre-Owned Chanel Handbags in Timeless Silhouettes',
+    image: get1916Asset('Featured_Collection_Images_Handbags_84cac033dc.jpg')
   },
   'Grand Complications': { 
     icon: 'timelapse', 

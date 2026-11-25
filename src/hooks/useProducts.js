@@ -14,7 +14,56 @@ import {
 } from 'firebase/firestore';
 import { uploadImageToCloudinary } from '../services/cloudinary';
 import { DEFAULT_PRODUCTS, THE_1916_PRODUCTS } from '../data/storeProducts';
+import { slugify } from './useCollections';
 import toast from 'react-hot-toast';
+
+const syncProductToCollections = async (productId, assignedCollections = []) => {
+    if (!productId) return;
+    try {
+        const assignedSlugs = new Set(
+            (Array.isArray(assignedCollections) ? assignedCollections : [])
+                .filter(Boolean)
+                .map(c => slugify(c))
+                .filter(Boolean)
+        );
+        const colSnap = await getDocs(collection(db, 'collections'));
+        const now = new Date().toISOString();
+        const updates = [];
+
+        colSnap.docs.forEach(colDoc => {
+            const data = colDoc.data();
+            if (!data || data.isDeleted || !Array.isArray(data.productIds)) return;
+
+            const colSlug = slugify(data.slug || data.name || '');
+            if (!colSlug) return;
+
+            const shouldInclude = assignedSlugs.has(colSlug);
+            const currentlyIncludes = data.productIds.includes(productId);
+
+            if (shouldInclude && !currentlyIncludes) {
+                updates.push(
+                    updateDoc(doc(db, 'collections', colDoc.id), {
+                        productIds: [...data.productIds, productId],
+                        updatedAt: now
+                    })
+                );
+            } else if (!shouldInclude && currentlyIncludes) {
+                updates.push(
+                    updateDoc(doc(db, 'collections', colDoc.id), {
+                        productIds: data.productIds.filter(pid => pid !== productId),
+                        updatedAt: now
+                    })
+                );
+            }
+        });
+
+        if (updates.length > 0) {
+            await Promise.all(updates);
+        }
+    } catch (err) {
+        console.warn('Collection productIds sync skipped:', err?.message || err);
+    }
+};
 
 export const isProductOutOfStock = (product) => {
     if (!product) return false;
@@ -123,6 +172,11 @@ export const useProducts = () => {
             };
 
             const docRef = await addDoc(collection(db, 'products'), newProduct);
+            const assignedCols = Array.from(new Set([
+                newProduct.collection,
+                ...(Array.isArray(newProduct.collections) ? newProduct.collections : [])
+            ])).filter(Boolean);
+            await syncProductToCollections(docRef.id, assignedCols);
             await fetchProducts(); // Refresh list
             return docRef.id;
         } catch (err) {
@@ -152,6 +206,13 @@ export const useProducts = () => {
 
             const docRef = doc(db, 'products', id);
             await updateDoc(docRef, updateData);
+            if (updateData.collection !== undefined || Array.isArray(updateData.collections)) {
+                const assignedCols = Array.from(new Set([
+                    updateData.collection,
+                    ...(Array.isArray(updateData.collections) ? updateData.collections : [])
+                ])).filter(Boolean);
+                await syncProductToCollections(id, assignedCols);
+            }
             await fetchProducts(); // Refresh list
         } catch (err) {
             console.error("Error updating product: ", err);
@@ -165,6 +226,7 @@ export const useProducts = () => {
             // Cloudinary images are not deleted on the frontend for security reasons with unsigned uploads
             // Only the firestore document is deleted.
             await deleteDoc(doc(db, 'products', id));
+            await syncProductToCollections(id, []);
             setProducts(prev => prev.filter(p => p.id !== id));
         } catch (err) {
             console.error("Error deleting product: ", err);

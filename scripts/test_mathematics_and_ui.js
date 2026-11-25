@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
+import { resolveShowcaseProducts } from '../src/utils/productHelpers.js';
 
 console.log('================================================================');
 console.log('  RUNNING MATHEMATICS & STORE INTEGRITY TEST SUITE');
@@ -520,6 +521,59 @@ test('Image Clarity & Master CDN: High-fidelity assets, softened luxury overlay 
 
   // Verify softened luxury category overlay in Home.jsx
   assert(homeJsx.includes('from-black/65 via-black/20'), 'Home.jsx must use softened luxury category card gradient overlay');
+});
+
+// 20. DYNAMIC 4-PANEL SHOWCASE & >3 PRODUCT CAROUSEL AUDIT
+test('Dynamic Showcase Panels: Supports explicit collections, auto-matching, >3 cards carousel & collection sync', () => {
+  const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+  const useProductsJs = fs.readFileSync('./src/hooks/useProducts.js', 'utf-8');
+  const productEditJsx = fs.readFileSync('./src/pages/admin/ProductEdit.jsx', 'utf-8');
+
+  // Verify Home uses resolveShowcaseProducts & ShowcaseProductCarousel for all 4 panels
+  assert(homeJsx.includes('resolveShowcaseProducts'), 'Home.jsx must use resolveShowcaseProducts');
+  assert(homeJsx.includes('ShowcaseProductCarousel'), 'Home.jsx must render ShowcaseProductCarousel');
+  assert(homeJsx.includes('seasonalShowcasesList'), 'Home.jsx must derive dynamic seasonalShowcasesList');
+  assert(homeJsx.includes('cartierShowcaseItems'), 'Home.jsx must derive dynamic cartierShowcaseItems');
+
+  // Verify useProducts syncs productIds into Firestore collections
+  assert(useProductsJs.includes('syncProductToCollections'), 'useProducts.js must sync productIds to collections');
+  assert(productEditJsx.includes('defaultCollectionsList'), 'ProductEdit.jsx must reuse defaultCollectionsList');
+  assert(productEditJsx.includes('defaultCategoriesList'), 'ProductEdit.jsx must reuse defaultCategoriesList');
+
+  // Functional tests for resolveShowcaseProducts (>3 cards & explicit vs auto-match)
+  const sampleProducts = [
+    { id: 'c1', brand: 'Cartier', name: 'Cartier Santos', status: 'active' },
+    { id: 'c2', brand: 'Cartier', name: 'Cartier Tank', status: 'active' },
+    { id: 'c3', brand: 'Cartier', name: 'Cartier Ballon Bleu', status: 'active' },
+    { id: 'c4', brand: 'Cartier', name: 'Cartier Panthere', status: 'active' },
+    { id: 'c5', brand: 'Cartier', name: 'Draft Cartier', status: 'inactive' },
+    { id: 'g1', brand: 'Rolex', name: 'Day-Date 40', caseMaterial: '18k Yellow Gold', status: 'active' },
+    { id: 'g2', brand: 'Patek Philippe', name: 'Calatrava', caseMaterial: '18k Rose Gold', status: 'active' },
+    { id: 'g3', brand: 'Audemars Piguet', name: 'Royal Oak', caseMaterial: '18k Pink Gold', status: 'active' },
+    { id: 'g4', brand: 'A. Lange & Sohne', name: 'Lange 1', caseMaterial: '18k White Gold', status: 'active' },
+    { id: 'rc1', brand: 'Roberto Coin', name: 'Navarra Band', category: 'Jewelry', status: 'active' },
+    { id: 'rc2', brand: 'Roberto Coin', name: 'Pois Moi Bangle', category: 'Jewelry', status: 'active' },
+    { id: 'rc3', brand: 'Roberto Coin', name: 'Venetian Princess', category: 'Jewelry', status: 'active' },
+    { id: 'rc4', brand: 'Roberto Coin', name: 'Diamond Pendant', category: 'Jewelry', status: 'active' },
+    { id: 'ch1', brand: 'Chanel', name: 'Boy Flap Bag', category: 'Handbags', status: 'active' },
+    { id: 'ch2', brand: 'Chanel', name: 'Vanity Case', category: 'Handbags', status: 'active' },
+    { id: 'ch3', brand: 'Chanel', name: 'Double Flap', category: 'Handbags', status: 'active' },
+    { id: 'ch4', brand: 'Chanel', name: 'Classic Tote', category: 'Handbags', status: 'active' }
+  ];
+
+  // Auto-match > 3 active products
+  assert.strictEqual(resolveShowcaseProducts('cartier', sampleProducts, []).length, 4);
+  assert.strictEqual(resolveShowcaseProducts('gold', sampleProducts, []).length, 4);
+  assert.strictEqual(resolveShowcaseProducts('roberto-coin', sampleProducts, []).length, 4);
+  assert.strictEqual(resolveShowcaseProducts('chanel', sampleProducts, []).length, 4);
+
+  // Explicit collection overrides auto-match when configured with productIds
+  const explicitCols = [
+    { id: 'col-gold', name: 'Wrapped in Gold', slug: 'wrapped-in-gold', productIds: ['g1', 'g2', 'g3', 'g4'] },
+    { id: 'col-cartier', name: 'Cartier', slug: 'cartier', productIds: ['c1', 'c2'] }
+  ];
+  assert.strictEqual(resolveShowcaseProducts('gold', sampleProducts, explicitCols).length, 4);
+  assert.strictEqual(resolveShowcaseProducts('cartier', sampleProducts, explicitCols).length, 2);
 });
 
 // -------------------------------------------------------------

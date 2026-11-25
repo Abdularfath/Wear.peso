@@ -345,6 +345,8 @@ export const DEFAULT_SITE_CONTENT = {
     { id: 'chopard', name: 'Chopard', origin: 'Switzerland', website: 'https://www.chopard.com', initial: 'CH', link: '/collections?brand=Chopard', isActive: true },
     { id: 'breguet', name: 'Breguet', origin: 'Switzerland', website: 'https://www.breguet.com', initial: 'BR', link: '/collections?brand=Breguet', isActive: true },
     { id: 'blancpain', name: 'Blancpain', origin: 'Switzerland', website: 'https://www.blancpain.com', initial: 'BP', link: '/collections?brand=Blancpain', isActive: true },
+    { id: 'roberto-coin', name: 'Roberto Coin', origin: 'Italy', website: 'https://www.robertocoin.com', initial: 'RC', link: '/collections?brand=Roberto+Coin', isActive: true },
+    { id: 'chanel', name: 'Chanel', origin: 'France', website: 'https://www.chanel.com', initial: 'CH', link: '/collections?brand=Chanel', isActive: true },
     { id: 'other', name: 'Other Luxury Watchmaker', origin: 'Global', website: '', initial: '★', link: '/collections', isActive: true }
   ],
 

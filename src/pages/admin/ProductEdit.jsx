@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
-import { useCategories } from '../../hooks/useCategories';
-import { useCollections } from '../../hooks/useCollections';
+import { useCategories, defaultCategoriesList } from '../../hooks/useCategories';
+import { useCollections, defaultCollectionsList } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
@@ -29,6 +29,8 @@ const DEFAULT_FALLBACK_BRANDS = [
   'Chopard',
   'Breguet',
   'Blancpain',
+  'Roberto Coin',
+  'Chanel',
   'Other Luxury Watchmaker'
 ];
 
@@ -222,16 +224,7 @@ const ProductEdit = () => {
 
   // Compute available categories (Feature taxonomy)
   const availableCategories = useMemo(() => {
-    const defaults = [
-      "Men's Watches",
-      "Women's Watches",
-      "Chronographs",
-      "Grand Complications",
-      "Tourbillons",
-      "Automatic & Mechanical",
-      "Watch Winders & Cases",
-      "Straps & Accessories"
-    ];
+    const defaults = defaultCategoriesList;
     const activeFromDb = (categories || []).filter(c => !c.isDeleted && c.name);
     const seen = new Set();
     const result = [];
@@ -261,16 +254,7 @@ const ProductEdit = () => {
 
   // Compute available collections (Product groupings)
   const availableCollections = useMemo(() => {
-    const defaults = [
-      'Available Now',
-      'Rolex CPO',
-      'Grand Complications',
-      'Tourbillons',
-      'Chronographs',
-      'Collector Vault',
-      'Limited Editions',
-      'Watch Accessories'
-    ];
+    const defaults = defaultCollectionsList;
     const activeFromDb = (collections || []).filter(c => !c.isDeleted && c.name);
     const seen = new Set();
     const result = [];

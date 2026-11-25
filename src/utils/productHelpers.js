@@ -105,3 +105,111 @@ export const getProductWeightVariants = (product) => {
 
   return [];
 };
+
+const normalizeSlug = (text) => {
+  return (text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+};
+
+const getProductCollectionTags = (product) => {
+  const tags = [];
+  if (product?.collection) tags.push(product.collection);
+  if (Array.isArray(product?.collections)) {
+    product.collections.forEach(c => {
+      if (c) tags.push(c);
+    });
+  }
+  return tags.map(t => t.toLowerCase().trim());
+};
+
+/**
+ * Resolves live products for a homepage showcase panel.
+ * Priority:
+ * 1. Explicit Firestore collection assignment (`productIds` or tagged products on matching collection) if configured.
+ * 2. Auto-match active products by collection tag, brand, category, or material.
+ * Returns all matching live products (supporting > 3 cards) so carousels can display the full selection.
+ */
+export const resolveShowcaseProducts = (panelId, products = [], firestoreCollections = []) => {
+  const activeProducts = (Array.isArray(products) ? products : []).filter(
+    p => p && p.status !== 'inactive'
+  );
+  if (activeProducts.length === 0) return [];
+
+  const safeCols = Array.isArray(firestoreCollections) ? firestoreCollections.filter(c => c && !c.isDeleted) : [];
+
+  const targetKeysByPanel = {
+    cartier: ['cartier', 'cartier-collection', 'now-available-online'],
+    gold: ['wrapped-in-gold', 'gold', 'gold-collection'],
+    'roberto-coin': ['roberto-coin', 'roberto-coin-for-the-holidays', 'jewelry', 'haute-joaillerie'],
+    chanel: ['chanel', 'chanel-for-the-season', 'chanel-archives', 'handbags', 'pre-owned-luxury']
+  };
+
+  const targetKeys = targetKeysByPanel[panelId] || [normalizeSlug(panelId)];
+
+  // 1. Check for an explicitly configured Firestore collection matching this showcase
+  const matchedCollection = safeCols.find(col => {
+    const cSlug = normalizeSlug(col.slug || col.name);
+    const cName = (col.name || '').toLowerCase().trim();
+    return targetKeys.includes(cSlug) || targetKeys.includes(cName);
+  });
+
+  if (matchedCollection && Array.isArray(matchedCollection.productIds) && matchedCollection.productIds.length > 0) {
+    const productById = new Map(activeProducts.map(p => [p.id, p]));
+    const explicitProducts = matchedCollection.productIds
+      .map(id => productById.get(id))
+      .filter(Boolean);
+    if (explicitProducts.length > 0) {
+      return explicitProducts;
+    }
+  }
+
+  // 2. Otherwise auto-match by collection tag, brand, category, or material
+  return activeProducts.filter(p => {
+    const colTags = getProductCollectionTags(p);
+    const colSlugs = colTags.map(normalizeSlug);
+    const brand = (p.brand || '').toLowerCase();
+    const category = (p.category || '').toLowerCase();
+    const name = (p.name || '').toLowerCase();
+    const material = (p.caseMaterial || '').toLowerCase();
+    const bezel = (p.bezel || '').toLowerCase();
+    const bracelet = (p.bracelet || '').toLowerCase();
+
+    const hasMatchingColTag =
+      colSlugs.some(s => targetKeys.includes(s)) ||
+      colTags.some(t => targetKeys.includes(t));
+
+    if (hasMatchingColTag) return true;
+
+    switch (panelId) {
+      case 'cartier':
+        return brand.includes('cartier') || name.includes('cartier') || category.includes('cartier');
+      case 'gold':
+        return (
+          material.includes('gold') ||
+          name.includes('gold') ||
+          category.includes('gold') ||
+          (bracelet.includes('gold') && !material.includes('steel') && !material.includes('titanium')) ||
+          (bezel.includes('gold') && !material.includes('steel') && !material.includes('titanium'))
+        );
+      case 'roberto-coin':
+        return (
+          brand.includes('roberto coin') ||
+          name.includes('roberto coin') ||
+          category.includes('jewelry') ||
+          category.includes('joaillerie')
+        );
+      case 'chanel':
+        return (
+          brand.includes('chanel') ||
+          name.includes('chanel') ||
+          category.includes('handbag') ||
+          category.includes('bag')
+        );
+      default:
+        return false;
+    }
+  });
+};
