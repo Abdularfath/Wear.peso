@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import { DEFAULT_SITE_CONTENT } from '../data/storeDefaults';
+import { syncDocumentMeta } from '../utils/documentMeta';
 import toast from 'react-hot-toast';
 
 const STORAGE_KEY = 'site_content_cache';
@@ -92,6 +93,7 @@ export const useSiteContent = () => {
       await setDoc(docRef, merged, { merge: true });
       setContent(merged);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      syncDocumentMeta(merged);
       toast.success('Site content & brand changes published live!');
       return true;
     } catch (err) {
@@ -113,6 +115,7 @@ export const useSiteContent = () => {
       await setDoc(docRef, DEFAULT_SITE_CONTENT);
       setContent(DEFAULT_SITE_CONTENT);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SITE_CONTENT));
+      syncDocumentMeta(DEFAULT_SITE_CONTENT);
       toast.success('Successfully reset to The 1916 Company defaults');
       return true;
     } catch (err) {
@@ -161,6 +164,7 @@ export const useSiteContent = () => {
       await setDoc(docRef, merged);
       setContent(merged);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      syncDocumentMeta(merged);
       toast.success('Client configuration imported and published successfully!');
       return true;
     } catch (err) {

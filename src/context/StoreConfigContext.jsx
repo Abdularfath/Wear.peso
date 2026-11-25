@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { DEFAULT_STORE_CONFIG, THEME_PRESETS, UNIVERSAL_HERO_STYLES, UNIVERSAL_NAVBAR_STYLES, UNIVERSAL_CARD_STYLES, BUTTON_SHADOW_MAP, CARD_SHADOW_MAP, CARD_PADDING_MAP } from '../config/store.config';
 import { db } from '../firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { isPlaceholderValue, syncDocumentMeta } from '../utils/documentMeta';
 import toast from 'react-hot-toast';
 
 const StoreConfigContext = createContext();
@@ -9,6 +10,32 @@ const StoreConfigContext = createContext();
 export const useStoreConfig = () => useContext(StoreConfigContext);
 
 const LOCAL_STORAGE_KEY = 'master_store_config';
+const SITE_CONTENT_CACHE_KEY = 'site_content_cache';
+
+const readCachedSiteContent = () => {
+  try {
+    const cached = localStorage.getItem(SITE_CONTENT_CACHE_KEY);
+    return cached ? JSON.parse(cached) : null;
+  } catch {
+    return null;
+  }
+};
+
+const mergeSiteIdentity = (baseIdentity = {}, siteContent = {}) => {
+  const siteId = siteContent?.identity || {};
+  const siteBranding = siteContent?.branding || {};
+  const next = { ...baseIdentity };
+
+  if (siteId.name && !isPlaceholderValue(siteId.name)) next.name = siteId.name;
+  if (siteId.tagline && !isPlaceholderValue(siteId.tagline)) next.tagline = siteId.tagline;
+  if (siteId.seoTitle && !isPlaceholderValue(siteId.seoTitle)) next.seoTitle = siteId.seoTitle;
+  if (siteId.seoDescription && !isPlaceholderValue(siteId.seoDescription)) next.seoDescription = siteId.seoDescription;
+  if (siteBranding.logoUrl) next.logoUrl = siteBranding.logoUrl;
+  if (siteBranding.faviconUrl) next.faviconUrl = siteBranding.faviconUrl;
+  else if (siteBranding.logoUrl) next.faviconUrl = siteBranding.logoUrl;
+
+  return next;
+};
 
 // Curated Google Fonts mapping for dynamic font loading
 const GOOGLE_FONTS_MAP = {
@@ -48,7 +75,9 @@ const SECTION_RHYTHM_MAP = {
 };
 
 export const StoreConfigProvider = ({ children }) => {
+  const [siteContent, setSiteContent] = useState(() => readCachedSiteContent() || {});
   const [storeConfig, setStoreConfig] = useState(() => {
+    const cachedSite = readCachedSiteContent();
     try {
       const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (cached) {
@@ -56,7 +85,10 @@ export const StoreConfigProvider = ({ children }) => {
         return {
           ...DEFAULT_STORE_CONFIG,
           ...parsed,
-          identity: { ...DEFAULT_STORE_CONFIG.identity, ...(parsed.identity || {}) },
+          identity: mergeSiteIdentity(
+            { ...DEFAULT_STORE_CONFIG.identity, ...(parsed.identity || {}) },
+            cachedSite
+          ),
           theme: {
             ...DEFAULT_STORE_CONFIG.theme,
             ...(parsed.theme || {}),
@@ -76,13 +108,18 @@ export const StoreConfigProvider = ({ children }) => {
     } catch (e) {
       console.warn('Could not read cached store config', e);
     }
-    return DEFAULT_STORE_CONFIG;
+    return {
+      ...DEFAULT_STORE_CONFIG,
+      identity: mergeSiteIdentity(DEFAULT_STORE_CONFIG.identity, cachedSite)
+    };
   });
 
   const [loading, setLoading] = useState(true);
 
-  // Sync with Firestore storefront_settings document
+  // Sync with Firestore storefront_settings document and live settings/site_content
   useEffect(() => {
+    let activeSiteContent = readCachedSiteContent() || {};
+
     const fetchRemoteConfig = async () => {
       try {
         const docRef = doc(db, 'storefront_settings', 'default');
@@ -95,7 +132,10 @@ export const StoreConfigProvider = ({ children }) => {
               const merged = {
                 ...prev,
                 ...rConfig,
-                identity: { ...prev.identity, ...(rConfig.identity || {}) },
+                identity: mergeSiteIdentity(
+                  { ...prev.identity, ...(rConfig.identity || {}) },
+                  activeSiteContent
+                ),
                 theme: {
                   ...prev.theme,
                   ...(rConfig.theme || {}),
@@ -123,6 +163,31 @@ export const StoreConfigProvider = ({ children }) => {
       }
     };
     fetchRemoteConfig();
+
+    let unsubscribeSite = () => {};
+    try {
+      unsubscribeSite = onSnapshot(doc(db, 'settings', 'site_content'), (snap) => {
+        if (!snap.exists()) return;
+        const liveSite = snap.data() || {};
+        activeSiteContent = liveSite;
+        setSiteContent(liveSite);
+        try {
+          localStorage.setItem(SITE_CONTENT_CACHE_KEY, JSON.stringify(liveSite));
+        } catch {
+          // ignore storage quota errors
+        }
+        setStoreConfig(prev => ({
+          ...prev,
+          identity: mergeSiteIdentity(prev.identity, liveSite)
+        }));
+      }, (err) => {
+        console.warn('Could not subscribe to site_content for branding sync:', err?.message);
+      });
+    } catch (err) {
+      console.warn('Site content subscription setup failed:', err?.message);
+    }
+
+    return () => unsubscribeSite();
   }, []);
 
   // Apply Theme CSS variables & Document Meta whenever theme changes
@@ -203,17 +268,9 @@ export const StoreConfigProvider = ({ children }) => {
       root.style.setProperty('--theme-card-style', universalArchetype.cardStyle || 'luxury_framed');
     }
 
-    // Update document title and favicon
-    if (storeConfig.identity?.name) {
-      document.title = `${storeConfig.identity.name} — ${storeConfig.identity.tagline || 'Online Store'}`;
-    }
-    if (storeConfig.identity?.faviconUrl) {
-      const faviconLink = document.querySelector("link[rel*='icon']");
-      if (faviconLink) {
-        faviconLink.href = storeConfig.identity.faviconUrl;
-      }
-    }
-  }, [storeConfig]);
+    // Update document title, SEO meta tags, and favicon dynamically from live site_content & storeConfig
+    syncDocumentMeta(siteContent, storeConfig.identity);
+  }, [storeConfig, siteContent]);
 
   // Save changes
   const updateStoreConfig = async (newPartialConfig) => {

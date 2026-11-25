@@ -8,6 +8,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { getProductGallery, getLocalizedDescription } from '../../utils/productHelpers';
+import { resolveStorefrontTitle } from '../../utils/documentMeta';
 import ProductCard from '../../components/ProductCard';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
@@ -120,10 +121,10 @@ const ProductDetail = () => {
       return () => {
         const tag = document.getElementById(scriptId);
         if (tag) tag.remove();
-        document.title = `${storeName} — Luxury Watches & Certified Pre-Owned Timepieces`;
+        document.title = resolveStorefrontTitle(content);
       };
     }
-  }, [product, storeName]);
+  }, [product, storeName, content]);
 
   const isDiscountActive = () => {
     const dp = Number(product?.discountPrice);
