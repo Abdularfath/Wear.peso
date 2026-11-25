@@ -6,6 +6,73 @@
  * Configured as a universal base template for creating n number of watch stores.
  */
 
+export const DEFAULT_PRE_OWNED_SUBMENUS = [
+  {
+    id: 'grp-by-collection',
+    title: 'By Collection',
+    items: [
+      { id: 'po-col-1', label: 'Available Now', path: '/collections?collection=available-now', isHighlighted: true },
+      { id: 'po-col-2', label: 'Rolex CPO', path: '/collections?collection=rolex-cpo', isHighlighted: false },
+      { id: 'po-col-3', label: 'Grand Complications', path: '/collections?collection=grand-complications', isHighlighted: false },
+      { id: 'po-col-4', label: 'Tourbillons', path: '/collections?collection=tourbillons', isHighlighted: false },
+      { id: 'po-col-5', label: 'Chronographs', path: '/collections?collection=chronographs', isHighlighted: false },
+      { id: 'po-col-6', label: 'Pre-Owned Jewelry', path: '/collections?category=Jewelry', isHighlighted: false },
+      { id: 'po-col-7', label: 'Pre-Owned Handbags', path: '/collections?category=Handbags', isHighlighted: false }
+    ],
+    footerLabel: 'Shop All Collections',
+    footerPath: '/collections'
+  },
+  {
+    id: 'grp-popular-brands-1',
+    title: 'Popular Brands',
+    items: [
+      { id: 'po-br-1', label: 'Rolex Certified Pre-Owned', path: '/collections?category=Rolex%20CPO', isHighlighted: false },
+      { id: 'po-br-2', label: 'A. Lange & Söhne', path: '/collections?search=Lange', isHighlighted: false },
+      { id: 'po-br-3', label: 'Audemars Piguet', path: '/collections?search=Audemars', isHighlighted: false },
+      { id: 'po-br-4', label: 'Breguet', path: '/collections?search=Breguet', isHighlighted: false },
+      { id: 'po-br-5', label: 'Breitling', path: '/collections?search=Breitling', isHighlighted: false },
+      { id: 'po-br-6', label: 'Cartier', path: '/collections?search=Cartier', isHighlighted: false }
+    ],
+    footerLabel: 'View All Brands',
+    footerPath: '/collections'
+  },
+  {
+    id: 'grp-popular-brands-2',
+    title: '',
+    items: [
+      { id: 'po-br-7', label: 'De Bethune', path: '/collections?search=De%20Bethune', isHighlighted: false },
+      { id: 'po-br-8', label: 'F.P. Journe', path: '/collections?search=Journe', isHighlighted: false },
+      { id: 'po-br-9', label: 'Grand Seiko', path: '/collections?search=Grand%20Seiko', isHighlighted: false },
+      { id: 'po-br-10', label: 'H. Moser & Cie.', path: '/collections?search=Moser', isHighlighted: false },
+      { id: 'po-br-11', label: 'IWC Schaffhausen', path: '/collections?search=IWC', isHighlighted: false },
+      { id: 'po-br-12', label: 'Jaeger-LeCoultre', path: '/collections?search=Jaeger', isHighlighted: false }
+    ],
+    footerLabel: '',
+    footerPath: ''
+  },
+  {
+    id: 'grp-popular-brands-3',
+    title: '',
+    items: [
+      { id: 'po-br-13', label: 'OMEGA', path: '/collections?search=Omega', isHighlighted: false },
+      { id: 'po-br-14', label: 'Patek Philippe', path: '/collections?search=Patek', isHighlighted: false },
+      { id: 'po-br-15', label: 'TUDOR', path: '/collections?search=Tudor', isHighlighted: false },
+      { id: 'po-br-16', label: 'Vacheron Constantin', path: '/collections?search=Vacheron', isHighlighted: false }
+    ],
+    footerLabel: '',
+    footerPath: ''
+  }
+];
+
+export const DEFAULT_PRE_OWNED_PROMO_CARD = {
+  enabled: true,
+  title: 'Gold Watches',
+  italicTitle: 'for the Holidays',
+  ctaText: 'SHOP NOW',
+  link: '/collections?filter=gold',
+  imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop'
+};
+
 export const DEFAULT_SITE_CONTENT = {
   // 1. Brand Identity & SEO
   identity: {
@@ -166,7 +233,9 @@ export const DEFAULT_SITE_CONTENT = {
           title: 'Pre-Owned Watches',
           subtitle: "Discover The 1916 Company's curated collection of pre-owned watches, offering authenticated timepieces from the world's most prestigious brands, certified by our master watchmakers.",
           imageUrl: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress'
-        }
+        },
+        subMenuGroups: DEFAULT_PRE_OWNED_SUBMENUS,
+        promoCard: DEFAULT_PRE_OWNED_PROMO_CARD
       },
       {
         id: 'nav-jewelry',

@@ -601,6 +601,26 @@ test('Storefront UI: Clean Available Now cards/banner, ADD TO BAG on PDP, and Wh
   assert(headerJsx.includes('content.identity.anniversaryTagline'), 'Header.jsx must keep anniversaryTagline');
 });
 
+// 22. DYNAMIC TOP NAVIGATION & PER-MENU SUB-MENU BUILDER AUDIT
+test('Navigation Sub-Menus: Admin builder in SiteContentAdmin and dynamic mega-menu in Header', () => {
+  const defaultsJs = fs.readFileSync('./src/data/storeDefaults.js', 'utf-8');
+  const adminJsx = fs.readFileSync('./src/pages/admin/SiteContentAdmin.jsx', 'utf-8');
+  const headerJsx = fs.readFileSync('./src/components/Header.jsx', 'utf-8');
+
+  assert(defaultsJs.includes('DEFAULT_PRE_OWNED_SUBMENUS'), 'storeDefaults.js must export DEFAULT_PRE_OWNED_SUBMENUS');
+  assert(defaultsJs.includes('DEFAULT_PRE_OWNED_PROMO_CARD'), 'storeDefaults.js must export DEFAULT_PRE_OWNED_PROMO_CARD');
+
+  assert(adminJsx.includes('handleAddSubMenuGroup'), 'SiteContentAdmin must support adding sub-menu columns');
+  assert(adminJsx.includes('handleAddSubMenuItem'), 'SiteContentAdmin must support adding sub-menu links');
+  assert(adminJsx.includes('handleUpdateSubMenuItem'), 'SiteContentAdmin must support editing sub-menu links');
+  assert(adminJsx.includes('handleDeleteSubMenuItem'), 'SiteContentAdmin must support deleting sub-menu links');
+  assert(adminJsx.includes('handleUpdateNavPromoCard'), 'SiteContentAdmin must support optional mega-menu promo card');
+
+  assert(headerJsx.includes('getNavMegaMenuData'), 'Header.jsx must resolve dynamic sub-menus for any nav menu');
+  assert(!headerJsx.includes("activeMegaMenu === 'preowned'"), 'Header.jsx must not hardcode mega-menu strictly to preowned');
+  assert(headerJsx.includes('expandedMobileMenuKey'), 'Header.jsx must support dynamic sub-menus in mobile drawer');
+});
+
 // -------------------------------------------------------------
 console.log('\n----------------------------------------------------------------');
 console.log(`  TEST RESULTS: ${passedTests} / ${totalTests} TESTS PASSED (100%)`);

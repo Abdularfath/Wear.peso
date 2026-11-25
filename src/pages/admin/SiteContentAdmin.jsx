@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { useCollections } from '../../hooks/useCollections';
+import { DEFAULT_PRE_OWNED_SUBMENUS, DEFAULT_PRE_OWNED_PROMO_CARD } from '../../data/storeDefaults';
 import { uploadImageToCloudinary } from '../../services/cloudinary';
 import { sendTestEmail } from '../../services/emailService';
 import toast from 'react-hot-toast';
@@ -31,6 +33,7 @@ const SiteContentAdmin = () => {
     exportConfigJson,
     importConfigJson
   } = useSiteContent();
+  const { collections: firestoreCollections } = useCollections();
 
   const [activeTab, setActiveTabState] = useState(initialTab);
   const setActiveTab = (tabId) => {
@@ -433,13 +436,41 @@ const SiteContentAdmin = () => {
   };
 
   // -------------------------------------------------------------
-  // Array Helpers: Navigation Links & Embedded Page Banners
+  // Array Helpers: Navigation Links, Sub-Menus & Embedded Page Banners
   // -------------------------------------------------------------
   const [navBannerUploadingIndex, setNavBannerUploadingIndex] = useState(null);
+  const [navPromoUploadingIndex, setNavPromoUploadingIndex] = useState(null);
   const [expandedNavIndex, setExpandedNavIndex] = useState(null);
+  const [expandedSubMenuIndex, setExpandedSubMenuIndex] = useState(null);
 
   const getNavLinks = () => {
     return formData.navigation?.links || [];
+  };
+
+  const isDefaultPreOwnedLink = (link) => {
+    if (!link) return false;
+    const lbl = (link.label || '').trim().toLowerCase();
+    return link.id === 'nav-pre-owned' || link.id === 'pre-owned' || lbl === 'pre-owned';
+  };
+
+  const getLinkSubMenuGroups = (link) => {
+    if (!link) return [];
+    if (Array.isArray(link.subMenuGroups)) return link.subMenuGroups;
+    if (isDefaultPreOwnedLink(link)) return JSON.parse(JSON.stringify(DEFAULT_PRE_OWNED_SUBMENUS));
+    return [];
+  };
+
+  const getLinkPromoCard = (link) => {
+    if (link?.promoCard) return link.promoCard;
+    if (isDefaultPreOwnedLink(link)) return { ...DEFAULT_PRE_OWNED_PROMO_CARD };
+    return {
+      enabled: false,
+      title: '',
+      italicTitle: '',
+      ctaText: 'SHOP NOW',
+      link: '/collections',
+      imageUrl: ''
+    };
   };
 
   const handleAddNavLink = () => {
@@ -452,6 +483,15 @@ const SiteContentAdmin = () => {
         title: 'New Category Showcase',
         subtitle: "Discover curated luxury timepieces authenticated by master watchmakers.",
         imageUrl: ''
+      },
+      subMenuGroups: [],
+      promoCard: {
+        enabled: false,
+        title: '',
+        italicTitle: '',
+        ctaText: 'SHOP NOW',
+        link: '/collections',
+        imageUrl: ''
       }
     };
     setFormData(prev => ({
@@ -462,8 +502,9 @@ const SiteContentAdmin = () => {
       }
     }));
     setIsDirty(true);
+    setExpandedSubMenuIndex(null);
     setExpandedNavIndex(current.length);
-    toast.success('New navigation category added. Configure its banner and route below.');
+    toast.success('New navigation category added. Configure its banner, sub-menus, and route below.');
   };
 
   const handleUpdateNavLink = (index, field, value) => {
@@ -516,7 +557,164 @@ const SiteContentAdmin = () => {
     if (expandedNavIndex === index) {
       setExpandedNavIndex(null);
     }
+    if (expandedSubMenuIndex === index) {
+      setExpandedSubMenuIndex(null);
+    }
     toast.success(`Removed navigation item "${removed[0]?.label || ''}"`);
+  };
+
+  const updateNavSubMenusState = (navIdx, nextGroups, nextPromo = undefined) => {
+    const current = [...getNavLinks()];
+    const target = current[navIdx];
+    if (!target) return;
+    current[navIdx] = {
+      ...target,
+      subMenuGroups: nextGroups,
+      ...(nextPromo !== undefined ? { promoCard: nextPromo } : {})
+    };
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        links: current
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleAddSubMenuGroup = (navIdx) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    groups.push({
+      id: `grp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: groups.length === 0 ? 'Featured' : `Column ${groups.length + 1}`,
+      items: [
+        {
+          id: `sub-${Date.now()}`,
+          label: 'New Sub-Menu Item',
+          path: '/collections',
+          isHighlighted: false
+        }
+      ],
+      footerLabel: '',
+      footerPath: '/collections'
+    });
+    updateNavSubMenusState(navIdx, groups);
+    toast.success('Sub-menu column added.');
+  };
+
+  const handleUpdateSubMenuGroup = (navIdx, groupIdx, field, value) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    if (!groups[groupIdx]) return;
+    groups[groupIdx] = { ...groups[groupIdx], [field]: value };
+    updateNavSubMenusState(navIdx, groups);
+  };
+
+  const handleMoveSubMenuGroup = (navIdx, groupIdx, direction) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    const targetIdx = direction === 'up' ? groupIdx - 1 : groupIdx + 1;
+    if (targetIdx < 0 || targetIdx >= groups.length) return;
+    const temp = groups[groupIdx];
+    groups[groupIdx] = groups[targetIdx];
+    groups[targetIdx] = temp;
+    updateNavSubMenusState(navIdx, groups);
+  };
+
+  const handleDeleteSubMenuGroup = (navIdx, groupIdx) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    groups.splice(groupIdx, 1);
+    updateNavSubMenusState(navIdx, groups);
+    toast.success('Sub-menu column removed.');
+  };
+
+  const handleAddSubMenuItem = (navIdx, groupIdx, preset = null) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    if (!groups[groupIdx]) return;
+    const items = [...(groups[groupIdx].items || [])];
+    items.push({
+      id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      label: preset?.label || 'New Sub-Menu Link',
+      path: preset?.path || '/collections',
+      isHighlighted: Boolean(preset?.isHighlighted)
+    });
+    groups[groupIdx] = { ...groups[groupIdx], items };
+    updateNavSubMenusState(navIdx, groups);
+  };
+
+  const handleUpdateSubMenuItem = (navIdx, groupIdx, itemIdx, field, value) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    if (!groups[groupIdx]) return;
+    const items = [...(groups[groupIdx].items || [])];
+    if (!items[itemIdx]) return;
+    items[itemIdx] = { ...items[itemIdx], [field]: value };
+    groups[groupIdx] = { ...groups[groupIdx], items };
+    updateNavSubMenusState(navIdx, groups);
+  };
+
+  const handleMoveSubMenuItem = (navIdx, groupIdx, itemIdx, direction) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    if (!groups[groupIdx]) return;
+    const items = [...(groups[groupIdx].items || [])];
+    const targetIdx = direction === 'up' ? itemIdx - 1 : itemIdx + 1;
+    if (targetIdx < 0 || targetIdx >= items.length) return;
+    const temp = items[itemIdx];
+    items[itemIdx] = items[targetIdx];
+    items[targetIdx] = temp;
+    groups[groupIdx] = { ...groups[groupIdx], items };
+    updateNavSubMenusState(navIdx, groups);
+  };
+
+  const handleDeleteSubMenuItem = (navIdx, groupIdx, itemIdx) => {
+    const current = getNavLinks();
+    const groups = [...getLinkSubMenuGroups(current[navIdx])];
+    if (!groups[groupIdx]) return;
+    const items = [...(groups[groupIdx].items || [])];
+    items.splice(itemIdx, 1);
+    groups[groupIdx] = { ...groups[groupIdx], items };
+    updateNavSubMenusState(navIdx, groups);
+  };
+
+  const handleUpdateNavPromoCard = (navIdx, field, value) => {
+    const current = [...getNavLinks()];
+    const target = current[navIdx];
+    if (!target) return;
+    const promo = { ...getLinkPromoCard(target), [field]: value };
+    current[navIdx] = { ...target, promoCard: promo };
+    setFormData(prev => ({
+      ...prev,
+      navigation: {
+        ...prev.navigation,
+        links: current
+      }
+    }));
+    setIsDirty(true);
+  };
+
+  const handleNavPromoImageUpload = async (navIdx, file) => {
+    if (!file) return;
+    setNavPromoUploadingIndex(navIdx);
+    try {
+      const url = await uploadImageToCloudinary(file);
+      handleUpdateNavPromoCard(navIdx, 'imageUrl', url);
+      toast.success('Mega-menu promo image uploaded successfully');
+    } catch (err) {
+      toast.error('Failed to upload promo image: ' + err.message);
+    } finally {
+      setNavPromoUploadingIndex(null);
+    }
+  };
+
+  const handleLoadPreOwnedPreset = (navIdx) => {
+    const presetGroups = JSON.parse(JSON.stringify(DEFAULT_PRE_OWNED_SUBMENUS));
+    const presetPromo = { ...DEFAULT_PRE_OWNED_PROMO_CARD };
+    updateNavSubMenusState(navIdx, presetGroups, presetPromo);
+    toast.success('Loaded default Pre-Owned sub-menu structure.');
   };
 
   const handleMoveNavLink = (index, direction) => {
@@ -1917,8 +2115,13 @@ const SiteContentAdmin = () => {
               ) : (
                 getNavLinks().map((link, idx) => {
                   const isExpanded = expandedNavIndex === idx;
+                  const isSubMenuExpanded = expandedSubMenuIndex === idx;
                   const banner = link.banner || {};
                   const isUploadingThisBanner = navBannerUploadingIndex === idx;
+                  const isUploadingThisPromo = navPromoUploadingIndex === idx;
+                  const subGroups = getLinkSubMenuGroups(link);
+                  const promoCard = getLinkPromoCard(link);
+                  const totalSubItems = subGroups.reduce((acc, g) => acc + (g.items?.length || 0), 0);
 
                   return (
                     <div
@@ -1981,7 +2184,27 @@ const SiteContentAdmin = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setExpandedNavIndex(isExpanded ? null : idx)}
+                            onClick={() => {
+                              setExpandedSubMenuIndex(isSubMenuExpanded ? null : idx);
+                              if (!isSubMenuExpanded) setExpandedNavIndex(null);
+                            }}
+                            className={`px-2.5 py-1.5 text-[11px] font-blanka uppercase tracking-wider rounded border flex items-center gap-1 cursor-pointer transition-colors ${
+                              isSubMenuExpanded
+                                ? 'bg-[#8B5A2B] text-white border-[#8B5A2B]'
+                                : 'bg-white hover:bg-[#F4F2EE] text-[#111111] border-[#D4D4D4]'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[15px]">
+                              {isSubMenuExpanded ? 'expand_less' : 'account_tree'}
+                            </span>
+                            <span>{isSubMenuExpanded ? 'Hide Sub-Menus' : `Sub-Menus (${totalSubItems})`}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExpandedNavIndex(isExpanded ? null : idx);
+                              if (!isExpanded) setExpandedSubMenuIndex(null);
+                            }}
                             className={`px-2.5 py-1.5 text-[11px] font-blanka uppercase tracking-wider rounded border flex items-center gap-1 cursor-pointer transition-colors ${
                               isExpanded
                                 ? 'bg-[#111111] text-white border-[#111111]'
@@ -2003,6 +2226,360 @@ const SiteContentAdmin = () => {
                           </button>
                         </div>
                       </div>
+
+                      {/* Sub-Menu & Mega-Menu Builder Configuration */}
+                      {isSubMenuExpanded && (
+                        <div className="p-5 bg-[#FCFBFA] space-y-5 border-t border-[#EAEAEA]">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EAEAEA]">
+                            <div className="flex items-center gap-2">
+                              <span className="material-symbols-outlined text-[#8B5A2B] text-base">account_tree</span>
+                              <div>
+                                <span className="font-blanka text-xs uppercase tracking-wider font-bold text-[#111111] block">
+                                  Sub-Menu Columns & Mega-Menu ({link.label})
+                                </span>
+                                <span className="text-[11px] text-[#666666]">
+                                  Create dropdown columns, sub-menu links, and an optional featured promo card for this menu.
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {subGroups.length === 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleLoadPreOwnedPreset(idx)}
+                                  className="px-3 py-1.5 bg-white hover:bg-[#F4F2EE] text-[#111111] border border-[#D4D4D4] rounded text-[11px] font-blanka font-semibold uppercase tracking-wider cursor-pointer transition-colors"
+                                >
+                                  Load Pre-Owned Template
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleAddSubMenuGroup(idx)}
+                                className="px-3 py-1.5 bg-[#111111] hover:bg-black text-white rounded text-[11px] font-blanka font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer transition-colors"
+                              >
+                                <span className="material-symbols-outlined text-[14px]">add</span>
+                                <span>Add Sub-Menu Column</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Sub-Menu Columns List */}
+                          {subGroups.length === 0 ? (
+                            <div className="p-6 text-center bg-white border border-dashed border-[#D4D4D4] rounded-lg">
+                              <p className="text-xs text-[#666666] font-blanka uppercase tracking-wider">
+                                No sub-menus configured for "{link.label}".
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => handleAddSubMenuGroup(idx)}
+                                className="mt-2 text-xs text-[#8B5A2B] underline font-bold uppercase cursor-pointer"
+                              >
+                                + Create First Sub-Menu Column
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="space-y-4">
+                              {subGroups.map((group, gIdx) => (
+                                <div key={group.id || gIdx} className="bg-white border border-[#E5E5E2] rounded-lg p-4 space-y-3 shadow-2xs">
+                                  {/* Column Header Controls */}
+                                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[#F0F0F0]">
+                                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                      <div>
+                                        <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                          Column Heading (Optional)
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={group.title || ''}
+                                          onChange={(e) => handleUpdateSubMenuGroup(idx, gIdx, 'title', e.target.value)}
+                                          placeholder="e.g. By Collection or Popular Brands"
+                                          className="w-full px-2.5 py-1.5 text-xs font-semibold rounded border border-[#D4D4D4] outline-none"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                          Bottom Link Label (Optional)
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={group.footerLabel || ''}
+                                          onChange={(e) => handleUpdateSubMenuGroup(idx, gIdx, 'footerLabel', e.target.value)}
+                                          placeholder="e.g. Shop All Collections"
+                                          className="w-full px-2.5 py-1.5 text-xs rounded border border-[#D4D4D4] outline-none"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                          Bottom Link Path
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={group.footerPath || ''}
+                                          onChange={(e) => handleUpdateSubMenuGroup(idx, gIdx, 'footerPath', e.target.value)}
+                                          placeholder="/collections"
+                                          className="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-[#D4D4D4] outline-none"
+                                        />
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        disabled={gIdx === 0}
+                                        onClick={() => handleMoveSubMenuGroup(idx, gIdx, 'up')}
+                                        className="p-1 text-gray-500 hover:text-black disabled:opacity-30 cursor-pointer"
+                                        title="Move Column Up"
+                                      >
+                                        <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={gIdx === subGroups.length - 1}
+                                        onClick={() => handleMoveSubMenuGroup(idx, gIdx, 'down')}
+                                        className="p-1 text-gray-500 hover:text-black disabled:opacity-30 cursor-pointer"
+                                        title="Move Column Down"
+                                      >
+                                        <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteSubMenuGroup(idx, gIdx)}
+                                        className="p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                                        title="Delete Column"
+                                      >
+                                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {/* Items Inside This Sub-Menu Column */}
+                                  <div className="space-y-2">
+                                    {(group.items || []).map((item, iIdx) => (
+                                      <div key={item.id || iIdx} className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-[#FAF9F8] p-2 rounded border border-[#EEEEEE]">
+                                        <div className="md:col-span-4">
+                                          <input
+                                            type="text"
+                                            value={item.label || ''}
+                                            onChange={(e) => handleUpdateSubMenuItem(idx, gIdx, iIdx, 'label', e.target.value)}
+                                            placeholder="Sub-Menu Label (e.g. Datejust)"
+                                            className="w-full px-2.5 py-1.5 text-xs rounded border border-[#D4D4D4] bg-white outline-none"
+                                          />
+                                        </div>
+                                        <div className="md:col-span-5">
+                                          <input
+                                            type="text"
+                                            value={item.path || ''}
+                                            onChange={(e) => handleUpdateSubMenuItem(idx, gIdx, iIdx, 'path', e.target.value)}
+                                            placeholder="/collections?search=Datejust"
+                                            className="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-[#D4D4D4] bg-white outline-none"
+                                          />
+                                        </div>
+                                        <div className="md:col-span-3 flex items-center justify-between gap-1">
+                                          <label className="flex items-center gap-1 text-[10px] text-[#555555] cursor-pointer" title="Show live green dot indicator">
+                                            <input
+                                              type="checkbox"
+                                              checked={Boolean(item.isHighlighted)}
+                                              onChange={(e) => handleUpdateSubMenuItem(idx, gIdx, iIdx, 'isHighlighted', e.target.checked)}
+                                              className="w-3.5 h-3.5 accent-[#10B981]"
+                                            />
+                                            <span>Dot</span>
+                                          </label>
+                                          <div className="flex items-center gap-0.5">
+                                            <button
+                                              type="button"
+                                              disabled={iIdx === 0}
+                                              onClick={() => handleMoveSubMenuItem(idx, gIdx, iIdx, 'up')}
+                                              className="p-1 text-gray-500 hover:text-black disabled:opacity-30 cursor-pointer"
+                                              title="Move Up"
+                                            >
+                                              <span className="material-symbols-outlined text-[15px]">arrow_upward</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              disabled={iIdx === (group.items?.length || 0) - 1}
+                                              onClick={() => handleMoveSubMenuItem(idx, gIdx, iIdx, 'down')}
+                                              className="p-1 text-gray-500 hover:text-black disabled:opacity-30 cursor-pointer"
+                                              title="Move Down"
+                                            >
+                                              <span className="material-symbols-outlined text-[15px]">arrow_downward</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => handleDeleteSubMenuItem(idx, gIdx, iIdx)}
+                                              className="p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                                              title="Remove Item"
+                                            >
+                                              <span className="material-symbols-outlined text-[15px]">close</span>
+                                            </button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+
+                                  {/* Add Item & Quick-Insert Controls */}
+                                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAddSubMenuItem(idx, gIdx)}
+                                      className="px-2.5 py-1.5 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] rounded text-[11px] font-blanka font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <span className="material-symbols-outlined text-[14px]">add</span>
+                                      <span>Add Sub-Menu Link</span>
+                                    </button>
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      {(firestoreCollections || []).length > 0 && (
+                                        <select
+                                          value=""
+                                          onChange={(e) => {
+                                            const selected = (firestoreCollections || []).find(c => (c.slug || c.name) === e.target.value);
+                                            if (selected) {
+                                              handleAddSubMenuItem(idx, gIdx, {
+                                                label: selected.name,
+                                                path: `/collections?collection=${selected.slug || selected.name}`
+                                              });
+                                            }
+                                          }}
+                                          className="px-2.5 py-1 text-[11px] bg-white border border-[#D4D4D4] rounded text-[#333333] cursor-pointer outline-none"
+                                        >
+                                          <option value="">+ Quick Add Collection...</option>
+                                          {(firestoreCollections || []).map(col => (
+                                            <option key={col.id || col.slug} value={col.slug || col.name}>
+                                              {col.name}
+                                            </option>
+                                          ))}
+                                        </select>
+                                      )}
+
+                                      {(formData.brands || []).length > 0 && (
+                                        <select
+                                          value=""
+                                          onChange={(e) => {
+                                            const bName = e.target.value;
+                                            if (bName) {
+                                              handleAddSubMenuItem(idx, gIdx, {
+                                                label: bName,
+                                                path: `/collections?search=${encodeURIComponent(bName)}`
+                                              });
+                                            }
+                                          }}
+                                          className="px-2.5 py-1 text-[11px] bg-white border border-[#D4D4D4] rounded text-[#333333] cursor-pointer outline-none"
+                                        >
+                                          <option value="">+ Quick Add Brand...</option>
+                                          {(formData.brands || []).filter(b => b.isActive !== false).map(b => (
+                                            <option key={b.id || b.name} value={b.name}>
+                                              {b.name}
+                                            </option>
+                                          ))}
+                                        </select>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Optional Right-Side Mega-Menu Promo Card Configurator */}
+                          <div className="bg-white border border-[#E5E5E2] rounded-lg p-4 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <span className="font-blanka text-xs font-bold uppercase tracking-wider text-[#111111] block">
+                                  Optional Featured Promo Card (Right Side of Mega-Menu)
+                                </span>
+                                <span className="text-[11px] text-[#666666]">
+                                  Displays a spotlight card alongside your sub-menu columns when hovered.
+                                </span>
+                              </div>
+                              <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(promoCard.enabled)}
+                                  onChange={(e) => handleUpdateNavPromoCard(idx, 'enabled', e.target.checked)}
+                                  className="w-4 h-4 accent-[#111111]"
+                                />
+                                <span className="text-xs font-blanka font-bold uppercase">Enable Promo Card</span>
+                              </label>
+                            </div>
+
+                            {promoCard.enabled && (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#F0F0F0]">
+                                <div>
+                                  <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                    Main Title
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={promoCard.title || ''}
+                                    onChange={(e) => handleUpdateNavPromoCard(idx, 'title', e.target.value)}
+                                    placeholder="e.g. Gold Watches"
+                                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#D4D4D4] outline-none"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                    Italic Subtitle
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={promoCard.italicTitle || ''}
+                                    onChange={(e) => handleUpdateNavPromoCard(idx, 'italicTitle', e.target.value)}
+                                    placeholder="e.g. for the Holidays"
+                                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#D4D4D4] outline-none"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                    CTA Button Text
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={promoCard.ctaText || ''}
+                                    onChange={(e) => handleUpdateNavPromoCard(idx, 'ctaText', e.target.value)}
+                                    placeholder="SHOP NOW"
+                                    className="w-full px-2.5 py-1.5 text-xs rounded border border-[#D4D4D4] outline-none"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">
+                                    Target Link Path
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={promoCard.link || ''}
+                                    onChange={(e) => handleUpdateNavPromoCard(idx, 'link', e.target.value)}
+                                    placeholder="/collections?filter=gold"
+                                    className="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-[#D4D4D4] outline-none"
+                                  />
+                                </div>
+                                <div className="md:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                                  <input
+                                    type="text"
+                                    value={promoCard.imageUrl || ''}
+                                    onChange={(e) => handleUpdateNavPromoCard(idx, 'imageUrl', e.target.value)}
+                                    placeholder="Promo Card Image URL (https://...)"
+                                    className="flex-1 w-full px-2.5 py-1.5 text-xs font-mono rounded border border-[#D4D4D4] outline-none"
+                                  />
+                                  <label className="px-3 py-1.5 bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] rounded text-[11px] font-blanka font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer shrink-0">
+                                    <span className="material-symbols-outlined text-[14px]">
+                                      {isUploadingThisPromo ? 'sync' : 'upload'}
+                                    </span>
+                                    <span>{isUploadingThisPromo ? 'Uploading...' : 'Upload Image'}</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      disabled={isUploadingThisPromo}
+                                      onChange={(e) => handleNavPromoImageUpload(idx, e.target.files?.[0])}
+                                      className="hidden"
+                                    />
+                                  </label>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
                       {/* Embedded Category Banner Configuration */}
                       {isExpanded && (

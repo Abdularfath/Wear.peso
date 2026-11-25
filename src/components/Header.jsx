@@ -5,6 +5,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../hooks/useSiteContent';
 import { useCollections } from '../hooks/useCollections';
+import { DEFAULT_PRE_OWNED_SUBMENUS, DEFAULT_PRE_OWNED_PROMO_CARD } from '../data/storeDefaults';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -18,7 +19,8 @@ const Header = () => {
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [activeMegaMenu, setActiveMegaMenu] = useState(null); // 'preowned' | 'watches' | 'rolex' | 'patek'
+  const [activeMegaMenu, setActiveMegaMenu] = useState(null);
+  const [expandedMobileMenuKey, setExpandedMobileMenuKey] = useState(null);
   const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showAnnouncement, setShowAnnouncement] = useState(true);
@@ -104,6 +106,74 @@ const Header = () => {
   const rawWhatsapp = content?.contact?.whatsapp || '+971500000000';
   const whatsappDigits = String(rawWhatsapp).replace(/[^0-9]/g, '') || '971500000000';
   const sellAndTradeWhatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent('Hello, I would like to inquire about selling or trading a timepiece.')}`;
+
+  const getNavMegaMenuData = (link) => {
+    if (!link) return { groups: [], promoCard: null, hasSubMenus: false };
+    const isPreOwnedDefault =
+      link.id === 'nav-pre-owned' ||
+      link.id === 'pre-owned' ||
+      link.label?.trim().toLowerCase() === 'pre-owned';
+
+    let groups = [];
+    if (Array.isArray(link.subMenuGroups)) {
+      groups = link.subMenuGroups;
+    } else if (isPreOwnedDefault) {
+      const dynamicByCollection = {
+        ...DEFAULT_PRE_OWNED_SUBMENUS[0],
+        items: [
+          { id: 'po-col-avail', label: 'Available Now', path: '/collections?collection=available-now', isHighlighted: true },
+          ...(firestoreCollections && firestoreCollections.length > 0
+            ? firestoreCollections
+                .filter(c => c.slug !== 'available-now')
+                .slice(0, 5)
+                .map((col, idx) => ({
+                  id: col.id || `col-${idx}`,
+                  label: col.name,
+                  path: `/collections?collection=${col.slug}`,
+                  isHighlighted: false
+                }))
+            : DEFAULT_PRE_OWNED_SUBMENUS[0].items.slice(1, 5)),
+          { id: 'po-col-jewelry', label: 'Pre-Owned Jewelry', path: '/collections?category=Jewelry', isHighlighted: false },
+          { id: 'po-col-handbags', label: 'Pre-Owned Handbags', path: '/collections?category=Handbags', isHighlighted: false }
+        ]
+      };
+      groups = [dynamicByCollection, ...DEFAULT_PRE_OWNED_SUBMENUS.slice(1)];
+    }
+
+    const promoCard =
+      link.promoCard !== undefined
+        ? link.promoCard
+        : isPreOwnedDefault
+        ? DEFAULT_PRE_OWNED_PROMO_CARD
+        : null;
+
+    const hasSubMenus =
+      groups.some(g => (Array.isArray(g.items) && g.items.length > 0) || Boolean(g.footerLabel)) ||
+      Boolean(promoCard?.enabled);
+
+    return { groups, promoCard, hasSubMenus };
+  };
+
+  const renderMenuLink = (path, children, className = '') => {
+    const target = path || '/collections';
+    if (/^https?:\/\//i.test(target)) {
+      return (
+        <a href={target} target="_blank" rel="noopener noreferrer" className={className}>
+          {children}
+        </a>
+      );
+    }
+    return (
+      <Link to={target} className={className}>
+        {children}
+      </Link>
+    );
+  };
+
+  const activeMenuLink = activeMegaMenu
+    ? navLinks.find(l => (l.id || l.label) === activeMegaMenu)
+    : null;
+  const activeMegaMenuData = activeMenuLink ? getNavMegaMenuData(activeMenuLink) : null;
 
   return (
     <>
@@ -392,13 +462,65 @@ const Header = () => {
               <div className="border-b border-gray-200 pb-3">
                 <h4 className="text-xs uppercase font-bold text-gray-500 tracking-wider mb-2">Navigation</h4>
                 <ul className="space-y-3 text-sm font-medium">
-                  {navLinks.map((link) => (
-                    <li key={link.id || link.label}>
-                      <Link to={link.path || '/collections'} className="block text-black hover:text-[#8B5A2B] transition-colors">
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
+                  {navLinks.map((link) => {
+                    const menuKey = link.id || link.label;
+                    const { groups, hasSubMenus } = getNavMegaMenuData(link);
+                    const isMobileExpanded = expandedMobileMenuKey === menuKey;
+
+                    return (
+                      <li key={menuKey} className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Link to={link.path || '/collections'} className="block text-black hover:text-[#8B5A2B] transition-colors flex-1">
+                            {link.label}
+                          </Link>
+                          {hasSubMenus && (
+                            <button
+                              type="button"
+                              onClick={() => setExpandedMobileMenuKey(isMobileExpanded ? null : menuKey)}
+                              className="p-1 text-gray-500 hover:text-black cursor-pointer"
+                              aria-label={`Toggle ${link.label} sub-menus`}
+                            >
+                              <span className="material-symbols-outlined text-[18px]">
+                                {isMobileExpanded ? 'expand_less' : 'expand_more'}
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                        {hasSubMenus && isMobileExpanded && (
+                          <div className="pl-3 border-l border-[#E5E5E5] space-y-3 py-1">
+                            {groups.map((grp, gIdx) => (
+                              <div key={grp.id || gIdx} className="space-y-1.5">
+                                {grp.title && (
+                                  <span className="block text-[11px] font-blanka uppercase tracking-wider text-[#888888]">
+                                    {grp.title}
+                                  </span>
+                                )}
+                                <ul className="space-y-1.5 text-xs font-normal text-[#333333]">
+                                  {(grp.items || []).map((sub, sIdx) => (
+                                    <li key={sub.id || sIdx}>
+                                      {renderMenuLink(
+                                        sub.path,
+                                        <span className="flex items-center gap-1.5">
+                                          {sub.isHighlighted && <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>}
+                                          <span>{sub.label}</span>
+                                        </span>,
+                                        'hover:text-black transition-colors block'
+                                      )}
+                                    </li>
+                                  ))}
+                                  {grp.footerLabel && (
+                                    <li className="pt-1">
+                                      {renderMenuLink(grp.footerPath, grp.footerLabel, 'font-semibold text-black underline underline-offset-4 block')}
+                                    </li>
+                                  )}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
               <div>
@@ -457,18 +579,19 @@ const Header = () => {
           {/* Center: Dynamic Category Navigation Links (Direct Image 2 Parity) */}
           <div className="flex items-center justify-center gap-6 xl:gap-8 h-full text-[13px] font-sans font-normal text-[#111111] overflow-x-auto scrollbar-none">
             {navLinks.map((link) => {
-              const isPreOwned = link.label?.toLowerCase().includes('pre-owned') || link.path?.toLowerCase().includes('pre-owned');
+              const menuKey = link.id || link.label;
+              const { hasSubMenus } = getNavMegaMenuData(link);
               return (
                 <div
-                  key={link.id || link.label}
+                  key={menuKey}
                   className="h-full flex items-center shrink-0"
-                  onMouseEnter={() => isPreOwned && handleMouseEnterMenu('preowned')}
-                  onMouseLeave={() => isPreOwned && handleMouseLeaveMenu()}
+                  onMouseEnter={() => (hasSubMenus ? handleMouseEnterMenu(menuKey) : setActiveMegaMenu(null))}
+                  onMouseLeave={() => hasSubMenus && handleMouseLeaveMenu()}
                 >
                   <Link
                     to={link.path || '/collections'}
                     className={`h-full flex items-center hover:text-[#111827] transition-colors border-b-2 cursor-pointer ${
-                      isPreOwned && activeMegaMenu === 'preowned'
+                      hasSubMenus && activeMegaMenu === menuKey
                         ? 'border-[#111111] text-[#111111] font-medium'
                         : 'border-transparent hover:border-[#111827]'
                     }`}
@@ -517,121 +640,101 @@ const Header = () => {
         </div>
 
         {/* ============================================================== */}
-        {/* MEGA MENU: PRE-OWNED (Exact 1-to-1 match of Image 2)           */}
+        {/* DYNAMIC FULL-WIDTH MEGA MENU (Supports Any Nav Menu & Sub-Menus) */}
         {/* ============================================================== */}
-        {activeMegaMenu === 'preowned' && (
+        {activeMegaMenu && activeMegaMenuData?.hasSubMenus && (
           <div
             className="absolute top-full left-0 w-full bg-white border-b border-[#E5E5E5] shadow-2xl z-50 animate-in fade-in duration-150"
-            onMouseEnter={() => handleMouseEnterMenu('preowned')}
+            onMouseEnter={() => handleMouseEnterMenu(activeMegaMenu)}
             onMouseLeave={handleMouseLeaveMenu}
           >
             <div className="max-w-[1440px] mx-auto px-8 py-8 grid grid-cols-12 gap-8 items-start">
-              
-              {/* Column 1: By Collection (Col 1-2) */}
-              <div className="col-span-2">
-                <h4 className="text-[13px] font-blanka font-normal text-[#555555] mb-3">
-                  By Collection
-                </h4>
-                <ul className="space-y-2.5 text-[13px] text-[#222222]">
-                  <li>
-                    <Link to="/collections?collection=available-now" className="hover:text-[#111827] transition-colors flex items-center gap-1.5 font-medium text-[#111827]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
-                      Available Now
-                    </Link>
-                  </li>
-                  {firestoreCollections && firestoreCollections.length > 0 ? (
-                    firestoreCollections.filter(c => c.slug !== 'available-now').slice(0, 5).map(col => (
-                      <li key={col.slug || col.name}>
-                        <Link to={`/collections?collection=${col.slug}`} className="hover:text-[#111827] transition-colors block">
-                          {col.name}
-                        </Link>
-                      </li>
-                    ))
-                  ) : (
-                    <>
-                      <li><Link to="/collections?collection=rolex-cpo" className="hover:text-[#111827] transition-colors block">Rolex CPO</Link></li>
-                      <li><Link to="/collections?collection=grand-complications" className="hover:text-[#111827] transition-colors block">Grand Complications</Link></li>
-                      <li><Link to="/collections?collection=tourbillons" className="hover:text-[#111827] transition-colors block">Tourbillons</Link></li>
-                      <li><Link to="/collections?collection=chronographs" className="hover:text-[#111827] transition-colors block">Chronographs</Link></li>
-                    </>
-                  )}
-                  <li><Link to="/collections?category=Jewelry" className="hover:text-[#111827] transition-colors block">Pre-Owned Jewelry</Link></li>
-                  <li><Link to="/collections?category=Handbags" className="hover:text-[#111827] transition-colors block">Pre-Owned Handbags</Link></li>
-                  <li className="pt-2">
-                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#111827] transition-colors block">
-                      Shop All Collections
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Column 2: Popular Brands - Col A (Col 3-4) */}
-              <div className="col-span-2">
-                <h4 className="text-[13px] font-blanka font-normal text-[#555555] mb-3">
-                  Popular Brands
-                </h4>
-                <ul className="space-y-2.5 text-[13px] text-[#222222]">
-                  <li><Link to="/collections?category=Rolex%20CPO" className="hover:text-[#111827] transition-colors block">Rolex Certified Pre-Owned</Link></li>
-                  <li><Link to="/collections?search=Lange" className="hover:text-[#111827] transition-colors block">A. Lange & Söhne</Link></li>
-                  <li><Link to="/collections?search=Audemars" className="hover:text-[#111827] transition-colors block">Audemars Piguet</Link></li>
-                  <li><Link to="/collections?search=Breguet" className="hover:text-[#111827] transition-colors block">Breguet</Link></li>
-                  <li><Link to="/collections?search=Breitling" className="hover:text-[#111827] transition-colors block">Breitling</Link></li>
-                  <li><Link to="/collections?search=Cartier" className="hover:text-[#111827] transition-colors block">Cartier</Link></li>
-                  <li className="pt-3">
-                    <Link to="/collections" className="font-semibold text-black underline underline-offset-4 hover:text-[#111827] transition-colors block">
-                      View All Brands
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Column 3: Popular Brands - Col B (Col 5-6) */}
-              <div className="col-span-2 pt-6">
-                <ul className="space-y-2.5 text-[13px] text-[#222222]">
-                  <li><Link to="/collections?search=De%20Bethune" className="hover:text-[#111827] transition-colors block">De Bethune</Link></li>
-                  <li><Link to="/collections?search=Journe" className="hover:text-[#111827] transition-colors block">F.P. Journe</Link></li>
-                  <li><Link to="/collections?search=Grand%20Seiko" className="hover:text-[#111827] transition-colors block">Grand Seiko</Link></li>
-                  <li><Link to="/collections?search=Moser" className="hover:text-[#111827] transition-colors block">H. Moser & Cie.</Link></li>
-                  <li><Link to="/collections?search=IWC" className="hover:text-[#111827] transition-colors block">IWC Schaffhausen</Link></li>
-                  <li><Link to="/collections?search=Jaeger" className="hover:text-[#111827] transition-colors block">Jaeger-LeCoultre</Link></li>
-                </ul>
-              </div>
-
-              {/* Column 4: Popular Brands - Col C (Col 7-8) */}
-              <div className="col-span-2 pt-6">
-                <ul className="space-y-2.5 text-[13px] text-[#222222]">
-                  <li><Link to="/collections?search=Omega" className="hover:text-[#111827] transition-colors block">OMEGA</Link></li>
-                  <li><Link to="/collections?search=Patek" className="hover:text-[#111827] transition-colors block">Patek Philippe</Link></li>
-                  <li><Link to="/collections?search=Tudor" className="hover:text-[#111827] transition-colors block">TUDOR</Link></li>
-                  <li><Link to="/collections?search=Vacheron" className="hover:text-[#111827] transition-colors block">Vacheron Constantin</Link></li>
-                </ul>
-              </div>
-
-              {/* Column 5: Right Promo Card (Col 9-12) (From Image 2) */}
-              <div className="col-span-4">
-                <Link
-                  to="/collections?filter=gold"
-                  className="block relative aspect-[16/10] overflow-hidden bg-[#222222] group shadow-md"
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop"
-                    alt="Gold Watches for the Holidays"
-                    className="w-full h-full object-cover filter brightness-90 group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-6 text-white">
-                    <h3 className="font-caslon text-2xl font-normal leading-tight text-white">
-                      Gold Watches
-                    </h3>
-                    <p className="font-caslon italic text-2xl text-[#EFE8DC] leading-tight mb-3">
-                      for the Holidays
-                    </p>
-                    <span className="text-xs uppercase font-blanka font-semibold tracking-wider underline underline-offset-4 text-white">
-                      SHOP NOW
-                    </span>
+              {/* Sub-Menu Columns */}
+              <div
+                className={`${
+                  activeMegaMenuData.promoCard?.enabled ? 'col-span-8' : 'col-span-12'
+                } grid grid-cols-2 sm:grid-cols-3 ${
+                  activeMegaMenuData.promoCard?.enabled ? 'lg:grid-cols-4' : 'lg:grid-cols-5'
+                } gap-8 items-start`}
+              >
+                {activeMegaMenuData.groups.map((group, gIdx) => (
+                  <div key={group.id || gIdx}>
+                    {group.title ? (
+                      <h4 className="text-[13px] font-blanka font-normal text-[#555555] mb-3 min-h-[1.25rem]">
+                        {group.title}
+                      </h4>
+                    ) : (
+                      <div className="h-[1.25rem] mb-3" aria-hidden="true" />
+                    )}
+                    <ul className="space-y-2.5 text-[13px] text-[#222222]">
+                      {(group.items || []).map((item, iIdx) => (
+                        <li key={item.id || iIdx}>
+                          {renderMenuLink(
+                            item.path,
+                            item.isHighlighted ? (
+                              <>
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse shrink-0"></span>
+                                <span>{item.label}</span>
+                              </>
+                            ) : (
+                              item.label
+                            ),
+                            item.isHighlighted
+                              ? 'hover:text-[#111827] transition-colors flex items-center gap-1.5 font-medium text-[#111827]'
+                              : 'hover:text-[#111827] transition-colors block'
+                          )}
+                        </li>
+                      ))}
+                      {group.footerLabel && (
+                        <li className="pt-2">
+                          {renderMenuLink(
+                            group.footerPath,
+                            group.footerLabel,
+                            'font-semibold text-black underline underline-offset-4 hover:text-[#111827] transition-colors block'
+                          )}
+                        </li>
+                      )}
+                    </ul>
                   </div>
-                </Link>
+                ))}
               </div>
 
+              {/* Optional Right-Side Featured Promo Card */}
+              {activeMegaMenuData.promoCard?.enabled && (
+                <div className="col-span-4">
+                  {renderMenuLink(
+                    activeMegaMenuData.promoCard.link || '/collections',
+                    <>
+                      <img
+                        src={
+                          activeMegaMenuData.promoCard.imageUrl ||
+                          'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop'
+                        }
+                        alt={activeMegaMenuData.promoCard.title || 'Featured Showcase'}
+                        className="w-full h-full object-cover filter brightness-90 group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-6 text-white">
+                        {activeMegaMenuData.promoCard.title && (
+                          <h3 className="font-caslon text-2xl font-normal leading-tight text-white">
+                            {activeMegaMenuData.promoCard.title}
+                          </h3>
+                        )}
+                        {activeMegaMenuData.promoCard.italicTitle && (
+                          <p className="font-caslon italic text-2xl text-[#EFE8DC] leading-tight mb-3">
+                            {activeMegaMenuData.promoCard.italicTitle}
+                          </p>
+                        )}
+                        {activeMegaMenuData.promoCard.ctaText && (
+                          <span className="text-xs uppercase font-blanka font-semibold tracking-wider underline underline-offset-4 text-white">
+                            {activeMegaMenuData.promoCard.ctaText}
+                          </span>
+                        )}
+                      </div>
+                    </>,
+                    'block relative aspect-[16/10] overflow-hidden bg-[#222222] group shadow-md'
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
