@@ -1256,14 +1256,17 @@ const Home = () => {
             <div className="relative aspect-[16/11] w-full overflow-hidden bg-white border border-[#E5E5E5] shadow-md group">
               <img
                 src={getOptimizedImageUrl(content?.editorial?.patekSection?.image || get1916Asset('Calatrava-Blog-Header-Image.jpg'))}
+                onError={(e) => {
+                  e.currentTarget.src = '/1916_files/Calatrava-Blog-Header-Image.jpg';
+                }}
                 alt={content?.editorial?.patekSection?.title || 'Patek Philippe Masterpiece'}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 style={{ imageRendering: '-webkit-optimize-contrast' }}
                 loading="eager"
               />
               <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-4 py-2 border border-[#EAEAEA] shadow-sm flex items-center gap-3">
                 <img
-                  src={content?.editorial?.patekSection?.badgeImage || get1916Asset('PatekPhilippe_authorized_retailer_Large_500pxl.webp')}
+                  src={getOptimizedImageUrl(content?.editorial?.patekSection?.badgeImage || get1916Asset('PatekPhilippe_authorized_retailer_Large_500pxl.webp'))}
                   alt={content?.editorial?.patekSection?.partnerBadgeLabel || 'Official Partner'}
                   className="h-7 w-auto object-contain"
                 />
