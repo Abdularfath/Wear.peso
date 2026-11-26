@@ -85,6 +85,11 @@ export const uploadImageToCloudinary = async (file, customPreset = null, customC
 export const getOptimizedImageUrl = (url) => {
   if (!url || typeof url !== 'string') return url || '';
 
+  // 0. Upgrade legacy 416x416 Cloudinary Cartier block upload to 1546px master CDN
+  if (url.includes('djsl8lyjx0rfaq0y4c7b')) {
+    return get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png');
+  }
+
   // 1. Intercept local /1916_files/ links and resolve to master 2000px/4K CDN
   if (url.includes('/1916_files/')) {
     const parts = url.split('/1916_files/');

@@ -1447,8 +1447,8 @@ const Home = () => {
                       e.currentTarget.src = '/1916_files/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png';
                     }}
                     alt={content?.editorial?.cartierSection?.title || 'Cartier Showcase'}
-                    className="w-full h-full object-cover object-[50%_75%] transition-transform duration-700 ease-out group-hover:scale-105"
-                    style={{ imageRendering: 'auto' }}
+                    className="w-full h-full object-cover object-bottom transition-transform duration-700 ease-out group-hover:scale-105"
+                    style={{ imageRendering: '-webkit-optimize-contrast' }}
                   />
                 </div>
 
