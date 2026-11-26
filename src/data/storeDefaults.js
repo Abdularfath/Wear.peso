@@ -724,6 +724,7 @@ export const DEFAULT_SITE_CONTENT = {
       role: '[Head of Haute Horlogerie & Curation]',
       bio: '[Specializing in high-complication mechanical timepieces, independent watchmakers, and private provenance verification.]',
       email: 'advisory@yourstore.com',
+      phone: '',
       image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop',
       displayOrder: 1,
       isActive: true
@@ -734,6 +735,7 @@ export const DEFAULT_SITE_CONTENT = {
       role: '[Chief Watchmaker & Head of Diagnostics]',
       bio: '[Certified master watchmaker overseeing timing precision, escapement regulation, and archival restoration.]',
       email: 'atelier@yourstore.com',
+      phone: '',
       image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop',
       displayOrder: 2,
       isActive: true
@@ -744,6 +746,7 @@ export const DEFAULT_SITE_CONTENT = {
       role: '[Private Client Services & Acquisitions]',
       bio: '[Dedicated advisor facilitating private viewings, collector portfolio curation, and insured worldwide delivery.]',
       email: 'concierge@yourstore.com',
+      phone: '',
       image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop',
       displayOrder: 3,
       isActive: true

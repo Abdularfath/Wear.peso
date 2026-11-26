@@ -328,6 +328,7 @@ const SiteContentAdmin = () => {
     role: '',
     bio: '',
     email: '',
+    phone: '',
     image: '',
     displayOrder: 1,
     isActive: true
@@ -346,6 +347,7 @@ const SiteContentAdmin = () => {
       role: newTeamMember.role.trim() || 'Client Advisor',
       bio: newTeamMember.bio.trim(),
       email: newTeamMember.email.trim() || 'advisory@yourstore.com',
+      phone: newTeamMember.phone.trim(),
       image: newTeamMember.image.trim() || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop',
       displayOrder: Number(newTeamMember.displayOrder) || (formData.team || []).length + 1,
       isActive: newTeamMember.isActive !== false
@@ -361,6 +363,7 @@ const SiteContentAdmin = () => {
       role: '',
       bio: '',
       email: '',
+      phone: '',
       image: '',
       displayOrder: (formData.team || []).length + 2,
       isActive: true
@@ -1731,6 +1734,19 @@ const SiteContentAdmin = () => {
                     className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
                   />
                 </div>
+
+                <div>
+                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                    Direct Phone / WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="+1 800 000 0000"
+                    value={newTeamMember.phone}
+                    onChange={(e) => setNewTeamMember(prev => ({ ...prev, phone: e.target.value }))}
+                    className="w-full px-3 py-2 bg-white rounded border border-[#D4D4D4] text-xs focus:border-[#8B5A2B] focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1893,7 +1909,7 @@ const SiteContentAdmin = () => {
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <div>
                         <label className="text-[10px] font-blanka uppercase text-[#777777] font-semibold">Email</label>
                         <input
@@ -1901,6 +1917,16 @@ const SiteContentAdmin = () => {
                           value={member.email || ''}
                           onChange={(e) => handleUpdateTeamMember(originalIdx, 'email', e.target.value)}
                           placeholder="advisory@yourstore.com"
+                          className="w-full px-2 py-1 bg-white border border-[#E0E0DE] rounded text-[11px] font-sans"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-blanka uppercase text-[#777777] font-semibold">Phone / WhatsApp</label>
+                        <input
+                          type="tel"
+                          value={member.phone || ''}
+                          onChange={(e) => handleUpdateTeamMember(originalIdx, 'phone', e.target.value)}
+                          placeholder="+1 800..."
                           className="w-full px-2 py-1 bg-white border border-[#E0E0DE] rounded text-[11px] font-sans"
                         />
                       </div>

@@ -16,11 +16,12 @@ export const useAdminAlerts = () => {
     useEffect(() => {
         let currentAlerts = {
             orders: [],
-            products: []
+            products: [],
+            inquiries: []
         };
         
         const updateAlerts = () => {
-            const merged = [...currentAlerts.orders, ...currentAlerts.products];
+            const merged = [...currentAlerts.orders, ...currentAlerts.products, ...currentAlerts.inquiries];
             merged.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
             setAlerts(merged);
         };
@@ -69,9 +70,38 @@ export const useAdminAlerts = () => {
             updateAlerts();
         });
 
+        // Listen for incoming advisor consultation inquiries
+        const inquiriesQuery = query(collection(db, 'notifications'), where('type', '==', 'advisor_inquiry'));
+        const unsubscribeInquiries = onSnapshot(
+            inquiriesQuery,
+            (snapshot) => {
+                const inquiryAlerts = snapshot.docs
+                    .map((d) => {
+                        const data = d.data();
+                        if (data.status === 'resolved') return null;
+                        const date = new Date(data.createdAt || Date.now());
+                        return {
+                            id: `inquiry-${d.id}`,
+                            type: 'inquiry',
+                            title: data.title || 'Advisor Consultation Request',
+                            message: `${data.clientName || 'Client'} requested consultation${data.advisorName ? ` with ${data.advisorName}` : ''}.`,
+                            timestamp: date.toISOString(),
+                            time: getTimeString(date)
+                        };
+                    })
+                    .filter(Boolean);
+                currentAlerts.inquiries = inquiryAlerts;
+                updateAlerts();
+            },
+            () => {
+                // Ignore listener error on non-admin contexts
+            }
+        );
+
         return () => {
             unsubscribeOrders();
             unsubscribeProducts();
+            unsubscribeInquiries();
         };
     }, []);
 
