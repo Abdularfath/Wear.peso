@@ -277,8 +277,9 @@ const ShowcaseProductCarousel = ({
   onNext,
   onSelect,
   formatPrice,
-  trackPaddingClass = 'py-4 sm:py-6',
-  cardBodyMinHeight = 'min-h-[5.5rem] sm:min-h-[6rem]',
+  trackPaddingClass = 'py-2 sm:py-3',
+  cardBodyMinHeight = 'min-h-[4.25rem] xl:min-h-[5.25rem]',
+  imageHeightClass = 'aspect-[4/3] lg:aspect-auto lg:h-[clamp(110px,18vh,175px)]',
   prevLabel = 'Previous Slide',
   nextLabel = 'Next Slide'
 }) => {
@@ -315,11 +316,11 @@ const ShowcaseProductCarousel = ({
             to={item.link}
             className={`flex flex-col justify-between bg-white transition-all duration-300 rounded-lg group overflow-hidden ${
               isCenter
-                ? 'scale-105 sm:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] sm:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
+                ? 'scale-105 lg:scale-[1.07] xl:scale-110 shadow-[0_12px_28px_rgba(0,0,0,0.12)] border border-[#E5E5E5] z-20 hover:scale-[1.08] xl:hover:scale-[1.14] hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] hover:-translate-y-1'
                 : 'scale-95 sm:scale-100 border border-[#EEEEEE] shadow-[0_2px_8px_rgba(0,0,0,0.06)] opacity-95 hover:opacity-100 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)] z-10'
             }`}
           >
-            <div className="w-full aspect-square bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden relative">
+            <div className={`w-full ${imageHeightClass} bg-[#F4F4F4] rounded-t-lg flex items-center justify-center p-2.5 lg:p-3 xl:p-4 overflow-hidden relative`}>
               <img
                 src={getOptimizedImageUrl(item.image || item.fallbackImage)}
                 onError={(e) => {
@@ -334,19 +335,19 @@ const ShowcaseProductCarousel = ({
               />
             </div>
 
-            <div className={`flex flex-col justify-between p-3.5 sm:p-4 ${cardBodyMinHeight} bg-white rounded-b-lg`}>
+            <div className={`flex flex-col justify-between p-2.5 sm:p-3 xl:p-3.5 ${cardBodyMinHeight} bg-white rounded-b-lg`}>
               <div className="flex flex-col gap-0.5">
                 <span className="text-[10px] font-blanka uppercase tracking-[0.06em] text-[#111111] font-normal">
                   {item.brandLabel}
                 </span>
-                <h4 className="font-caslon text-[14px] sm:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
+                <h4 className="font-caslon text-[13px] sm:text-[14px] xl:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
                   {item.name}
                 </h4>
-                <span className="text-[11px] font-blanka text-[#777777] truncate">
+                <span className="text-[10px] xl:text-[11px] font-blanka text-[#777777] truncate">
                   {item.refLabel}
                 </span>
               </div>
-              <span className="text-sm sm:text-base font-blanka font-light text-[#111111] mt-2.5 sm:mt-3">
+              <span className="text-xs sm:text-sm xl:text-base font-blanka font-light text-[#111111] mt-1.5 xl:mt-2.5">
                 {formatPrice(item.price)}
               </span>
             </div>
@@ -374,7 +375,7 @@ const ShowcaseProductCarousel = ({
             <span className="material-symbols-outlined text-lg sm:text-xl">chevron_right</span>
           </button>
 
-          <div className="flex items-center justify-center gap-2.5 mt-4 sm:mt-6 flex-wrap">
+          <div className="flex items-center justify-center gap-2.5 mt-2 lg:mt-3 flex-wrap">
             {items.map((_, idx) => (
               <button
                 key={idx}
@@ -1095,18 +1096,18 @@ const Home = () => {
           </div>
 
           {/* Right Column (50% Width): Centered Editorial Text + Carousel + CTA */}
-          <div className="w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-white">
-            <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
+          <div className="w-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-6 lg:py-8 bg-white">
+            <div className="max-w-[620px] mx-auto w-full flex flex-col justify-center gap-3 lg:gap-4 py-1">
 
               {/* Centered Editorial Heading & Subtitle */}
-              <div className="text-center mb-6 sm:mb-8 px-2">
+              <div className="text-center px-2">
                 <span className="text-[11px] font-blanka uppercase tracking-[0.2em] text-[#8B5A2B] font-bold block mb-1">
                   {content?.editorial?.availableNowSection?.rightEyebrow || 'COLLECTION SERIES • IMMEDIATE ACQUISITION'}
                 </span>
-                <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#111111] leading-tight">
+                <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[38px] xl:text-[42px] font-normal text-[#111111] leading-tight">
                   {content?.editorial?.availableNowSection?.rightTitle || 'Available for Immediate Acquisition'}
                 </h2>
-                <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-3 leading-relaxed">
+                <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mx-auto mt-2 leading-relaxed">
                   {content?.editorial?.availableNowSection?.rightDescription || 'Discover certified timepieces ready for dispatch with worldwide insurance.'}
                 </p>
               </div>
@@ -1115,7 +1116,7 @@ const Home = () => {
               {availableSeries && availableSeries.length > 0 && (
                 <div className="relative">
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-6 sm:py-8">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center py-3 sm:py-4">
                     {[-1, 0, 1].map((offset) => {
                       const itemIndex = (availableIndex + offset + availableSeries.length) % availableSeries.length;
                       const watch = availableSeries[itemIndex];
@@ -1181,7 +1182,7 @@ const Home = () => {
                   </button>
 
                   {/* Pagination Dots */}
-                  <div className="flex items-center justify-center gap-2.5 mt-6 sm:mt-8">
+                  <div className="flex items-center justify-center gap-2.5 mt-3 sm:mt-4">
                     {availableSeries.map((_, idx) => (
                       <button
                         key={idx}
@@ -1200,7 +1201,7 @@ const Home = () => {
               )}
 
               {/* Bottom CTA Button */}
-              <div className="mt-8 flex justify-center sm:justify-end">
+              <div className="mt-4 flex justify-center sm:justify-end">
                 <Link
                   to={content?.editorial?.availableNowSection?.leftCtaLink || '/collections?collection=available-now'}
                   className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
@@ -1439,27 +1440,25 @@ const Home = () => {
                   className="absolute inset-0 bg-black pointer-events-none z-30 transition-opacity duration-100 ease-out"
                 />
 
-                <div className="w-full h-full min-h-[380px] lg:min-h-full flex items-center justify-center p-4 sm:p-8 lg:p-10 bg-white order-1 lg:order-1">
-                  <div className="relative w-full max-w-[540px] aspect-square flex flex-col items-center justify-center group">
-                    <img
-                      src={content?.editorial?.cartierSection?.image || get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
-                      onError={(e) => {
-                        e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
-                      }}
-                      alt={content?.editorial?.cartierSection?.title || 'Cartier Showcase'}
-                      className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                  </div>
+                <div className="w-full h-[45vh] lg:h-full min-h-[340px] lg:min-h-0 relative overflow-hidden group order-1 lg:order-1 bg-white">
+                  <img
+                    src={content?.editorial?.cartierSection?.image || get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
+                    }}
+                    alt={content?.editorial?.cartierSection?.title || 'Cartier Showcase'}
+                    className="w-full h-full object-cover object-bottom transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
                 </div>
 
-                <div className="w-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-6 lg:py-8 bg-white order-2 lg:order-2">
-                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between py-1">
+                <div className="w-full h-full flex flex-col justify-center px-6 sm:px-8 lg:px-10 xl:px-14 py-4 lg:py-4 xl:py-6 bg-white order-2 lg:order-2">
+                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-center gap-2.5 lg:gap-3 xl:gap-5">
 
-                    <div className="text-center sm:text-left mb-4 sm:mb-6">
-                      <h2 className="font-caslon text-3xl sm:text-4xl lg:text-[40px] font-normal text-[#111111] leading-tight">
+                    <div className="text-center sm:text-left">
+                      <h2 className="font-caslon text-2xl sm:text-3xl lg:text-[34px] xl:text-[40px] font-normal text-[#111111] leading-tight">
                         {content?.editorial?.cartierSection?.title || 'Now Available Online'}
                       </h2>
-                      <p className="font-blanka text-xs sm:text-sm text-[#444444] max-w-[540px] mt-2.5 leading-relaxed">
+                      <p className="font-blanka text-xs xl:text-sm text-[#444444] max-w-[540px] mt-1.5 xl:mt-2.5 leading-relaxed line-clamp-2">
                         {content?.editorial?.cartierSection?.description || 'Explore authenticated luxury timepieces available for immediate online acquisition.'}
                       </p>
                     </div>
@@ -1471,16 +1470,17 @@ const Home = () => {
                       onNext={handleNextCartier}
                       onSelect={setCartierIndex}
                       formatPrice={formatPrice}
-                      trackPaddingClass="py-4 sm:py-6"
-                      cardBodyMinHeight="min-h-[5.25rem] sm:min-h-[5.5rem]"
+                      trackPaddingClass="py-2 lg:py-2.5 xl:py-4"
+                      cardBodyMinHeight="min-h-[4.25rem] xl:min-h-[5.25rem]"
+                      imageHeightClass="aspect-[4/3] lg:aspect-auto lg:h-[clamp(112px,18vh,180px)]"
                       prevLabel="Previous Cartier Slide"
                       nextLabel="Next Cartier Slide"
                     />
 
-                    <div className="mt-6 flex justify-center sm:justify-end">
+                    <div className="pt-1 xl:pt-2 flex justify-center sm:justify-end">
                       <Link
                         to={cartierCollectionLink}
-                        className="py-3 px-8 sm:px-10 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
+                        className="py-2.5 lg:py-3 px-7 sm:px-9 bg-[#000000] hover:bg-[#262626] text-white font-blanka font-medium text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md cursor-pointer"
                       >
                         {content?.editorial?.cartierSection?.ctaText || 'SHOP THE CARTIER COLLECTION'}
                       </Link>
@@ -1533,7 +1533,7 @@ const Home = () => {
                 )}
 
                 <div
-                  className={`w-full h-[45vh] lg:h-auto min-h-[360px] lg:min-h-full relative overflow-hidden group ${isEven ? 'order-1' : 'order-1 lg:order-2'
+                  className={`w-full h-[45vh] lg:h-full min-h-[340px] lg:min-h-0 relative overflow-hidden group ${isEven ? 'order-1' : 'order-1 lg:order-2'
                     }`}
                 >
                   <img
@@ -1555,30 +1555,30 @@ const Home = () => {
                 </div>
 
                 <div
-                  className={`w-full flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-8 lg:py-12 bg-[#FAF9F8] ${isEven ? 'order-2' : 'order-2 lg:order-1'
+                  className={`w-full h-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-4 lg:py-4 xl:py-8 bg-[#FAF9F8] ${isEven ? 'order-2' : 'order-2 lg:order-1'
                     }`}
                 >
-                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-between h-full py-2">
+                  <div className="max-w-[620px] mx-auto w-full flex flex-col justify-center gap-2.5 lg:gap-3 xl:gap-4">
 
                     <div>
-                      <div className="flex items-center gap-2 mb-1.5">
+                      <div className="flex items-center gap-2 mb-1">
                         <span className="text-[#8B5A2B] text-sm leading-none">✦</span>
                         <span className="text-[11px] font-blanka uppercase tracking-[0.24em] text-[#8B5A2B] font-bold">
                           {showcase.tag}
                         </span>
                       </div>
 
-                      <h2 className="font-caslon text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111] leading-tight mb-2.5">
+                      <h2 className="font-caslon text-2xl sm:text-3xl lg:text-[36px] xl:text-5xl font-normal text-[#111111] leading-tight mb-1.5 xl:mb-2">
                         {showcase.title}
                       </h2>
 
-                      <p className="font-blanka text-xs sm:text-sm text-[#555555] leading-relaxed max-w-xl">
+                      <p className="font-blanka text-xs xl:text-sm text-[#555555] leading-relaxed max-w-xl line-clamp-2">
                         {showcase.description}
                       </p>
                     </div>
 
-                    <div className="my-5">
-                      <div className="flex items-center justify-between pb-1.5 mb-3 border-b border-[#EAEAEA]">
+                    <div>
+                      <div className="flex items-center justify-between pb-1 mb-2 border-b border-[#EAEAEA]">
                         <span className="text-[10px] font-blanka uppercase tracking-widest text-[#888888] font-semibold">
                           FEATURED TIMEPIECES &amp; RARITIES{showcase.liveCount > 0 ? ` (${showcase.liveCount})` : ''}
                         </span>
@@ -1595,17 +1595,18 @@ const Home = () => {
                         onNext={() => handleNextSeasonal(showcase.id, showcase.resolvedItems.length)}
                         onSelect={(idx) => handleSelectSeasonal(showcase.id, idx)}
                         formatPrice={formatPrice}
-                        trackPaddingClass="py-3 sm:py-4"
-                        cardBodyMinHeight="min-h-[5.5rem] sm:min-h-[6rem]"
+                        trackPaddingClass="py-2 lg:py-2 xl:py-3"
+                        cardBodyMinHeight="min-h-[4.25rem] xl:min-h-[5.25rem]"
+                        imageHeightClass="aspect-[4/3] lg:aspect-auto lg:h-[clamp(104px,16vh,170px)]"
                         prevLabel={`Previous ${showcase.title} Item`}
                         nextLabel={`Next ${showcase.title} Item`}
                       />
                     </div>
 
-                    <div className="pt-2 flex items-center">
+                    <div className="pt-1 flex items-center">
                       <Link
                         to={showcase.link}
-                        className="inline-flex items-center gap-2.5 py-3.5 px-8 sm:px-10 bg-[#111111] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md group/btn cursor-pointer"
+                        className="inline-flex items-center gap-2.5 py-2.5 lg:py-3 px-7 sm:px-9 bg-[#111111] hover:bg-black text-white font-blanka font-semibold text-xs uppercase tracking-[0.16em] transition-all rounded-[2px] shadow-sm hover:shadow-md group/btn cursor-pointer"
                       >
                         <span>{showcase.ctaText}</span>
                         <span className="material-symbols-outlined text-[16px] group-hover/btn:translate-x-1.5 transition-transform duration-300">arrow_forward</span>
