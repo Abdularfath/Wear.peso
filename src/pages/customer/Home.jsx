@@ -916,10 +916,10 @@ const Home = () => {
           <div className="lg:col-span-7 relative flex items-center justify-center">
             <div className="relative w-full max-w-[720px] aspect-[4/3] flex items-center justify-center">
               <img
-                src={currentHero.image}
+                src={getOptimizedImageUrl(currentHero.image)}
                 onError={(e) => {
                   if (currentHero.fallbackCdn && e.currentTarget.src !== currentHero.fallbackCdn) {
-                    e.currentTarget.src = currentHero.fallbackCdn;
+                    e.currentTarget.src = getOptimizedImageUrl(currentHero.fallbackCdn);
                   }
                 }}
                 alt={currentHero.headline}
@@ -974,7 +974,7 @@ const Home = () => {
                   style={{ overflow: 'hidden' }}
                 >
                   <img
-                    src={image}
+                    src={getOptimizedImageUrl(image)}
                     alt={title}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.05] filter group-hover:drop-shadow-xl"
                     style={{
@@ -1040,7 +1040,7 @@ const Home = () => {
           <div className="w-full h-full min-h-[480px] lg:min-h-full relative overflow-hidden bg-[#111111] flex flex-col justify-between p-8 sm:p-12 lg:p-16 text-white group">
 
             <img
-              src={content?.editorial?.availableNowSection?.imageUrl || get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg')}
+              src={getOptimizedImageUrl(content?.editorial?.availableNowSection?.imageUrl || get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg'))}
               onError={(e) => {
                 e.currentTarget.src = get1916Asset('hero_B02_B09_Breitling-scaled.jpg');
               }}
@@ -1255,7 +1255,7 @@ const Home = () => {
           <div className="lg:col-span-6 relative flex items-center justify-center">
             <div className="relative aspect-[16/11] w-full overflow-hidden bg-white border border-[#E5E5E5] shadow-md group">
               <img
-                src={content?.editorial?.patekSection?.image || get1916Asset('Calatrava-Blog-Header-Image.jpg')}
+                src={getOptimizedImageUrl(content?.editorial?.patekSection?.image || get1916Asset('Calatrava-Blog-Header-Image.jpg'))}
                 alt={content?.editorial?.patekSection?.title || 'Patek Philippe Masterpiece'}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 style={{ imageRendering: '-webkit-optimize-contrast' }}
@@ -1442,12 +1442,13 @@ const Home = () => {
 
                 <div className="w-full h-[45vh] lg:h-full min-h-[340px] lg:min-h-0 relative overflow-hidden group order-1 lg:order-1 bg-white">
                   <img
-                    src={content?.editorial?.cartierSection?.image || get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')}
+                    src={getOptimizedImageUrl(content?.editorial?.cartierSection?.image || get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png'))}
                     onError={(e) => {
-                      e.currentTarget.src = 'https://strapi-five.imgix.net/page-maker/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png?dpr=2&w=1024&auto=format%2Ccompress';
+                      e.currentTarget.src = '/1916_files/Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png';
                     }}
                     alt={content?.editorial?.cartierSection?.title || 'Cartier Showcase'}
-                    className="w-full h-full object-cover object-bottom transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="w-full h-full object-cover object-[50%_75%] transition-transform duration-700 ease-out group-hover:scale-105"
+                    style={{ imageRendering: 'auto' }}
                   />
                 </div>
 
@@ -1537,7 +1538,7 @@ const Home = () => {
                     }`}
                 >
                   <img
-                    src={showcase.image}
+                    src={getOptimizedImageUrl(showcase.image)}
                     alt={showcase.title}
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     loading="lazy"
@@ -1768,7 +1769,7 @@ const Home = () => {
                 <div className="lg:col-span-7 relative">
                   <div className="aspect-[16/10] overflow-hidden bg-white border border-[#D5D0C6] shadow-md rounded-[4px] relative group">
                     <img
-                      src={currentSalon.image}
+                      src={getOptimizedImageUrl(currentSalon.image)}
                       alt={currentSalon.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
