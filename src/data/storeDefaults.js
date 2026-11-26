@@ -587,6 +587,9 @@ export const DEFAULT_SITE_CONTENT = {
     defaultTitle: 'Curated Timepieces',
     defaultSubtitle: 'Explore our curated collection of authenticated luxury watches, certified by our master watchmakers and concierge advisors.',
     defaultBannerImage: 'https://strapi-five.imgix.net/page-maker/Category_Tiles_Pre_Owned_Watches_c37227bf50.jpg?dpr=2&w=2000&auto=format%2Ccompress',
+    brandHeading: 'Maison / Brand',
+    priceRangeHeading: 'Price Range',
+    conditionHeading: 'Provenance & Condition',
     priceBrackets: [20000, 50000, 100000],
     conditionFilters: [
       { id: 'All', label: 'All Conditions', keywords: '' },

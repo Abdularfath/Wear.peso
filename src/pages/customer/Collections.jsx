@@ -336,9 +336,12 @@ const Collections = () => {
       if (!conditionMatches) {
         const condObj = conditionOptions.find(c => c.id === selectedCondition);
         const kws = condObj?.keywords ? condObj.keywords.split(',').map(k => k.trim().toLowerCase()).filter(Boolean) : [];
-        const hay = `${p.badge || ''} ${p.condition || ''}`.toLowerCase();
+        const hay = `${p.badge || ''} ${p.condition || ''} ${p.provenance || ''}`.toLowerCase();
         if (kws.length > 0) {
           conditionMatches = kws.some(kw => hay.includes(kw));
+        } else if (condObj?.label) {
+          const lbl = condObj.label.toLowerCase();
+          conditionMatches = hay.includes(lbl) || (selectedCondition === 'Vault' && Boolean(p.isVip));
         } else {
           conditionMatches =
             (selectedCondition === 'CPO' && (p.badge?.includes('CERTIFIED') || p.condition?.includes('Pre-Owned'))) ||
@@ -735,7 +738,7 @@ const Collections = () => {
             {/* Maisons / Brands Filter (Dynamic from Admin & Catalog) */}
             <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
               <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                Maison / Brand
+                {content?.catalog?.brandHeading || 'Maison / Brand'}
               </h3>
               <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
                 {dynamicMaisons.map(brand => {
@@ -761,7 +764,7 @@ const Collections = () => {
             {/* Price Tier Filter */}
             <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
               <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                Price Range
+                {content?.catalog?.priceRangeHeading || 'Price Range'}
               </h3>
               <div className="space-y-1">
                 {priceTiers.map((tier, idx) => {
@@ -787,7 +790,7 @@ const Collections = () => {
             {/* Condition Filter */}
             <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
               <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                Provenance &amp; Condition
+                {content?.catalog?.conditionHeading || 'Provenance & Condition'}
               </h3>
               <div className="space-y-1">
                 {conditionOptions.map(cond => {

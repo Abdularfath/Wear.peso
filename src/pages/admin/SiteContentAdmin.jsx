@@ -4371,19 +4371,6 @@ const SiteContentAdmin = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-blanka font-bold uppercase mb-1">Price Filter Brackets (USD, comma-separated)</label>
-              <input
-                type="text"
-                value={(Array.isArray(formData.catalog?.priceBrackets) ? formData.catalog.priceBrackets : [20000, 50000, 100000]).join(', ')}
-                onChange={(e) => {
-                  const nums = e.target.value.split(',').map(v => Number(v.trim())).filter(n => !Number.isNaN(n) && n > 0);
-                  handleFieldChange('catalog', 'priceBrackets', nums);
-                }}
-                placeholder="20000, 50000, 100000"
-                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm font-mono"
-              />
-            </div>
-            <div>
               <label className="block text-xs font-blanka font-bold uppercase mb-1">Default Collections Banner URL</label>
               <div className="flex gap-2">
                 <input
@@ -4397,6 +4384,198 @@ const SiteContentAdmin = () => {
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'catalog', 'defaultBannerImage')} />
                 </label>
               </div>
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Brand Facet Heading</label>
+              <input
+                type="text"
+                value={formData.catalog?.brandHeading || ''}
+                onChange={(e) => handleFieldChange('catalog', 'brandHeading', e.target.value)}
+                placeholder="Maison / Brand"
+                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Price Range Facet Heading</label>
+              <input
+                type="text"
+                value={formData.catalog?.priceRangeHeading || ''}
+                onChange={(e) => handleFieldChange('catalog', 'priceRangeHeading', e.target.value)}
+                placeholder="Price Range"
+                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-blanka font-bold uppercase mb-1">Provenance &amp; Condition Facet Heading</label>
+              <input
+                type="text"
+                value={formData.catalog?.conditionHeading || ''}
+                onChange={(e) => handleFieldChange('catalog', 'conditionHeading', e.target.value)}
+                placeholder="Provenance & Condition"
+                className="w-full px-3.5 py-2 rounded border border-[#D4D4D4] text-sm"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-blanka font-bold uppercase">
+                  Price Filter Thresholds (USD, ascending)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current = Array.isArray(formData.catalog?.priceBrackets) ? [...formData.catalog.priceBrackets] : [20000, 50000, 100000];
+                    const last = current.length > 0 ? Number(current[current.length - 1]) : 50000;
+                    handleFieldChange('catalog', 'priceBrackets', [...current, last + 25000]);
+                  }}
+                  className="px-2.5 py-1 bg-[#111111] text-white rounded text-[11px] font-blanka font-bold uppercase cursor-pointer"
+                >
+                  + Add Threshold
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(Array.isArray(formData.catalog?.priceBrackets) && formData.catalog.priceBrackets.length > 0
+                  ? formData.catalog.priceBrackets
+                  : [20000, 50000, 100000]
+                ).map((val, bIdx, bArr) => (
+                  <div key={bIdx} className="flex items-center gap-1.5 bg-[#FAF9F8] border border-[#D4D4D4] rounded px-2.5 py-1.5">
+                    <span className="text-xs text-[#666666] font-mono">$</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="500"
+                      value={val}
+                      onChange={(e) => {
+                        const next = [...bArr];
+                        next[bIdx] = e.target.value === '' ? '' : Number(e.target.value);
+                        handleFieldChange('catalog', 'priceBrackets', next);
+                      }}
+                      onBlur={() => {
+                        const cleaned = (formData.catalog?.priceBrackets || [])
+                          .map(Number)
+                          .filter(n => !Number.isNaN(n) && n > 0)
+                          .sort((a, b) => a - b);
+                        if (cleaned.length > 0) {
+                          handleFieldChange('catalog', 'priceBrackets', cleaned);
+                        }
+                      }}
+                      className="w-24 bg-white border border-[#E5E5E5] rounded px-2 py-0.5 text-xs font-mono"
+                    />
+                    {bArr.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleFieldChange('catalog', 'priceBrackets', bArr.filter((_, i) => i !== bIdx))}
+                        className="text-rose-600 hover:text-rose-800 cursor-pointer"
+                        title="Remove threshold"
+                      >
+                        <span className="material-symbols-outlined text-[15px]">close</span>
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-[#666666] mt-1">
+                Thresholds automatically generate Under X, X - Y, and Z+ ranges in the selected storefront currency.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-caslon text-lg font-bold text-[#111111]">Provenance &amp; Condition Filters</h3>
+                <p className="text-xs text-[#666666]">
+                  Define the filter buttons shown under Provenance &amp; Condition. Leave ID as <code className="font-mono">All</code> for the reset option; match keywords check product badge, condition, and provenance.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const current = Array.isArray(formData.catalog?.conditionFilters)
+                    ? formData.catalog.conditionFilters
+                    : [
+                        { id: 'All', label: 'All Conditions', keywords: '' },
+                        { id: 'CPO', label: 'Certified Pre-Owned', keywords: 'certified,pre-owned' },
+                        { id: 'Unworn', label: 'Unworn Condition', keywords: 'unworn' },
+                        { id: 'Vault', label: 'Collector Vault', keywords: 'vault' }
+                      ];
+                  handleFieldChange('catalog', 'conditionFilters', [
+                    ...current,
+                    { id: `cond-${Date.now()}`, label: 'New Condition', keywords: '' }
+                  ]);
+                }}
+                className="px-3 py-1.5 bg-[#111111] text-white rounded text-xs font-blanka font-bold uppercase cursor-pointer shrink-0"
+              >
+                + Add Condition
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {(Array.isArray(formData.catalog?.conditionFilters) && formData.catalog.conditionFilters.length > 0
+                ? formData.catalog.conditionFilters
+                : [
+                    { id: 'All', label: 'All Conditions', keywords: '' },
+                    { id: 'CPO', label: 'Certified Pre-Owned', keywords: 'certified,pre-owned' },
+                    { id: 'Unworn', label: 'Unworn Condition', keywords: 'unworn' },
+                    { id: 'Vault', label: 'Collector Vault', keywords: 'vault' }
+                  ]
+              ).map((cond, idx, arr) => (
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-[#FAF9F8] p-3 rounded border border-[#EAEAEA]">
+                  <div className="sm:col-span-4">
+                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">Display Label</label>
+                    <input
+                      type="text"
+                      value={cond.label || ''}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = { ...next[idx], label: e.target.value };
+                        handleFieldChange('catalog', 'conditionFilters', next);
+                      }}
+                      placeholder="Certified Pre-Owned"
+                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] bg-white text-xs"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">Filter ID</label>
+                    <input
+                      type="text"
+                      value={cond.id || ''}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = { ...next[idx], id: e.target.value };
+                        handleFieldChange('catalog', 'conditionFilters', next);
+                      }}
+                      placeholder="CPO"
+                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] bg-white text-xs font-mono"
+                    />
+                  </div>
+                  <div className="sm:col-span-4">
+                    <label className="block text-[10px] font-blanka font-bold uppercase text-[#666666] mb-0.5">Match Keywords (comma-separated)</label>
+                    <input
+                      type="text"
+                      value={cond.keywords || ''}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = { ...next[idx], keywords: e.target.value };
+                        handleFieldChange('catalog', 'conditionFilters', next);
+                      }}
+                      placeholder="certified,pre-owned"
+                      className="w-full px-2.5 py-1.5 rounded border border-[#D4D4D4] bg-white text-xs font-mono"
+                    />
+                  </div>
+                  <div className="sm:col-span-1 flex items-end justify-end pt-3 sm:pt-0">
+                    {arr.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleFieldChange('catalog', 'conditionFilters', arr.filter((_, i) => i !== idx))}
+                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                        title="Delete condition filter"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
