@@ -917,6 +917,9 @@ test('Checkout Auth Continuity: Guest Bag/Wishlist Merge, Redirect Safety & Erro
   assert(checkoutJsx.includes('persistAuthReturnTo') && checkoutJsx.includes('persistPendingBuyNowItem'), 'Checkout.jsx must persist return route and Buy-Now item');
   assert(appJsx.includes('RouteErrorBoundary'), 'App.jsx must wrap routes in RouteErrorBoundary');
   assert(cartCtx.includes('useSyncedUserList') && wishlistCtx.includes('useSyncedUserList'), 'CartContext and WishlistContext must share useSyncedUserList');
+
+  const orderSuccessJsx = fs.readFileSync('./src/pages/customer/OrderSuccess.jsx', 'utf-8');
+  assert(!orderSuccessJsx.includes('complimentaryGift') && !orderSuccessJsx.includes('Complimentary Gift'), 'OrderSuccess.jsx must not display Complimentary Gift block');
 });
 
 // -------------------------------------------------------------

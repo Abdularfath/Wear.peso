@@ -116,21 +116,6 @@ const OrderSuccess = () => {
               </div>
             ))}
 
-            {order.complimentaryGift && (
-              <div className="flex items-center justify-between p-4 rounded-[14px] bg-gold-fill-soft/40 border border-gold-border/40 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-gold-burnished">card_giftcard</span>
-                  <div>
-                    <span className="font-semibold text-burgundy-royal block">Complimentary Gift</span>
-                    <span className="text-charcoal-noir text-[11px]">{order.complimentaryGift.name}</span>
-                  </div>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold text-[10px] uppercase">
-                  FREE
-                </span>
-              </div>
-            )}
-
             <div className="bg-surface-container-high rounded-[14px] p-4 sm:p-5 flex flex-col gap-space-2xs mt-2">
               <div className="flex justify-between font-body-sm text-body-sm text-charcoal-muted">
                 <span>Subtotal</span>
