@@ -243,6 +243,7 @@ export const DEFAULT_SITE_CONTENT = {
       enabled: true,
       title: 'PATEK PHILIPPE',
       subtitle: 'GENEVE • AUTHORIZED RETAILER',
+      image: '',
       link: '/collections?search=Patek'
     },
     rolexPlaque: {

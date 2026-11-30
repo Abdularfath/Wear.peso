@@ -1294,89 +1294,126 @@ const SiteContentAdmin = () => {
           <div className="pt-4 border-t border-[#EAEAEA] space-y-6">
             <h3 className="font-caslon text-lg font-bold text-[#111111]">Luxury Partner Authorization Plaques</h3>
 
-            {/* Patek Plaque */}
-            <div className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="font-caslon font-bold text-base text-[#111111] block">Partner Plaque 1 (Patek Philippe / Agency)</span>
-                  <span className="text-xs text-[#666666]">Left side of desktop header and dedicated feature section</span>
-                </div>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.branding?.patekPlaque?.enabled ?? true}
-                    onChange={(e) => handleDeepFieldChange('branding', 'patekPlaque', 'enabled', e.target.checked)}
-                    className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
-                  />
-                  <span className="text-xs font-blanka font-bold uppercase">Show in Header</span>
-                </label>
-              </div>
+            {[
+              {
+                key: 'patekPlaque',
+                heading: 'Partner Plaque 1 (Patek Philippe / Agency)',
+                description: 'Left side of desktop header and dedicated feature section',
+                titlePlaceholder: 'PATEK PHILIPPE',
+                subtitlePlaceholder: 'GENEVE • AUTHORIZED RETAILER',
+                linkPlaceholder: '/collections?search=Patek'
+              },
+              {
+                key: 'rolexPlaque',
+                heading: 'Partner Plaque 2 (Rolex / Official Jeweler)',
+                description: 'Right side of desktop header with watch dial / partner logo graphic',
+                titlePlaceholder: 'ROLEX',
+                subtitlePlaceholder: 'OFFICIAL JEWELER',
+                linkPlaceholder: '/collections?search=Rolex'
+              }
+            ].map((plaque) => {
+              const plaqueData = formData.branding?.[plaque.key] || {};
+              return (
+                <div key={plaque.key} className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="font-caslon font-bold text-base text-[#111111] block">{plaque.heading}</span>
+                      <span className="text-xs text-[#666666]">{plaque.description}</span>
+                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={plaqueData.enabled ?? true}
+                        onChange={(e) => handleDeepFieldChange('branding', plaque.key, 'enabled', e.target.checked)}
+                        className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
+                      />
+                      <span className="text-xs font-blanka font-bold uppercase">Show in Header</span>
+                    </label>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Title</label>
-                  <input
-                    type="text"
-                    value={formData.branding?.patekPlaque?.title || ''}
-                    onChange={(e) => handleDeepFieldChange('branding', 'patekPlaque', 'title', e.target.value)}
-                    placeholder="PATEK PHILIPPE"
-                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle</label>
-                  <input
-                    type="text"
-                    value={formData.branding?.patekPlaque?.subtitle || ''}
-                    onChange={(e) => handleDeepFieldChange('branding', 'patekPlaque', 'subtitle', e.target.value)}
-                    placeholder="GENEVE • AUTHORIZED RETAILER"
-                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
-                  />
-                </div>
-              </div>
-            </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Title</label>
+                      <input
+                        type="text"
+                        value={plaqueData.title || ''}
+                        onChange={(e) => handleDeepFieldChange('branding', plaque.key, 'title', e.target.value)}
+                        placeholder={plaque.titlePlaceholder}
+                        className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle</label>
+                      <input
+                        type="text"
+                        value={plaqueData.subtitle || ''}
+                        onChange={(e) => handleDeepFieldChange('branding', plaque.key, 'subtitle', e.target.value)}
+                        placeholder={plaque.subtitlePlaceholder}
+                        className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
+                      />
+                    </div>
+                  </div>
 
-            {/* Rolex Plaque */}
-            <div className="p-4 rounded-lg border border-[#EAEAEA] bg-[#FDFDFD] space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="font-caslon font-bold text-base text-[#111111] block">Partner Plaque 2 (Rolex / Official Jeweler)</span>
-                  <span className="text-xs text-[#666666]">Right side of desktop header with watch dial graphic</span>
-                </div>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.branding?.rolexPlaque?.enabled ?? true}
-                    onChange={(e) => handleDeepFieldChange('branding', 'rolexPlaque', 'enabled', e.target.checked)}
-                    className="w-4 h-4 rounded text-[#111827] focus:ring-[#111827]"
-                  />
-                  <span className="text-xs font-blanka font-bold uppercase">Show in Header</span>
-                </label>
-              </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end pt-2 border-t border-[#F0F0F0]">
+                    <div className="md:col-span-2 space-y-2">
+                      <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase">
+                        Plaque Logo / Graphic (PNG, SVG, WEBP)
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={plaqueData.image || ''}
+                          onChange={(e) => handleDeepFieldChange('branding', plaque.key, 'image', e.target.value)}
+                          placeholder="https://... (leave blank for default emblem)"
+                          className="flex-1 px-3 py-1.5 rounded border border-[#D4D4D4] text-xs outline-none"
+                        />
+                        <label className="px-3 py-1.5 bg-[#8B5A2B] text-white text-[11px] font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-[#6F441F] transition-colors flex items-center gap-1 shrink-0">
+                          <span className="material-symbols-outlined text-[14px]">cloud_upload</span>
+                          <span>Upload</span>
+                          <input
+                            type="file"
+                            onChange={(e) => handleImageUpload(e, 'branding', 'image', plaque.key)}
+                            className="hidden"
+                            accept="image/*"
+                          />
+                        </label>
+                        {plaqueData.image && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeepFieldChange('branding', plaque.key, 'image', '')}
+                            className="px-2.5 py-1.5 bg-white border border-[#D4D4D4] text-[#555555] hover:text-red-600 text-[11px] font-blanka font-bold uppercase rounded cursor-pointer"
+                            title="Clear logo"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
+                          Destination Link
+                        </label>
+                        <input
+                          type="text"
+                          value={plaqueData.link || ''}
+                          onChange={(e) => handleDeepFieldChange('branding', plaque.key, 'link', e.target.value)}
+                          placeholder={plaque.linkPlaceholder}
+                          className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs outline-none"
+                        />
+                      </div>
+                    </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Title</label>
-                  <input
-                    type="text"
-                    value={formData.branding?.rolexPlaque?.title || ''}
-                    onChange={(e) => handleDeepFieldChange('branding', 'rolexPlaque', 'title', e.target.value)}
-                    placeholder="ROLEX"
-                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
-                  />
+                    <div className="flex flex-col items-center justify-center p-2.5 bg-[#F8F8F7] rounded border border-[#EAEAEA] min-h-[82px]">
+                      <span className="text-[10px] font-blanka uppercase text-gray-500 mb-1 font-bold">Plaque Logo Preview</span>
+                      {plaqueData.image ? (
+                        <img src={plaqueData.image} alt={`${plaque.heading} Logo`} className="max-h-11 max-w-full object-contain" />
+                      ) : (
+                        <span className="text-[11px] text-gray-400">Default emblem</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">Subtitle</label>
-                  <input
-                    type="text"
-                    value={formData.branding?.rolexPlaque?.subtitle || ''}
-                    onChange={(e) => handleDeepFieldChange('branding', 'rolexPlaque', 'subtitle', e.target.value)}
-                    placeholder="OFFICIAL JEWELER"
-                    className="w-full px-3 py-1.5 rounded border border-[#D4D4D4] text-xs"
-                  />
-                </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       )}

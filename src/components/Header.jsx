@@ -316,15 +316,22 @@ const Header = () => {
         {/* ============================================================== */}
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between border-b border-[#EAEAEA]">
           
-          {/* Left: Patek Philippe Authorized Retailer Plaque (From Image 1 & 2) */}
+          {/* Left: Partner Plaque 1 */}
           <div className="hidden lg:flex items-center">
             {content?.branding?.patekPlaque?.enabled !== false && (
               <Link
                 to={content?.branding?.patekPlaque?.link || "/collections?search=Patek"}
                 className="border border-[#D4D4D4] bg-white px-4 py-2 flex flex-col items-center justify-center text-center shadow-xs hover:border-[#111111] transition-colors"
               >
-                {/* Calatrava Cross Icon */}
-                <span className="text-[#8B5A2B] text-base leading-none mb-0.5">✤</span>
+                {content?.branding?.patekPlaque?.image ? (
+                  <img
+                    src={content.branding.patekPlaque.image}
+                    alt={content?.branding?.patekPlaque?.title || 'Partner Logo'}
+                    className="h-6 w-auto max-w-[120px] object-contain mb-1"
+                  />
+                ) : (
+                  <span className="text-[#8B5A2B] text-base leading-none mb-0.5">✤</span>
+                )}
                 <span className="font-serif text-[11px] tracking-[0.14em] uppercase text-[#111111] font-semibold leading-tight">
                   {content?.branding?.patekPlaque?.title || 'PATEK PHILIPPE'}
                 </span>
@@ -384,13 +391,17 @@ const Header = () => {
                 to={content?.branding?.rolexPlaque?.link || "/collections?search=Rolex"}
                 className="border border-[#D4D4D4] bg-white px-3.5 py-1.5 flex items-center gap-3 shadow-xs hover:border-[#111827] transition-colors"
               >
-                {/* Watch Dial Graphic / Rolex Crown */}
+                {/* Watch Dial Graphic / Partner Logo */}
                 <div className="w-8 h-8 rounded-full border border-[#D4D4D4] bg-[#FAF8F5] overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
-                  <img
-                    src={content?.branding?.rolexPlaque?.image || "https://strapi-five.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=80&auto=format%2Ccompress"}
-                    alt={content?.branding?.rolexPlaque?.title || "Rolex Datejust Fluted Bezel"}
-                    className="w-full h-full object-cover scale-150"
-                  />
+                  {content?.branding?.rolexPlaque?.image !== '' ? (
+                    <img
+                      src={content?.branding?.rolexPlaque?.image || "https://strapi-five.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=80&auto=format%2Ccompress"}
+                      alt={content?.branding?.rolexPlaque?.title || "Rolex Datejust Fluted Bezel"}
+                      className={`w-full h-full ${content?.branding?.rolexPlaque?.image ? 'object-contain p-0.5' : 'object-cover scale-150'}`}
+                    />
+                  ) : (
+                    <span className="text-[#111827] text-xs font-bold">♛</span>
+                  )}
                 </div>
                 <div className="flex flex-col items-start leading-tight">
                   <span className="text-[#111827] font-sans font-bold text-[12px] tracking-[0.16em] uppercase flex items-center gap-1">

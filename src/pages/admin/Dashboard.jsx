@@ -6,12 +6,24 @@ import { useCustomers } from '../../hooks/useCustomers';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
+import {
+  SALES_RANGE_PRESETS,
+  calculateSalesInRange,
+  toDateTimeLocalInputValue
+} from '../../utils/salesMetrics';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
   const { fetchOrders } = useOrders();
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
+  const [salesPreset, setSalesPreset] = useState('today');
+  const [customStart, setCustomStart] = useState(() => {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    return toDateTimeLocalInputValue(start);
+  });
+  const [customEnd, setCustomEnd] = useState(() => toDateTimeLocalInputValue(new Date()));
 
   const { products, loading: loadingProducts } = useProducts();
   const { customers, loading: loadingCustomers } = useCustomers();
@@ -41,36 +53,21 @@ const Dashboard = () => {
   const loading = loadingOrders || loadingProducts || loadingCustomers;
 
   const stats = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const getOrderDate = (o) => {
-      if (!o) return null;
-      if (o.createdAt?.toDate) return o.createdAt.toDate();
-      if (o.createdAt?.seconds) return new Date(o.createdAt.seconds * 1000);
-      if (o.createdAt) return new Date(o.createdAt);
-      return null;
-    };
-
-    const getOrderTotal = (o) => {
-      if (!o) return 0;
-      const val = o.pricing?.total ?? o.total ?? 0;
-      return typeof val === 'number' ? val : (parseFloat(val) || 0);
-    };
-
     const safeOrders = Array.isArray(orders) ? orders : [];
     const safeProducts = Array.isArray(products) ? products : [];
     const safeCustomers = Array.isArray(customers) ? customers : [];
 
-    const todaysOrders = safeOrders.filter(o => {
-      const d = getOrderDate(o);
-      return d && d >= today && o.status !== 'cancelled';
+    const salesSummary = calculateSalesInRange(safeOrders, {
+      preset: salesPreset,
+      customStart,
+      customEnd
     });
 
-    const todaysSales = todaysOrders.reduce((sum, o) => sum + getOrderTotal(o), 0);
-
-    const pendingOrders = safeOrders.filter(o => o.status === 'pending');
-    const completedOrders = safeOrders.filter(o => o.status === 'delivered' || o.status === 'completed');
+    const pendingOrders = safeOrders.filter(o => String(o.status || '').toLowerCase() === 'pending');
+    const completedOrders = safeOrders.filter(o => {
+      const s = String(o.status || '').toLowerCase();
+      return s === 'delivered' || s === 'completed';
+    });
 
     const lowStockProducts = safeProducts.filter(p => {
       if (p.stock === undefined || p.stock === null || p.stock === '') return false;
@@ -84,14 +81,15 @@ const Dashboard = () => {
 
     return {
       totalOrders: safeOrders.length,
-      todaysOrders: todaysOrders.length,
-      todaysSales,
+      salesLabel: salesSummary.label,
+      todaysOrders: salesSummary.orderCount,
+      todaysSales: salesSummary.totalSales,
       pendingOrders: pendingOrders.length,
       completedOrders: completedOrders.length,
       totalCustomers: safeCustomers.length,
       lowStockProducts
     };
-  }, [orders, products, customers]);
+  }, [orders, products, customers, salesPreset, customStart, customEnd]);
 
   if (loading) {
     return (
@@ -125,29 +123,80 @@ const Dashboard = () => {
       <div className="flex flex-col w-full gap-5 pb-12">
         {/* KPI Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full">
-          {/* KPI 1: Hero Today's Gross Sales (Luxury Linen Card) */}
-          <div className="sm:col-span-2 lg:col-span-2 bg-[#DFDDD1] text-[#111111] p-6 rounded-[6px] border border-[#D5D1C3] shadow-xs flex flex-col justify-between relative overflow-hidden">
-            <div className="flex items-center justify-between relative z-10">
+          {/* KPI 1: Hero Gross Sales with Date-Time Range Filter */}
+          <div className="sm:col-span-2 lg:col-span-2 bg-[#DFDDD1] text-[#111111] p-5 sm:p-6 rounded-[6px] border border-[#D5D1C3] shadow-xs flex flex-col justify-between gap-3 relative overflow-hidden">
+            <div className="flex items-center justify-between relative z-10 gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-white/80 border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B] shadow-2xs">
+                <div className="w-9 h-9 rounded-full bg-white/80 border border-[#D5D1C3] flex items-center justify-center text-[#8B5A2B] shadow-2xs shrink-0">
                   <span className="material-symbols-outlined text-[19px]">payments</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-blanka font-semibold text-[#666666] uppercase tracking-[0.16em]">
-                    Today's Gross Sales
+                    {stats.salesLabel}
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#2E7D32]/10 border border-[#2E7D32]/30 text-[#2E7D32] text-[10px] font-blanka font-semibold tracking-wider">
+              <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#2E7D32]/10 border border-[#2E7D32]/30 text-[#2E7D32] text-[10px] font-blanka font-semibold tracking-wider shrink-0">
                 <span className="material-symbols-outlined text-[12px]">trending_up</span>
                 <span>LIVE</span>
               </div>
             </div>
-            <div className="flex items-baseline justify-between mt-5 relative z-10">
+
+            {/* Date-Time Range Presets */}
+            <div className="flex flex-wrap items-center gap-1.5 relative z-10">
+              {SALES_RANGE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setSalesPreset(preset.id)}
+                  className={`px-2 py-1 rounded text-[10px] font-blanka font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                    salesPreset === preset.id
+                      ? 'bg-[#111827] text-white shadow-2xs'
+                      : 'bg-white/70 text-[#444444] hover:bg-white border border-[#D5D1C3]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Custom Date-Time Range Inputs */}
+            {salesPreset === 'custom' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 relative z-10 bg-white/75 p-2.5 rounded border border-[#D5D1C3]">
+                <div>
+                  <label htmlFor="sales-range-start" className="block text-[9px] font-blanka font-bold uppercase text-[#555555] mb-0.5">
+                    From (Date &amp; Time)
+                  </label>
+                  <input
+                    id="sales-range-start"
+                    type="datetime-local"
+                    value={customStart}
+                    onChange={(e) => setCustomStart(e.target.value)}
+                    className="w-full bg-white border border-[#D5D1C3] rounded px-2 py-1 text-[11px] font-mono text-[#111111] focus:outline-none focus:border-[#111827]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sales-range-end" className="block text-[9px] font-blanka font-bold uppercase text-[#555555] mb-0.5">
+                    To (Date &amp; Time)
+                  </label>
+                  <input
+                    id="sales-range-end"
+                    type="datetime-local"
+                    value={customEnd}
+                    onChange={(e) => setCustomEnd(e.target.value)}
+                    className="w-full bg-white border border-[#D5D1C3] rounded px-2 py-1 text-[11px] font-mono text-[#111111] focus:outline-none focus:border-[#111827]"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-baseline justify-between mt-1 relative z-10">
               <span className="font-caslon text-3xl md:text-4xl text-[#111111] font-normal tracking-tight">
                 {currencyCode} {stats.todaysSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
-              <span className="text-xs text-[#666666] font-blanka">{stats.todaysOrders} orders today</span>
+              <span className="text-xs text-[#666666] font-blanka">
+                {stats.todaysOrders} {stats.todaysOrders === 1 ? 'order' : 'orders'} {salesPreset === 'today' ? 'today' : 'in range'}
+              </span>
             </div>
           </div>
 

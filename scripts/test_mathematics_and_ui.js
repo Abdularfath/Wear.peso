@@ -26,6 +26,11 @@ import {
   resolveStorefrontFavicon,
   isLegacyBrandAsset
 } from '../src/utils/documentMeta.js';
+import {
+  calculateSalesInRange,
+  parseOrderTimestamp,
+  parseOrderTotalAmount
+} from '../src/utils/salesMetrics.js';
 
 console.log('================================================================');
 console.log('  RUNNING MATHEMATICS & STORE INTEGRITY TEST SUITE');
@@ -1055,6 +1060,51 @@ test('Auth UX, Wishlist Cleanup & Legacy Logo/Favicon Replacement', () => {
   assert(headerJsx.includes('isAuthRoute') && headerJsx.includes("['/login', '/signup']"), 'Header.jsx must hide nav bar on auth routes');
   assert(!wishlistJsx.includes('Saved Curations') && !wishlistJsx.includes('Gifting Ideas'), 'Wishlist.jsx must remove Saved Curations header and filter bar');
   assert(!indexHtml.includes('v1794849311/zsw_watches/branding/your_store_logo.svg'), 'index.html must reference current project logo');
+});
+
+// -------------------------------------------------------------
+// 33. DASHBOARD GROSS SALES DATE-TIME RANGE & PARTNER PLAQUE LOGOS
+// -------------------------------------------------------------
+test('Dashboard Sales Range Accuracy & Admin Partner Plaque Logo Controls', () => {
+  const fixedNow = new Date('2026-11-30T14:00:00');
+  const sampleOrders = [
+    // Today, ISO createdAt, pricing.total
+    { id: 'o1', status: 'processing', createdAt: '2026-11-30T09:15:00', pricing: { total: 50000 } },
+    // Today, Firestore _seconds, totalAmount string
+    { id: 'o2', status: 'pending', createdAt: { _seconds: Math.floor(new Date('2026-11-30T11:30:00').getTime() / 1000) }, totalAmount: '2,700.00' },
+    // Today, cancelled -> excluded
+    { id: 'o3', status: 'Cancelled', createdAt: '2026-11-30T12:00:00', pricing: { total: 99999 } },
+    // Yesterday -> excluded from 'today', included in '7d' and 'all'
+    { id: 'o4', status: 'completed', payment: { paidAt: '2026-11-29T18:00:00', amount: 15000 } }
+  ];
+
+  assert.strictEqual(parseOrderTimestamp(sampleOrders[1]) instanceof Date, true);
+  assert.strictEqual(parseOrderTotalAmount(sampleOrders[1]), 2700);
+
+  const todayRes = calculateSalesInRange(sampleOrders, { preset: 'today', now: fixedNow });
+  assert.strictEqual(todayRes.orderCount, 2);
+  assert.strictEqual(todayRes.totalSales, 52700);
+
+  const sevenDayRes = calculateSalesInRange(sampleOrders, { preset: '7d', now: fixedNow });
+  assert.strictEqual(sevenDayRes.orderCount, 3);
+  assert.strictEqual(sevenDayRes.totalSales, 67700);
+
+  const customRes = calculateSalesInRange(sampleOrders, {
+    preset: 'custom',
+    customStart: '2026-11-30T10:00',
+    customEnd: '2026-11-30T13:00',
+    now: fixedNow
+  });
+  assert.strictEqual(customRes.orderCount, 1);
+  assert.strictEqual(customRes.totalSales, 2700);
+
+  const dashboardJsx = fs.readFileSync('./src/pages/admin/Dashboard.jsx', 'utf-8');
+  const siteContentAdminJsx = fs.readFileSync('./src/pages/admin/SiteContentAdmin.jsx', 'utf-8');
+  const headerJsx = fs.readFileSync('./src/components/Header.jsx', 'utf-8');
+
+  assert(dashboardJsx.includes('SALES_RANGE_PRESETS') && dashboardJsx.includes('datetime-local'), 'Dashboard.jsx must render preset and custom datetime-local controls');
+  assert(siteContentAdminJsx.includes("handleImageUpload(e, 'branding', 'image', plaque.key)"), 'SiteContentAdmin.jsx must allow uploading logos for both Partner Plaques');
+  assert(headerJsx.includes('content?.branding?.patekPlaque?.image'), 'Header.jsx must render Partner Plaque 1 custom logo when configured');
 });
 
 // -------------------------------------------------------------
