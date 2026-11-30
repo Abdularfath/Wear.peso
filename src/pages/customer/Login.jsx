@@ -12,9 +12,8 @@ import toast from 'react-hot-toast';
 const Login = () => {
   const { content } = useSiteContent();
   const { storeConfig } = useStoreConfig();
-  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
-  const storeLogo = content?.branding?.logoUrl || storeConfig?.identity?.logoUrl || '/logo.png';
-  const vipHotline = content?.contact?.phone || content?.contact?.conciergePhone || '+1 (800) 000-0000';
+  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'ZSW Watches';
+  const vipHotline = content?.contact?.phone || content?.contact?.conciergePhone || '+1 (800) 555-1916';
   const defaultCode = content?.commerce?.defaultCountryCode || '+1';
   const portal = content?.clientPortal || {};
 
@@ -100,7 +99,7 @@ const Login = () => {
 
       await login(targetEmail, password);
     } catch (err) {
-      toast.error(err?.message || err || "An error occurred");
+      toast.error(err?.message || err || 'An error occurred');
       console.error(err);
       setError(err.message || 'Failed to authenticate. Please check your credentials.');
       setLoadingForm(false);
@@ -108,189 +107,215 @@ const Login = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col items-center">
-      <div className="w-full max-w-2xl flex flex-col space-y-space-md">
-        {/* Brand Header */}
-        <div className="relative overflow-hidden rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm flex flex-col items-center text-center">
-          <div className="relative flex flex-col items-center">
-            <div className="w-20 h-16 mb-space-xs flex items-center justify-center">
-              <img alt={`${storeName} Emblem`} className="h-full w-auto object-contain rounded-[10px] shadow-sm" src={storeLogo} />
-            </div>
-            <div className="inline-flex items-center gap-space-2xs px-space-xs py-0.5 rounded-full bg-surface-container-low mb-space-2xs">
-              <span className="material-symbols-outlined text-[14px] text-gold-antique" style={{ fontVariationSettings: "'FILL' 1" }}>stars</span>
-              <span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-widest">Client Portal</span>
-            </div>
-            <h1 className="font-headline-md text-headline-md text-burgundy-royal tracking-tight mb-1 uppercase">
-              {`${storeName} ${portal.loginTitleSuffix || 'CLIENT LOUNGE'}`}
-            </h1>
-            <p className="font-title-editorial text-title-editorial text-gold-burnished leading-tight mb-space-2xs">
-              {portal.loginSubtitle || 'Exclusive Client & Horology Portal'}
-            </p>
-            <p className="font-body-sm text-body-sm text-charcoal-muted max-w-[280px]">
-              Sign in with your verified email or mobile credentials.
-            </p>
-          </div>
-          {/* Segmented Toggle Tabs */}
-          <div className="grid grid-cols-2 w-full p-1 mt-space-md rounded-[14px] bg-surface-container-low">
-            <button className="py-2 px-space-xs rounded-[10px] bg-surface-container-lowest text-burgundy-royal shadow-sm transition-all duration-200" id="tab-login">
-              <span className="font-label-button text-label-button block font-bold">{portal.loginButtonText || 'Sign In'}</span>
-              <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">Existing Account</span>
-            </button>
-            <Link to="/signup" state={location.state} className="py-2 px-space-xs rounded-[10px] text-charcoal-muted transition-all duration-200 text-center hover:bg-surface-container-lowest hover:text-burgundy-royal" id="tab-register">
-              <span className="font-label-button text-label-button block">Create Account</span>
-              <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">Register New Profile</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Credentials Form */}
-        <form onSubmit={handleSubmit} className="rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm space-y-space-md">
-          {error && <div className="text-red-500 text-sm text-center bg-red-50 p-2 rounded-[10px]">{error}</div>}
-
-          {/* Method Toggle: Email vs Mobile Number */}
-          <div className="grid grid-cols-2 p-1 rounded-[14px] bg-surface-container-low text-xs font-semibold">
+    <div className="min-h-[calc(100vh-140px)] w-full bg-[#FAF9F7] px-4 py-8 sm:py-12 flex flex-col items-center justify-center" dir="ltr">
+      <div className="w-full max-w-md space-y-5">
+        {/* Main Unified Auth Card */}
+        <div className="bg-white border border-[#EAEAEA] rounded-sm shadow-sm p-6 sm:p-8 space-y-6">
+          {/* Segmented Mode Tabs */}
+          <div className="grid grid-cols-2 p-1 rounded-sm bg-[#F4F3F0] border border-[#EAEAEA]">
             <button
               type="button"
-              onClick={() => setAuthMethod('email')}
-              className={`py-2 px-3 rounded-[10px] transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMethod === 'email'
-                ? 'bg-surface-container-lowest text-burgundy-royal shadow-xs font-bold'
-                : 'text-charcoal-muted hover:text-charcoal-noir'
-                }`}
+              id="tab-login"
+              className="py-2 px-3 rounded-sm bg-white text-[#111827] shadow-2xs text-xs font-semibold uppercase tracking-wider transition-all"
             >
-              <span className="material-symbols-outlined text-base">mail</span>
+              {portal.loginButtonText || 'Sign In'}
+            </button>
+            <Link to="/signup" state={location.state} id="tab-register" className="py-2 px-3 rounded-sm text-[#555555] hover:text-[#111827] text-xs font-medium uppercase tracking-wider text-center transition-colors">
+              Create Account
+            </Link>
+          </div>
+
+          {/* Clean Heading */}
+          <div className="space-y-1 text-center">
+            <h1 className="font-caslon text-2xl sm:text-3xl text-[#111111] tracking-tight">
+              Sign In
+            </h1>
+            <p className="text-xs sm:text-sm text-[#595959]">
+              Access your {storeName} account using your email or mobile number.
+            </p>
+          </div>
+
+          {/* Auth Method Toggle */}
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-sm bg-[#F8F8F7] border border-[#EAEAEA]">
+            <button
+              type="button"
+              onClick={() => { setAuthMethod('email'); setError(''); }}
+              className={`py-2 px-3 rounded-sm text-xs font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                authMethod === 'email'
+                  ? 'bg-white text-[#111827] shadow-2xs font-semibold border border-[#EAEAEA]'
+                  : 'text-[#595959] hover:text-[#111111]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[16px]">mail</span>
               <span>Email</span>
             </button>
             <button
               type="button"
-              onClick={() => setAuthMethod('phone')}
-              className={`py-2 px-3 rounded-[10px] transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMethod === 'phone'
-                ? 'bg-surface-container-lowest text-burgundy-royal shadow-xs font-bold'
-                : 'text-charcoal-muted hover:text-charcoal-noir'
-                }`}
+              onClick={() => { setAuthMethod('phone'); setError(''); }}
+              className={`py-2 px-3 rounded-sm text-xs font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                authMethod === 'phone'
+                  ? 'bg-white text-[#111827] shadow-2xs font-semibold border border-[#EAEAEA]'
+                  : 'text-[#595959] hover:text-[#111111]'
+              }`}
             >
-              <span className="material-symbols-outlined text-base">smartphone</span>
+              <span className="material-symbols-outlined text-[16px]">smartphone</span>
               <span>Mobile Phone</span>
             </button>
           </div>
 
-          {authMethod === 'email' ? (
-            <div className="space-y-space-2xs">
-              <div className="flex justify-between items-center">
-                <label htmlFor="login-email" className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
+          {/* Credentials Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div role="alert" className="text-red-700 text-xs bg-red-50 border border-red-200 px-3 py-2.5 rounded-sm flex items-start gap-2">
+                <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">error</span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            {authMethod === 'email' ? (
+              <div className="space-y-1.5">
+                <label htmlFor="login-email" className="block text-[11px] font-semibold text-[#111111] uppercase tracking-wider">
                   Email Address
                 </label>
-              </div>
-              <div className="flex rounded-[14px] bg-surface-container-low overflow-hidden focus-within:bg-pure-white focus-within:shadow-sm transition-all duration-150">
-                <div className="flex items-center gap-1.5 px-space-sm bg-surface-container text-charcoal-noir">
-                  <span className="material-symbols-outlined text-[16px] text-charcoal-muted">mail</span>
-                </div>
-                <input id="login-email" className="w-full bg-transparent px-space-sm py-3 text-charcoal-noir font-body-md text-body-md placeholder:text-outline/70 focus:outline-none" placeholder="you@example.com" type="email" required={authMethod === 'email'} value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-space-2xs">
-              <div className="flex justify-between items-center">
-                <label htmlFor="login-phone" className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
-                  Contact Mobile
-                </label>
-              </div>
-              <div className="flex gap-2 items-center">
-                <CountryCodeSelector
-                  selectedCode={countryCode}
-                  onChange={setCountryCode}
-                  buttonClassName="h-12 bg-surface-container-low"
-                />
-                <div className="relative flex-1 rounded-[14px] bg-surface-container-low overflow-hidden focus-within:bg-pure-white focus-within:shadow-sm transition-all duration-150">
+                <div className="relative flex items-center rounded-sm border border-[#D4D4D4] bg-white focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
+                  <span className="material-symbols-outlined text-[17px] text-[#666666] pl-3">mail</span>
                   <input
-                    id="login-phone"
-                    className="w-full bg-transparent px-space-sm py-3 text-charcoal-noir font-body-md text-body-md placeholder:text-outline/70 focus:outline-none pr-10"
-                    placeholder="50 123 4567"
-                    type="tel"
-                    required={authMethod === 'phone'}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    id="login-email"
+                    className="w-full bg-transparent px-3 py-2.5 text-sm text-[#111111] placeholder:text-[#888888] focus:outline-none"
+                    placeholder="you@example.com"
+                    type="email"
+                    autoComplete="email"
+                    required={authMethod === 'email'}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
-                  {phone && (
-                    <button
-                      type="button"
-                      onClick={() => setPhone('')}
-                      aria-label="Clear mobile number"
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-charcoal-muted hover:text-charcoal-noir cursor-pointer"
-                      title="Clear mobile number"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
-                    </button>
-                  )}
                 </div>
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="space-y-1.5">
+                <label htmlFor="login-phone" className="block text-[11px] font-semibold text-[#111111] uppercase tracking-wider">
+                  Mobile Number
+                </label>
+                <div className="flex gap-2 items-center">
+                  <CountryCodeSelector
+                    selectedCode={countryCode}
+                    onChange={setCountryCode}
+                    buttonClassName="h-[42px] bg-white border border-[#D4D4D4] rounded-sm"
+                  />
+                  <div className="relative flex-1 flex items-center rounded-sm border border-[#D4D4D4] bg-white focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
+                    <input
+                      id="login-phone"
+                      className="w-full bg-transparent px-3 py-2.5 text-sm text-[#111111] placeholder:text-[#888888] focus:outline-none pr-9"
+                      placeholder="50 123 4567"
+                      type="tel"
+                      autoComplete="tel"
+                      required={authMethod === 'phone'}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                    {phone && (
+                      <button
+                        type="button"
+                        onClick={() => setPhone('')}
+                        aria-label="Clear mobile number"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#666666] hover:text-[#111111] cursor-pointer"
+                        title="Clear mobile number"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">close</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
-          {/* Password */}
-          <div className="space-y-space-2xs">
-            <div className="flex justify-between items-center">
-              <label htmlFor="passcode-input" className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
-                Password
-              </label>
-              <button
-                className="font-body-sm text-[11px] text-burgundy-royal hover:underline cursor-pointer disabled:opacity-50"
-                type="button"
-                disabled={resettingPassword}
-                onClick={handleForgotPassword}
-              >
-                {resettingPassword ? 'Sending reset link...' : 'Forgot Password?'}
-              </button>
+            {/* Password */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center">
+                <label htmlFor="passcode-input" className="block text-[11px] font-semibold text-[#111111] uppercase tracking-wider">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  disabled={resettingPassword}
+                  onClick={handleForgotPassword}
+                  className="text-[11px] font-medium text-[#555555] hover:text-[#111827] underline underline-offset-2 cursor-pointer disabled:opacity-50"
+                >
+                  {resettingPassword ? 'Sending link...' : 'Forgot Password?'}
+                </button>
+              </div>
+              <div className="relative flex items-center rounded-sm border border-[#D4D4D4] bg-white focus-within:border-[#111827] focus-within:ring-1 focus-within:ring-[#111827] transition-all">
+                <span className="material-symbols-outlined text-[17px] text-[#666666] pl-3">lock</span>
+                <input
+                  id="passcode-input"
+                  className="w-full bg-transparent px-3 py-2.5 text-sm text-[#111111] placeholder:text-[#888888] focus:outline-none"
+                  placeholder="Enter your password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  id="toggle-password"
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="px-3 text-[#666666] hover:text-[#111111] flex items-center cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {showPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
             </div>
-            <div className="relative flex rounded-[14px] bg-surface-container-low overflow-hidden focus-within:bg-pure-white focus-within:shadow-sm transition-all duration-150">
-              <input className="w-full bg-transparent px-space-sm py-3 text-charcoal-noir font-body-md text-body-md placeholder:text-outline/70 focus:outline-none tracking-widest" id="passcode-input" placeholder="••••••••" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} />
-              <button className="px-space-sm text-charcoal-muted hover:text-charcoal-noir flex items-center" id="toggle-password" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>
-                <span className="material-symbols-outlined text-[18px]">{showPassword ? 'visibility_off' : 'visibility'}</span>
-              </button>
-            </div>
+
+            {/* Submit CTA */}
+            <button
+              id="submit-btn"
+              type="submit"
+              disabled={loadingForm}
+              className="w-full h-11 rounded-sm bg-[#111827] hover:bg-black text-white text-xs font-semibold uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shadow-xs active:scale-[0.99]"
+            >
+              <span>{loadingForm ? 'Signing In...' : (portal.loginButtonText || 'Sign In')}</span>
+              {!loadingForm && <span className="material-symbols-outlined text-[16px]">arrow_forward</span>}
+            </button>
+          </form>
+
+          {/* Subtle Return Link */}
+          <div className="pt-2 border-t border-[#F0EFEA] text-center">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs text-[#595959] hover:text-[#111827] transition-colors"
+            >
+              <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+              <span>Return to Storefront</span>
+            </Link>
           </div>
-
-          {/* Primary Action Button */}
-          <button type="submit" disabled={loadingForm} className="w-full rounded-[14px] bg-burgundy-royal text-pure-white py-3.5 px-space-md shadow-md active:scale-[0.99] transition-transform flex items-center justify-center gap-space-xs disabled:opacity-70 cursor-pointer" id="submit-btn">
-            <span className="material-symbols-outlined text-gold-radiant text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>shield</span>
-            <span className="font-label-button text-label-button tracking-wider text-pure-white uppercase">
-              {loadingForm ? 'Signing In...' : (portal.loginButtonText || 'Sign In')}
-            </span>
-          </button>
-        </form>
-
-        {/* Concierge Assistance Hotline */}
-        <div className="rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm">
-          <a className="flex items-center justify-between p-space-sm rounded-[14px] bg-cream-parchment text-burgundy-royal hover:bg-gold-fill-soft transition-colors" href={`tel:${vipHotline.replace(/[^\d+]/g, '')}`}>
-            <div className="flex items-center gap-space-xs">
-              <div className="w-7 h-7 rounded-full bg-burgundy-royal text-gold-radiant flex items-center justify-center">
-                <span className="material-symbols-outlined text-[16px]">call</span>
-              </div>
-              <div>
-                <span className="font-label-caps text-[10px] text-charcoal-muted uppercase tracking-wider block">Client Advisory Direct</span>
-                <span className="font-label-button text-label-button text-burgundy-royal font-bold tracking-wide">{vipHotline}</span>
-              </div>
-            </div>
-            <span className="font-body-sm text-body-sm text-gold-burnished font-medium">Concierge Assistance</span>
-          </a>
         </div>
 
+        {/* Concise Support Footer */}
+        <p className="text-center text-[11px] text-[#666666]">
+          Need assistance? Contact Client Advisory at{' '}
+          <a href={`tel:${vipHotline.replace(/[^\d+]/g, '')}`} className="font-medium text-[#111827] underline underline-offset-2">
+            {vipHotline}
+          </a>
+        </p>
+
         {/* Interactive Feedback Toast */}
-        <div className={`fixed bottom-24 left-4 right-4 z-50 transform transition-all duration-300 rounded-[14px] bg-charcoal-noir text-pure-white p-space-sm shadow-xl flex items-center gap-space-xs ${showSuccessToast ? 'translate-y-0 opacity-100 pointer-events-auto' : 'translate-y-20 opacity-0 pointer-events-none'}`} id="auth-toast">
-          <div className="w-8 h-8 rounded-full bg-gold-antique text-burgundy-deep flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-          </div>
+        <div
+          id="auth-toast"
+          className={`fixed bottom-24 left-4 right-4 max-w-sm mx-auto z-50 transform transition-all duration-300 rounded-sm bg-[#111827] text-white p-3.5 shadow-xl flex items-center gap-3 ${
+            showSuccessToast ? 'translate-y-0 opacity-100 pointer-events-auto' : 'translate-y-20 opacity-0 pointer-events-none'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[#D4AF37] text-[20px]">check_circle</span>
           <div className="flex-1 min-w-0">
-            <p className="font-label-button text-label-button text-pure-white leading-tight">Signed In Successfully</p>
-            <p className="font-body-sm text-[11px] text-gold-radiant leading-tight">
+            <p className="text-xs font-semibold text-white leading-tight">Signed In Successfully</p>
+            <p className="text-[11px] text-[#D4AF37] leading-tight mt-0.5">
               {from.startsWith('/checkout') ? 'Returning to your checkout' : 'Redirecting to your account'}
             </p>
           </div>
-        </div>
-
-        <div className="flex flex-col items-center justify-center space-y-space-2xs pt-space-xs pb-space-md text-center">
-          <p className="font-body-sm text-[11px] text-charcoal-muted max-w-[280px]">
-            {storeName} • Luxury Watches &amp; Timepieces
-          </p>
         </div>
       </div>
     </div>

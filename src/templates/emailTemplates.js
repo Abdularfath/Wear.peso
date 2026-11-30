@@ -14,7 +14,7 @@ const formatCurrency = (val, currency = 'USD') => {
  */
 export const generateCustomerOrderConfirmationEmail = (order, storeConfig = {}) => {
   const storeName = storeConfig?.identity?.name || "The 1916 Company";
-  const storeLogo = storeConfig?.identity?.logoUrl || "https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg";
+  const storeLogo = storeConfig?.identity?.logoUrl || "https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg";
   
   // Dynamically resolve contact/concierge email: Priority is Admin CMS -> Contact & Lounges (contact.email)
   const contactEmail = (

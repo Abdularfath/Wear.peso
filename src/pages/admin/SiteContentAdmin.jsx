@@ -1212,7 +1212,7 @@ const SiteContentAdmin = () => {
                     type="text"
                     value={formData.branding?.logoUrl || ''}
                     onChange={(e) => handleFieldChange('branding', 'logoUrl', e.target.value)}
-                    placeholder="https://... or /logo.png"
+                    placeholder="https://... or /your_store_logo.svg"
                     className="flex-1 px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
                   />
                   <label className="px-4 py-2.5 bg-[#8B5A2B] text-white text-xs font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-[#6F441F] transition-colors flex items-center gap-1.5">

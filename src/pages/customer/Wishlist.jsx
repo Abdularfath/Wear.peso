@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -16,18 +16,14 @@ const Wishlist = () => {
   const { storeConfig } = useStoreConfig();
   const { products } = useProducts();
   const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
-  const portal = content?.clientPortal || {};
   const guarantees = (
     Array.isArray(content?.guarantees?.cartTrustItems) && content.guarantees.cartTrustItems.length > 0
       ? content.guarantees.cartTrustItems
       : DEFAULT_CART_TRUST_ITEMS
   ).filter(item => item && item.isActive !== false && item.text);
 
-  const [activeTab, setActiveTab] = useState('all');
-  const [showFilterMenu, setShowFilterMenu] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState('All');
   const { addToCart } = useCart();
-  const { wishlistItems, removeFromWishlist, wishlistCount } = useWishlist();
+  const { wishlistItems, removeFromWishlist } = useWishlist();
   const navigate = useNavigate();
 
   const showToast = (message) => {
@@ -64,12 +60,6 @@ const Wishlist = () => {
     showToast(`${item.name} added to your bag.`);
   };
 
-  const isGiftingIdea = (item) => {
-    const title = (item.name || item.title || '').toLowerCase();
-    const cat = (item.category || '').toLowerCase();
-    return cat.includes('gift') || cat.includes('accessories') || title.includes('coffret') || title.includes('pouch');
-  };
-
   const recommendedPairings = useMemo(() => {
     if (products && products.length > 0) {
       return products
@@ -78,27 +68,6 @@ const Wishlist = () => {
     }
     return [];
   }, [products, wishlistItems]);
-
-  const categories = useMemo(() => {
-    const set = new Set();
-    wishlistItems.forEach(item => {
-      if (item.category) set.add(item.category);
-    });
-    return ['All', ...Array.from(set)];
-  }, [wishlistItems]);
-
-  const filteredItems = useMemo(() => {
-    let items = [...wishlistItems];
-    if (activeTab === 'gifting') {
-      items = items.filter(isGiftingIdea);
-    }
-    if (selectedCategory !== 'All') {
-      items = items.filter(item => item.category === selectedCategory);
-    }
-    return items;
-  }, [wishlistItems, activeTab, selectedCategory]);
-
-  const giftingCount = wishlistItems.filter(isGiftingIdea).length;
 
   return (
     <>
@@ -122,71 +91,8 @@ const Wishlist = () => {
           </div>
         </div>
 
-        {/* Header Banner: Curations & Saved Treasures */}
-        <section className="w-full bg-cream-alabaster px-4 sm:px-6 pt-space-md pb-space-lg rounded-[14px] shadow-sm">
-          <div className="flex items-start justify-between gap-space-sm">
-            <div className="flex flex-col gap-space-2xs">
-              <div className="inline-flex items-center gap-space-2xs px-space-xs py-[2px] rounded-[10px] bg-burgundy-royal text-gold-antique w-fit">
-                <span className="material-symbols-outlined text-[14px]">stars</span>
-                <span className="font-label-caps text-label-caps uppercase tracking-wider">{wishlistCount} {wishlistCount === 1 ? 'Saved Piece' : 'Saved Pieces'}</span>
-              </div>
-              <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-burgundy-royal tracking-tight pt-space-2xs">
-                {portal.wishlistTitle || 'Saved Curations'}
-              </h1>
-              <p className="font-title-editorial text-title-editorial text-charcoal-muted italic">
-                {portal.wishlistSubtitle || 'Curated Timepieces & Collector Favorites'}
-              </p>
-            </div>
-            <button onClick={handleShare} className="px-space-sm py-space-xs rounded-[14px] bg-surface-container text-charcoal-noir active:scale-95 transition-transform flex items-center gap-space-2xs shadow-sm cursor-pointer" id="share-btn" type="button">
-              <span className="material-symbols-outlined text-gold-antique text-[18px]">share</span>
-              <span className="font-label-caps text-label-caps uppercase tracking-wider">Share</span>
-            </button>
-          </div>
-
-          {/* Collection Toggle Filter Pills */}
-          <div className="flex items-center gap-space-xs mt-space-md relative">
-            <button 
-              onClick={() => { setActiveTab('all'); setSelectedCategory('All'); }}
-              className={`flex-1 py-space-xs px-space-sm rounded-[14px] font-label-caps text-label-caps tracking-widest uppercase flex items-center justify-center gap-space-2xs shadow-sm transition-colors cursor-pointer ${activeTab === 'all' ? 'bg-burgundy-royal text-pure-white' : 'bg-surface-container text-charcoal-muted'}`} type="button">
-              <span>All Saved</span>
-              <span className={`px-space-2xs py-[1px] rounded-full text-[10px] ${activeTab === 'all' ? 'bg-white/20' : 'bg-black/5'}`}>{wishlistCount}</span>
-            </button>
-            <button 
-              onClick={() => { setActiveTab('gifting'); setSelectedCategory('All'); }}
-              className={`flex-1 py-space-xs px-space-sm rounded-[14px] font-label-caps text-label-caps tracking-widest uppercase flex items-center justify-center gap-space-2xs shadow-sm transition-colors cursor-pointer ${activeTab === 'gifting' ? 'bg-burgundy-royal text-pure-white' : 'bg-surface-container text-charcoal-muted'}`} type="button">
-              <span>Gifting Ideas</span>
-              <span className={`px-space-2xs py-[1px] rounded-full text-[10px] ${activeTab === 'gifting' ? 'bg-white/20' : 'bg-black/5'}`}>{giftingCount}</span>
-            </button>
-            <div className="relative">
-              <button onClick={() => setShowFilterMenu(!showFilterMenu)} className={`w-10 h-10 rounded-[14px] text-charcoal-noir flex items-center justify-center transition-colors cursor-pointer ${showFilterMenu ? 'bg-gold-antique/20' : 'bg-surface-container'}`} type="button">
-                <span className="material-symbols-outlined text-[20px]">filter_list</span>
-              </button>
-              
-              {/* Filter Dropdown Menu */}
-              {showFilterMenu && (
-                <div className="absolute right-0 top-full mt-2 w-48 bg-pure-white rounded-[14px] shadow-xl z-50 py-2 border border-surface-container-high overflow-hidden">
-                  <div className="px-3 py-1 text-[11px] font-label-caps uppercase text-charcoal-muted border-b border-surface-container">
-                    Filter by Collection
-                  </div>
-                  {categories.map(cat => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => { setSelectedCategory(cat); setShowFilterMenu(false); }}
-                      className={`w-full text-left px-3 py-2 text-xs font-semibold hover:bg-cream-alabaster flex items-center justify-between ${selectedCategory === cat ? 'text-burgundy-royal bg-cream-alabaster/60' : 'text-charcoal-noir'}`}
-                    >
-                      <span>{cat}</span>
-                      {selectedCategory === cat && <span className="material-symbols-outlined text-[14px]">check</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
         {/* Wishlist Items List or Empty State */}
-        {filteredItems.length === 0 ? (
+        {wishlistItems.length === 0 ? (
           <div className="bg-cream-alabaster rounded-[14px] p-8 text-center flex flex-col items-center gap-3">
             <span className="material-symbols-outlined text-[44px] text-charcoal-muted">bookmark_border</span>
             <h2 className="font-headline-sm text-headline-sm text-burgundy-royal">Your Wishlist is Empty</h2>
@@ -199,7 +105,7 @@ const Wishlist = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredItems.map(item => (
+            {wishlistItems.map(item => (
               <div key={item.id} className="bg-white rounded-[14px] border border-gold-border/20 p-4 shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="relative aspect-square w-full rounded-[10px] bg-cream-alabaster overflow-hidden p-2 flex items-center justify-center">

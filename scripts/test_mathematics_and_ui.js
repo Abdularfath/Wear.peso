@@ -21,6 +21,11 @@ import {
   buildShippingReceiptData,
   formatReceiptCurrency
 } from '../src/utils/shippingReceiptData.js';
+import {
+  CURRENT_PROJECT_LOGO_URL,
+  resolveStorefrontFavicon,
+  isLegacyBrandAsset
+} from '../src/utils/documentMeta.js';
 
 console.log('================================================================');
 console.log('  RUNNING MATHEMATICS & STORE INTEGRITY TEST SUITE');
@@ -1011,6 +1016,45 @@ test('Shipping Receipt: Industry-Standard Manifest Normalization, PDF Export & P
   assert(adminLayoutJsx.includes('print:hidden'), 'AdminLayout.jsx must hide navigation chrome during print');
   assert(pdfUtilJs.includes('jsPDF') && pdfUtilJs.includes('SHIPPING RECEIPT & DISPATCH MANIFEST'), 'shippingReceiptPdf.js must render standard shipping receipt PDF');
   assert(printCompJsx.includes('hidden print:block') && printCompJsx.includes('Dispatch Verification'), 'PrintableShippingReceipt.jsx must format print-only manifest');
+});
+
+// -------------------------------------------------------------
+// 32. AUTH UI/UX, WISHLIST CLEANUP & LEGACY LOGO PURGE
+// -------------------------------------------------------------
+test('Auth UX, Wishlist Cleanup & Legacy Logo/Favicon Replacement', () => {
+  // 1. Legacy Al Sultan & template binary files must not exist
+  for (const legacyFile of [
+    './public/favicon.png',
+    './public/logo.png',
+    './public/1916_og_logo.png',
+    './src/assets/logo.png',
+    './src/assets/hero.png',
+    './src/assets/react.svg',
+    './src/assets/vite.svg'
+  ]) {
+    assert.strictEqual(fs.existsSync(legacyFile), false, `Legacy asset must be deleted: ${legacyFile}`);
+  }
+
+  // 2. Favicon resolver upgrades legacy paths automatically
+  assert.strictEqual(isLegacyBrandAsset('/favicon.png'), true);
+  assert.strictEqual(isLegacyBrandAsset('/logo.png'), true);
+  assert.strictEqual(
+    resolveStorefrontFavicon({ branding: { faviconUrl: '/favicon.png' } }, { logoUrl: CURRENT_PROJECT_LOGO_URL }),
+    CURRENT_PROJECT_LOGO_URL
+  );
+
+  // 3. Login UI & Header auth route hiding
+  const loginJsx = fs.readFileSync('./src/pages/customer/Login.jsx', 'utf-8');
+  const headerJsx = fs.readFileSync('./src/components/Header.jsx', 'utf-8');
+  const wishlistJsx = fs.readFileSync('./src/pages/customer/Wishlist.jsx', 'utf-8');
+  const indexHtml = fs.readFileSync('./index.html', 'utf-8');
+
+  assert(!loginJsx.includes('Client Portal') && !loginJsx.includes('CLIENT LOUNGE'), 'Login.jsx must not display Client Portal or Client Lounge');
+  assert(!loginJsx.includes('Exclusive Client & Horology Portal'), 'Login.jsx must not display Exclusive Client & Horology Portal');
+  assert(!loginJsx.includes('storeLogo'), 'Login.jsx must not render duplicate storeLogo inside form');
+  assert(headerJsx.includes('isAuthRoute') && headerJsx.includes("['/login', '/signup']"), 'Header.jsx must hide nav bar on auth routes');
+  assert(!wishlistJsx.includes('Saved Curations') && !wishlistJsx.includes('Gifting Ideas'), 'Wishlist.jsx must remove Saved Curations header and filter bar');
+  assert(!indexHtml.includes('v1794849311/zsw_watches/branding/your_store_logo.svg'), 'index.html must reference current project logo');
 });
 
 // -------------------------------------------------------------

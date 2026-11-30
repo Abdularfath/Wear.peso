@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { DEFAULT_STORE_CONFIG, THEME_PRESETS, UNIVERSAL_HERO_STYLES, UNIVERSAL_NAVBAR_STYLES, UNIVERSAL_CARD_STYLES, BUTTON_SHADOW_MAP, CARD_SHADOW_MAP, CARD_PADDING_MAP } from '../config/store.config';
 import { db } from '../firebase';
 import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
-import { isPlaceholderValue, syncDocumentMeta } from '../utils/documentMeta';
+import { isPlaceholderValue, isLegacyBrandAsset, syncDocumentMeta, CURRENT_PROJECT_LOGO_URL } from '../utils/documentMeta';
 import toast from 'react-hot-toast';
 
 const StoreConfigContext = createContext();
@@ -30,9 +30,12 @@ const mergeSiteIdentity = (baseIdentity = {}, siteContent = {}) => {
   if (siteId.tagline && !isPlaceholderValue(siteId.tagline)) next.tagline = siteId.tagline;
   if (siteId.seoTitle && !isPlaceholderValue(siteId.seoTitle)) next.seoTitle = siteId.seoTitle;
   if (siteId.seoDescription && !isPlaceholderValue(siteId.seoDescription)) next.seoDescription = siteId.seoDescription;
-  if (siteBranding.logoUrl) next.logoUrl = siteBranding.logoUrl;
-  if (siteBranding.faviconUrl) next.faviconUrl = siteBranding.faviconUrl;
-  else if (siteBranding.logoUrl) next.faviconUrl = siteBranding.logoUrl;
+  if (siteBranding.logoUrl && !isLegacyBrandAsset(siteBranding.logoUrl)) next.logoUrl = siteBranding.logoUrl;
+  else if (!next.logoUrl || isLegacyBrandAsset(next.logoUrl)) next.logoUrl = CURRENT_PROJECT_LOGO_URL;
+
+  if (siteBranding.faviconUrl && !isLegacyBrandAsset(siteBranding.faviconUrl)) next.faviconUrl = siteBranding.faviconUrl;
+  else if (siteBranding.logoUrl && !isLegacyBrandAsset(siteBranding.logoUrl)) next.faviconUrl = siteBranding.logoUrl;
+  else if (!next.faviconUrl || isLegacyBrandAsset(next.faviconUrl)) next.faviconUrl = CURRENT_PROJECT_LOGO_URL;
 
   return next;
 };

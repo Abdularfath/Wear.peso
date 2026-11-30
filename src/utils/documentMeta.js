@@ -1,5 +1,17 @@
-const DEFAULT_PLACEHOLDER_FAVICON =
-  'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg';
+export const CURRENT_PROJECT_LOGO_URL =
+  'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg';
+
+const LEGACY_BRAND_ASSET_PATHS = new Set([
+  '/favicon.png',
+  '/logo.png',
+  '/1916_og_logo.png',
+  'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
+]);
+
+export const isLegacyBrandAsset = (url) => {
+  if (!url || typeof url !== 'string') return false;
+  return LEGACY_BRAND_ASSET_PATHS.has(url.trim());
+};
 
 const PLACEHOLDER_STRINGS = new Set([
   'your store',
@@ -42,8 +54,8 @@ export const resolveStorefrontTitle = (siteContent = {}, fallbackIdentity = {}) 
 };
 
 /**
- * Resolve the active browser tab favicon URL, falling back to the uploaded store logo
- * when no custom favicon has replaced the default placeholder SVG.
+ * Resolve the active browser tab favicon URL, ignoring any legacy/placeholder paths
+ * and falling back to the current project logo.
  */
 export const resolveStorefrontFavicon = (siteContent = {}, fallbackIdentity = {}) => {
   const candidates = [
@@ -53,10 +65,9 @@ export const resolveStorefrontFavicon = (siteContent = {}, fallbackIdentity = {}
     fallbackIdentity?.logoUrl,
   ]
     .map((u) => (typeof u === 'string' ? u.trim() : ''))
-    .filter(Boolean);
+    .filter((u) => Boolean(u) && !isLegacyBrandAsset(u));
 
-  const customIcon = candidates.find((u) => u !== DEFAULT_PLACEHOLDER_FAVICON);
-  return customIcon || candidates[0] || DEFAULT_PLACEHOLDER_FAVICON;
+  return candidates[0] || CURRENT_PROJECT_LOGO_URL;
 };
 
 const upsertMetaTag = (attrName, attrValue, content) => {
@@ -114,9 +125,11 @@ export const syncDocumentMeta = (siteContent = {}, fallbackIdentity = {}, option
 
   const rawDesc = siteContent?.identity?.seoDescription?.trim();
   const description = rawDesc && !isPlaceholderValue(rawDesc) ? rawDesc : '';
+  const rawOg = siteContent?.branding?.ogImageUrl?.trim();
+  const rawLogo = siteContent?.branding?.logoUrl?.trim();
   const ogImage =
-    siteContent?.branding?.ogImageUrl?.trim() ||
-    siteContent?.branding?.logoUrl?.trim() ||
+    (rawOg && !isLegacyBrandAsset(rawOg) ? rawOg : '') ||
+    (rawLogo && !isLegacyBrandAsset(rawLogo) ? rawLogo : '') ||
     faviconHref;
 
   if (title) {

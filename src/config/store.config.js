@@ -587,7 +587,7 @@ export const DEFAULT_STORE_CONFIG = {
     originCity: "Geneva • Dubai • New York",
     region: "Global",
     logoUrl: "https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg",
-    faviconUrl: "/favicon.png",
+    faviconUrl: "https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg",
     defaultCurrency: "USD",
     contactEmail: "concierge@zsw-watches.com",
     contactPhone: "+1 (800) 555-1916",

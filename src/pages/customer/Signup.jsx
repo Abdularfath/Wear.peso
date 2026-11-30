@@ -11,7 +11,7 @@ const Signup = () => {
   const { content } = useSiteContent();
   const { storeConfig } = useStoreConfig();
   const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
-  const storeLogo = content?.branding?.logoUrl || storeConfig?.identity?.logoUrl || '/logo.png';
+  const storeLogo = content?.branding?.logoUrl || storeConfig?.identity?.logoUrl || 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg';
   const portal = content?.clientPortal || {};
   const honorificOptions = Array.isArray(portal.honorifics) && portal.honorifics.length > 0
     ? portal.honorifics

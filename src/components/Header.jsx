@@ -29,6 +29,7 @@ const Header = () => {
   const searchInputRef = useRef(null);
   const accountDropdownRef = useRef(null);
   const megaMenuTimeoutRef = useRef(null);
+  const isAuthRoute = ['/login', '/signup'].includes(location.pathname);
 
   // Track scroll position to decouple Image 1 and Image 2 sticky navigation
   useEffect(() => {
@@ -193,8 +194,9 @@ const Header = () => {
         data-testid="storefront-navbar"
       >
         {/* ============================================================== */}
-        {/* TIER 1: TOP UTILITY & ANNOUNCEMENT BAR (From Image 1)          */}
+        {/* TIER 1: TOP UTILITY & ANNOUNCEMENT BAR (Hidden on Auth Pages)  */}
         {/* ============================================================== */}
+        {!isAuthRoute && (
         <div className="bg-[#F6F6F6] border-b border-[#E5E5E5] text-[12px] text-[#444444] px-4 sm:px-8 py-2 relative">
           <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
             
@@ -307,6 +309,7 @@ const Header = () => {
             </div>
           </div>
         </div>
+        )}
 
         {/* ============================================================== */}
         {/* TIER 2: MAIN BRAND HEADER (Patek Plaque + Logo + Rolex Plaque)  */}
@@ -554,6 +557,7 @@ const Header = () => {
       {/* PART 2 (IMAGE 2): STICKY HORIZONTAL CATEGORY NAVIGATION BAR     */}
       {/* Stays pinned to the top (sticky top-0) across all page scrolls */}
       {/* ============================================================== */}
+      {!isAuthRoute && (
       <nav
         className={`hidden lg:block sticky top-0 w-full z-50 bg-white border-b border-[#EAEAEA] transition-shadow duration-200 font-sans ${
           isScrolled ? 'shadow-[0_4px_20px_rgba(0,0,0,0.06)]' : ''
@@ -803,6 +807,7 @@ const Header = () => {
           </div>
         )}
       </nav>
+      )}
     </>
   );
 };

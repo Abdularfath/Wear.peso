@@ -237,8 +237,8 @@ export const DEFAULT_SITE_CONTENT = {
     crestYear: 'ZSW',
     crestSuffix: 'Atelier',
     logoUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg',
-    faviconUrl: '/favicon.png',
-    ogImageUrl: '/1916_og_logo.png',
+    faviconUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg',
+    ogImageUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg',
     patekPlaque: {
       enabled: true,
       title: 'PATEK PHILIPPE',
