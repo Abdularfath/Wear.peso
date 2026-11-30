@@ -10,6 +10,7 @@ import { useSiteContent } from '../../hooks/useSiteContent';
 import { getProductGallery, getLocalizedDescription, getProductWeightVariants } from '../../utils/productHelpers';
 import { resolveStorefrontTitle } from '../../utils/documentMeta';
 import ProductCard from '../../components/ProductCard';
+import WishlistHeartIcon from '../../components/common/WishlistHeartIcon';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
@@ -348,20 +349,28 @@ const ProductDetail = () => {
               </div>
 
               {/* Wishlist Button */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  toggleWishlist(product);
-                }}
-                aria-label={isInWishlist(product.id) ? 'Remove from Wishlist' : 'Save to Wishlist'}
-                className="absolute top-4 right-4 z-10 w-10 h-10 bg-white border border-[#E5E5E5] rounded-full flex items-center justify-center hover:border-black text-[#595959] hover:text-black transition-all cursor-pointer shadow-xs"
-                title="Save to Wishlist"
-              >
-                <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: isInWishlist(product.id) ? "'FILL' 1" : "'FILL' 0" }}>
-                  {isInWishlist(product.id) ? 'favorite' : 'favorite_border'}
-                </span>
-              </button>
+              {(() => {
+                const wishlisted = isInWishlist(product.id);
+                return (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toggleWishlist(product);
+                    }}
+                    aria-label={wishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
+                    aria-pressed={wishlisted}
+                    className={`absolute top-4 right-4 z-10 w-10 h-10 rounded-full flex items-center justify-center border transition-all cursor-pointer active:scale-90 ${
+                      wishlisted
+                        ? 'bg-white border-red-200 text-red-600 hover:border-red-400 shadow-md'
+                        : 'bg-white border-[#E5E5E5] text-[#595959] hover:border-black hover:text-black shadow-xs'
+                    }`}
+                    title={wishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
+                  >
+                    <WishlistHeartIcon active={wishlisted} className="w-5 h-5" />
+                  </button>
+                );
+              })()}
 
               {/* Primary Image or 360° Video */}
               {isVideoActive && (product.videoUrl || product.video) ? (

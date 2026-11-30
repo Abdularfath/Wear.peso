@@ -8,6 +8,7 @@ import { useSiteContent } from '../hooks/useSiteContent';
 import { isProductOutOfStock } from '../hooks/useProducts';
 import { getOptimizedImageUrl } from '../services/cloudinary';
 import { clearPendingBuyNowItem } from '../utils/checkoutSession';
+import WishlistHeartIcon from './common/WishlistHeartIcon';
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -83,19 +84,15 @@ const ProductCard = ({ product }) => {
           <button
             type="button"
             onClick={handleWishlistToggle}
-            className={`absolute top-3 right-3 z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+            className={`absolute top-3 right-3 z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 border ${
               isWishlisted
-                ? 'bg-[#111111] text-white shadow-md'
-                : 'bg-white/90 backdrop-blur-xs text-[#595959] hover:text-[#111111] border border-[#E5E5E5] hover:bg-white opacity-90 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100'
+                ? 'bg-white border-red-200 text-red-600 shadow-md opacity-100'
+                : 'bg-white/90 backdrop-blur-xs text-[#595959] hover:text-[#111111] border-[#E5E5E5] hover:bg-white opacity-90 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100'
             }`}
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+            aria-pressed={isWishlisted}
           >
-            <span
-              className="material-symbols-outlined text-[17px]"
-              style={{ fontVariationSettings: isWishlisted ? "'FILL' 1" : "'FILL' 0" }}
-            >
-              {isWishlisted ? 'favorite' : 'favorite_border'}
-            </span>
+            <WishlistHeartIcon active={isWishlisted} className="w-[18px] h-[18px]" />
           </button>
 
           {/* Watch Studio Image */}

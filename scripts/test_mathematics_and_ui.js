@@ -920,6 +920,15 @@ test('Checkout Auth Continuity: Guest Bag/Wishlist Merge, Redirect Safety & Erro
 
   const orderSuccessJsx = fs.readFileSync('./src/pages/customer/OrderSuccess.jsx', 'utf-8');
   assert(!orderSuccessJsx.includes('complimentaryGift') && !orderSuccessJsx.includes('Complimentary Gift'), 'OrderSuccess.jsx must not display Complimentary Gift block');
+
+  const pdpJsx = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf-8');
+  const cardJsx = fs.readFileSync('./src/components/ProductCard.jsx', 'utf-8');
+  const heartIconJsx = fs.readFileSync('./src/components/common/WishlistHeartIcon.jsx', 'utf-8');
+  const indexHtml = fs.readFileSync('./index.html', 'utf-8');
+  assert(pdpJsx.includes('WishlistHeartIcon') && pdpJsx.includes('text-red-600'), 'ProductDetail.jsx must render distinct active red wishlist heart');
+  assert(cardJsx.includes('WishlistHeartIcon') && cardJsx.includes('text-red-600'), 'ProductCard.jsx must render distinct active red wishlist heart');
+  assert(heartIconJsx.includes("active ? 'currentColor' : '#FFFFFF'"), 'WishlistHeartIcon must fill active color and revert to white when removed');
+  assert(indexHtml.includes('FILL,GRAD@24,400,0..1,0'), 'index.html must load Material Symbols FILL 0..1 range');
 });
 
 // -------------------------------------------------------------
