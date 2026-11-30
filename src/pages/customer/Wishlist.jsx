@@ -16,6 +16,7 @@ const Wishlist = () => {
   const { storeConfig } = useStoreConfig();
   const { products } = useProducts();
   const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
+  const portal = content?.clientPortal || {};
   const guarantees = (
     Array.isArray(content?.guarantees?.cartTrustItems) && content.guarantees.cartTrustItems.length > 0
       ? content.guarantees.cartTrustItems

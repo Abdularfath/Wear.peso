@@ -1105,6 +1105,9 @@ test('Dashboard Sales Range Accuracy & Admin Partner Plaque Logo Controls', () =
   assert(dashboardJsx.includes('SALES_RANGE_PRESETS') && dashboardJsx.includes('datetime-local'), 'Dashboard.jsx must render preset and custom datetime-local controls');
   assert(siteContentAdminJsx.includes("handleImageUpload(e, 'branding', 'image', plaque.key)"), 'SiteContentAdmin.jsx must allow uploading logos for both Partner Plaques');
   assert(headerJsx.includes('content?.branding?.patekPlaque?.image'), 'Header.jsx must render Partner Plaque 1 custom logo when configured');
+
+  const wishlistJsx = fs.readFileSync('./src/pages/customer/Wishlist.jsx', 'utf-8');
+  assert(wishlistJsx.includes('const portal = content?.clientPortal'), 'Wishlist.jsx must define portal before referencing portal.wishlistGuaranteeTitle');
 });
 
 // -------------------------------------------------------------

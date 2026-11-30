@@ -1,22 +1,27 @@
 # Project Guidelines & Agent Directives
 
-## 1. Standing Directive: Automatic GitHub Dev1.1 Branch Synchronization
+## 1. Standing Directive: Automatic GitHub Dev1.1 Branch Synchronization & Auto-Deploy
 
 After completing any task (large or small, code edit, bug fix, asset update, or documentation):
-1. **Stage all changes:** Automatically run `git add -A`.
-2. **Commit with a descriptive message:** Create a meaningful commit using conventional commit format (e.g., `feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
-3. **Push to Dev1.1 Branch:** Automatically push the commit to the `dev1.1` branch on GitHub:
+1. **Verify Quality:** Run `node scripts/test_mathematics_and_ui.js` and `npm run build` cleanly.
+2. **Stage all changes:** Automatically run `git add -A`.
+3. **Commit with a descriptive message:** Create a meaningful commit using conventional commit format (e.g., `feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
+4. **Push to Dev1.1 Branch:** Automatically push the commit to the `dev1.1` branch on GitHub:
    ```bash
    git push origin dev1.1
    ```
-4. **Report to User:** Always report the GitHub repository URL (`https://github.com/Abdularfath/zsw_watches.dev.git`), branch (`dev1.1`), and the latest commit hash to the user in the response.
-5. **Branch Isolation:** All development work must remain strictly on the `dev1.1` branch. Never merge or push directly to `dev`, `dev1`, `live`, or `main` without explicit user permission.
-6. **Concurrent Developer Synchronization:** When syncing upstream updates from the teammate working on `dev` or `dev1`:
+5. **Auto-Deploy to Firebase Hosting:** Immediately after pushing to `dev1.1`, automatically deploy the production `dist/` bundle to Firebase Hosting:
+   ```bash
+   firebase deploy --only hosting --project zsw-watches-dev1-1
+   ```
+6. **Report to User:** Always report the GitHub repository URL (`https://github.com/Abdularfath/zsw_watches.dev.git`), branch (`dev1.1`), latest commit hash, and live Firebase Hosting URL (`https://zsw-watches-dev1-1.web.app`) to the user in the response.
+7. **Branch Isolation:** All development work must remain strictly on the `dev1.1` branch. Never merge or push directly to `dev`, `dev1`, `live`, or `main` without explicit user permission.
+8. **Concurrent Developer Synchronization:** When syncing upstream updates from the teammate working on `dev` or `dev1`:
    ```bash
    git fetch origin
    git merge origin/dev1
    ```
-   Resolve any conflicts locally, re-verify tests, and push the resolved state to `origin/dev1.1`.
+   Resolve any conflicts locally, re-verify tests, push the resolved state to `origin/dev1.1`, and re-deploy to Firebase Hosting.
 
 ---
 
