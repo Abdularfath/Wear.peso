@@ -1,7 +1,9 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { isProductOutOfStock } from '../hooks/useProducts';
 import { useAuth } from './AuthContext';
+import { useSyncedUserList } from '../hooks/useSyncedUserList';
+import { getCartItemKey, mergeCartItems } from '../utils/checkoutSession';
 
 const CartContext = createContext();
 
@@ -9,45 +11,21 @@ export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
     const { currentUser, loading: authLoading } = useAuth();
-
-    // Storage key scoped to user ID when logged in, or guest key when logged out
-    const currentKey = !authLoading && currentUser?.uid 
-        ? `store_cart_${currentUser.uid}` 
-        : (!authLoading ? 'store_cart_guest' : null);
-
-    const [cartItems, setCartItems] = useState([]);
+    const {
+        items: cartItems,
+        setItems: setCartItems,
+        loading: cartLoading
+    } = useSyncedUserList({
+        currentUser,
+        authLoading,
+        guestStorageKey: 'store_cart_guest',
+        userStoragePrefix: 'store_cart_',
+        firestoreSubcollection: 'cart',
+        mergeItems: mergeCartItems
+    });
     const [isCartOpen, setIsCartOpen] = useState(false);
-    const activeKeyRef = useRef(null);
 
-    // 1. Sync cartItems from localStorage whenever user / storage key changes
-    useEffect(() => {
-        if (authLoading || !currentKey) return;
-
-        try {
-            const savedCart = localStorage.getItem(currentKey);
-            const parsed = savedCart ? JSON.parse(savedCart) : [];
-            setCartItems(Array.isArray(parsed) ? parsed : []);
-        } catch (e) {
-            console.error('Error loading cart for key:', currentKey, e);
-            setCartItems([]);
-        }
-        activeKeyRef.current = currentKey;
-    }, [currentKey, authLoading]);
-
-    // 2. Persist cart changes to localStorage for the active user key
-    useEffect(() => {
-        if (authLoading || !currentKey) return;
-        // Guard against race conditions where cartItems still holds previous user's items
-        if (activeKeyRef.current !== currentKey) return;
-
-        try {
-            localStorage.setItem(currentKey, JSON.stringify(cartItems));
-        } catch (e) {
-            console.error('Error saving cart for key:', currentKey, e);
-        }
-    }, [cartItems, currentKey, authLoading]);
-
-    const getItemCartKey = (item) => item?.cartKey || item?.id;
+    const getItemCartKey = (item) => getCartItemKey(item);
 
     const addToCart = (product, quantity = 1, options = {}) => {
         if (!product || isProductOutOfStock(product)) {
@@ -66,7 +44,10 @@ export const CartProvider = ({ children }) => {
             const existingItemIndex = prev.findIndex(item => getItemCartKey(item) === resolvedCartKey);
             if (existingItemIndex >= 0) {
                 const newCart = [...prev];
-                newCart[existingItemIndex].quantity += quantity;
+                newCart[existingItemIndex] = {
+                    ...newCart[existingItemIndex],
+                    quantity: (Number(newCart[existingItemIndex].quantity) || 1) + quantity
+                };
                 return newCart;
             }
             return [...prev, { ...normalizedProduct, quantity }];
@@ -179,6 +160,7 @@ export const CartProvider = ({ children }) => {
 
     const value = {
         cartItems,
+        cartLoading,
         cartTotal,
         cartCount,
         appliedCoupon,

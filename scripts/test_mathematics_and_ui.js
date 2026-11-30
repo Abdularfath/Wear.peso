@@ -10,6 +10,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { resolveShowcaseProducts, calculateOrderPricing, getProductWeightVariants } from '../src/utils/productHelpers.js';
+import {
+  isSafeCustomerReturnPath,
+  resolveAuthReturnTo,
+  mergeCartItems,
+  mergeWishlistItems,
+  sanitizeForFirestore
+} from '../src/utils/checkoutSession.js';
 
 console.log('================================================================');
 console.log('  RUNNING MATHEMATICS & STORE INTEGRITY TEST SUITE');
@@ -847,6 +854,69 @@ test('Markdown Viewer: react-markdown + remark-gfm Installed & Renders GFM Safel
   assert(html.includes('<h1>Atelier Checklist</h1>'), 'Must render headings');
   assert(html.includes('<table>') && html.includes('<td>Cal. 4130</td>'), 'Must render GFM tables');
   assert(html.includes('type="checkbox"'), 'Must render GFM task list checkboxes');
+});
+
+// -------------------------------------------------------------
+// 30. CHECKOUT AUTH REDIRECT, BAG/WISHLIST MERGE & BLANK-PAGE GUARDS
+// -------------------------------------------------------------
+test('Checkout Auth Continuity: Guest Bag/Wishlist Merge, Redirect Safety & ErrorBoundary', () => {
+  // 1. Cart merge combines matching cartKeys and preserves distinct items
+  const mergedCart = mergeCartItems(
+    [
+      { id: 'w1', cartKey: 'w1__40mm', name: 'Daytona', quantity: 1, price: 32000 },
+      { id: 'w2', cartKey: 'w2', name: 'Submariner', quantity: 1, price: 14000 }
+    ],
+    [
+      { id: 'w1', cartKey: 'w1__40mm', name: 'Daytona', quantity: 2, price: 32000 },
+      { id: 'w3', cartKey: 'w3', name: 'Nautilus', quantity: 1, price: 95000 }
+    ]
+  );
+  assert.strictEqual(mergedCart.length, 3);
+  assert.strictEqual(mergedCart.find((i) => i.cartKey === 'w1__40mm').quantity, 3);
+  assert.strictEqual(mergedCart.find((i) => i.cartKey === 'w3').name, 'Nautilus');
+
+  // 2. Wishlist merge deduplicates by product ID
+  const mergedWishlist = mergeWishlistItems(
+    [{ id: 'w1', name: 'Daytona' }],
+    [{ id: 'w1', name: 'Daytona' }, { id: 'w2', name: 'Royal Oak' }]
+  );
+  assert.strictEqual(mergedWishlist.length, 2);
+  assert.strictEqual(mergedWishlist[1].name, 'Royal Oak');
+
+  // 3. Return URL validation blocks open redirects and auth loops
+  assert.strictEqual(isSafeCustomerReturnPath('/checkout'), true);
+  assert.strictEqual(isSafeCustomerReturnPath('/checkout?step=2'), true);
+  assert.strictEqual(isSafeCustomerReturnPath('//evil.com'), false);
+  assert.strictEqual(isSafeCustomerReturnPath('/login'), false);
+  assert.strictEqual(isSafeCustomerReturnPath('/signup'), false);
+  assert.strictEqual(resolveAuthReturnTo({ from: { pathname: '/checkout', search: '?mode=direct' } }, '/account'), '/checkout?mode=direct');
+  assert.strictEqual(resolveAuthReturnTo({ from: { pathname: '//evil.com' } }, '/account'), '/account');
+
+  // 4. Firestore payload sanitization strips undefined recursively
+  const sanitized = sanitizeForFirestore({
+    id: 'w1',
+    note: undefined,
+    nested: { a: 1, b: undefined },
+    arr: [1, undefined, { x: undefined, y: 'ok' }]
+  });
+  assert.strictEqual('note' in sanitized, false);
+  assert.strictEqual('b' in sanitized.nested, false);
+  assert.deepStrictEqual(sanitized.arr, [1, { y: 'ok' }]);
+
+  // 5. Source wiring invariants
+  const loginJsx = fs.readFileSync('./src/pages/customer/Login.jsx', 'utf-8');
+  const signupJsx = fs.readFileSync('./src/pages/customer/Signup.jsx', 'utf-8');
+  const checkoutJsx = fs.readFileSync('./src/pages/customer/Checkout.jsx', 'utf-8');
+  const appJsx = fs.readFileSync('./src/App.jsx', 'utf-8');
+  const cartCtx = fs.readFileSync('./src/context/CartContext.jsx', 'utf-8');
+  const wishlistCtx = fs.readFileSync('./src/context/WishlistContext.jsx', 'utf-8');
+
+  assert(loginJsx.includes('to="/signup" state={location.state}'), 'Login.jsx must preserve router state when switching to Signup');
+  assert(signupJsx.includes('to="/login" state={location.state}'), 'Signup.jsx must preserve router state when switching to Login');
+  assert(checkoutJsx.includes('authLoading || (!isDirectBuy && cartLoading)'), 'Checkout.jsx must wait for auth & cart hydration');
+  assert(checkoutJsx.includes('persistAuthReturnTo') && checkoutJsx.includes('persistPendingBuyNowItem'), 'Checkout.jsx must persist return route and Buy-Now item');
+  assert(appJsx.includes('RouteErrorBoundary'), 'App.jsx must wrap routes in RouteErrorBoundary');
+  assert(cartCtx.includes('useSyncedUserList') && wishlistCtx.includes('useSyncedUserList'), 'CartContext and WishlistContext must share useSyncedUserList');
 });
 
 // -------------------------------------------------------------

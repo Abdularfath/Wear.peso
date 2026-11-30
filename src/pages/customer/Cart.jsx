@@ -8,6 +8,7 @@ import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { DEFAULT_CART_TRUST_ITEMS } from '../../data/storeDefaults';
 import { calculateOrderPricing } from '../../utils/productHelpers';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
+import { clearPendingBuyNowItem } from '../../utils/checkoutSession';
 import toast from 'react-hot-toast';
 
 const Cart = () => {
@@ -320,7 +321,10 @@ const Cart = () => {
               {/* Checkout Button */}
               <button
                 type="button"
-                onClick={() => navigate('/checkout')}
+                onClick={() => {
+                  clearPendingBuyNowItem();
+                  navigate('/checkout', { state: { fromCart: true } });
+                }}
                 className="w-full py-3.5 bg-[#111827] hover:bg-black text-white font-semibold text-xs uppercase tracking-[0.16em] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm rounded-[2px]"
               >
                 <span className="material-symbols-outlined text-base">lock</span>

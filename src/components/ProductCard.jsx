@@ -7,6 +7,7 @@ import { useLocalization } from '../context/LocalizationContext';
 import { useSiteContent } from '../hooks/useSiteContent';
 import { isProductOutOfStock } from '../hooks/useProducts';
 import { getOptimizedImageUrl } from '../services/cloudinary';
+import { clearPendingBuyNowItem } from '../utils/checkoutSession';
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -55,7 +56,8 @@ const ProductCard = ({ product }) => {
       return;
     }
     addToCart(product, 1);
-    navigate('/checkout');
+    clearPendingBuyNowItem();
+    navigate('/checkout', { state: { fromCart: true } });
   };
 
   const handleWishlistToggle = (e) => {

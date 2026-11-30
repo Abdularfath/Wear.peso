@@ -1,47 +1,25 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from './AuthContext';
+import { useSyncedUserList } from '../hooks/useSyncedUserList';
+import { mergeWishlistItems } from '../utils/checkoutSession';
 
 const WishlistContext = createContext();
 
 export const WishlistProvider = ({ children }) => {
   const { currentUser, loading: authLoading } = useAuth();
-
-  // Storage key scoped to user ID when logged in, or guest key when logged out
-  const currentKey = !authLoading && currentUser?.uid 
-    ? `wishlist_${currentUser.uid}` 
-    : (!authLoading ? 'wishlist_guest' : null);
-
-  const [wishlistItems, setWishlistItems] = useState([]);
-  const activeKeyRef = useRef(null);
-
-  // 1. Sync wishlistItems from localStorage whenever user / storage key changes
-  useEffect(() => {
-    if (authLoading || !currentKey) return;
-
-    try {
-      const saved = localStorage.getItem(currentKey);
-      const parsed = saved ? JSON.parse(saved) : [];
-      setWishlistItems(Array.isArray(parsed) ? parsed : []);
-    } catch (e) {
-      console.error('Error loading wishlist for key:', currentKey, e);
-      setWishlistItems([]);
-    }
-    activeKeyRef.current = currentKey;
-  }, [currentKey, authLoading]);
-
-  // 2. Persist wishlist changes to localStorage for the active user key
-  useEffect(() => {
-    if (authLoading || !currentKey) return;
-    // Guard against race conditions where wishlistItems still holds previous user's items
-    if (activeKeyRef.current !== currentKey) return;
-
-    try {
-      localStorage.setItem(currentKey, JSON.stringify(wishlistItems));
-    } catch (e) {
-      console.error('Error saving wishlist for key:', currentKey, e);
-    }
-  }, [wishlistItems, currentKey, authLoading]);
+  const {
+    items: wishlistItems,
+    setItems: setWishlistItems,
+    loading: wishlistLoading
+  } = useSyncedUserList({
+    currentUser,
+    authLoading,
+    guestStorageKey: 'wishlist_guest',
+    userStoragePrefix: 'wishlist_',
+    firestoreSubcollection: 'wishlist',
+    mergeItems: mergeWishlistItems
+  });
 
   const toggleWishlist = (product) => {
     if (!product || !product.id) return;
@@ -75,7 +53,7 @@ export const WishlistProvider = ({ children }) => {
   const wishlistCount = wishlistItems.length;
 
   return (
-    <WishlistContext.Provider value={{ wishlistItems, toggleWishlist, removeFromWishlist, isInWishlist, wishlistCount }}>
+    <WishlistContext.Provider value={{ wishlistItems, wishlistLoading, toggleWishlist, removeFromWishlist, isInWishlist, wishlistCount }}>
       {children}
     </WishlistContext.Provider>
   );

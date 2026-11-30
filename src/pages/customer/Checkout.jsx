@@ -14,17 +14,27 @@ import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { calculateOrderPricing } from '../../utils/productHelpers';
 import { sendOrderEmails } from '../../services/emailService';
+import {
+  persistAuthReturnTo,
+  persistPendingBuyNowItem,
+  readPendingBuyNowItem,
+  clearPendingBuyNowItem
+} from '../../utils/checkoutSession';
 import toast from 'react-hot-toast';
 
 const LAST_CHECKOUT_KEY = 'zsw_watches_last_checkout_details';
 
 const Checkout = () => {
   const location = useLocation();
-  const buyNowItem = location.state?.buyNowItem;
+  const stateBuyNowItem = location.state?.buyNowItem;
+  const fromCart = Boolean(location.state?.fromCart);
+  const restoredBuyNowItem = !stateBuyNowItem && !fromCart ? readPendingBuyNowItem() : null;
+  const buyNowItem = stateBuyNowItem || restoredBuyNowItem;
   const isDirectBuy = Boolean(buyNowItem);
 
   const { 
     cartItems, 
+    cartLoading,
     cartTotal, 
     appliedCoupon, 
     applyCoupon, 
@@ -37,7 +47,7 @@ const Checkout = () => {
   
   const { placeOrder, loading: orderHookLoading } = useOrders();
   const { validateCoupon, coupons } = useCoupons();
-  const { currentUser, logout } = useAuth();
+  const { currentUser, loading: authLoading, logout } = useAuth();
   const { profile } = useProfile();
   const { addresses, addAddress } = useAddresses();
   const { currency, formatPrice } = useLocalization();
@@ -70,17 +80,35 @@ const Checkout = () => {
     ? checkoutItems.reduce((acc, it) => acc + (Number(it.price) * (it.quantity || 1)), 0)
     : cartTotal;
 
+  // Sync Buy-Now session persistence
+  useEffect(() => {
+    if (fromCart) {
+      clearPendingBuyNowItem();
+    } else if (stateBuyNowItem) {
+      persistPendingBuyNowItem(stateBuyNowItem);
+    }
+  }, [fromCart, stateBuyNowItem]);
+
   // Step state: 1: Login, 2: Delivery Address, 3: Order Summary, 4: Payment Options
   const [activeStep, setActiveStep] = useState(currentUser ? 2 : 1);
 
   // Sync active step if auth state changes
   useEffect(() => {
+    if (authLoading) return;
     if (!currentUser) {
       setActiveStep(1);
     } else if (activeStep === 1) {
       setActiveStep(2);
     }
-  }, [currentUser]);
+  }, [currentUser, authLoading, activeStep]);
+
+  const authReturnState = { from: { pathname: '/checkout', search: location.search || '' } };
+  const prepareAuthRedirect = () => {
+    persistAuthReturnTo(`/checkout${location.search || ''}`);
+    if (isDirectBuy && directItems[0]) {
+      persistPendingBuyNowItem(directItems[0]);
+    }
+  };
 
   const userSavedAddresses = (addresses || []).map((addr) => ({
     id: addr.id,
@@ -288,10 +316,15 @@ const Checkout = () => {
   const handleUpdateItemQuantity = (itemKey, newQty) => {
     if (isDirectBuy) {
       if (newQty <= 0) {
+        clearPendingBuyNowItem();
         navigate('/collections');
         return;
       }
-      setDirectItems(prev => prev.map(it => (it.cartKey || it.id) === itemKey ? { ...it, quantity: newQty } : it));
+      setDirectItems(prev => {
+        const next = prev.map(it => (it.cartKey || it.id) === itemKey ? { ...it, quantity: newQty } : it);
+        if (next[0]) persistPendingBuyNowItem(next[0]);
+        return next;
+      });
     } else {
       updateQuantity(itemKey, newQty);
     }
@@ -299,6 +332,7 @@ const Checkout = () => {
 
   const handleRemoveCheckoutItem = (itemKey) => {
     if (isDirectBuy) {
+      clearPendingBuyNowItem();
       navigate('/collections');
     } else {
       removeFromCart(itemKey);
@@ -323,7 +357,8 @@ const Checkout = () => {
   const validateCustomerInfo = () => {
     if (!currentUser) {
       toast.error('Please sign in or create an account to place your order.');
-      navigate('/login', { state: { from: { pathname: '/checkout' } } });
+      prepareAuthRedirect();
+      navigate('/login', { state: authReturnState });
       return false;
     }
 
@@ -348,7 +383,8 @@ const Checkout = () => {
 
     if (!currentUser) {
       toast.error('Please sign in to complete your order.');
-      navigate('/login', { state: { from: { pathname: '/checkout' } } });
+      prepareAuthRedirect();
+      navigate('/login', { state: authReturnState });
       return;
     }
 
@@ -442,6 +478,8 @@ const Checkout = () => {
       // If the user bought a single item directly via "Buy Now", preserve their existing cart!
       if (!isDirectBuy) {
         clearCart();
+      } else {
+        clearPendingBuyNowItem();
       }
 
       toast.success(paymentResult?.paymentMethod === 'cash_on_delivery' 
@@ -457,6 +495,18 @@ const Checkout = () => {
       setIsProcessingPayment(false);
     }
   };
+
+  // Wait for auth and cart hydration before checking empty state
+  if (authLoading || (!isDirectBuy && cartLoading)) {
+    return (
+      <div className="min-h-screen bg-[#F8F8F7] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-9 h-9 border-2 border-[#111827] border-t-[#C5A880] rounded-full animate-spin mb-3"></div>
+        <span className="text-[#8B5A2B] font-blanka text-[10px] uppercase tracking-widest font-semibold">
+          Securing Your Checkout...
+        </span>
+      </div>
+    );
+  }
 
   // If checkout items is empty
   if (checkoutItems.length === 0) {
@@ -505,6 +555,7 @@ const Checkout = () => {
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <Link 
               to="/cart" 
+              onClick={clearPendingBuyNowItem}
               className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-gray-600 hover:text-[#111827] transition-colors"
             >
               <span className="material-symbols-outlined text-[16px] sm:text-[18px]">shopping_bag</span>
@@ -529,7 +580,7 @@ const Checkout = () => {
                 {'Direct Checkout: You are purchasing this item directly. Any other items in your bag remain safely saved.'}
               </span>
             </div>
-            <Link to="/cart" className="text-xs font-bold text-[#111827] hover:underline shrink-0">
+            <Link to="/cart" onClick={clearPendingBuyNowItem} className="text-xs font-bold text-[#111827] hover:underline shrink-0">
               {'View Full Bag'}
             </Link>
           </div>
@@ -570,8 +621,9 @@ const Checkout = () => {
                     type="button"
                     onClick={() => {
                       if (window.confirm('Do you want to switch accounts or sign out?')) {
+                        prepareAuthRedirect();
                         logout();
-                        navigate('/login', { state: { from: { pathname: '/checkout' } } });
+                        navigate('/login', { state: authReturnState });
                       }
                     }}
                     className="px-3.5 py-1.5 border border-gray-300 text-xs font-bold text-[#111827] hover:bg-gray-50 rounded-sm uppercase tracking-wider transition-colors cursor-pointer"
@@ -600,14 +652,16 @@ const Checkout = () => {
                   <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <Link
                       to="/login"
-                      state={{ from: { pathname: '/checkout' } }}
+                      state={authReturnState}
+                      onClick={prepareAuthRedirect}
                       className="px-6 py-2.5 bg-[#111827] hover:bg-[#000000] text-white text-center font-bold text-xs uppercase tracking-wider rounded-sm transition-all shadow-xs"
                     >
                       {'Sign In'}
                     </Link>
                     <Link
                       to="/signup"
-                      state={{ from: { pathname: '/checkout' } }}
+                      state={authReturnState}
+                      onClick={prepareAuthRedirect}
                       className="px-6 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 text-center font-bold text-xs uppercase tracking-wider rounded-sm transition-all shadow-xs"
                     >
                       {'Create New Account'}

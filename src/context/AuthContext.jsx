@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            setCurrentUser(user);
+            setLoading(true);
 
             if (user) {
                 try {
@@ -69,18 +69,23 @@ export const AuthProvider = ({ children }) => {
                         } catch (e) {}
                     }
 
+                    setCurrentUser(user);
                     setUserRole(role);
                     setUserProfile(profileData || { uid: user.uid, email: user.email, role: role });
                 } catch (error) {
                     console.error("Error fetching user role from database:", error.message || error);
+                    setCurrentUser(user);
                     setUserRole("customer");
                     setUserProfile({ uid: user.uid, email: user.email, role: "customer" });
+                } finally {
+                    setLoading(false);
                 }
             } else {
+                setCurrentUser(null);
                 setUserRole(null);
                 setUserProfile(null);
+                setLoading(false);
             }
-            setLoading(false);
         });
 
         return unsubscribe;
@@ -117,7 +122,7 @@ export const AuthProvider = ({ children }) => {
             role: 'customer',
             createdAt: new Date().toISOString(),
             ...extraData
-        });
+        }, { merge: true });
         
         return userCredential;
     };

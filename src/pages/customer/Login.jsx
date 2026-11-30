@@ -6,6 +6,7 @@ import { db } from '../../firebase';
 import CountryCodeSelector from '../../components/common/CountryCodeSelector';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
+import { resolveAuthReturnTo, persistAuthReturnTo, clearAuthReturnTo } from '../../utils/checkoutSession';
 import toast from 'react-hot-toast';
 
 const Login = () => {
@@ -27,10 +28,16 @@ const Login = () => {
   const [loadingForm, setLoadingForm] = useState(false);
   const [resettingPassword, setResettingPassword] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
-  const { login, resetPassword, currentUser } = useAuth();
+  const { login, resetPassword, currentUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state?.from?.pathname && location.state.from.pathname !== '/login') ? location.state.from.pathname : '/account';
+  const from = resolveAuthReturnTo(location.state, '/account');
+
+  useEffect(() => {
+    if (location.state?.from?.pathname) {
+      persistAuthReturnTo(`${location.state.from.pathname}${location.state.from.search || ''}${location.state.from.hash || ''}`);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (content?.commerce?.defaultCountryCode) {
@@ -39,14 +46,15 @@ const Login = () => {
   }, [content?.commerce?.defaultCountryCode]);
 
   useEffect(() => {
-    if (currentUser) {
+    if (!authLoading && currentUser) {
       setShowSuccessToast(true);
       const timer = setTimeout(() => {
+        clearAuthReturnTo();
         navigate(from, { replace: true });
-      }, 1500);
+      }, 650);
       return () => clearTimeout(timer);
     }
-  }, [currentUser, navigate, from]);
+  }, [authLoading, currentUser, navigate, from]);
 
   const handleForgotPassword = async () => {
     const cleanEmail = email.trim();
@@ -128,7 +136,7 @@ const Login = () => {
               <span className="font-label-button text-label-button block font-bold">{portal.loginButtonText || 'Sign In'}</span>
               <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">Existing Account</span>
             </button>
-            <Link to="/signup" className="py-2 px-space-xs rounded-[10px] text-charcoal-muted transition-all duration-200 text-center hover:bg-surface-container-lowest hover:text-burgundy-royal" id="tab-register">
+            <Link to="/signup" state={location.state} className="py-2 px-space-xs rounded-[10px] text-charcoal-muted transition-all duration-200 text-center hover:bg-surface-container-lowest hover:text-burgundy-royal" id="tab-register">
               <span className="font-label-button text-label-button block">Create Account</span>
               <span className="font-body-sm text-[10px] text-charcoal-muted block leading-none mt-0.5">Register New Profile</span>
             </Link>
@@ -273,7 +281,9 @@ const Login = () => {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-label-button text-label-button text-pure-white leading-tight">Signed In Successfully</p>
-            <p className="font-body-sm text-[11px] text-gold-radiant leading-tight">Redirecting to your account</p>
+            <p className="font-body-sm text-[11px] text-gold-radiant leading-tight">
+              {from.startsWith('/checkout') ? 'Returning to your checkout' : 'Redirecting to your account'}
+            </p>
           </div>
         </div>
 

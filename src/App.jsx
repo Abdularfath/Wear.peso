@@ -5,6 +5,7 @@ import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { LocalizationProvider } from './context/LocalizationContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import RouteErrorBoundary from './components/RouteErrorBoundary';
 import ScrollToTop from './components/ScrollToTop';
 import { Toaster } from 'react-hot-toast';
 import { StoreConfigProvider } from './context/StoreConfigContext';
@@ -63,6 +64,7 @@ function App() {
             <WishlistProvider>
             <Router>
             <ScrollToTop />
+            <RouteErrorBoundary>
             <Suspense fallback={<HorologicalSuspenseLoader />}>
               <Routes>
                 {/* Customer Portal */}
@@ -126,6 +128,7 @@ function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
+            </RouteErrorBoundary>
           </Router>
         </WishlistProvider>
       </CartProvider>

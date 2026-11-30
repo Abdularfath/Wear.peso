@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import CountryCodeSelector from '../../components/common/CountryCodeSelector';
+import { resolveAuthReturnTo, persistAuthReturnTo, clearAuthReturnTo } from '../../utils/checkoutSession';
 import toast from 'react-hot-toast';
 
 const Signup = () => {
@@ -35,10 +36,17 @@ const Signup = () => {
   const [selectedInterests, setSelectedInterests] = useState([]);
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(true);
-  const { signup, currentUser } = useAuth();
+  const { signup, currentUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/account';
+  const isSubmittingRef = useRef(false);
+  const from = resolveAuthReturnTo(location.state, '/account');
+
+  useEffect(() => {
+    if (location.state?.from?.pathname) {
+      persistAuthReturnTo(`${location.state.from.pathname}${location.state.from.search || ''}${location.state.from.hash || ''}`);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (content?.commerce?.defaultCountryCode) {
@@ -47,10 +55,11 @@ const Signup = () => {
   }, [content?.commerce?.defaultCountryCode]);
 
   useEffect(() => {
-    if (currentUser) {
+    if (!authLoading && currentUser && !isSubmittingRef.current) {
+      clearAuthReturnTo();
       navigate(from, { replace: true });
     }
-  }, [currentUser, navigate, from]);
+  }, [authLoading, currentUser, navigate, from]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -67,6 +76,7 @@ const Signup = () => {
     }
 
     try {
+      isSubmittingRef.current = true;
       setLoadingForm(true);
       const cleanPhone = phone ? `${countryCode} ${phone.replace(/\D/g, '').replace(/^0+/, '')}` : '';
       const fullName = `${honorific} ${displayName}`.trim();
@@ -79,8 +89,10 @@ const Signup = () => {
       });
 
       toast.success(`Registration successful! Welcome to ${storeName}.`);
+      clearAuthReturnTo();
       navigate(from, { replace: true });
     } catch (err) {
+      isSubmittingRef.current = false;
       console.error(err);
       setError(err.message || 'Failed to create account.');
       toast.error('Registration failed. Please check your details.');
@@ -305,7 +317,7 @@ const Signup = () => {
           <p className="font-body-md text-body-md text-charcoal-muted">
             Already have an account?
           </p>
-          <Link className="inline-flex items-center gap-space-2xs text-burgundy-royal font-label-button text-label-button hover:text-gold-antique transition-colors mt-space-2xs" to="/login">
+          <Link className="inline-flex items-center gap-space-2xs text-burgundy-royal font-label-button text-label-button hover:text-gold-antique transition-colors mt-space-2xs" to="/login" state={location.state}>
             <span className="material-symbols-outlined text-[18px]">key</span>
             <span>Sign In</span>
           </Link>
