@@ -444,7 +444,7 @@ const ProductEdit = () => {
         ...prev,
         [name]: type === 'checkbox' ? checked : value
       };
-      // Automated WooCommerce Stock Status sync
+      // Automated Stock Status sync
       if (name === 'stock') {
         const valNum = parseInt(value, 10);
         if (!isNaN(valNum)) {

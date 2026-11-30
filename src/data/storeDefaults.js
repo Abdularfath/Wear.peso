@@ -463,8 +463,6 @@ export const DEFAULT_SITE_CONTENT = {
     availableNowSection: {
       enabled: true,
       leftBadge: 'PERMANENT LUXURY COLLECTION',
-      leftCodeBadge: 'COLLECTION ID: AVAILABLE-NOW',
-      leftEyebrow: 'CURATED VAULT',
       title: 'Available Now',
       description: 'Curated horological masterpieces authenticated, mechanically inspected, and ready for complimentary insured delivery. Every timepiece is backed by our mechanical warranty and complete documentation.',
       leftCtaText: 'EXPLORE AVAILABLE NOW COLLECTION',

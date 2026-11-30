@@ -16,14 +16,6 @@ const Signup = () => {
   const honorificOptions = Array.isArray(portal.honorifics) && portal.honorifics.length > 0
     ? portal.honorifics
     : ['Mr.', 'Mrs.', 'Ms.', 'Dr.'];
-  const collectingPreferences = Array.isArray(portal.collectingPreferences) && portal.collectingPreferences.length > 0
-    ? portal.collectingPreferences
-    : [
-        { id: 'Grand Complications', name: 'Grand Complications', desc: 'Tourbillons & Perpetual Calendars', icon: 'watch' },
-        { id: 'Collector Vault Reserves', name: 'Collector Vault Reserves', desc: 'Rare References & Limited Editions', icon: 'lock' },
-        { id: 'Iconic Chronographs', name: 'Iconic Chronographs', desc: 'Daytona, Speedmaster & Precision Timers', icon: 'timer' },
-        { id: 'Independent Maisons', name: 'Independent Maisons', desc: 'F.P. Journe, De Bethune & Atelier Craft', icon: 'stars' }
-      ];
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,7 +25,6 @@ const Signup = () => {
   const [honorific, setHonorific] = useState(honorificOptions[0] || 'Mr.');
   const [countryCode, setCountryCode] = useState(content?.commerce?.defaultCountryCode || '+1');
   const [phone, setPhone] = useState('');
-  const [selectedInterests, setSelectedInterests] = useState([]);
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(true);
   const { signup, currentUser, loading: authLoading } = useAuth();
@@ -84,8 +75,7 @@ const Signup = () => {
       await signup(email, password, fullName, {
         displayName: fullName,
         phone: cleanPhone,
-        honorific,
-        interests: selectedInterests
+        honorific
       });
 
       toast.success(`Registration successful! Welcome to ${storeName}.`);
@@ -225,41 +215,7 @@ const Signup = () => {
             </div>
           </div>
 
-          {/* Section 4: Collecting Preferences */}
-          <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-sm">
-            <div className="flex items-center justify-between">
-              <label className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
-                Collecting Preferences (Optional)
-              </label>
-              <span className="font-label-caps text-label-caps text-gold-burnished">Multi-Select</span>
-            </div>
-            <div className="grid grid-cols-2 gap-space-xs">
-              {collectingPreferences.map((item) => {
-                const key = item.name || item.title || item.id;
-                const isSelected = selectedInterests.includes(key);
-                return (
-                  <div
-                    key={item.id || key}
-                    className={`cursor-pointer p-space-sm rounded-[10px] transition-all flex flex-col justify-between space-y-space-2xs ${isSelected ? 'bg-surface-container-low border border-gold-antique/30' : 'bg-surface-container-low/50 hover:bg-surface-container-low'}`}
-                    onClick={() => setSelectedInterests(prev => isSelected ? prev.filter(p => p !== key) : [...prev, key])}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="material-symbols-outlined text-gold-antique text-[20px]">{item.icon || 'watch'}</span>
-                      <span className={`w-4 h-4 rounded-full flex items-center justify-center ${isSelected ? 'bg-burgundy-royal' : 'bg-surface-container-highest'}`}>
-                        <span className={`material-symbols-outlined text-[12px] ${isSelected ? 'text-pure-white' : 'text-transparent'}`}>check</span>
-                      </span>
-                    </div>
-                    <div>
-                      <p className="font-label-button text-label-button text-charcoal-noir leading-snug">{key}</p>
-                      <p className={`font-body-sm text-body-sm ${isSelected ? 'text-gold-antique' : 'text-charcoal-muted'}`}>{item.desc || item.subtitle}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Section 5: Password */}
+          {/* Section 4: Password */}
           <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-xs">
             <div className="flex items-center justify-between">
               <label htmlFor="signup-password" className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">

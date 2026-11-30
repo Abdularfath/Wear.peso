@@ -880,7 +880,7 @@ const Collections = () => {
             {productsLoading ? (
               <div className="py-20 flex flex-col items-center justify-center gap-3">
                 <div className="w-8 h-8 border-2 border-black border-t-[#8B5A2B] rounded-full animate-spin"></div>
-                <span className="text-xs uppercase tracking-widest text-[#666666]">Accessing Curated Vault...</span>
+                <span className="text-xs uppercase tracking-widest text-[#666666]">Loading Collection...</span>
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="py-16 text-center border border-[#E5E5E5] bg-[#F8F8F7] p-8 rounded-[2px]">

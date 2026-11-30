@@ -135,15 +135,6 @@ const Account = () => {
   const fullUid = currentUser?.uid || '—';
   const userPhone = userData?.phone || profile?.phone || currentUser?.phoneNumber || 'Not provided';
 
-  const preferenceLookup = Array.isArray(portal.collectingPreferences)
-    ? Object.fromEntries(portal.collectingPreferences.map((p) => [p.id, p]))
-    : {};
-  const savedPreferences = Array.isArray(userData?.selectedPalates) && userData.selectedPalates.length > 0
-    ? userData.selectedPalates
-    : Array.isArray(userData?.sensoryNotes) && userData.sensoryNotes.length > 0
-      ? userData.sensoryNotes
-      : [];
-
   const handleLogout = async () => {
     try {
       await logout();
@@ -237,45 +228,6 @@ const Account = () => {
 </div>
 </div>
 
-{/* Collector Horology Profile */}
-<div className="w-full rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm space-y-space-md">
-<div className="flex items-center justify-between">
-<div className="flex items-center space-x-space-xs">
-<div className="w-2 h-6 rounded-full bg-burgundy-royal"></div>
-<div>
-<h2 className="font-headline-sm text-headline-sm text-charcoal-noir">Collecting Preferences</h2>
-<span className="font-body-sm text-body-sm text-charcoal-muted">Saved Horology Interests</span>
-</div>
-</div>
-<Link to="/account/profile" className="text-xs font-semibold text-burgundy-royal hover:underline">
-  Edit
-</Link>
-</div>
-<div className="space-y-space-xs">
-<span className="font-label-caps text-label-caps text-charcoal-muted uppercase tracking-wider">Selected Categories &amp; Complications</span>
-<div className="flex flex-wrap gap-space-2xs">
-  {savedPreferences.length > 0 ? (
-    savedPreferences.map((prefId, idx) => {
-      const matched = preferenceLookup[prefId];
-      return (
-        <span key={idx} className="px-space-xs py-space-2xs rounded-[10px] bg-surface-container text-charcoal-noir font-body-sm text-body-sm flex items-center gap-space-2xs">
-          <span className="material-symbols-outlined text-[14px] text-gold-burnished">{matched?.icon || 'watch'}</span>
-          {matched?.name || prefId}
-        </span>
-      );
-    })
-  ) : (
-    <p className="text-xs text-charcoal-muted">
-      No collecting preferences saved yet.{' '}
-      <Link to="/account/profile" className="text-burgundy-royal underline font-medium">
-        Select your interests in Profile Settings
-      </Link>
-      .
-    </p>
-  )}
-</div>
-</div>
-</div>
 {/* Vault: My Addresses */}
 <div className="w-full rounded-[14px] bg-surface-container-lowest p-space-md shadow-sm space-y-space-md">
   <div className="flex flex-wrap items-center justify-between gap-2">

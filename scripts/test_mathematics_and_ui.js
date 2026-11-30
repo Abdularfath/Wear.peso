@@ -929,6 +929,19 @@ test('Checkout Auth Continuity: Guest Bag/Wishlist Merge, Redirect Safety & Erro
   assert(cardJsx.includes('WishlistHeartIcon') && cardJsx.includes('text-red-600'), 'ProductCard.jsx must render distinct active red wishlist heart');
   assert(heartIconJsx.includes("active ? 'currentColor' : '#FFFFFF'"), 'WishlistHeartIcon must fill active color and revert to white when removed');
   assert(indexHtml.includes('FILL,GRAD@24,400,0..1,0'), 'index.html must load Material Symbols FILL 0..1 range');
+
+  const orderDetailJsx = fs.readFileSync('./src/pages/admin/OrderDetail.jsx', 'utf-8');
+  const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+  const storeDefaultsJs = fs.readFileSync('./src/data/storeDefaults.js', 'utf-8');
+  const accountJsx = fs.readFileSync('./src/pages/customer/Account.jsx', 'utf-8');
+  const profileEditJsx = fs.readFileSync('./src/pages/customer/ProfileEdit.jsx', 'utf-8');
+
+  assert(!orderDetailJsx.includes('WOO COMMERCE LOGISTICS'), 'OrderDetail.jsx must not show WOO COMMERCE LOGISTICS');
+  assert(!orderDetailJsx.includes('Vault Packing') && !orderDetailJsx.includes('Chilled Express'), 'OrderDetail.jsx dropdown must not contain Vault Packing or Chilled Express');
+  assert(orderDetailJsx.includes('<option value="processing">Processing</option>'), 'OrderDetail.jsx dropdown must keep Processing');
+  assert(!homeJsx.includes('leftCodeBadge') && !homeJsx.includes('leftEyebrow'), 'Home.jsx must not render COLLECTION ID or CURATED VAULT tags');
+  assert(!storeDefaultsJs.includes('COLLECTION ID: AVAILABLE-NOW') && !storeDefaultsJs.includes('CURATED VAULT'), 'storeDefaults.js must not include COLLECTION ID or CURATED VAULT');
+  assert(!signupJsx.includes('Collecting Preferences') && !accountJsx.includes('Collecting Preferences') && !profileEditJsx.includes('Collecting Preferences'), 'Customer auth/account pages must not render Collecting Preferences section');
 });
 
 // -------------------------------------------------------------

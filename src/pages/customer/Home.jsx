@@ -1063,22 +1063,10 @@ const Home = () => {
                   {content?.editorial?.availableNowSection?.leftBadge || 'PERMANENT LUXURY COLLECTION'}
                 </span>
               </div>
-              {content?.editorial?.availableNowSection?.leftCodeBadge && (
-                <div className="px-2.5 py-1 bg-white/10 backdrop-blur-md rounded-[2px] border border-white/20 text-[10px] font-blanka uppercase tracking-wider text-[#EAEAEA]">
-                  {content.editorial.availableNowSection.leftCodeBadge}
-                </div>
-              )}
             </div>
 
             {/* Banner Bottom Content */}
             <div className="relative z-10 flex flex-col items-start gap-4 mt-auto pt-16">
-              <div className="flex items-center gap-2">
-                <span className="text-[#D4AF37] text-lg leading-none">✦</span>
-                <span className="font-blanka text-xs uppercase tracking-[0.24em] text-[#E5E5E5] font-semibold">
-                  {content?.editorial?.availableNowSection?.leftEyebrow || (content?.identity?.name ? `${content.identity.name.toUpperCase()} VAULT` : 'ATELIER VAULT')}
-                </span>
-              </div>
-
               <h2
                 id="available-now-heading"
                 className="font-caslon text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.05] tracking-tight"

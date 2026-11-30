@@ -45,21 +45,12 @@ const ProfileEdit = () => {
         : DEFAULT_SITE_CONTENT.clientPortal.honorifics,
     [portal.honorifics]
   );
-  const collectingPrefs =
-    Array.isArray(portal.collectingPreferences) && portal.collectingPreferences.length > 0
-      ? portal.collectingPreferences
-      : DEFAULT_SITE_CONTENT.clientPortal.collectingPreferences;
-
   const initialHonorific = getHonorificFromName(currentUser?.displayName || '', honorificList) || honorificList[0] || 'Mr.';
   const initialBase = getBaseName(currentUser?.displayName || '', honorificList) || currentUser?.displayName || '';
-
   const [honorific, setHonorific] = useState(initialHonorific);
   const [name, setName] = useState(initialBase ? `${initialHonorific} ${initialBase}`.trim() : (currentUser?.displayName || ''));
   const [email] = useState(currentUser?.email || '');
   const [phone, setPhone] = useState('');
-
-  // Connoisseur Horological Preferences
-  const [sensoryNotes, setSensoryNotes] = useState([]);
 
   // Dispatch Alerts & Telematics state
   const [telematicsAlerts, setTelematicsAlerts] = useState({
@@ -88,12 +79,6 @@ const ProfileEdit = () => {
 
       if (profile.phone) setPhone(profile.phone);
       if (profile.photoURL) setPhotoURL(profile.photoURL);
-
-      if (Array.isArray(profile.sensoryNotes)) {
-        setSensoryNotes(profile.sensoryNotes);
-      } else if (Array.isArray(profile.selectedPalates)) {
-        setSensoryNotes(profile.selectedPalates);
-      }
       if (profile.telematicsAlerts) {
         setTelematicsAlerts(prev => ({ ...prev, ...profile.telematicsAlerts }));
       }
@@ -127,12 +112,6 @@ const ProfileEdit = () => {
     if (detected && detected !== honorific) {
       setHonorific(detected);
     }
-  };
-
-  const toggleSensoryNote = (id) => {
-    setSensoryNotes(prev =>
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
-    );
   };
 
   const toggleAlert = (key) => {
@@ -174,8 +153,6 @@ const ProfileEdit = () => {
         displayName: name.trim(),
         honorific,
         phone: phone.trim(),
-        sensoryNotes,
-        selectedPalates: sensoryNotes,
         telematicsAlerts,
         photoURL
       };
@@ -329,54 +306,7 @@ const ProfileEdit = () => {
             </div>
           </div>
 
-          {/* SECTION 2: HOROLOGY PREFERENCES */}
-          <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm space-y-space-md">
-            <div className="flex items-center justify-between pb-space-xs border-b border-surface-container">
-              <div className="flex items-center gap-space-2xs">
-                <span className="material-symbols-outlined text-gold-burnished text-[18px]">watch</span>
-                <h3 className="font-title-editorial text-title-editorial text-charcoal-noir">Collecting Preferences</h3>
-              </div>
-              <span className="font-label-caps text-[10px] text-gold-burnished uppercase font-bold tracking-wider">Interests</span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2.5">
-              {collectingPrefs.map(pref => {
-                const isChecked = sensoryNotes.includes(pref.id);
-                return (
-                  <label
-                    key={pref.id}
-                    htmlFor={`pref-${pref.id}`}
-                    className={`flex items-start gap-3 p-3 rounded-[12px] border cursor-pointer transition-all ${
-                      isChecked
-                        ? 'bg-cream-parchment/60 border-gold-burnished/50 shadow-2xs'
-                        : 'bg-surface-container-low border-surface-container-high hover:border-gold-burnished/30'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-gold-burnished text-[20px] mt-0.5 shrink-0">
-                      {pref.icon || 'watch'}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <span className="font-semibold text-xs text-charcoal-noir block leading-tight">
-                        {pref.name}
-                      </span>
-                      <span className="text-[11px] text-charcoal-muted leading-relaxed block mt-0.5">
-                        {pref.desc}
-                      </span>
-                    </div>
-                    <input
-                      id={`pref-${pref.id}`}
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => toggleSensoryNote(pref.id)}
-                      className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer mt-1"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* SECTION 3: NOTIFICATIONS & DISPATCH ALERTS */}
+          {/* SECTION 2: NOTIFICATIONS & DISPATCH ALERTS */}
           <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-sm space-y-space-md">
             <div className="flex items-center justify-between pb-space-xs border-b border-surface-container">
               <div className="flex items-center gap-space-2xs">
@@ -445,7 +375,7 @@ const ProfileEdit = () => {
             </Link>
             <div className="text-center px-space-xs mt-space-2xs">
               <p className="font-label-caps text-[10px] text-charcoal-muted leading-relaxed">
-                Your profile details and collecting preferences are saved securely to your client account.
+                Your profile details and preferences are saved securely to your client account.
               </p>
             </div>
           </div>

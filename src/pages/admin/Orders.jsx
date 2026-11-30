@@ -59,7 +59,7 @@ const Orders = () => {
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [paymentStatus, setPaymentStatus] = useState('pending_cod');
   const [initialStatus, setInitialStatus] = useState('pending');
-  const [courierPartner, setCourierPartner] = useState('Mercedes Sprinter Chilled Fleet');
+  const [courierPartner, setCourierPartner] = useState('Armored Courier VIP Fleet');
   const [orderNotes, setOrderNotes] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
 
@@ -157,7 +157,7 @@ const Orders = () => {
           paidAt: paymentStatus === 'paid' ? new Date().toISOString() : null
         },
         shippingDetails: {
-          courierPartner: courierPartner || 'Mercedes Sprinter Chilled Fleet',
+          courierPartner: courierPartner || 'Armored Courier VIP Fleet',
           dispatchNotes: orderNotes || 'Created via Sovereign Admin Console'
         },
         source: 'admin_concierge',
@@ -346,7 +346,7 @@ const Orders = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-body-sm text-body-sm text-on-surface font-medium truncate">{order.items?.map(i => `${i.name} (x${i.quantity})`).join(', ')}</div>
-                  <div className="font-label-caps text-label-caps text-outline uppercase tracking-wider">{order.items?.length || 0} Luxury Items • Cold-Chain Packed</div>
+                  <div className="font-label-caps text-label-caps text-outline uppercase tracking-wider">{order.items?.length || 0} Luxury Items • Insured Packed</div>
                 </div>
               </div>
               
@@ -481,7 +481,7 @@ const Orders = () => {
                         onChange={(e) => setOrderCustomer(prev => ({ ...prev, emirate: e.target.value }))}
                         className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
                       >
-                        <option value="Dubai">Dubai (Next-Day Chilled Dispatch)</option>
+                        <option value="Dubai">Dubai (Next-Day Insured Dispatch)</option>
                         <option value="Abu Dhabi">Abu Dhabi (Sovereign Courier)</option>
                         <option value="Sharjah">Sharjah</option>
                         <option value="Ajman">Ajman</option>
@@ -620,7 +620,7 @@ const Orders = () => {
                       className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs text-[#1A1414] focus:outline-none"
                     >
                       <option value="pending">Pending (Awaiting Pack)</option>
-                      <option value="processing">Processing (Cold-Chain Prep)</option>
+                      <option value="processing">Processing</option>
                       <option value="shipped">Shipped (In Fleet Transit)</option>
                     </select>
                   </div>

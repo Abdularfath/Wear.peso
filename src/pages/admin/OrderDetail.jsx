@@ -38,7 +38,7 @@ const OrderDetail = () => {
         if (data) {
           setOrder(data);
           setStatusInput(data.status);
-          setCourierPartner(data.shippingDetails?.courierPartner || 'Mercedes Sprinter Chilled Fleet');
+          setCourierPartner(data.shippingDetails?.courierPartner || 'Armored Courier VIP Fleet');
           setTrackingNumber(data.shippingDetails?.trackingNumber || '');
           setTrackingUrl(data.shippingDetails?.trackingUrl || '');
           setDispatchNotes(data.shippingDetails?.dispatchNotes || '');
@@ -273,8 +273,7 @@ const OrderDetail = () => {
                 <div className="relative w-full sm:flex-1">
                   <select value={statusInput} onChange={(e) => setStatusInput(e.target.value)} className="w-full bg-surface-container-high text-on-surface text-body-md font-body-md px-space-md py-2.5 rounded-lg appearance-none focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary-container pr-9">
                     <option value="pending">Pending Verification</option>
-                    <option value="processing">Processing & Vault Packing</option>
-                    <option value="shipped">Dispatched via Chilled Express</option>
+                    <option value="processing">Processing</option>
                     <option value="completed">Delivered / Completed</option>
                     <option value="cancelled">Cancelled & Revoked</option>
                   </select>
@@ -294,9 +293,6 @@ const OrderDetail = () => {
                   <span className="material-symbols-outlined text-[#C5A059] text-[20px]">local_shipping</span>
                   <h2 className="font-title-md text-title-md text-on-surface font-semibold">Fulfillment & Tracking</h2>
                 </div>
-                <span className="text-[10px] uppercase font-sans tracking-widest text-[#8c7355] bg-[#FAF7F2] px-2 py-0.5 rounded-full font-bold">
-                  WOO COMMERCE LOGISTICS
-                </span>
               </div>
 
               <form onSubmit={handleSaveDispatchDetails} className="flex flex-col gap-3">
@@ -512,7 +508,7 @@ const OrderDetail = () => {
                   <span className="text-on-surface">{currencyCode} {numSubtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-outline">
-                  <span>Chilled Transit Logistics</span>
+                  <span>Insured Transit Logistics</span>
                   <span className="text-on-surface">{numShipping === 0 ? 'FREE' : `${currencyCode} ${numShipping.toFixed(2)}`}</span>
                 </div>
                 <div className="flex justify-between items-center text-outline">
