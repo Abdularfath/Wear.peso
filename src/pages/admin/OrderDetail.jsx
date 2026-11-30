@@ -5,6 +5,9 @@ import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { sendStatusUpdateEmail } from '../../services/emailService';
+import { buildShippingReceiptData } from '../../utils/shippingReceiptData';
+import { generateShippingReceiptPdf } from '../../utils/shippingReceiptPdf';
+import PrintableShippingReceipt from '../../components/admin/PrintableShippingReceipt';
 import toast from 'react-hot-toast';
 
 const OrderDetail = () => {
@@ -204,9 +207,40 @@ const OrderDetail = () => {
   const baseCurrencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
   const currencyCode = pricing?.currency || order.payment?.currency || baseCurrencyCode;
 
+  const receiptData = buildShippingReceiptData({
+    order,
+    content,
+    storeConfig,
+    logisticsOverrides: {
+      courierPartner,
+      trackingNumber,
+      trackingUrl,
+      dispatchNotes
+    },
+    recipientOverrides: {
+      phone: recipientPhone,
+      address: recipientAddress
+    },
+    fallbackCurrency: baseCurrencyCode
+  });
+
+  const handleDownloadPdfReceipt = () => {
+    try {
+      const { fileName } = generateShippingReceiptPdf(receiptData);
+      toast.success(`Downloaded ${fileName}`);
+    } catch (err) {
+      console.error('Failed to generate shipping receipt PDF:', err);
+      toast.error('Unable to generate PDF shipping receipt.');
+    }
+  };
+
+  const handlePrintReceipt = () => {
+    window.print();
+  };
+
   return (
     <>
-      <div className="flex flex-col w-full py-4 space-y-6">
+      <div className="flex flex-col w-full py-4 space-y-6 print:hidden">
         {toastMessage && (
           <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md">
             <div className="bg-secondary text-on-secondary px-space-lg py-space-md rounded-xl shadow-xl flex items-center justify-between gap-space-sm">
@@ -224,7 +258,23 @@ const OrderDetail = () => {
               <span className="material-symbols-outlined text-[18px] transition-transform group-hover:-translate-x-0.5">arrow_back</span>
               <span className="font-label-caps text-label-caps tracking-widest uppercase">Back to Orders Queue</span>
             </Link>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={handlePrintReceipt}
+                className="px-3 py-1.5 rounded-lg bg-white text-[#111827] hover:bg-gray-50 border border-gray-300 font-label-caps text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs active:scale-95 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">print</span>
+                <span>Print Receipt</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPdfReceipt}
+                className="px-3 py-1.5 rounded-lg bg-[#111827] text-white hover:bg-black border border-[#111827] font-label-caps text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs active:scale-95 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px] text-[#E5C158]">picture_as_pdf</span>
+                <span>Shipping Receipt (PDF)</span>
+              </button>
               <button 
                 onClick={handleDeleteOrder} 
                 className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-label-caps text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs active:scale-95"
@@ -559,6 +609,7 @@ const OrderDetail = () => {
           </div>
         </div>
       </div>
+      <PrintableShippingReceipt receipt={receiptData} />
     </>
   );
 };

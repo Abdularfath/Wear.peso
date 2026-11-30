@@ -17,6 +17,10 @@ import {
   mergeWishlistItems,
   sanitizeForFirestore
 } from '../src/utils/checkoutSession.js';
+import {
+  buildShippingReceiptData,
+  formatReceiptCurrency
+} from '../src/utils/shippingReceiptData.js';
 
 console.log('================================================================');
 console.log('  RUNNING MATHEMATICS & STORE INTEGRITY TEST SUITE');
@@ -942,6 +946,71 @@ test('Checkout Auth Continuity: Guest Bag/Wishlist Merge, Redirect Safety & Erro
   assert(!homeJsx.includes('leftCodeBadge') && !homeJsx.includes('leftEyebrow'), 'Home.jsx must not render COLLECTION ID or CURATED VAULT tags');
   assert(!storeDefaultsJs.includes('COLLECTION ID: AVAILABLE-NOW') && !storeDefaultsJs.includes('CURATED VAULT'), 'storeDefaults.js must not include COLLECTION ID or CURATED VAULT');
   assert(!signupJsx.includes('Collecting Preferences') && !accountJsx.includes('Collecting Preferences') && !profileEditJsx.includes('Collecting Preferences'), 'Customer auth/account pages must not render Collecting Preferences section');
+});
+
+// -------------------------------------------------------------
+// 31. SHIPPING RECEIPT PDF & PRINT MANIFEST
+// -------------------------------------------------------------
+test('Shipping Receipt: Industry-Standard Manifest Normalization, PDF Export & Print Wiring', () => {
+  const pkg = JSON.parse(fs.readFileSync('./package.json', 'utf-8'));
+  assert(pkg.dependencies.jspdf, 'package.json must include jspdf dependency');
+
+  const receipt = buildShippingReceiptData({
+    order: {
+      id: 'cvdc8qow123456',
+      status: 'processing',
+      createdAt: '2026-11-30T10:26:40.000Z',
+      customerInfo: {
+        fullName: 'Mr. BN Zaid',
+        phone: '+91 9731995494',
+        email: 'bnzaid0820@gmail.com',
+        city: 'New York',
+        address: 'Fifth Avenue Suite 12',
+        isGift: true
+      },
+      items: [
+        { id: 'santos-1', sku: 'REF-4568965', name: 'Cartier Santos', variantLabel: 'Medium', price: 50000, quantity: 1 }
+      ],
+      pricing: {
+        subtotal: 50000,
+        discount: 0,
+        shipping: 200,
+        vat: 2500,
+        total: 52700,
+        currency: 'USD'
+      },
+      payment: {
+        method: 'cash_on_delivery',
+        status: 'pending_cod',
+        paymentIntentId: 'cod_1796014600'
+      }
+    },
+    content: { identity: { name: 'ZSW Watches' }, contact: { phone: '+1 800 555 1917', email: 'concierge@zswwatches.com' } },
+    logisticsOverrides: {
+      courierPartner: 'Ferrari Logistics Secure Armored',
+      trackingNumber: 'test12334',
+      trackingUrl: 'https://track.example.com/test12334',
+      dispatchNotes: 'Verify seal before handoff'
+    }
+  });
+
+  assert.strictEqual(receipt.orderRef, 'CVDC8QOW');
+  assert.strictEqual(receipt.status, 'PROCESSING');
+  assert.strictEqual(receipt.recipient.isGift, true);
+  assert.strictEqual(receipt.logistics.trackingNumber, 'test12334');
+  assert.strictEqual(receipt.totals.totalUnits, 1);
+  assert.strictEqual(formatReceiptCurrency(receipt.totals.total, receipt.totals.currencyCode), 'USD 52700.00');
+
+  const orderDetailJsx = fs.readFileSync('./src/pages/admin/OrderDetail.jsx', 'utf-8');
+  const adminLayoutJsx = fs.readFileSync('./src/layouts/AdminLayout.jsx', 'utf-8');
+  const pdfUtilJs = fs.readFileSync('./src/utils/shippingReceiptPdf.js', 'utf-8');
+  const printCompJsx = fs.readFileSync('./src/components/admin/PrintableShippingReceipt.jsx', 'utf-8');
+
+  assert(orderDetailJsx.includes('generateShippingReceiptPdf') && orderDetailJsx.includes('PrintableShippingReceipt'), 'OrderDetail.jsx must integrate PDF generator and printable receipt');
+  assert(orderDetailJsx.includes('window.print()'), 'OrderDetail.jsx must support browser Print Receipt action');
+  assert(adminLayoutJsx.includes('print:hidden'), 'AdminLayout.jsx must hide navigation chrome during print');
+  assert(pdfUtilJs.includes('jsPDF') && pdfUtilJs.includes('SHIPPING RECEIPT & DISPATCH MANIFEST'), 'shippingReceiptPdf.js must render standard shipping receipt PDF');
+  assert(printCompJsx.includes('hidden print:block') && printCompJsx.includes('Dispatch Verification'), 'PrintableShippingReceipt.jsx must format print-only manifest');
 });
 
 // -------------------------------------------------------------

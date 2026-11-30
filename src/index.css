@@ -288,3 +288,16 @@ input[type="password"]::-ms-clear {
 .rounded-theme-card {
   border-radius: var(--theme-radius-card) !important;
 }
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  body {
+    background-color: #FFFFFF !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

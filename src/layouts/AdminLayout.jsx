@@ -124,7 +124,7 @@ const AdminLayout = () => {
   return (
     <div className="bg-[#F8F8F7] text-[#111111] font-sans text-sm min-h-screen flex flex-col antialiased">
       {/* TOP HEADER */}
-      <header className="fixed top-0 inset-x-0 z-50 pt-safe bg-white/95 backdrop-blur-xl border-b border-[#EAEAEA] shadow-[0_1px_6px_rgba(0,0,0,0.04)] px-4 sm:px-6 lg:px-8">
+      <header className="fixed top-0 inset-x-0 z-50 pt-safe bg-white/95 backdrop-blur-xl border-b border-[#EAEAEA] shadow-[0_1px_6px_rgba(0,0,0,0.04)] px-4 sm:px-6 lg:px-8 print:hidden">
         <div className="w-full max-w-[1680px] mx-auto h-20 flex items-center justify-between gap-2 xl:gap-4">
           {/* Immovable Brand Identity (Logo + Store Name) */}
           <div className="shrink-0 flex items-center gap-2.5 sm:gap-3 select-none">
@@ -538,14 +538,14 @@ const AdminLayout = () => {
       )}
 
       {/* MAIN SCROLLABLE CONTENT */}
-      <main className="flex-1 flex flex-col relative w-full pt-20 pb-24 lg:pb-12 bg-[#F8F8F7] px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 flex flex-col relative w-full pt-20 pb-24 lg:pb-12 bg-[#F8F8F7] px-4 sm:px-6 lg:px-8 print:pt-0 print:pb-0 print:px-0 print:bg-white">
         <div className="w-full max-w-[1680px] mx-auto flex-1 flex flex-col">
           <Outlet />
         </div>
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 pb-safe bg-white/95 backdrop-blur-xl border-t border-[#EAEAEA] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 pb-safe bg-white/95 backdrop-blur-xl border-t border-[#EAEAEA] shadow-[0_-2px_12px_rgba(0,0,0,0.04)] print:hidden">
         <div className="flex items-center justify-around h-16 px-1 font-blanka">
           <Link to="/admin" className={`flex flex-col items-center justify-center gap-0.5 min-w-[55px] min-h-[44px] transition-colors ${currentPath === '/admin' ? 'text-[#8B5A2B] font-bold' : 'text-[#666666] hover:text-[#111111]'}`}>
             <span className="material-symbols-outlined text-[20px]">dashboard</span>
