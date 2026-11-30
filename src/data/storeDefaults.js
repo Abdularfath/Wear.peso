@@ -70,7 +70,7 @@ export const DEFAULT_PRE_OWNED_PROMO_CARD = {
   italicTitle: 'for the Holidays',
   ctaText: 'SHOP NOW',
   link: '/collections?filter=gold',
-  imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop'
+  imageUrl: 'https://strapi-five.imgix.net/page-maker/Featured_Collection_Images_Gold_9131d48492.jpg?dpr=2&w=1200&auto=format%2Ccompress'
 };
 
 export const DEFAULT_CART_TRUST_ITEMS = [
@@ -218,27 +218,27 @@ export const DEFAULT_CURRENCY_RATES = {
 export const DEFAULT_SITE_CONTENT = {
   // 1. Brand Identity & SEO
   identity: {
-    name: 'Your Store',
-    legalName: '[Your Store Legal Name LLC]',
-    tagline: '[Your Store Tagline — The Premier Destination for Luxury Timepieces]',
-    anniversaryTagline: '[Since 2026 • Discover Our Horological Atelier]',
+    name: 'ZSW Watches',
+    legalName: 'ZSW Watches LLC',
+    tagline: 'The Premier Destination for Certified Luxury Timepieces',
+    anniversaryTagline: 'Since 2026 • Discover Our Horological Atelier',
     anniversaryText: 'ATELIER',
     establishedYear: '2026',
-    originCity: '[Your City]',
+    originCity: 'Geneva • Dubai • New York',
     defaultCurrency: 'USD',
-    seoTitle: '[Your Store] — Luxury Watches & Certified Pre-Owned Timepieces',
-    seoDescription: '[Shop authenticated luxury watches and fine timepieces at Your Store. Explore curated collector collections and expert horological service.]'
+    seoTitle: 'ZSW Watches — Luxury Watches & Certified Pre-Owned Timepieces',
+    seoDescription: 'Shop authenticated luxury watches and fine timepieces at ZSW Watches. Explore curated collector collections and expert horological service.'
   },
 
   // 2. Branding, Logos & Partner Plaques
   branding: {
     logoType: 'image', // 'image' | 'crest'
-    crestPrefix: '[Your]',
-    crestYear: '[Store]',
-    crestSuffix: '[Atelier]',
-    logoUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
-    faviconUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
-    ogImageUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
+    crestPrefix: 'The',
+    crestYear: 'ZSW',
+    crestSuffix: 'Atelier',
+    logoUrl: 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg',
+    faviconUrl: '/favicon.png',
+    ogImageUrl: '/1916_og_logo.png',
     patekPlaque: {
       enabled: true,
       title: 'PATEK PHILIPPE',
@@ -247,23 +247,23 @@ export const DEFAULT_SITE_CONTENT = {
     },
     rolexPlaque: {
       enabled: true,
-      title: '[OFFICIAL PARTNER]',
-      subtitle: '[CERTIFIED LUXURY JEWELER]',
+      title: 'ROLEX',
+      subtitle: 'SWISS LUXURY • WATCHES',
       image: 'https://strapi-five.imgix.net/page-maker/202611_Mobile_Rolex_WOM_8745d6d3f9.png?w=80&auto=format%2Ccompress',
       link: '/collections'
     },
     rolexFooterPlaque: {
       enabled: true,
-      title: '[Official Luxury Jeweler]',
-      text: '[Your Store is proud to be part of the worldwide network of certified luxury watchmakers and authorized jewelers.]'
+      title: 'Certified Luxury Horology',
+      text: 'ZSW Watches is proud to be part of the worldwide network of certified luxury watchmakers and independent collectors.'
     }
   },
 
   // 3. Contact Channels & Global Lounges
   contact: {
-    phone: '+1 (800) 000-0000',
-    conciergePhone: '+1 (800) 000-0001',
-    email: 'concierge@yourstore.com',
+    phone: '+1 (800) 555-1916',
+    conciergePhone: '+1 (800) 555-1917',
+    email: 'concierge@zsw-watches.com',
     whatsapp: '+971 50 000 0000',
     lounges: [
       {
@@ -271,10 +271,10 @@ export const DEFAULT_SITE_CONTENT = {
         city: 'New York',
         country: 'United States',
         tag: 'PRIVATE COLLECTOR LOUNGE',
-        address: '123 Luxury Boulevard, New York, NY 10022',
-        phone: '+1 (800) 000-0000',
+        address: '535 Madison Avenue, New York, NY 10022',
+        phone: '+1 (212) 465-2255',
         hours: 'Mon-Fri: 10:00 AM – 6:00 PM • Sat: By Appt',
-        image: 'https://images.unsplash.com/photo-1541123437800-1bb1317badc2?q=80&w=1200&auto=format&fit=crop',
+        image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=1200&auto=format&fit=crop',
         isActive: true
       },
       {
@@ -283,7 +283,7 @@ export const DEFAULT_SITE_CONTENT = {
         country: 'United Arab Emirates',
         tag: 'MIDDLE EAST COLLECTORS LOUNGE',
         address: 'Gate Village, Building 3, DIFC, Dubai, UAE',
-        phone: '+971 4 000 0000',
+        phone: '+971 4 800 92824',
         hours: 'Sun-Thu: 10:00 AM – 8:00 PM',
         image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop',
         isActive: true
@@ -294,7 +294,7 @@ export const DEFAULT_SITE_CONTENT = {
         country: 'Switzerland',
         tag: 'SWISS HERITAGE ATELIER',
         address: 'Rue du Rhône 42, 1204 Genève, Switzerland',
-        phone: '+41 22 000 00 00',
+        phone: '+41 22 819 94 00',
         hours: 'Mon-Fri: 9:30 AM – 6:30 PM',
         image: 'https://images.unsplash.com/photo-1509356843151-3e7d96241e11?q=80&w=1200&auto=format&fit=crop',
         isActive: true
@@ -305,7 +305,7 @@ export const DEFAULT_SITE_CONTENT = {
         country: 'United Kingdom',
         tag: 'EUROPEAN SHOWROOM',
         address: '14 Old Bond Street, Mayfair, London W1S 4PP',
-        phone: '+44 20 7000 0000',
+        phone: '+44 20 7946 0821',
         hours: 'Mon-Sat: 10:00 AM – 6:30 PM',
         image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1200&auto=format&fit=crop',
         isActive: true
@@ -315,7 +315,7 @@ export const DEFAULT_SITE_CONTENT = {
 
   // 4. Header, Navigation & Search Elements
   navigation: {
-    announcementText: '[Complimentary Insured Worldwide Delivery • 2-Year Mechanical Warranty • 100% Certified Authentic]',
+    announcementText: 'Complimentary Insured Worldwide Delivery • 2-Year Mechanical Warranty • 100% Certified Authentic',
     announcementActive: true,
     announcementLink: '/collections',
     contactLabel: 'Contact Us',
@@ -324,7 +324,7 @@ export const DEFAULT_SITE_CONTENT = {
     sellTradeWhatsappMessage: 'Hello, I would like to inquire about selling or trading a timepiece.',
     mobileAppointmentLabel: 'Book Lounge Appointment',
     mobileAppointmentPath: '/team',
-    searchPlaceholder: '[Search reference numbers, brands, complications...]',
+    searchPlaceholder: 'Search reference numbers, brands, complications...',
     searchPills: ['Rolex Daytona', 'Patek Philippe', 'Cartier', 'Available Now'],
     links: [
       {
@@ -720,33 +720,33 @@ export const DEFAULT_SITE_CONTENT = {
   team: [
     {
       id: 'team-1',
-      name: '[Managing Director]',
-      role: '[Head of Haute Horlogerie & Curation]',
-      bio: '[Specializing in high-complication mechanical timepieces, independent watchmakers, and private provenance verification.]',
-      email: 'advisory@yourstore.com',
-      phone: '',
+      name: 'Henrik Lindqvist',
+      role: 'Head of Haute Horlogerie & Curation',
+      bio: 'Specializing in high-complication mechanical timepieces, independent watchmakers, and private provenance verification.',
+      email: 'advisory@zsw-watches.com',
+      phone: '+1 (800) 555-1916',
       image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop',
       displayOrder: 1,
       isActive: true
     },
     {
       id: 'team-2',
-      name: '[Master Horologist]',
-      role: '[Chief Watchmaker & Head of Diagnostics]',
-      bio: '[Certified master watchmaker overseeing timing precision, escapement regulation, and archival restoration.]',
-      email: 'atelier@yourstore.com',
-      phone: '',
+      name: 'Antoine Renaud',
+      role: 'Chief Watchmaker & Head of Diagnostics',
+      bio: 'Certified master watchmaker overseeing timing precision, escapement regulation, and archival restoration.',
+      email: 'atelier@zsw-watches.com',
+      phone: '+41 22 819 94 00',
       image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop',
       displayOrder: 2,
       isActive: true
     },
     {
       id: 'team-3',
-      name: '[Senior Client Advisor]',
-      role: '[Private Client Services & Acquisitions]',
-      bio: '[Dedicated advisor facilitating private viewings, collector portfolio curation, and insured worldwide delivery.]',
-      email: 'concierge@yourstore.com',
-      phone: '',
+      name: 'Claire Beaumont',
+      role: 'Senior Private Client Advisor',
+      bio: 'Dedicated advisor facilitating private viewings, collector portfolio curation, and insured worldwide delivery.',
+      email: 'concierge@zsw-watches.com',
+      phone: '+971 4 800 92824',
       image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop',
       displayOrder: 3,
       isActive: true

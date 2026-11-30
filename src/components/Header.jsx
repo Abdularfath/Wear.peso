@@ -196,7 +196,7 @@ const Header = () => {
         {/* TIER 1: TOP UTILITY & ANNOUNCEMENT BAR (From Image 1)          */}
         {/* ============================================================== */}
         <div className="bg-[#F6F6F6] border-b border-[#E5E5E5] text-[12px] text-[#444444] px-4 sm:px-8 py-2 relative">
-          <div className="max-w-[1440px] mx-auto flex items-center justify-between">
+          <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
             
             {/* Left Links: Dynamic Contact & Sell & Trade */}
             <div className="hidden md:flex items-center gap-5 text-[12px] font-normal">
@@ -213,7 +213,7 @@ const Header = () => {
 
             {/* Center Announcement: Dynamic Tagline Link */}
             {showAnnouncement && content?.navigation?.announcementActive !== false && content?.identity?.anniversaryTagline && (
-              <div className="flex-1 text-center text-[12px] text-[#222222] truncate px-2">
+              <div className="w-full md:w-auto md:flex-1 order-last md:order-none text-center text-[11px] sm:text-[12px] text-[#222222] truncate px-2 pt-1 md:pt-0 border-t border-[#E5E5E5] md:border-t-0">
                 <Link to={content?.navigation?.announcementLink || '/collections'} className="underline hover:text-black font-medium">
                   {content.identity.anniversaryTagline}
                 </Link>
@@ -283,8 +283,8 @@ const Header = () => {
                 )}
               </Link>
 
-              {/* Shopping Bag */}
-              <Link to="/cart" className="hover:text-black transition-colors relative flex items-center" aria-label="Shopping Bag">
+              {/* Shopping Bag (Desktop utility bar — mobile uses Tier 2 bag icon) */}
+              <Link to="/cart" className="hover:text-black transition-colors relative hidden lg:flex items-center" aria-label="Shopping Bag">
                 <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
                 {cartCount > 0 && (
                   <span className="absolute -top-1.5 -right-2 text-[10px] bg-[#111827] text-white rounded-full w-4 h-4 flex items-center justify-center font-bold">
@@ -715,7 +715,7 @@ const Header = () => {
                       <img
                         src={
                           activeMegaMenuData.promoCard.imageUrl ||
-                          'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop'
+                          'https://strapi-five.imgix.net/page-maker/Featured_Collection_Images_Gold_9131d48492.jpg?dpr=2&w=1200&auto=format%2Ccompress'
                         }
                         alt={activeMegaMenuData.promoCard.title || 'Featured Showcase'}
                         className="w-full h-full object-cover filter brightness-90 group-hover:scale-105 transition-transform duration-700"

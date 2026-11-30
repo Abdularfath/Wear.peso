@@ -83,7 +83,12 @@ const OrderSuccess = () => {
           <div className="bg-surface-container-lowest rounded-[14px] p-space-md shadow-md flex flex-col gap-space-sm">
             <div className="flex items-center justify-between">
               <h2 className="font-title-editorial text-title-editorial text-charcoal-noir">Consignment Contents</h2>
-              <span className="font-label-caps text-label-caps text-gold-burnished uppercase">{order.items?.length || 0} Items</span>
+              <span className="font-label-caps text-label-caps text-gold-burnished uppercase">
+                {(() => {
+                  const totalQty = (order.items || []).reduce((sum, it) => sum + (Number(it.quantity) || 1), 0);
+                  return `${totalQty} ${totalQty === 1 ? 'Item' : 'Items'}`;
+                })()}
+              </span>
             </div>
             
             {order.items?.map((item, idx) => (

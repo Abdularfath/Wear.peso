@@ -126,7 +126,7 @@ const Signup = () => {
           {/* Section 1: Title & Full Name */}
           <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-sm">
             <div className="flex items-center justify-between">
-              <label className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
+              <label htmlFor="signup-name" className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
                 Title &amp; Full Name
               </label>
             </div>
@@ -144,6 +144,7 @@ const Signup = () => {
             </div>
             <div className="relative">
               <input
+                id="signup-name"
                 className="w-full h-12 px-space-md rounded-[14px] bg-surface-container-low text-charcoal-noir font-body-md text-body-md focus:outline-none focus:bg-cream-parchment transition-all"
                 placeholder="Full Name"
                 required
@@ -157,7 +158,7 @@ const Signup = () => {
           {/* Section 2: Contact Mobile & Country Code */}
           <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-xs">
             <div className="flex items-center justify-between">
-              <label className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
+              <label htmlFor="signup-phone" className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
                 Mobile Contact
               </label>
             </div>
@@ -169,7 +170,8 @@ const Signup = () => {
               />
               <div className="relative flex-1">
                 <input
-                  className="w-full h-12 px-space-md rounded-[14px] bg-surface-container-low text-charcoal-noir font-body-md text-body-md focus:outline-none focus:bg-cream-parchment transition-all tracking-wider font-mono pr-9"
+                  id="signup-phone"
+                  className="w-full h-12 px-space-md rounded-[14px] bg-surface-container-low text-charcoal-noir font-body-md text-body-md focus:outline-none focus:bg-cream-parchment transition-all tracking-wider font-mono pr-10"
                   placeholder="555 123 4567"
                   required
                   type="tel"
@@ -180,7 +182,8 @@ const Signup = () => {
                   <button
                     type="button"
                     onClick={() => setPhone('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-charcoal-muted hover:text-charcoal-noir p-0.5"
+                    aria-label="Clear mobile number"
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-charcoal-muted hover:text-charcoal-noir cursor-pointer"
                     title="Clear mobile number"
                   >
                     <span className="material-symbols-outlined text-[16px]">close</span>
@@ -193,12 +196,13 @@ const Signup = () => {
           {/* Section 3: Email */}
           <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-xs">
             <div className="flex items-center justify-between">
-              <label className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
+              <label htmlFor="signup-email" className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
                 Email Address
               </label>
             </div>
             <div className="relative">
               <input
+                id="signup-email"
                 className="w-full h-12 px-space-md rounded-[14px] bg-surface-container-low text-charcoal-noir font-body-md text-body-md focus:outline-none focus:bg-cream-parchment transition-all"
                 placeholder="you@example.com"
                 required
@@ -246,12 +250,13 @@ const Signup = () => {
           {/* Section 5: Password */}
           <div className="bg-pure-white rounded-[14px] p-space-md shadow-sm space-y-space-xs">
             <div className="flex items-center justify-between">
-              <label className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
+              <label htmlFor="signup-password" className="font-label-caps text-label-caps text-burgundy-deep uppercase tracking-wider">
                 Password
               </label>
             </div>
             <div className="relative">
               <input
+                id="signup-password"
                 className="w-full h-12 px-space-md rounded-[14px] bg-surface-container-low text-charcoal-noir font-body-md text-body-md focus:outline-none focus:bg-cream-parchment transition-all tracking-widest font-mono"
                 placeholder="••••••••••••"
                 required
@@ -262,7 +267,8 @@ const Signup = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 flex items-center px-space-md text-charcoal-muted hover:text-burgundy-royal transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 flex items-center px-space-md text-charcoal-muted hover:text-burgundy-royal transition-colors cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">
                   {showPassword ? 'visibility_off' : 'visibility'}

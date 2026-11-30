@@ -105,7 +105,7 @@ const Wishlist = () => {
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 space-y-space-md" dir="ltr">
         {/* Top Screen Navigation Ribbon */}
         <div className="w-full bg-cream-alabaster px-4 py-space-sm rounded-[14px] shadow-sm flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir active:scale-95 transition-transform" type="button">
+          <button onClick={() => navigate(-1)} aria-label="Go back" className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir active:scale-95 transition-transform cursor-pointer" type="button">
             <span className="material-symbols-outlined text-[20px]">arrow_back</span>
           </button>
           <div className="flex flex-col items-center">
@@ -116,7 +116,7 @@ const Wishlist = () => {
             <span className="font-body-sm text-body-sm text-charcoal-muted">Client Curated Wishlist</span>
           </div>
           <div className="flex items-center gap-space-2xs">
-            <button onClick={handleShare} className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir active:scale-95 transition-transform" type="button">
+            <button onClick={handleShare} aria-label="Share wishlist" className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir active:scale-95 transition-transform cursor-pointer" type="button">
               <span className="material-symbols-outlined text-[20px]">ios_share</span>
             </button>
           </div>
@@ -128,7 +128,7 @@ const Wishlist = () => {
             <div className="flex flex-col gap-space-2xs">
               <div className="inline-flex items-center gap-space-2xs px-space-xs py-[2px] rounded-[10px] bg-burgundy-royal text-gold-antique w-fit">
                 <span className="material-symbols-outlined text-[14px]">stars</span>
-                <span className="font-label-caps text-label-caps uppercase tracking-wider">{wishlistCount} Saved Pieces</span>
+                <span className="font-label-caps text-label-caps uppercase tracking-wider">{wishlistCount} {wishlistCount === 1 ? 'Saved Piece' : 'Saved Pieces'}</span>
               </div>
               <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-burgundy-royal tracking-tight pt-space-2xs">
                 {portal.wishlistTitle || 'Saved Curations'}

@@ -12,6 +12,7 @@ import { useLocalization } from '../../context/LocalizationContext';
 import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { calculateOrderPricing } from '../../utils/productHelpers';
 import { sendOrderEmails } from '../../services/emailService';
 import toast from 'react-hot-toast';
 
@@ -176,52 +177,37 @@ const Checkout = () => {
     }
   }, [coupons, appliedCoupon?.code, itemsSubtotal]);
 
-  // Discount calculation based on current checkoutItems
-  let effectiveDiscount = 0;
-  if (appliedCoupon && itemsSubtotal > 0) {
-    if (appliedCoupon.minSpend && itemsSubtotal < appliedCoupon.minSpend) {
-      effectiveDiscount = 0;
-    } else if (appliedCoupon.discountType === 'percentage') {
-      effectiveDiscount = (itemsSubtotal * (appliedCoupon.discountValue || 0)) / 100;
-      if (appliedCoupon.maxDiscount && effectiveDiscount > appliedCoupon.maxDiscount) {
-        effectiveDiscount = appliedCoupon.maxDiscount;
-      }
-    } else {
-      effectiveDiscount = Math.min(itemsSubtotal, appliedCoupon.discountValue || 0);
-    }
-  }
-  effectiveDiscount = Math.round(effectiveDiscount * 100) / 100;
-
-  // Shipping & Pricing Calculations
-  const productShippingTotal = (checkoutItems || []).reduce((acc, item) => {
-    const charge = Number(item.shippingCharge) || 0;
-    return acc + charge * (item.quantity || 1);
-  }, 0);
-
-  const FREE_SHIPPING_THRESHOLD = Number(content?.integrations?.freeShippingThreshold ?? settings?.freeShippingThreshold) || 1000;
-  const effectiveSubtotal = Math.max(0, itemsSubtotal - effectiveDiscount);
-
-  const isChilledTransitActive = settings?.isChilledTransitActive ?? true;
-  const chilledTransitBaseFee = Number(settings?.chilledTransitFee !== undefined ? settings.chilledTransitFee : 35);
-  const qualifiesForFreeChilled = effectiveSubtotal >= FREE_SHIPPING_THRESHOLD;
-  const customDeduction = Number(settings?.chilledTransitDeductionAmount !== undefined ? settings.chilledTransitDeductionAmount : chilledTransitBaseFee);
-  const chilledTransitDeduction = qualifiesForFreeChilled ? Math.min(chilledTransitBaseFee, customDeduction) : 0;
-  const effectiveChilledTransitCost = isChilledTransitActive ? Math.max(0, chilledTransitBaseFee - chilledTransitDeduction) : 0;
-
-  const shippingCost = productShippingTotal + effectiveChilledTransitCost;
-  const taxEnabled = commerce.taxEnabled ?? true;
-  const taxRatePercent = Number(commerce.taxRatePercent ?? 5);
+  const {
+    itemsSubtotal: _computedSubtotal,
+    effectiveDiscount,
+    effectiveSubtotal,
+    productShippingTotal,
+    freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+    isTransitActive: isChilledTransitActive,
+    transitBaseFee: chilledTransitBaseFee,
+    transitDeduction: chilledTransitDeduction,
+    effectiveTransitCost: effectiveChilledTransitCost,
+    shippingCost,
+    taxEnabled,
+    taxRatePercent,
+    vat,
+    totalPayable,
+    totalSavings,
+    totalItemCount
+  } = calculateOrderPricing({
+    items: checkoutItems,
+    itemsSubtotal,
+    appliedCoupon,
+    commerce,
+    integrations: content?.integrations,
+    settings
+  });
   const taxLabel = commerce.taxLabel || 'Tax / VAT';
-  const vat = taxEnabled ? Math.round(effectiveSubtotal * (taxRatePercent / 100) * 100) / 100 : 0;
-  const totalPayable = effectiveSubtotal + shippingCost + vat;
 
   const isGiftActive = settings?.isComplimentaryGiftActive ?? true;
   const giftThreshold = Number(content?.guarantees?.complimentaryGiftThreshold ?? settings?.complimentaryGiftThreshold) || 1000;
   const giftName = content?.guarantees?.complimentaryGiftName || settings?.complimentaryGiftName || 'Complimentary Horological Care Kit & Leather Travel Pouch';
   const isGiftUnlocked = isGiftActive && effectiveSubtotal >= giftThreshold;
-
-  // Total savings calculation
-  const totalSavings = effectiveDiscount + (chilledTransitDeduction || 0);
 
   // Address Selection Handler
   const handleSelectAddressCard = (addr) => {
@@ -299,23 +285,23 @@ const Checkout = () => {
   };
 
   // Quantity updates in Step 3
-  const handleUpdateItemQuantity = (itemId, newQty) => {
+  const handleUpdateItemQuantity = (itemKey, newQty) => {
     if (isDirectBuy) {
       if (newQty <= 0) {
         navigate('/collections');
         return;
       }
-      setDirectItems(prev => prev.map(it => it.id === itemId ? { ...it, quantity: newQty } : it));
+      setDirectItems(prev => prev.map(it => (it.cartKey || it.id) === itemKey ? { ...it, quantity: newQty } : it));
     } else {
-      updateQuantity(itemId, newQty);
+      updateQuantity(itemKey, newQty);
     }
   };
 
-  const handleRemoveCheckoutItem = (itemId) => {
+  const handleRemoveCheckoutItem = (itemKey) => {
     if (isDirectBuy) {
       navigate('/collections');
     } else {
-      removeFromCart(itemId);
+      removeFromCart(itemKey);
     }
   };
 
@@ -495,38 +481,38 @@ const Checkout = () => {
     <div dir="ltr" className="min-h-screen bg-[#F8F8F7] text-gray-800 font-sans antialiased pb-24">
       {/* 1. Flipkart / Amazon Minimal Trust Header */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/" className="flex items-center gap-2.5">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               {content?.branding?.logoType === 'image' && content?.branding?.logoUrl ? (
-                <img src={content.branding.logoUrl} alt={storeName} className="h-8 object-contain" />
+                <img src={content.branding.logoUrl} alt={storeName} className="h-7 sm:h-8 object-contain shrink-0" />
               ) : (
-                <div className="flex flex-col items-center justify-center px-2 py-1 bg-black text-white rounded">
+                <div className="flex flex-col items-center justify-center px-2 py-1 bg-black text-white rounded shrink-0">
                   <span className="font-caslon italic text-[9px] leading-none text-white/90">{content?.branding?.crestPrefix || 'The'}</span>
-                  <span className="font-caslon font-bold text-[18px] tracking-tight leading-none text-white my-0.5">{content?.branding?.crestYear || 'Store'}</span>
-                  <span className="font-caslon italic text-[8.5px] leading-none text-white/90">{content?.branding?.crestSuffix || 'Company'}</span>
+                  <span className="font-caslon font-bold text-[16px] sm:text-[18px] tracking-tight leading-none text-white my-0.5">{content?.branding?.crestYear || 'Store'}</span>
+                  <span className="font-caslon italic text-[8px] leading-none text-white/90">{content?.branding?.crestSuffix || 'Company'}</span>
                 </div>
               )}
-              <div className="flex flex-col text-left">
-                <span className="font-caslon text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight">{storeName}</span>
-                <span className="text-[9px] font-bold text-[#8B5A2B] tracking-[0.16em] uppercase mt-0.5 font-blanka">
+              <div className="flex flex-col text-left min-w-0">
+                <span className="font-caslon text-[1rem] sm:text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight truncate">{storeName}</span>
+                <span className="text-[8.5px] sm:text-[9px] font-bold text-[#8B5A2B] tracking-[0.14em] sm:tracking-[0.16em] uppercase mt-0.5 font-blanka truncate">
                   {commerce.checkoutHeaderSubtitle || 'SECURE CHECKOUT'}
                 </span>
               </div>
             </Link>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <Link 
               to="/cart" 
-              className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#111827] transition-colors"
+              className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-gray-600 hover:text-[#111827] transition-colors"
             >
-              <span className="material-symbols-outlined text-[18px]">shopping_bag</span>
-              <span>Back to Cart</span>
+              <span className="material-symbols-outlined text-[16px] sm:text-[18px]">shopping_bag</span>
+              <span className="hidden sm:inline">Back to Cart</span>
             </Link>
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-sm bg-gray-50 border border-gray-200 text-gray-600 text-xs">
-              <span className="material-symbols-outlined text-[16px] text-slate-700">verified_user</span>
-              <span className="font-semibold">{commerce.checkoutSafeBadge || '100% Safe & Secure'}</span>
+            <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-sm bg-gray-50 border border-gray-200 text-gray-600 text-[10px] sm:text-xs">
+              <span className="material-symbols-outlined text-[14px] sm:text-[16px] text-slate-700">verified_user</span>
+              <span className="font-semibold whitespace-nowrap">{commerce.checkoutSafeBadge || '100% Safe & Secure'}</span>
             </div>
           </div>
         </div>
@@ -608,7 +594,7 @@ const Checkout = () => {
                   <div className="flex items-start gap-3 text-sm text-gray-600">
                     <span className="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">lock</span>
                     <p className="leading-relaxed">
-                      {'Sign in or create an account to view saved addresses and track your order in real-time.'}
+                      {'Sign in or create an account to access saved vault addresses and track your timepiece consignment.'}
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -939,7 +925,7 @@ const Checkout = () => {
                       3
                     </span>
                     <h3 className="font-bold text-sm tracking-wider uppercase">
-                      {`Order Summary (${checkoutItems.length} Items)`}
+                      {`Order Summary (${totalItemCount} ${totalItemCount === 1 ? 'Item' : 'Items'})`}
                     </h3>
                   </div>
                 </div>
@@ -947,8 +933,10 @@ const Checkout = () => {
                 <div className="p-5 sm:p-6 flex flex-col gap-4">
                   {/* Items List */}
                   <div className="divide-y divide-gray-200">
-                    {checkoutItems.map((item) => (
-                      <div key={item.id} className="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
+                    {checkoutItems.map((item) => {
+                      const itemKey = item.cartKey || item.id;
+                      return (
+                      <div key={itemKey} className="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
                         {/* Image */}
                         <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 border border-gray-200 rounded-sm overflow-hidden flex-shrink-0 flex items-center justify-center p-1.5">
                           {item.imageUrl ? (
@@ -963,17 +951,21 @@ const Checkout = () => {
                           <h4 className="font-semibold text-sm text-gray-900 leading-snug">
                             {item.name}
                           </h4>
-                          <span className="text-xs text-gray-500">
-                            {formatPrice(item.price)} each
-                          </span>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                            <span>{formatPrice(item.price)} each</span>
+                            {item.variantLabel && (
+                              <span className="font-medium text-[#8B5A2B]">• {item.variantLabel}</span>
+                            )}
+                          </div>
 
                           <div className="flex items-center gap-4 mt-1 flex-wrap">
                             {/* Quantity Controls */}
                             <div className="flex items-center border border-gray-300 rounded-sm bg-white">
                               <button
                                 type="button"
-                                onClick={() => handleUpdateItemQuantity(item.id, (item.quantity || 1) - 1)}
-                                className="w-7 h-7 flex items-center justify-center text-gray-600 hover:bg-gray-100 cursor-pointer font-bold"
+                                onClick={() => handleUpdateItemQuantity(itemKey, (item.quantity || 1) - 1)}
+                                aria-label="Decrease quantity"
+                                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-100 cursor-pointer font-bold"
                               >
                                 -
                               </button>
@@ -982,8 +974,9 @@ const Checkout = () => {
                               </span>
                               <button
                                 type="button"
-                                onClick={() => handleUpdateItemQuantity(item.id, (item.quantity || 1) + 1)}
-                                className="w-7 h-7 flex items-center justify-center text-gray-600 hover:bg-gray-100 cursor-pointer font-bold"
+                                onClick={() => handleUpdateItemQuantity(itemKey, (item.quantity || 1) + 1)}
+                                aria-label="Increase quantity"
+                                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-100 cursor-pointer font-bold"
                               >
                                 +
                               </button>
@@ -991,7 +984,7 @@ const Checkout = () => {
 
                             <button
                               type="button"
-                              onClick={() => handleRemoveCheckoutItem(item.id)}
+                              onClick={() => handleRemoveCheckoutItem(itemKey)}
                               className="text-xs font-bold text-gray-500 hover:text-red-700 uppercase tracking-wider cursor-pointer"
                             >
                               {'REMOVE'}
@@ -1016,7 +1009,8 @@ const Checkout = () => {
                           </span>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Gift notification banner if unlocked */}
@@ -1068,7 +1062,7 @@ const Checkout = () => {
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="material-symbols-outlined text-slate-700 text-[18px] shrink-0">check_circle</span>
                         <span className="font-semibold text-xs text-gray-800 truncate">
-                          {checkoutItems.length} {checkoutItems.length === 1 ? 'Item' : 'Items'} • {formatPrice(totalPayable)}
+                          {totalItemCount} {totalItemCount === 1 ? 'Item' : 'Items'} • {formatPrice(totalPayable)}
                         </span>
                       </div>
                     )}
@@ -1115,7 +1109,7 @@ const Checkout = () => {
               <div className="p-5 flex flex-col gap-3.5 text-xs">
                 {/* Items Total */}
                 <div className="flex justify-between items-center text-gray-700">
-                  <span>{`Price (${checkoutItems.length} items)`}</span>
+                  <span>{`Price (${totalItemCount} ${totalItemCount === 1 ? 'item' : 'items'})`}</span>
                   <span className="font-semibold">{formatPrice(itemsSubtotal)}</span>
                 </div>
 
@@ -1223,6 +1217,7 @@ const Checkout = () => {
                   <form onSubmit={handleApplyCoupon} className="flex gap-1.5">
                     <input
                       type="text"
+                      aria-label="Coupon code"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
                       placeholder={'Enter Coupon Code'}

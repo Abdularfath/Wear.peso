@@ -47,19 +47,29 @@ export const CartProvider = ({ children }) => {
         }
     }, [cartItems, currentKey, authLoading]);
 
+    const getItemCartKey = (item) => item?.cartKey || item?.id;
+
     const addToCart = (product, quantity = 1, options = {}) => {
         if (!product || isProductOutOfStock(product)) {
             toast.error(`${product?.name || 'This timepiece'} is currently out of stock.`);
             return;
         }
+        const resolvedVariantLabel = product?.selectedVariant?.nameEn || product?.selectedVariant?.weight || product?.variantLabel || '';
+        const resolvedCartKey = product?.cartKey || (product?.selectedVariant?.id ? `${product.id}__${product.selectedVariant.id}` : product.id);
+        const normalizedProduct = {
+            ...product,
+            baseProductId: product.baseProductId || product.id,
+            cartKey: resolvedCartKey,
+            ...(resolvedVariantLabel ? { variantLabel: resolvedVariantLabel } : {})
+        };
         setCartItems(prev => {
-            const existingItemIndex = prev.findIndex(item => item.id === product.id);
+            const existingItemIndex = prev.findIndex(item => getItemCartKey(item) === resolvedCartKey);
             if (existingItemIndex >= 0) {
                 const newCart = [...prev];
                 newCart[existingItemIndex].quantity += quantity;
                 return newCart;
             }
-            return [...prev, { ...product, quantity }];
+            return [...prev, { ...normalizedProduct, quantity }];
         });
 
         if (options && options.openDrawer) {
@@ -80,7 +90,7 @@ export const CartProvider = ({ children }) => {
                         <div className="min-w-0">
                             <p className="text-xs font-bold text-burgundy-royal truncate">{displayName}</p>
                             <p className="text-[11px] text-charcoal-muted truncate">
-                                Added to Bag
+                                Added to Bag{resolvedVariantLabel ? ` • ${resolvedVariantLabel}` : ''}
                             </p>
                         </div>
                     </div>
@@ -95,21 +105,21 @@ export const CartProvider = ({ children }) => {
                         View Bag
                     </button>
                 </div>
-            ), { duration: 3200, position: 'top-center' });
+            ), { duration: 3200, position: 'top-right' });
         }
     };
 
-    const removeFromCart = (productId) => {
-        setCartItems(prev => prev.filter(item => item.id !== productId));
+    const removeFromCart = (itemKey) => {
+        setCartItems(prev => prev.filter(item => getItemCartKey(item) !== itemKey));
     };
 
-    const updateQuantity = (productId, newQuantity) => {
+    const updateQuantity = (itemKey, newQuantity) => {
         if (newQuantity <= 0) {
-            removeFromCart(productId);
+            removeFromCart(itemKey);
             return;
         }
         setCartItems(prev => 
-            prev.map(item => item.id === productId ? { ...item, quantity: newQuantity } : item)
+            prev.map(item => getItemCartKey(item) === itemKey ? { ...item, quantity: newQuantity } : item)
         );
     };
 

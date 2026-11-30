@@ -7,7 +7,7 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
-import { getProductGallery, getLocalizedDescription } from '../../utils/productHelpers';
+import { getProductGallery, getLocalizedDescription, getProductWeightVariants } from '../../utils/productHelpers';
 import { resolveStorefrontTitle } from '../../utils/documentMeta';
 import ProductCard from '../../components/ProductCard';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
@@ -26,6 +26,7 @@ const ProductDetail = () => {
   const storeName = content?.identity?.name || 'Your Store';
 
   const [product, setProduct] = useState(null);
+  const [selectedVariant, setSelectedVariant] = useState(null);
   const [activeImage, setActiveImage] = useState('');
   const [isVideoActive, setIsVideoActive] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
@@ -126,18 +127,31 @@ const ProductDetail = () => {
     }
   }, [product, storeName, content]);
 
+  const productVariants = useMemo(() => getProductWeightVariants(product), [product]);
+
+  useEffect(() => {
+    setSelectedVariant(productVariants[0] || null);
+  }, [id, product]);
+
+  // Dynamic Price & Discount Resolution
+  const basePrice = Number(selectedVariant?.price) || Number(product?.price) || 0;
+  const hasVariantOverride = Boolean(
+    selectedVariant &&
+    Number(selectedVariant.price) &&
+    Number(selectedVariant.price) !== Number(product?.price)
+  );
   const isDiscountActive = () => {
+    if (hasVariantOverride) return false;
     const dp = Number(product?.discountPrice);
-    const p = Number(product?.price);
-    if (!dp || dp <= 0 || dp >= p) return false;
+    if (!dp || dp <= 0 || dp >= basePrice) return false;
     const now = new Date();
     if (product.discountStartDate && new Date(product.discountStartDate) > now) return false;
     if (product.discountEndDate && new Date(product.discountEndDate) < now) return false;
     return true;
   };
   const hasDiscount = isDiscountActive();
-  const effectivePrice = hasDiscount ? Number(product.discountPrice) : (Number(product?.price) || 0);
-  const comparePrice = hasDiscount ? Number(product.price) : (product?.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
+  const effectivePrice = hasDiscount ? Number(product.discountPrice) : basePrice;
+  const comparePrice = hasDiscount ? basePrice : (product?.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
   const outOfStock = isProductOutOfStock(product);
 
   const conciergePhone =
@@ -151,6 +165,20 @@ const ProductDetail = () => {
     content?.pdp?.conciergeLabel ||
     'Need advice on this reference?';
 
+  const buildCartItemPayload = () => ({
+    ...product,
+    baseProductId: product.id,
+    price: effectivePrice,
+    ...(selectedVariant
+      ? {
+          selectedVariant,
+          variantLabel: selectedVariant.nameEn || selectedVariant.weight,
+          caseSize: selectedVariant.weight || product.caseSize,
+          cartKey: `${product.id}__${selectedVariant.id}`
+        }
+      : { cartKey: product.id })
+  });
+
   const handleAddToCart = () => {
     if (product) {
       if (isProductOutOfStock(product) || isAdded) {
@@ -159,7 +187,7 @@ const ProductDetail = () => {
         }
         return;
       }
-      addToCart({ ...product, price: effectivePrice }, 1);
+      addToCart(buildCartItemPayload(), 1);
       setIsAdded(true);
       toast.success('Timepiece added to your bag');
       setTimeout(() => setIsAdded(false), 2000);
@@ -173,8 +201,7 @@ const ProductDetail = () => {
         return;
       }
       const itemToAdd = {
-        ...product,
-        price: effectivePrice,
+        ...buildCartItemPayload(),
         quantity: 1
       };
       navigate('/checkout', { state: { buyNowItem: itemToAdd } });
@@ -279,7 +306,7 @@ const ProductDetail = () => {
   }
 
   const primaryTitle = product.name;
-  const brandName = product.brand || content?.identity?.name || '[YOUR STORE]';
+  const brandName = product.brand || content?.identity?.name || 'ZSW Watches';
   const refNum = product.referenceNumber || product.sku || 'REF-VAULT';
   const gallery = getProductGallery(product);
   const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
@@ -287,25 +314,25 @@ const ProductDetail = () => {
   return (
     <div className="bg-white text-[#111111] min-h-screen pt-2 pb-24 font-sans" dir="ltr">
       {/* Horological Breadcrumb */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 text-xs text-[#777777] border-b border-[#EAEAEA] flex items-center gap-2">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 text-xs text-[#595959] border-b border-[#EAEAEA] flex items-center gap-2">
         <Link to="/" className="hover:text-black transition-colors">{t('home') || 'Home'}</Link>
-        <span className="text-[#CCCCCC]">/</span>
+        <span className="text-[#999999]">/</span>
         {matchedCollections[0] ? (
           <>
             <Link to={`/collections?collection=${matchedCollections[0].slug}`} className="hover:text-black transition-colors font-medium text-[#111111]">
               {matchedCollections[0].name}
             </Link>
-            <span className="text-[#CCCCCC]">/</span>
+            <span className="text-[#999999]">/</span>
           </>
         ) : (
           <>
             <Link to="/collections" className="hover:text-black transition-colors">{product.category || 'Watches'}</Link>
-            <span className="text-[#CCCCCC]">/</span>
+            <span className="text-[#999999]">/</span>
           </>
         )}
         <span className="uppercase tracking-wider text-[#111111] font-medium">{brandName}</span>
-        <span className="text-[#CCCCCC]">/</span>
-        <span className="text-[#777777] truncate">{refNum}</span>
+        <span className="text-[#999999]">/</span>
+        <span className="text-[#595959] truncate">{refNum}</span>
       </div>
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-8">
@@ -317,16 +344,18 @@ const ProductDetail = () => {
             <div className="relative w-full aspect-square bg-[#F8F8F8] border border-[#EAEAEA] rounded-[2px] flex items-center justify-center p-8 overflow-hidden group">
               {/* CPO Badge Tag */}
               <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 text-[10px] tracking-widest uppercase font-sans font-semibold rounded-[2px] shadow-xs text-white bg-[#111827]">
-                <span>{product.badge || content?.guarantees?.defaultBadge || '[CERTIFIED PRE-OWNED]'}</span>
+                <span>{product.badge || content?.guarantees?.defaultBadge || 'CERTIFIED PRE-OWNED'}</span>
               </div>
 
               {/* Wishlist Button */}
               <button
+                type="button"
                 onClick={(e) => {
                   e.preventDefault();
                   toggleWishlist(product);
                 }}
-                className="absolute top-4 right-4 z-10 w-9 h-9 bg-white border border-[#E5E5E5] rounded-full flex items-center justify-center hover:border-black text-[#555555] hover:text-black transition-all cursor-pointer shadow-xs"
+                aria-label={isInWishlist(product.id) ? 'Remove from Wishlist' : 'Save to Wishlist'}
+                className="absolute top-4 right-4 z-10 w-10 h-10 bg-white border border-[#E5E5E5] rounded-full flex items-center justify-center hover:border-black text-[#595959] hover:text-black transition-all cursor-pointer shadow-xs"
                 title="Save to Wishlist"
               >
                 <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: isInWishlist(product.id) ? "'FILL' 1" : "'FILL' 0" }}>
@@ -424,11 +453,11 @@ const ProductDetail = () => {
                       </div>
                     </div>
                     <div className="flex flex-col text-left">
-                      <span className="text-xs font-blanka uppercase tracking-wider font-bold text-[#111111] flex items-center gap-1.5">
+                      <span className="text-xs font-blanka uppercase tracking-wider font-bold text-[#111111] flex flex-wrap items-center gap-1.5">
                         <span>On the Wrist • Live Story Reel</span>
-                        <span className="px-1.5 py-0.2 text-[9px] font-sans font-bold uppercase rounded bg-[#8B5A2B] text-white">9:16 HD</span>
+                        <span className="px-1.5 py-0.5 text-[9px] font-sans font-bold uppercase rounded bg-[#8B5A2B] text-white shrink-0">9:16 HD</span>
                       </span>
-                      <span className="text-[10px] text-[#666666]">
+                      <span className="text-[11px] text-[#595959]">
                         Watch live smartphone wrist roll in natural boutique lighting
                       </span>
                     </div>
@@ -507,7 +536,7 @@ const ProductDetail = () => {
             {/* Curated Collection Badges */}
             {matchedCollections.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-[#EAEAEA]">
-                <span className="text-[10px] font-blanka uppercase tracking-wider text-[#888888] font-semibold">
+                <span className="text-[10px] font-blanka uppercase tracking-wider text-[#595959] font-semibold">
                   CURATED IN:
                 </span>
                 {matchedCollections.map(col => (
@@ -532,12 +561,44 @@ const ProductDetail = () => {
                     {formatPrice(effectivePrice)}
                   </span>
                   {comparePrice && (
-                    <span className="ml-3 text-sm text-[#888888] line-through">
+                    <span className="ml-3 text-sm text-[#595959] line-through">
                       {formatPrice(comparePrice)}
                     </span>
                   )}
                 </div>
               </div>
+
+              {productVariants.length > 0 && (
+                <div className="pt-3 border-t border-[#E5E5E5] flex flex-col gap-2">
+                  <span className="text-[11px] font-sans uppercase tracking-[0.14em] font-semibold text-[#555555]">
+                    Configuration / Case Size
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {productVariants.map((variant) => {
+                      const isSelected = selectedVariant?.id === variant.id;
+                      return (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          onClick={() => setSelectedVariant(variant)}
+                          className={`px-3 py-1.5 text-xs rounded-[2px] border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                            isSelected
+                              ? 'bg-[#111111] text-white border-[#111111] font-semibold'
+                              : 'bg-white text-[#111111] border-[#D1D5DB] hover:border-black'
+                          }`}
+                        >
+                          <span>{variant.nameEn || variant.weight}</span>
+                          {variant.price > 0 && (
+                            <span className={isSelected ? 'text-white/80' : 'text-[#666666]'}>
+                              ({formatPrice(variant.price)})
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Provenance Checklist */}
@@ -1058,6 +1119,7 @@ const ProductDetail = () => {
               <video
                 ref={storyVideoRef}
                 src={product.storyVideoUrl || product.wristReelUrl}
+                poster={product.imageUrl || undefined}
                 autoPlay
                 playsInline
                 loop
@@ -1079,7 +1141,7 @@ const ProductDetail = () => {
                   {product.name}
                 </span>
                 <span className="text-xs font-mono font-bold text-amber-300 mt-0.5">
-                  {formatPrice(Number(product.price) || 0)}
+                  {formatPrice(effectivePrice)}
                 </span>
               </div>
 
@@ -1087,7 +1149,7 @@ const ProductDetail = () => {
                 type="button"
                 onClick={() => {
                   setShowStoryModal(false);
-                  addToCart(product, 1);
+                  addToCart(buildCartItemPayload(), 1);
                 }}
                 className="px-3.5 py-2 bg-white text-[#111111] hover:bg-gray-100 rounded text-[11px] font-blanka font-bold uppercase tracking-wider shrink-0 transition-all active:scale-95 cursor-pointer shadow-md"
               >

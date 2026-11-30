@@ -141,7 +141,7 @@ export const useReviews = (productId = null) => {
       const savedReview = { id: docRef.id, ...newReview };
 
       setReviews(prev => [savedReview, ...prev]);
-      toast.success('Your royal review has been published. Thank you!');
+      toast.success('Your collector review has been published. Thank you!');
       return savedReview;
     } catch (err) {
       console.error('Error submitting review:', err);

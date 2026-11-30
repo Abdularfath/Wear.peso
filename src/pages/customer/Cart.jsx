@@ -4,7 +4,9 @@ import { useCart } from '../../context/CartContext';
 import { useCoupons } from '../../hooks/useCoupons';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { useStorefrontSettings } from '../../hooks/useStorefrontSettings';
 import { DEFAULT_CART_TRUST_ITEMS } from '../../data/storeDefaults';
+import { calculateOrderPricing } from '../../utils/productHelpers';
 import { getOptimizedImageUrl } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
@@ -23,6 +25,7 @@ const Cart = () => {
   const { validateCoupon, coupons } = useCoupons();
   const { formatPrice, t } = useLocalization();
   const { content } = useSiteContent();
+  const { settings } = useStorefrontSettings();
   const navigate = useNavigate();
 
   const [couponInput, setCouponInput] = useState('');
@@ -62,11 +65,22 @@ const Cart = () => {
   ).filter(item => item && item.isActive !== false && item.text);
 
   const commerce = content?.commerce || {};
-  const taxEnabled = commerce.taxEnabled ?? true;
-  const taxRatePercent = Number(commerce.taxRatePercent ?? 5);
   const taxLabel = commerce.taxLabel || 'Tax / VAT';
-  const estimatedTax = taxEnabled ? Math.round(finalTotal * (taxRatePercent / 100) * 100) / 100 : 0;
-  const grandTotal = finalTotal + estimatedTax;
+  const pricing = calculateOrderPricing({
+    items: cartItems,
+    itemsSubtotal: cartTotal,
+    appliedCoupon,
+    commerce,
+    integrations: content?.integrations,
+    settings
+  });
+  const {
+    taxEnabled,
+    taxRatePercent,
+    vat: estimatedTax,
+    shippingCost: estimatedShipping,
+    totalPayable: grandTotal
+  } = pricing;
 
   return (
     <div className="bg-white text-[#111111] min-h-screen pb-32 font-sans" dir="ltr">
@@ -105,9 +119,11 @@ const Cart = () => {
             <div className="lg:col-span-8 space-y-4">
               {/* Items List */}
               <div className="space-y-3">
-                {cartItems.map((item) => (
+                {cartItems.map((item) => {
+                  const itemKey = item.cartKey || item.id;
+                  return (
                   <div
-                    key={item.id}
+                    key={itemKey}
                     className="bg-white border border-[#EAEAEA] p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center justify-between rounded-[2px] shadow-2xs"
                   >
                     <div className="flex items-center gap-4 min-w-0">
@@ -125,7 +141,7 @@ const Cart = () => {
 
                       <div className="min-w-0">
                         <span className="text-[#8B5A2B] text-[10px] uppercase tracking-wider block font-bold">
-                          {item.brand || content?.identity?.name || '[YOUR STORE]'}
+                          {item.brand || content?.identity?.name || 'ZSW Watches'}
                         </span>
                         <Link
                           to={`/products/${item.baseProductId || item.id}`}
@@ -133,9 +149,10 @@ const Cart = () => {
                         >
                           {item.name}
                         </Link>
-                        <div className="text-xs text-[#666666] mt-1 space-x-2">
+                        <div className="text-xs text-[#666666] mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span>Ref. {item.referenceNumber || item.sku || '1916'}</span>
-                          {item.caseSize && <span>• {item.caseSize}</span>}
+                          {item.variantLabel && <span className="text-[#111111] font-medium">• {item.variantLabel}</span>}
+                          {!item.variantLabel && item.caseSize && <span>• {item.caseSize}</span>}
                           {item.condition && <span className="text-[#8B5A2B] font-medium">• {item.condition}</span>}
                         </div>
                       </div>
@@ -158,38 +175,40 @@ const Cart = () => {
                         <div className="flex items-center bg-[#F8F8F7] border border-[#D1D5DB] rounded-[2px]">
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="w-7 h-7 flex items-center justify-center text-[#555555] hover:text-black"
+                            onClick={() => updateQuantity(itemKey, item.quantity - 1)}
+                            aria-label="Decrease quantity"
+                            className="w-8 h-8 flex items-center justify-center text-[#555555] hover:text-black cursor-pointer"
                           >
                             -
                           </button>
                           <span className="w-8 text-center text-xs font-semibold text-black">{item.quantity}</span>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="w-7 h-7 flex items-center justify-center text-[#555555] hover:text-black"
+                            onClick={() => updateQuantity(itemKey, item.quantity + 1)}
+                            aria-label="Increase quantity"
+                            className="w-8 h-8 flex items-center justify-center text-[#555555] hover:text-black cursor-pointer"
                           >
                             +
                           </button>
                         </div>
 
-                        {confirmDeleteId === item.id ? (
+                        {confirmDeleteId === itemKey ? (
                           <div className="flex items-center gap-1 text-[10px]">
                             <button
                               type="button"
                               onClick={() => {
-                                removeFromCart(item.id);
+                                removeFromCart(itemKey);
                                 setConfirmDeleteId(null);
                                 toast.success('Removed from vault bag');
                               }}
-                              className="px-2 py-1 bg-rose-700 text-white uppercase rounded-[2px]"
+                              className="px-2 py-1 bg-rose-700 text-white uppercase rounded-[2px] cursor-pointer"
                             >
                               Remove
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2 py-1 bg-gray-200 text-gray-700 uppercase rounded-[2px]"
+                              className="px-2 py-1 bg-gray-200 text-gray-700 uppercase rounded-[2px] cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -197,8 +216,9 @@ const Cart = () => {
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(item.id)}
-                            className="text-gray-400 hover:text-rose-600 p-1"
+                            onClick={() => setConfirmDeleteId(itemKey)}
+                            aria-label="Remove timepiece"
+                            className="text-gray-500 hover:text-rose-600 p-1.5 cursor-pointer"
                             title="Remove timepiece"
                           >
                             <span className="material-symbols-outlined text-base">delete</span>
@@ -207,7 +227,8 @@ const Cart = () => {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Promo Code Voucher Box */}
@@ -220,11 +241,15 @@ const Cart = () => {
                 {appliedCoupon ? (
                   <div className="flex items-center gap-3 bg-[#F4F4F3] border border-[#E5E5E2] px-3 py-1.5 text-xs rounded-[2px]">
                     <span className="text-[#111827] font-bold font-blanka">{appliedCoupon.code}</span>
-                    <span className="text-[#64748B]">({appliedCoupon.discountValue}% OFF)</span>
+                    <span className="text-[#595959]">
+                      ({appliedCoupon.discountType === 'percentage'
+                        ? `${appliedCoupon.discountValue}% OFF`
+                        : `${formatPrice(appliedCoupon.discountValue)} OFF`})
+                    </span>
                     <button
                       type="button"
                       onClick={removeCoupon}
-                      className="text-xs text-rose-600 hover:underline ml-2"
+                      className="text-xs text-rose-600 hover:underline ml-2 cursor-pointer"
                     >
                       Remove
                     </button>
@@ -234,6 +259,7 @@ const Cart = () => {
                     <input
                       type="text"
                       placeholder="e.g. VIP2026"
+                      aria-label="Collector promo voucher code"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                       className="bg-white border border-[#D1D5DB] px-3 py-1.5 text-xs text-black uppercase outline-none focus:border-[#111827] rounded-[2px]"
@@ -257,7 +283,7 @@ const Cart = () => {
               </h3>
 
               <div className="space-y-3 text-xs">
-                <div className="flex justify-between text-[#666666]">
+                <div className="flex justify-between text-[#595959]">
                   <span>Vault Subtotal</span>
                   <span className="text-black font-semibold">{formatPrice(cartTotal)}</span>
                 </div>
@@ -269,8 +295,15 @@ const Cart = () => {
                   </div>
                 )}
 
+                <div className="flex justify-between text-[#595959]">
+                  <span>Insured Transit</span>
+                  <span className={estimatedShipping === 0 ? 'text-slate-800 font-bold uppercase' : 'text-black font-semibold'}>
+                    {estimatedShipping === 0 ? 'FREE' : formatPrice(estimatedShipping)}
+                  </span>
+                </div>
+
                 {taxEnabled && (
-                  <div className="flex justify-between text-[#666666]">
+                  <div className="flex justify-between text-[#595959]">
                     <span>{`${taxLabel} (${taxRatePercent}%)`}</span>
                     <span className="text-black font-semibold">{formatPrice(estimatedTax)}</span>
                   </div>

@@ -71,7 +71,6 @@ function App() {
                   <Route path="/collections" element={<Collections />} />
                   <Route path="/products/:id" element={<ProductDetail />} />
                   <Route path="/cart" element={<Cart />} />
-                  <Route path="/checkout" element={<Checkout />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/signup" element={<Signup />} />
                   <Route path="/wishlist" element={<Wishlist />} />
@@ -89,6 +88,9 @@ function App() {
                   </Route>
                 </Route>
                 
+                {/* Dedicated Funnel Checkout Without Global Storefront Navbar */}
+                <Route path="/checkout" element={<Checkout />} />
+
                 {/* Store Operations Admin Portal Without Layout */}
                 <Route path="/admin/login" element={<AdminLogin />} />
                 
@@ -128,9 +130,9 @@ function App() {
         </WishlistProvider>
       </CartProvider>
       <Toaster 
-        position="top-center" 
+        position="top-right" 
         containerStyle={{
-          top: 90,
+          top: 76,
           zIndex: 99999
         }}
         toastOptions={{

@@ -38,7 +38,7 @@ export const useCustomers = () => {
                 createdAt: new Date().toISOString()
             };
             const docRef = await addDoc(collection(db, 'users'), newCustomer);
-            toast.success("Royal Patron registered successfully");
+            toast.success("Client profile registered successfully");
             await fetchCustomers();
             return docRef.id;
         } catch (err) {

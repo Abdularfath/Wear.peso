@@ -198,8 +198,8 @@ const SEASONAL_SHOWCASES = [
     link: '/collections?category=Handbags',
     items: [
       { name: 'Boy Flap Bag Large', ref: 'Chevron Lambskin • Ruthenium', price: 4400, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg'), link: '/collections?category=Handbags&search=Boy%20Flap' },
-      { name: 'Preppy Coco Vanity Case', ref: 'Shiny Caviar • Top Handle', price: 4950, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg'), link: '/collections?category=Handbags&search=Vanity%20Case' },
-      { name: 'Classic Quilted Double Flap', ref: 'Medium • 24k Gold Hardware', price: 8900, image: get1916Asset('Category_Tiles_Handbags_61fe17cf4c.jpg'), link: '/collections?category=Handbags&search=Double%20Flap' }
+      { name: 'Preppy Coco Vanity Case', ref: 'Shiny Caviar • Top Handle', price: 4950, image: get1916Asset('Featured_Collection_Images_Handbags_84cac033dc.jpg'), link: '/collections?category=Handbags&search=Vanity%20Case' },
+      { name: 'Classic Quilted Double Flap', ref: 'Medium • 24k Gold Hardware', price: 8900, image: get1916Asset('Featured_Collection_Images_Roberto_Coin_e7682c9f7f.jpg'), link: '/collections?category=Handbags&search=Double%20Flap' }
     ]
   }
 ];
@@ -225,7 +225,7 @@ const SALON_LOCATIONS = [
     address: '535 Madison Avenue, 11th Floor, New York, NY 10022',
     phone: '+1 (212) 465-2255',
     hours: 'By Appointment Only: Mon – Fri',
-    image: 'https://images.unsplash.com/photo-1541123437800-1bb1317badc2?q=80&w=1200&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=1200&auto=format&fit=crop',
     tag: 'PRIVATE COLLECTOR LOUNGE'
   },
   {
@@ -265,7 +265,7 @@ const SALON_LOCATIONS = [
     address: 'Two International Finance Centre, Central, HK',
     phone: '+852 3018 3045',
     hours: 'Mon – Fri: 10:00 AM – 7:00 PM HKT',
-    image: 'https://images.unsplash.com/photo-1506970845346-27bfa7c584ee?q=80&w=1200&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1536599018102-9f803c140fc1?q=80&w=1200&auto=format&fit=crop',
     tag: 'ASIA-PACIFIC ADVISORY HUB'
   }
 ];
@@ -343,7 +343,7 @@ const ShowcaseProductCarousel = ({
                 <h4 className="font-caslon text-[13px] sm:text-[14px] xl:text-[15px] font-normal text-[#111111] line-clamp-2 leading-snug group-hover:text-[#8B5A2B] transition-colors">
                   {item.name}
                 </h4>
-                <span className="text-[10px] xl:text-[11px] font-blanka text-[#777777] truncate">
+                <span className="text-[10px] xl:text-[11px] font-blanka text-[#595959] truncate">
                   {item.refLabel}
                 </span>
               </div>
@@ -896,7 +896,7 @@ const Home = () => {
                   key={slide.id || idx}
                   type="button"
                   onClick={() => setHeroIndex(idx)}
-                  className={`text-xs font-blanka font-medium tracking-widest transition-all cursor-pointer flex items-center gap-2 ${heroIndex === idx ? 'text-[#000000] font-bold' : 'text-[#888888] hover:text-black'
+                  className={`text-xs font-blanka font-medium tracking-widest transition-all cursor-pointer flex items-center gap-2 ${heroIndex === idx ? 'text-[#000000] font-bold' : 'text-[#595959] hover:text-black'
                     }`}
                 >
                   <span className={heroIndex === idx ? 'border-b-2 border-[#000000] pb-0.5' : ''}>
@@ -944,7 +944,7 @@ const Home = () => {
             <h2 className="font-caslon text-3xl sm:text-4xl text-[#111111] font-normal tracking-tight">
               {content?.editorial?.curatedSelectionsSection?.title || 'Explore Curated Selections'}
             </h2>
-            <p className="font-blanka text-xs sm:text-sm text-[#777777] mt-1 uppercase tracking-[0.14em]">
+            <p className="font-blanka text-xs sm:text-sm text-[#595959] mt-1 uppercase tracking-[0.14em]">
               {content?.editorial?.curatedSelectionsSection?.subtitle || 'Timepieces, Fine Jewelry & Collectible Luxury'}
             </p>
           </div>
@@ -975,6 +975,13 @@ const Home = () => {
                 >
                   <img
                     src={getOptimizedImageUrl(image)}
+                    onError={(e) => {
+                      const fallback = '/1916_files/Category_Tiles_New_Watches_1fa8a377b9.jpg';
+                      if (!e.currentTarget.dataset.fallbackTried) {
+                        e.currentTarget.dataset.fallbackTried = '1';
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
                     alt={title}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.05] filter group-hover:drop-shadow-xl"
                     style={{
@@ -985,17 +992,16 @@ const Home = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent transition-opacity duration-500 group-hover:opacity-50"></div>
 
+                  {typeof count === 'number' && count > 0 && (
+                    <span className="absolute top-4 right-4 z-10 text-[10px] font-blanka uppercase tracking-wider bg-black/75 backdrop-blur-xs px-2.5 py-1 rounded-[2px] text-white border border-white/15">
+                      {count} {count === 1 ? 'Piece' : 'Pieces'}
+                    </span>
+                  )}
+
                   <div className="relative z-10 text-white flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-blanka uppercase tracking-[0.2em] text-[#EFE8DC] font-semibold">
-                        {subtitle}
-                      </span>
-                      {typeof count === 'number' && count > 0 && (
-                        <span className="text-[9px] font-blanka uppercase tracking-wider bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-[2px] text-white">
-                          {count} Pieces
-                        </span>
-                      )}
-                    </div>
+                    <span className="text-[10px] font-blanka uppercase tracking-[0.2em] text-[#EFE8DC] font-semibold">
+                      {subtitle}
+                    </span>
                     <h3 className="font-caslon text-2xl font-normal text-white">
                       {title}
                     </h3>
@@ -1542,6 +1548,13 @@ const Home = () => {
                 >
                   <img
                     src={getOptimizedImageUrl(showcase.image)}
+                    onError={(e) => {
+                      const fallback = '/1916_files/Featured_Collection_Images_Gold_9131d48492.jpg';
+                      if (!e.currentTarget.dataset.fallbackTried) {
+                        e.currentTarget.dataset.fallbackTried = '1';
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
                     alt={showcase.title}
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     loading="lazy"
@@ -1583,7 +1596,7 @@ const Home = () => {
 
                     <div>
                       <div className="flex items-center justify-between pb-1 mb-2 border-b border-[#EAEAEA]">
-                        <span className="text-[10px] font-blanka uppercase tracking-widest text-[#888888] font-semibold">
+                        <span className="text-[10px] font-blanka uppercase tracking-widest text-[#595959] font-semibold">
                           FEATURED TIMEPIECES &amp; RARITIES{showcase.liveCount > 0 ? ` (${showcase.liveCount})` : ''}
                         </span>
                         <span className="text-[10px] font-blanka uppercase tracking-widest text-[#10B981] font-semibold flex items-center gap-1">
@@ -1643,7 +1656,7 @@ const Home = () => {
             <p className="font-blanka text-xs sm:text-sm text-[#444444] mt-2 leading-relaxed font-medium">
               {content?.editorial?.brandsSection?.subtitle || "Authorized New Watches from the World's Most Respected Watchmakers"}
             </p>
-            <p className="font-blanka text-xs text-[#777777] mt-1 leading-relaxed">
+            <p className="font-blanka text-xs text-[#595959] mt-1 leading-relaxed">
               {content?.editorial?.brandsSection?.description || 'Shop directly from the brands you trust, with personalized guidance and certified mechanical guarantee from our horological team.'}
             </p>
           </div>
@@ -1661,10 +1674,10 @@ const Home = () => {
                 <h3 className="font-caslon text-base sm:text-lg font-normal text-[#111111] group-hover:text-[#8B5A2B] transition-colors leading-tight">
                   {brand.name}
                 </h3>
-                <span className="text-[9px] font-blanka uppercase tracking-wider text-[#888888] group-hover:text-[#444444] mt-1 font-semibold">
+                <span className="text-[9px] font-blanka uppercase tracking-wider text-[#595959] group-hover:text-[#222222] mt-1 font-semibold">
                   {brand.badge}
                 </span>
-                <span className="text-[10px] font-blanka text-[#AAAAAA] line-clamp-1 mt-0.5">
+                <span className="text-[10px] font-blanka text-[#595959] line-clamp-1 mt-0.5">
                   {brand.tagline}
                 </span>
               </Link>
@@ -1773,6 +1786,13 @@ const Home = () => {
                   <div className="aspect-[16/10] overflow-hidden bg-white border border-[#D5D0C6] shadow-md rounded-[4px] relative group">
                     <img
                       src={getOptimizedImageUrl(currentSalon.image)}
+                      onError={(e) => {
+                        const fallback = '/1916_files/202506_Walnut_5_3d4ebfef5a.png';
+                        if (!e.currentTarget.dataset.fallbackTried) {
+                          e.currentTarget.dataset.fallbackTried = '1';
+                          e.currentTarget.src = fallback;
+                        }
+                      }}
                       alt={currentSalon.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />

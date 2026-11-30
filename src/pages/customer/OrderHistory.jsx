@@ -19,7 +19,7 @@ const OrderHistory = () => {
       try {
         const searchParams = new URLSearchParams(window.location.search);
         if (searchParams.get('simulateError') === 'true') {
-          throw new Error("Failed to retrieve royal dispatches: Permission revoked or connection offline.");
+          throw new Error("Failed to retrieve client order history: Permission revoked or connection offline.");
         }
         const data = await fetchOrders(currentUser.uid);
         setOrders(data);
@@ -86,7 +86,12 @@ const OrderHistory = () => {
                 
                 <div className="flex items-center gap-space-sm bg-surface-container-low p-4 sm:p-5 rounded-[10px] my-space-sm">
                    <div className="flex flex-col min-w-0 flex-1">
-                     <span className="font-label-button text-label-button text-charcoal-noir line-clamp-1">{order.items?.length || 0} Items Reserved</span>
+                     <span className="font-label-button text-label-button text-charcoal-noir line-clamp-1">
+                       {(() => {
+                         const totalQty = (order.items || []).reduce((sum, it) => sum + (Number(it.quantity) || 1), 0);
+                         return `${totalQty} ${totalQty === 1 ? 'Item Reserved' : 'Items Reserved'}`;
+                       })()}
+                     </span>
                      <span className="font-headline-sm text-headline-sm text-burgundy-royal mt-0.5">{formatPrice(order.pricing?.total ?? order.total ?? 0)}</span>
                    </div>
                 </div>

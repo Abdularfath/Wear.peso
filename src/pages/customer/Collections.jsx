@@ -545,7 +545,7 @@ const Collections = () => {
       {collectionsWithCounts.length > 0 && (
         <section className="w-full bg-[#FAF9F8] border-b border-[#EAEAEA] py-3 px-4 sm:px-8 relative group/pillbar">
           <div className="max-w-[1440px] mx-auto flex items-center gap-3">
-            <span className="text-[11px] font-sans uppercase tracking-[0.16em] text-[#888888] font-bold shrink-0 hidden sm:inline">
+            <span className="text-[11px] font-sans uppercase tracking-[0.16em] text-[#595959] font-bold shrink-0 hidden sm:inline">
               CURATED COLLECTIONS:
             </span>
 
@@ -554,7 +554,7 @@ const Collections = () => {
               type="button"
               onClick={() => handlePillScroll('left')}
               disabled={!canScrollLeft}
-              className={`w-7 h-7 shrink-0 rounded-full bg-white border border-[#D1D5DB] flex items-center justify-center text-[#111111] shadow-2xs transition-all cursor-pointer ${
+              className={`w-10 h-10 shrink-0 rounded-full bg-white border border-[#D1D5DB] flex items-center justify-center text-[#111111] shadow-2xs transition-all cursor-pointer ${
                 canScrollLeft 
                   ? 'hover:border-black hover:bg-[#111111] hover:text-white opacity-100' 
                   : 'opacity-30 cursor-not-allowed border-[#EAEAEA]'
@@ -616,7 +616,7 @@ const Collections = () => {
               type="button"
               onClick={() => handlePillScroll('right')}
               disabled={!canScrollRight}
-              className={`w-7 h-7 shrink-0 rounded-full bg-white border border-[#D1D5DB] flex items-center justify-center text-[#111111] shadow-2xs transition-all cursor-pointer ${
+              className={`w-10 h-10 shrink-0 rounded-full bg-white border border-[#D1D5DB] flex items-center justify-center text-[#111111] shadow-2xs transition-all cursor-pointer ${
                 canScrollRight 
                   ? 'hover:border-black hover:bg-[#111111] hover:text-white opacity-100' 
                   : 'opacity-30 cursor-not-allowed border-[#EAEAEA]'
@@ -657,8 +657,10 @@ const Collections = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#777777] uppercase hidden sm:inline">SORT BY:</span>
+            <label htmlFor="collections-sort-select" className="text-xs text-[#595959] uppercase hidden sm:inline">SORT BY:</label>
             <select
+              id="collections-sort-select"
+              aria-label="Sort timepieces by"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="bg-white border border-[#D1D5DB] text-xs text-[#111111] p-1.5 font-sans uppercase tracking-wider cursor-pointer focus:border-[#111111] outline-none rounded-[2px]"
@@ -674,146 +676,204 @@ const Collections = () => {
         {/* 2-Column: Left Sidebar Facets + Right Products Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 items-start">
           
-          {/* Desktop Left Facets Sidebar */}
-          <aside className={`lg:col-span-3 space-y-5 ${mobileFilterOpen ? 'block' : 'hidden lg:block'}`}>
-            
-            {/* Dynamic Curated Collections Sidebar Facet */}
-            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
-              <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#E5E5E5]">
-                <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111]">
-                  Curated Collection
-                </h3>
-                {activeCollection && (
-                  <button
-                    onClick={() => handleCollectionSelect('All')}
-                    className="text-[10px] text-[#8B5A2B] hover:underline uppercase font-medium cursor-pointer"
-                  >
-                    Reset
-                  </button>
+          {(() => {
+            const filterFacetsContent = (
+              <>
+                {/* Dynamic Curated Collections Sidebar Facet */}
+                <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+                  <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#E5E5E5]">
+                    <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111]">
+                      Curated Collection
+                    </h3>
+                    {activeCollection && (
+                      <button
+                        onClick={() => handleCollectionSelect('All')}
+                        className="text-[10px] text-[#8B5A2B] hover:underline uppercase font-medium cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  
+                  <div className="space-y-1">
+                    {/* All Collections Button */}
+                    <button
+                      onClick={() => handleCollectionSelect('All')}
+                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                        !activeCollection && !categoryParam
+                          ? 'bg-[#111111] text-white font-semibold'
+                          : 'text-[#444444] hover:text-black hover:bg-white'
+                      }`}
+                    >
+                      <span>All Curated Timepieces</span>
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${!activeCollection && !categoryParam ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                        {products?.length || 0}
+                      </span>
+                    </button>
+
+                    {/* Dynamic Collections List */}
+                    {collectionsWithCounts.map(col => {
+                      const isSelected = activeCollection?.slug === col.slug || activeCollection?.name === col.name;
+                      return (
+                        <button
+                          key={col.slug || col.id || col.name}
+                          onClick={() => handleCollectionSelect(col)}
+                          className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                            isSelected
+                              ? 'bg-[#111111] text-white font-semibold'
+                              : 'text-[#444444] hover:text-black hover:bg-white'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 truncate pr-2">
+                            {col.icon && <span className="material-symbols-outlined text-[13px] opacity-80">{col.icon}</span>}
+                            <span className="truncate">{col.name}</span>
+                          </span>
+                          <span className={`text-[10px] px-1.5 py-0.2 rounded-full shrink-0 ${isSelected ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
+                            {col.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Maisons / Brands Filter (Dynamic from Admin & Catalog) */}
+                <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+                  <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
+                    {content?.catalog?.brandHeading || 'Maison / Brand'}
+                  </h3>
+                  <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
+                    {dynamicMaisons.map(brand => {
+                      const isSelected = selectedBrand.toLowerCase() === brand.toLowerCase();
+                      return (
+                        <button
+                          key={brand}
+                          onClick={() => handleBrandChange(brand)}
+                          className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                            isSelected
+                              ? 'bg-[#111111] text-white font-semibold'
+                              : 'text-[#444444] hover:text-black hover:bg-white'
+                          }`}
+                        >
+                          <span>{brand}</span>
+                          {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Price Tier Filter */}
+                <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+                  <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
+                    {content?.catalog?.priceRangeHeading || 'Price Range'}
+                  </h3>
+                  <div className="space-y-1">
+                    {priceTiers.map((tier, idx) => {
+                      const isSelected = selectedPriceTier === idx;
+                      return (
+                        <button
+                          key={tier.label}
+                          onClick={() => setSelectedPriceTier(idx)}
+                          className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                            isSelected
+                              ? 'bg-[#111111] text-white font-semibold'
+                              : 'text-[#444444] hover:text-black hover:bg-white'
+                          }`}
+                        >
+                          <span>{tier.label}</span>
+                          {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Condition Filter */}
+                <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
+                  <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
+                    {content?.catalog?.conditionHeading || 'Provenance & Condition'}
+                  </h3>
+                  <div className="space-y-1">
+                    {conditionOptions.map(cond => {
+                      const isSelected = selectedCondition === cond.id;
+                      return (
+                        <button
+                          key={cond.id}
+                          onClick={() => setSelectedCondition(cond.id)}
+                          className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
+                            isSelected
+                              ? 'bg-[#111111] text-white font-semibold'
+                              : 'text-[#444444] hover:text-black hover:bg-white'
+                          }`}
+                        >
+                          <span>{cond.label}</span>
+                          {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            );
+
+            return (
+              <>
+                {/* Desktop Left Facets Sidebar */}
+                <aside className="hidden lg:block lg:col-span-3 space-y-5">
+                  {filterFacetsContent}
+                </aside>
+
+                {/* Mobile Slide-Over Filter Drawer */}
+                {mobileFilterOpen && (
+                  <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Vault Filters">
+                    <div
+                      className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+                      onClick={() => setMobileFilterOpen(false)}
+                    />
+                    <div className="relative z-10 w-full max-w-xs bg-white h-full flex flex-col shadow-2xl">
+                      <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E5E5E5] bg-[#FAF9F8]">
+                        <span className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111]">
+                          Refine Timepieces ({activeFiltersCount})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setMobileFilterOpen(false)}
+                          aria-label="Close filters"
+                          className="w-10 h-10 -mr-2 flex items-center justify-center text-[#333333] hover:text-black cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-xl">close</span>
+                        </button>
+                      </div>
+
+                      <div className="flex-1 overflow-y-auto p-4 space-y-5">
+                        {filterFacetsContent}
+                      </div>
+
+                      <div className="p-4 border-t border-[#E5E5E5] bg-white flex items-center gap-2 shrink-0">
+                        {activeFiltersCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={clearAllFilters}
+                            className="px-4 py-3 border border-[#D1D5DB] text-xs font-semibold uppercase tracking-wider text-[#111111] cursor-pointer rounded-[2px]"
+                          >
+                            Reset
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setMobileFilterOpen(false)}
+                          className="flex-1 py-3 bg-[#111111] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer rounded-[2px]"
+                        >
+                          View {filteredProducts.length} Timepieces
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </div>
-              
-              <div className="space-y-1">
-                {/* All Collections Button */}
-                <button
-                  onClick={() => handleCollectionSelect('All')}
-                  className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
-                    !activeCollection && !categoryParam
-                      ? 'bg-[#111111] text-white font-semibold'
-                      : 'text-[#444444] hover:text-black hover:bg-white'
-                  }`}
-                >
-                  <span>All Curated Timepieces</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${!activeCollection && !categoryParam ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
-                    {products?.length || 0}
-                  </span>
-                </button>
-
-                {/* Dynamic Collections List */}
-                {collectionsWithCounts.map(col => {
-                  const isSelected = activeCollection?.slug === col.slug || activeCollection?.name === col.name;
-                  return (
-                    <button
-                      key={col.slug || col.id || col.name}
-                      onClick={() => handleCollectionSelect(col)}
-                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
-                        isSelected
-                          ? 'bg-[#111111] text-white font-semibold'
-                          : 'text-[#444444] hover:text-black hover:bg-white'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 truncate pr-2">
-                        {col.icon && <span className="material-symbols-outlined text-[13px] opacity-80">{col.icon}</span>}
-                        <span className="truncate">{col.name}</span>
-                      </span>
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full shrink-0 ${isSelected ? 'bg-white/20 text-white' : 'bg-[#EAEAEA] text-[#666666]'}`}>
-                        {col.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Maisons / Brands Filter (Dynamic from Admin & Catalog) */}
-            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
-              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                {content?.catalog?.brandHeading || 'Maison / Brand'}
-              </h3>
-              <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
-                {dynamicMaisons.map(brand => {
-                  const isSelected = selectedBrand.toLowerCase() === brand.toLowerCase();
-                  return (
-                    <button
-                      key={brand}
-                      onClick={() => handleBrandChange(brand)}
-                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
-                        isSelected
-                          ? 'bg-[#111111] text-white font-semibold'
-                          : 'text-[#444444] hover:text-black hover:bg-white'
-                      }`}
-                    >
-                      <span>{brand}</span>
-                      {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Price Tier Filter */}
-            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
-              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                {content?.catalog?.priceRangeHeading || 'Price Range'}
-              </h3>
-              <div className="space-y-1">
-                {priceTiers.map((tier, idx) => {
-                  const isSelected = selectedPriceTier === idx;
-                  return (
-                    <button
-                      key={tier.label}
-                      onClick={() => setSelectedPriceTier(idx)}
-                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
-                        isSelected
-                          ? 'bg-[#111111] text-white font-semibold'
-                          : 'text-[#444444] hover:text-black hover:bg-white'
-                      }`}
-                    >
-                      <span>{tier.label}</span>
-                      {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Condition Filter */}
-            <div className="bg-[#F8F8F7] border border-[#EAEAEA] p-4 rounded-[2px]">
-              <h3 className="text-xs font-sans uppercase tracking-[0.16em] font-bold text-[#111111] mb-2.5 pb-2 border-b border-[#E5E5E5]">
-                {content?.catalog?.conditionHeading || 'Provenance & Condition'}
-              </h3>
-              <div className="space-y-1">
-                {conditionOptions.map(cond => {
-                  const isSelected = selectedCondition === cond.id;
-                  return (
-                    <button
-                      key={cond.id}
-                      onClick={() => setSelectedCondition(cond.id)}
-                      className={`w-full text-left px-2.5 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer rounded-[2px] ${
-                        isSelected
-                          ? 'bg-[#111111] text-white font-semibold'
-                          : 'text-[#444444] hover:text-black hover:bg-white'
-                      }`}
-                    >
-                      <span>{cond.label}</span>
-                      {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-          </aside>
+              </>
+            );
+          })()}
 
           {/* Right Product Grid Column */}
           <main className="lg:col-span-9">

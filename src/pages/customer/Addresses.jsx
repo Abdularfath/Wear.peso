@@ -200,15 +200,16 @@ const Addresses = () => {
                   {editingId ? 'Edit Address' : 'Add Delivery Address'}
                 </span>
               </div>
-              <button onClick={closeModal} className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir cursor-pointer" type="button">
+              <button onClick={closeModal} aria-label="Close modal" className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir cursor-pointer" type="button">
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block font-label-caps text-label-caps uppercase text-charcoal-muted mb-1">Address Label</label>
+                <label htmlFor="addr-title" className="block font-label-caps text-label-caps uppercase text-charcoal-muted mb-1">Address Label</label>
                 <input
+                  id="addr-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-[12px] bg-surface-container-low text-charcoal-noir text-sm focus:outline-none"
@@ -218,8 +219,9 @@ const Addresses = () => {
               </div>
 
               <div>
-                <label className="block font-label-caps text-label-caps uppercase text-charcoal-muted mb-1">City / Region</label>
+                <label htmlFor="addr-city" className="block font-label-caps text-label-caps uppercase text-charcoal-muted mb-1">City / Region</label>
                 <select
+                  id="addr-city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-[12px] bg-surface-container-low text-charcoal-noir text-sm focus:outline-none"
@@ -231,8 +233,9 @@ const Addresses = () => {
               </div>
 
               <div>
-                <label className="block font-label-caps text-label-caps uppercase text-charcoal-muted mb-1">Street Address &amp; Delivery Notes</label>
+                <label htmlFor="addr-notes" className="block font-label-caps text-label-caps uppercase text-charcoal-muted mb-1">Street Address &amp; Delivery Notes</label>
                 <textarea
+                  id="addr-notes"
                   value={protocol}
                   onChange={(e) => setProtocol(e.target.value)}
                   className="w-full px-3 py-2 rounded-[12px] bg-surface-container-low text-charcoal-noir text-sm focus:outline-none resize-none"

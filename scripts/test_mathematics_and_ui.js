@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
-import { resolveShowcaseProducts } from '../src/utils/productHelpers.js';
+import { resolveShowcaseProducts, calculateOrderPricing, getProductWeightVariants } from '../src/utils/productHelpers.js';
 
 console.log('================================================================');
 console.log('  RUNNING MATHEMATICS & STORE INTEGRITY TEST SUITE');
@@ -650,6 +650,170 @@ test('Cart Trust Strip, Affirm Removal, PDP Ready-to-Ship Removal & Dynamic Mais
   // Dynamic MAISON / BRAND in Collections
   assert(!collectionsJsx.includes('const MAISONS ='), 'Collections.jsx must not hardcode static MAISONS array');
   assert(collectionsJsx.includes('dynamicMaisons'), 'Collections.jsx must compute dynamicMaisons from Admin & products');
+});
+
+// -------------------------------------------------------------
+// 24. P1 MATHEMATICAL TESTS: CART & CHECKOUT PRICING PARITY
+// -------------------------------------------------------------
+test('P1 Mathematics: Cart & Checkout calculateOrderPricing Parity (Fixed & % Coupons, Threshold, Multi-Qty)', () => {
+  // Case A: Fixed $50 coupon below $1000 free-shipping threshold with transit fee $35 & 5% VAT
+  const subThreshold = calculateOrderPricing({
+    items: [
+      { id: 'w1', cartKey: 'w1__v1', price: 400, quantity: 2, shippingCharge: 10 }
+    ],
+    appliedCoupon: { code: 'ZSW50', discountType: 'fixed', discountValue: 50 },
+    commerce: { taxEnabled: true, taxRatePercent: 5 },
+    settings: { freeShippingThreshold: 1000, isChilledTransitActive: true, chilledTransitFee: 35 }
+  });
+  assert.strictEqual(subThreshold.itemsSubtotal, 800);
+  assert.strictEqual(subThreshold.totalItemCount, 2);
+  assert.strictEqual(subThreshold.effectiveDiscount, 50);
+  assert.strictEqual(subThreshold.effectiveSubtotal, 750);
+  assert.strictEqual(subThreshold.productShippingTotal, 20);
+  assert.strictEqual(subThreshold.effectiveTransitCost, 35);
+  assert.strictEqual(subThreshold.shippingCost, 55);
+  assert.strictEqual(subThreshold.vat, 37.5);
+  assert.strictEqual(subThreshold.totalPayable, 750 + 55 + 37.5);
+
+  // Case B: Percentage 20% capped at $500, qualifying for free transit (>= $1000)
+  const superThreshold = calculateOrderPricing({
+    items: [
+      { id: 'w1', cartKey: 'w1__36mm', price: 2000, quantity: 1 },
+      { id: 'w1', cartKey: 'w1__41mm', price: 1500, quantity: 2 }
+    ],
+    appliedCoupon: { code: 'VIP20', discountType: 'percentage', discountValue: 20, maxDiscount: 500 },
+    commerce: { taxEnabled: true, taxRatePercent: 5 },
+    settings: { freeShippingThreshold: 1000, isChilledTransitActive: true, chilledTransitFee: 35 }
+  });
+  assert.strictEqual(superThreshold.itemsSubtotal, 5000);
+  assert.strictEqual(superThreshold.totalItemCount, 3);
+  assert.strictEqual(superThreshold.effectiveDiscount, 500);
+  assert.strictEqual(superThreshold.effectiveSubtotal, 4500);
+  assert.strictEqual(superThreshold.effectiveTransitCost, 0);
+  assert.strictEqual(superThreshold.vat, 225);
+  assert.strictEqual(superThreshold.totalPayable, 4725);
+});
+
+// -------------------------------------------------------------
+// 25. P1 FUNCTIONAL TESTS: VARIANTS, COUPON BADGE, STORY REEL
+// -------------------------------------------------------------
+test('P1 Functional: Multi-Variant Cart Keys, Dynamic Variants Selector & Coupon Display', () => {
+  const cartContextJsx = fs.readFileSync('./src/context/CartContext.jsx', 'utf-8');
+  const pdpJsx = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf-8');
+  const cartJsx = fs.readFileSync('./src/pages/customer/Cart.jsx', 'utf-8');
+  const checkoutJsx = fs.readFileSync('./src/pages/customer/Checkout.jsx', 'utf-8');
+
+  const variants = getProductWeightVariants({
+    price: 10000,
+    variants: [
+      { id: 'v1', weight: '36mm', nameEn: '36mm Steel', price: 10000 },
+      { id: 'v2', size: '41mm', label: '41mm Gold', price: 14500 }
+    ]
+  });
+  assert.strictEqual(variants.length, 2);
+  assert.strictEqual(variants[1].price, 14500);
+
+  assert(cartContextJsx.includes('getItemCartKey'), 'CartContext must key line items by cartKey');
+  assert(pdpJsx.includes('getProductWeightVariants'), 'ProductDetail must read product variants via getProductWeightVariants');
+  assert(pdpJsx.includes('selectedVariant'), 'ProductDetail must track selectedVariant state');
+  assert(pdpJsx.includes('buildCartItemPayload'), 'ProductDetail must share buildCartItemPayload across Bag, Buy Now, and Story Reel');
+  assert(pdpJsx.includes('formatPrice(effectivePrice)'), 'Story Reel must show effectivePrice instead of raw product.price');
+  assert(!cartJsx.includes('({appliedCoupon.discountValue}% OFF)'), 'Cart.jsx must not hardcode % OFF for fixed coupons');
+  assert(cartJsx.includes('calculateOrderPricing'), 'Cart.jsx must use calculateOrderPricing');
+  assert(checkoutJsx.includes('calculateOrderPricing'), 'Checkout.jsx must use calculateOrderPricing');
+  assert(checkoutJsx.includes('totalItemCount'), 'Checkout.jsx must display summed totalItemCount');
+});
+
+// -------------------------------------------------------------
+// 26. P1 MOBILE LAYOUT & INTERACTION FIXES
+// -------------------------------------------------------------
+test('P1 Mobile & Form Fixes: Single Bag, No Double Header, Slide-Over Filter Drawer, Checkbox Guard', () => {
+  const appJsx = fs.readFileSync('./src/App.jsx', 'utf-8');
+  const headerJsx = fs.readFileSync('./src/components/Header.jsx', 'utf-8');
+  const footerJsx = fs.readFileSync('./src/components/Footer.jsx', 'utf-8');
+  const collectionsJsx = fs.readFileSync('./src/pages/customer/Collections.jsx', 'utf-8');
+  const profileEditJsx = fs.readFileSync('./src/pages/customer/ProfileEdit.jsx', 'utf-8');
+
+  // Checkout outside CustomerLayout to prevent double sticky headers
+  const layoutCloseIdx = appJsx.indexOf('</Route>\n');
+  const checkoutIdx = appJsx.indexOf('path="/checkout"');
+  assert(checkoutIdx > layoutCloseIdx, 'App.jsx must render /checkout outside CustomerLayout');
+  assert(appJsx.includes('position="top-right"'), 'App.jsx Toaster should use top-right placement');
+
+  assert(headerJsx.includes('hidden lg:flex items-center'), 'Header Tier 1 Bag icon must be hidden on mobile');
+  assert(footerJsx.includes('shouldHideHelpDesk'), 'Footer must hide HELP DESK on auth/checkout routes');
+  assert(collectionsJsx.includes('role="dialog"') && collectionsJsx.includes('aria-modal="true"'), 'Collections mobile filter must be a modal drawer');
+  assert(!profileEditJsx.includes('onClick={() => toggleSensoryNote'), 'ProfileEdit label must not duplicate checkbox toggle via onClick');
+});
+
+// -------------------------------------------------------------
+// 27. P0 CONTENT, BRANDING, MEDIA & FALLBACK INTEGRITY
+// -------------------------------------------------------------
+test('P0 Integrity: Zero Placeholders, Broken 404 URLs Eliminated & Graceful onError Fallbacks', () => {
+  const logoSvg = fs.readFileSync('./public/your_store_logo.svg', 'utf-8');
+  const storeDefaults = fs.readFileSync('./src/data/storeDefaults.js', 'utf-8');
+  const storeProducts = fs.readFileSync('./src/data/storeProducts.js', 'utf-8');
+  const storeConfig = fs.readFileSync('./src/config/store.config.js', 'utf-8');
+  const productHelpers = fs.readFileSync('./src/utils/productHelpers.js', 'utf-8');
+  const headerJsx = fs.readFileSync('./src/components/Header.jsx', 'utf-8');
+  const productCardJsx = fs.readFileSync('./src/components/ProductCard.jsx', 'utf-8');
+  const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+  const cartJsx = fs.readFileSync('./src/pages/customer/Cart.jsx', 'utf-8');
+  const pdpJsx = fs.readFileSync('./src/pages/customer/ProductDetail.jsx', 'utf-8');
+
+  assert(!logoSvg.includes('YOUR STORE BASE MASTER TEMPLATE'), 'public/your_store_logo.svg must not contain base template text');
+  assert(logoSvg.includes('ZSW WATCHES'), 'public/your_store_logo.svg must display ZSW WATCHES branding');
+
+  for (const brokenFrag of [
+    'photo-1547996160-71dfabb1a7b1',
+    'photo-1547996160-71dfabb1a7b4',
+    'photo-1517940310602-26535839fe86',
+    'photo-1506970845346-27bfa7c584ee',
+    'photo-1522335789203-aabd1fc54bc9',
+    'photo-1541123437800-1bb1317badc2'
+  ]) {
+    assert(!storeDefaults.includes(brokenFrag), `storeDefaults must not contain ${brokenFrag}`);
+    assert(!storeProducts.includes(brokenFrag), `storeProducts must not contain ${brokenFrag}`);
+    assert(!productHelpers.includes(brokenFrag), `productHelpers must not contain ${brokenFrag}`);
+    assert(!headerJsx.includes(brokenFrag), `Header must not contain ${brokenFrag}`);
+    assert(!homeJsx.includes(brokenFrag), `Home must not contain ${brokenFrag}`);
+  }
+
+  assert(!/\[Your Store/i.test(storeDefaults), 'storeDefaults must not contain [Your Store...] placeholders');
+  assert(!/\[Managing Director\]|\[Master Horologist\]|\[Senior Client Advisor\]/.test(storeDefaults), 'storeDefaults must use real executive names');
+  assert(!/\[CERTIFIED PRE-OWNED\]|\[Your Store/.test(storeProducts), 'storeProducts must not contain bracketed badges or warranties');
+  assert(!/\[Your Store/.test(storeConfig), 'store.config must not contain [Your Store...] placeholders');
+  assert(!cartJsx.includes('[YOUR STORE]'), 'Cart.jsx must not fallback to [YOUR STORE]');
+  assert(!pdpJsx.includes('[YOUR STORE]') && !pdpJsx.includes('[CERTIFIED PRE-OWNED]'), 'ProductDetail.jsx must not fallback to bracket placeholders');
+  assert(productCardJsx.includes('onError=') && homeJsx.includes('fallbackTried'), 'ProductCard and Home must include onError image fallbacks');
+});
+
+// -------------------------------------------------------------
+// 28. P2 ACCESSIBILITY, CONTRAST, SEMANTIC CARDS & TOUCH TARGETS
+// -------------------------------------------------------------
+test('P2 UI & A11y Polish: Semantic Links, Contrast >= 4.5:1, Labels & Touch Targets', () => {
+  const productCardJsx = fs.readFileSync('./src/components/ProductCard.jsx', 'utf-8');
+  const homeJsx = fs.readFileSync('./src/pages/customer/Home.jsx', 'utf-8');
+  const footerJsx = fs.readFileSync('./src/components/Footer.jsx', 'utf-8');
+  const collectionsJsx = fs.readFileSync('./src/pages/customer/Collections.jsx', 'utf-8');
+  const wishlistJsx = fs.readFileSync('./src/pages/customer/Wishlist.jsx', 'utf-8');
+  const addressesJsx = fs.readFileSync('./src/pages/customer/Addresses.jsx', 'utf-8');
+  const loginJsx = fs.readFileSync('./src/pages/customer/Login.jsx', 'utf-8');
+  const signupJsx = fs.readFileSync('./src/pages/customer/Signup.jsx', 'utf-8');
+  const checkoutJsx = fs.readFileSync('./src/pages/customer/Checkout.jsx', 'utf-8');
+
+  assert(productCardJsx.includes('<Link') && productCardJsx.includes('to={`/products/${product.id}`}'), 'ProductCard must use semantic <Link>');
+  assert(productCardJsx.includes('opacity-90 lg:opacity-0 lg:group-hover:opacity-100'), 'ProductCard heart icon must remain visible on touch viewports');
+  assert(!productCardJsx.includes('text-[#777777]') && !productCardJsx.includes('text-[#888888]'), 'ProductCard must upgrade muted text contrast');
+
+  assert(homeJsx.includes('absolute top-4 right-4 z-10 text-[10px]'), 'Home curated card piece badge must sit in top-right badge slot');
+  assert(footerJsx.includes('id="footer-newsletter-email"') && footerJsx.includes('aria-label="Instagram"'), 'Footer form input & social buttons need accessible labels');
+  assert(footerJsx.includes('w-10 h-10 rounded-full border border-[#595959]'), 'Footer social links must meet 40px touch target');
+  assert(collectionsJsx.includes('aria-label="Sort timepieces by"'), 'Collections sort select must have aria-label');
+  assert(wishlistJsx.includes('aria-label="Go back"') && wishlistJsx.includes('aria-label="Share wishlist"'), 'Wishlist icon buttons must have aria-label');
+  assert(addressesJsx.includes('aria-label="Close modal"') && addressesJsx.includes('htmlFor="addr-title"'), 'Addresses modal close button & fields must be labeled');
+  assert(loginJsx.includes('htmlFor="passcode-input"') && signupJsx.includes('htmlFor="signup-password"'), 'Login & Signup forms must pair labels with inputs');
+  assert(checkoutJsx.includes('aria-label="Coupon code"'), 'Checkout coupon input must have aria-label');
 });
 
 // -------------------------------------------------------------

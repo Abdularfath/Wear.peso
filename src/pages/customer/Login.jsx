@@ -168,7 +168,7 @@ const Login = () => {
           {authMethod === 'email' ? (
             <div className="space-y-space-2xs">
               <div className="flex justify-between items-center">
-                <label className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
+                <label htmlFor="login-email" className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
                   Email Address
                 </label>
               </div>
@@ -176,13 +176,13 @@ const Login = () => {
                 <div className="flex items-center gap-1.5 px-space-sm bg-surface-container text-charcoal-noir">
                   <span className="material-symbols-outlined text-[16px] text-charcoal-muted">mail</span>
                 </div>
-                <input className="w-full bg-transparent px-space-sm py-3 text-charcoal-noir font-body-md text-body-md placeholder:text-outline/70 focus:outline-none" placeholder="you@example.com" type="email" required={authMethod === 'email'} value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input id="login-email" className="w-full bg-transparent px-space-sm py-3 text-charcoal-noir font-body-md text-body-md placeholder:text-outline/70 focus:outline-none" placeholder="you@example.com" type="email" required={authMethod === 'email'} value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </div>
           ) : (
             <div className="space-y-space-2xs">
               <div className="flex justify-between items-center">
-                <label className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
+                <label htmlFor="login-phone" className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
                   Contact Mobile
                 </label>
               </div>
@@ -194,7 +194,8 @@ const Login = () => {
                 />
                 <div className="relative flex-1 rounded-[14px] bg-surface-container-low overflow-hidden focus-within:bg-pure-white focus-within:shadow-sm transition-all duration-150">
                   <input
-                    className="w-full bg-transparent px-space-sm py-3 text-charcoal-noir font-body-md text-body-md placeholder:text-outline/70 focus:outline-none pr-9"
+                    id="login-phone"
+                    className="w-full bg-transparent px-space-sm py-3 text-charcoal-noir font-body-md text-body-md placeholder:text-outline/70 focus:outline-none pr-10"
                     placeholder="50 123 4567"
                     type="tel"
                     required={authMethod === 'phone'}
@@ -205,7 +206,8 @@ const Login = () => {
                     <button
                       type="button"
                       onClick={() => setPhone('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-charcoal-muted hover:text-charcoal-noir p-0.5"
+                      aria-label="Clear mobile number"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-charcoal-muted hover:text-charcoal-noir cursor-pointer"
                       title="Clear mobile number"
                     >
                       <span className="material-symbols-outlined text-[16px]">close</span>
@@ -219,7 +221,7 @@ const Login = () => {
           {/* Password */}
           <div className="space-y-space-2xs">
             <div className="flex justify-between items-center">
-              <label className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
+              <label htmlFor="passcode-input" className="font-label-caps text-label-caps text-charcoal-noir tracking-wider uppercase">
                 Password
               </label>
               <button

@@ -468,7 +468,7 @@ const Orders = () => {
                       <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-0.5">Email (For receipt invoice)</label>
                       <input
                         type="email"
-                        placeholder="patron@royaldomain.ae"
+                        placeholder="collector@domain.com"
                         value={orderCustomer.email}
                         onChange={(e) => setOrderCustomer(prev => ({ ...prev, email: e.target.value }))}
                         className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
@@ -693,7 +693,7 @@ const Orders = () => {
                 >
                   {isCreatingOrder && <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>}
                   <span className="material-symbols-outlined text-[16px] text-[#E5C158]">local_shipping</span>
-                  <span>{isCreatingOrder ? 'Dispatching...' : 'Create Royal Order'}</span>
+                  <span>{isCreatingOrder ? 'Dispatching...' : 'Create Client Order'}</span>
                 </button>
               </div>
             </form>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -15,6 +15,7 @@ const ProductCard = ({ product }) => {
   const { formatPrice } = useLocalization();
   const { content } = useSiteContent();
   const [imgHovered, setImgHovered] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   if (!product) return null;
 
@@ -66,8 +67,8 @@ const ProductCard = ({ product }) => {
   const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
 
   return (
-    <div 
-      onClick={handleCardClick}
+    <Link 
+      to={`/products/${product.id}`}
       data-testid="product-card"
       className={`group relative transition-all duration-300 flex flex-col justify-between cursor-pointer bg-white border border-[#EAEAEA] hover:border-[#111111] hover:shadow-[0_16px_36px_rgba(0,0,0,0.12)] ${
         outOfStock ? 'opacity-85' : 'hover:-translate-y-1'
@@ -80,10 +81,10 @@ const ProductCard = ({ product }) => {
           <button
             type="button"
             onClick={handleWishlistToggle}
-            className={`absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+            className={`absolute top-3 right-3 z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
               isWishlisted
                 ? 'bg-[#111111] text-white shadow-md'
-                : 'bg-white/80 backdrop-blur-xs text-[#666666] hover:text-[#111111] border border-[#E5E5E5] hover:bg-white opacity-0 group-hover:opacity-100'
+                : 'bg-white/90 backdrop-blur-xs text-[#595959] hover:text-[#111111] border border-[#E5E5E5] hover:bg-white opacity-90 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100'
             }`}
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
@@ -96,12 +97,21 @@ const ProductCard = ({ product }) => {
           </button>
 
           {/* Watch Studio Image */}
-          {mainImage ? (
+          {mainImage && !imgFailed ? (
             <img 
               src={(imgHovered && secondaryImage) ? secondaryImage : mainImage} 
               alt={product.name}
               onMouseEnter={() => setImgHovered(true)}
               onMouseLeave={() => setImgHovered(false)}
+              onError={(e) => {
+                const fallback = '/1916_files/Category_Tiles_New_Watches_1fa8a377b9.jpg';
+                if (!e.currentTarget.dataset.fallbackTried) {
+                  e.currentTarget.dataset.fallbackTried = '1';
+                  e.currentTarget.src = fallback;
+                } else {
+                  setImgFailed(true);
+                }
+              }}
               className={`w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-108 filter group-hover:drop-shadow-md ${
                 outOfStock ? 'grayscale-[20%] opacity-70' : ''
               }`}
@@ -109,7 +119,7 @@ const ProductCard = ({ product }) => {
               loading="lazy"
             />
           ) : (
-            <span className="material-symbols-outlined text-[48px] text-[#888888]">watch</span>
+            <span className="material-symbols-outlined text-[48px] text-[#595959]">watch</span>
           )}
         </div>
 
@@ -123,13 +133,13 @@ const ProductCard = ({ product }) => {
           </h3>
           
           {specText && (
-            <p className="text-[11px] font-sans text-[#666666] line-clamp-1">
+            <p className="text-[11px] font-sans text-[#595959] line-clamp-1">
               {specText}
             </p>
           )}
 
           {product.condition && (
-            <p className="text-[11px] text-[#777777] line-clamp-1 italic">
+            <p className="text-[11px] text-[#595959] line-clamp-1 italic">
               {product.condition}
             </p>
           )}
@@ -144,14 +154,14 @@ const ProductCard = ({ product }) => {
               {formatPrice(Number(product.price) || 0)}
             </span>
             {product.originalPrice && Number(product.originalPrice) > Number(product.price) && (
-              <span className="text-xs line-through text-[#888888]">
+              <span className="text-xs line-through text-[#595959]">
                 {formatPrice(Number(product.originalPrice))}
               </span>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 

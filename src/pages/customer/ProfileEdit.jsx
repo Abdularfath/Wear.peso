@@ -345,7 +345,7 @@ const ProfileEdit = () => {
                 return (
                   <label
                     key={pref.id}
-                    onClick={() => toggleSensoryNote(pref.id)}
+                    htmlFor={`pref-${pref.id}`}
                     className={`flex items-start gap-3 p-3 rounded-[12px] border cursor-pointer transition-all ${
                       isChecked
                         ? 'bg-cream-parchment/60 border-gold-burnished/50 shadow-2xs'
@@ -364,9 +364,10 @@ const ProfileEdit = () => {
                       </span>
                     </div>
                     <input
+                      id={`pref-${pref.id}`}
                       type="checkbox"
                       checked={isChecked}
-                      onChange={() => {}}
+                      onChange={() => toggleSensoryNote(pref.id)}
                       className="accent-burgundy-royal w-4 h-4 rounded cursor-pointer mt-1"
                     />
                   </label>
