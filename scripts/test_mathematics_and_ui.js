@@ -5,6 +5,10 @@
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { resolveShowcaseProducts, calculateOrderPricing, getProductWeightVariants } from '../src/utils/productHelpers.js';
 
 console.log('================================================================');
@@ -814,6 +818,35 @@ test('P2 UI & A11y Polish: Semantic Links, Contrast >= 4.5:1, Labels & Touch Tar
   assert(addressesJsx.includes('aria-label="Close modal"') && addressesJsx.includes('htmlFor="addr-title"'), 'Addresses modal close button & fields must be labeled');
   assert(loginJsx.includes('htmlFor="passcode-input"') && signupJsx.includes('htmlFor="signup-password"'), 'Login & Signup forms must pair labels with inputs');
   assert(checkoutJsx.includes('aria-label="Coupon code"'), 'Checkout coupon input must have aria-label');
+});
+
+// -------------------------------------------------------------
+// 29. MARKDOWN VIEWER PLUGIN INTEGRATION & RENDERING
+// -------------------------------------------------------------
+test('Markdown Viewer: react-markdown + remark-gfm Installed & Renders GFM Safely', () => {
+  const pkg = JSON.parse(fs.readFileSync('./package.json', 'utf-8'));
+  const viewerSrc = fs.readFileSync('./src/components/common/MarkdownViewer.jsx', 'utf-8');
+
+  assert(pkg.dependencies['react-markdown'], 'package.json must include react-markdown');
+  assert(pkg.dependencies['remark-gfm'], 'package.json must include remark-gfm');
+  assert(viewerSrc.includes('remarkGfm') && viewerSrc.includes('isSafeHref'), 'MarkdownViewer.jsx must configure remarkGfm and URL sanitization');
+
+  const md = [
+    '# Atelier Checklist',
+    '',
+    '- [x] Verified Movement',
+    '',
+    '| Calibre | Reserve |',
+    '| --- | --- |',
+    '| Cal. 4130 | 72h |'
+  ].join('\n');
+
+  const html = renderToStaticMarkup(
+    React.createElement(ReactMarkdown, { remarkPlugins: [remarkGfm] }, md)
+  );
+  assert(html.includes('<h1>Atelier Checklist</h1>'), 'Must render headings');
+  assert(html.includes('<table>') && html.includes('<td>Cal. 4130</td>'), 'Must render GFM tables');
+  assert(html.includes('type="checkbox"'), 'Must render GFM task list checkboxes');
 });
 
 // -------------------------------------------------------------
