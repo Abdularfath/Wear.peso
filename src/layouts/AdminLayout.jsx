@@ -46,6 +46,28 @@ const AdminLayout = () => {
 
   const notificationsRef = useRef(null);
   const profileRef = useRef(null);
+  const navRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateNavScrollState = () => {
+    const el = navRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateNavScrollState();
+    window.addEventListener('resize', updateNavScrollState);
+    return () => window.removeEventListener('resize', updateNavScrollState);
+  }, [currentPath]);
+
+  const scrollNavBy = (delta) => {
+    const el = navRef.current;
+    if (!el) return;
+    el.scrollBy({ left: delta, behavior: 'smooth' });
+  };
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -168,8 +190,23 @@ const AdminLayout = () => {
             </Link>
           </div>
 
-          {/* Desktop Navigation Bar */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 overflow-x-auto no-scrollbar py-1 shrink min-w-0">
+          {/* Desktop Navigation Bar with Scroll Arrows */}
+          <div className="hidden lg:flex items-center gap-1 min-w-0 shrink">
+            {canScrollLeft && (
+              <button
+                type="button"
+                onClick={() => scrollNavBy(-220)}
+                aria-label="Scroll navigation left"
+                className="w-7 h-7 rounded-full border border-[#D5D1C3] bg-white hover:bg-[#F4F2EE] text-[#111111] flex items-center justify-center shrink-0 shadow-2xs cursor-pointer transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+              </button>
+            )}
+            <nav
+              ref={navRef}
+              onScroll={updateNavScrollState}
+              className="flex items-center gap-1 xl:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-1 shrink min-w-0"
+            >
             <Link 
               to="/admin" 
               className={`px-2 xl:px-2.5 py-1.5 rounded-[4px] text-[11px] xl:text-xs font-blanka font-semibold tracking-wider uppercase transition-all flex items-center gap-1 xl:gap-1.5 shrink-0 ${
@@ -281,7 +318,18 @@ const AdminLayout = () => {
               <span className="material-symbols-outlined text-[16px]">reviews</span>
               <span>Reviews</span>
             </Link>
-          </nav>
+            </nav>
+            {canScrollRight && (
+              <button
+                type="button"
+                onClick={() => scrollNavBy(220)}
+                aria-label="Scroll navigation right"
+                className="w-7 h-7 rounded-full border border-[#D5D1C3] bg-white hover:bg-[#F4F2EE] text-[#111111] flex items-center justify-center shrink-0 shadow-2xs cursor-pointer transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+              </button>
+            )}
+          </div>
           
           {/* Header Actions */}
           <div className="flex items-center gap-2 shrink-0">
