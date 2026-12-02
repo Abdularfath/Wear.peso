@@ -169,3 +169,42 @@ exports.stripeWebhook = functions.https.onRequest(async (req, res) => {
   res.json({ received: true });
 });
 
+/**
+ * RESOLVE EMAIL BY PHONE FOR SIGN-IN
+ * Runs with Admin SDK privileges so the `users` collection remains private
+ * while allowing signed-out users to sign in with their registered/updated phone.
+ */
+exports.resolveEmailByPhone = functions.https.onCall(async (data) => {
+  const fullPhone = String(data?.fullPhone || '').trim();
+  const rawPhone = String(data?.rawPhone || '').trim();
+  if (!fullPhone && !rawPhone) {
+    return { email: null };
+  }
+
+  const digitsFull = fullPhone.replace(/\D/g, '');
+  const digitsRaw = rawPhone.replace(/\D/g, '');
+  const candidates = Array.from(new Set([
+    fullPhone,
+    rawPhone,
+    digitsFull ? `+${digitsFull}` : '',
+    digitsFull,
+    digitsRaw
+  ].filter(Boolean))).slice(0, 10);
+
+  if (candidates.length === 0) {
+    return { email: null };
+  }
+
+  const snap1 = await db.collection('users').where('phone', 'in', candidates).limit(1).get();
+  if (!snap1.empty) {
+    return { email: snap1.docs[0].data()?.email || null };
+  }
+
+  const snap2 = await db.collection('users').where('rawPhone', 'in', candidates).limit(1).get();
+  if (!snap2.empty) {
+    return { email: snap2.docs[0].data()?.email || null };
+  }
+
+  return { email: null };
+});
+

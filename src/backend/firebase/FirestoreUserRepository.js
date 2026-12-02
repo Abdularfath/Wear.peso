@@ -1,4 +1,5 @@
-import { db } from './client';
+import { db, functions } from './client';
+import { httpsCallable } from 'firebase/functions';
 import {
   collection,
   doc,
@@ -8,8 +9,6 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
-  query,
-  where,
   writeBatch
 } from 'firebase/firestore';
 
@@ -66,19 +65,10 @@ export const FirestoreUserRepository = {
   },
 
   async findUserByPhone(fullPhone, rawPhone) {
-    const q1 = query(collection(db, 'users'), where('phone', '==', fullPhone));
-    const snap1 = await getDocs(q1);
-    if (!snap1.empty) {
-      return { id: snap1.docs[0].id, ...snap1.docs[0].data() };
-    }
-    if (rawPhone) {
-      const q2 = query(collection(db, 'users'), where('rawPhone', '==', String(rawPhone).trim()));
-      const snap2 = await getDocs(q2);
-      if (!snap2.empty) {
-        return { id: snap2.docs[0].id, ...snap2.docs[0].data() };
-      }
-    }
-    return null;
+    const resolveEmailByPhone = httpsCallable(functions, 'resolveEmailByPhone');
+    const result = await resolveEmailByPhone({ fullPhone, rawPhone });
+    const email = result?.data?.email;
+    return email ? { email } : null;
   },
 
   async listCustomers() {

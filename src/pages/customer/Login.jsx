@@ -79,8 +79,14 @@ const Login = () => {
     try {
       let targetEmail = email.trim();
       if (authMethod === 'phone') {
-        const fullPhone = `${countryCode} ${phone}`.trim();
-        const found = await userRepo.findUserByPhone(fullPhone, phone.trim());
+        const cleanRawPhone = phone.trim();
+        const dialDigits = countryCode.replace(/\D/g, '');
+        let localDigits = cleanRawPhone.replace(/\D/g, '');
+        if (cleanRawPhone.startsWith('+') && dialDigits && localDigits.startsWith(dialDigits)) {
+          localDigits = localDigits.slice(dialDigits.length);
+        }
+        const fullPhone = `${countryCode} ${localDigits || cleanRawPhone}`.trim();
+        const found = await userRepo.findUserByPhone(fullPhone, cleanRawPhone);
         if (found?.email) {
           targetEmail = found.email;
         }
