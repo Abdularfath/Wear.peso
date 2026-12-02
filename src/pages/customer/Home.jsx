@@ -653,14 +653,14 @@ const Home = () => {
   // Available Now Carousel State
   const [availableIndex, setAvailableIndex] = useState(0);
 
-  // Hero auto-advance every 7 seconds
+  // Hero auto-advance every 7 seconds (resets timer on manual slide change)
   useEffect(() => {
-    if (!heroAutoplay) return;
-    const interval = setInterval(() => {
+    if (!heroAutoplay || heroSlidesList.length <= 1) return;
+    const timer = setTimeout(() => {
       setHeroIndex((prev) => (prev + 1) % heroSlidesList.length);
     }, 7000);
-    return () => clearInterval(interval);
-  }, [heroAutoplay, heroSlidesList.length]);
+    return () => clearTimeout(timer);
+  }, [heroAutoplay, heroIndex, heroSlidesList.length]);
 
   const handleNextCartier = () => {
     if (cartierShowcaseItems.length === 0) return;
@@ -865,8 +865,6 @@ const Home = () => {
       {/* ============================================================== */}
       <section
         className="relative w-full min-h-[75vh] lg:min-h-[85vh] flex items-center bg-[#F4F2EE] border-b border-[#e9e9e9] overflow-hidden"
-        onMouseEnter={() => setHeroAutoplay(false)}
-        onMouseLeave={() => setHeroAutoplay(true)}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 sm:py-16 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
@@ -890,7 +888,11 @@ const Home = () => {
             </Link>
 
             {/* Numerical Slide Indicators (01 | 02 | 03) */}
-            <div className="flex items-center gap-6 mt-10 pt-4 border-t border-[#E0DCD5]">
+            <div
+              className="flex items-center gap-6 mt-10 pt-4 border-t border-[#E0DCD5]"
+              onMouseEnter={() => setHeroAutoplay(false)}
+              onMouseLeave={() => setHeroAutoplay(true)}
+            >
               {heroSlidesList.map((slide, idx) => (
                 <button
                   key={slide.id || idx}
