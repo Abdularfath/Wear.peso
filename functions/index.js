@@ -1,13 +1,19 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret || 'sk_test_placeholder');
+const {
+  calculateOrderPricing,
+  resolveTrustedItemPrice,
+  isCouponEligible
+} = require('./shared/pricingEngine.cjs');
 
 admin.initializeApp();
 const db = admin.firestore();
 
 /**
  * SECURE SERVER-SIDE PAYMENT INTENT CREATOR
- * Validates product prices against Firestore database to prevent client-side tampering.
+ * Validates product prices, variants, coupons, and store settings against Firestore
+ * using the shared canonical pricingEngine.
  */
 exports.createPaymentIntent = functions.https.onCall(async (data, context) => {
   try {
@@ -17,10 +23,8 @@ exports.createPaymentIntent = functions.https.onCall(async (data, context) => {
       throw new functions.https.HttpsError('invalid-argument', 'Cart contains no items.');
     }
 
-    // 1. Recalculate true subtotal strictly from Firestore database records
-    let verifiedSubtotal = 0;
+    // 1. Resolve trusted product prices & stock strictly from Firestore
     const validatedItems = [];
-
     for (const item of items) {
       if (!item.id) continue;
       const productDoc = await db.collection('products').doc(item.id).get();
@@ -29,7 +33,7 @@ exports.createPaymentIntent = functions.https.onCall(async (data, context) => {
       }
 
       const pData = productDoc.data();
-      const realPrice = Number(pData.price);
+      const realPrice = resolveTrustedItemPrice(pData, item);
       const requestedQty = Number(item.quantity) || 1;
 
       if (isNaN(realPrice) || realPrice <= 0) {
@@ -41,51 +45,66 @@ exports.createPaymentIntent = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError('failed-precondition', `Insufficient vault stock for "${pData.name}". Available: ${currentStock}`);
       }
 
-      verifiedSubtotal += (realPrice * requestedQty);
       validatedItems.push({
         id: item.id,
         name: pData.name,
         price: realPrice,
+        shippingCharge: Number(pData.shippingCharge) || 0,
         quantity: requestedQty
       });
     }
 
-    // 2. Validate Coupon Discount if provided
-    let discountAmount = 0;
+    if (validatedItems.length === 0) {
+      throw new functions.https.HttpsError('invalid-argument', 'No valid items found in cart.');
+    }
+
+    // 2. Validate Coupon Discount from Firestore if provided
+    let trustedCoupon = null;
     if (couponCode) {
       const cleanCoupon = String(couponCode).toUpperCase().trim();
-      const couponDoc = await db.collection('coupons').doc(cleanCoupon).get();
-      if (couponDoc.exists && couponDoc.data().isActive) {
-        const cData = couponDoc.data();
-        if (cData.discountType === 'percentage') {
-          discountAmount = verifiedSubtotal * (Number(cData.discountValue) / 100);
-        } else if (cData.discountType === 'fixed') {
-          discountAmount = Number(cData.discountValue);
+      let couponDoc = await db.collection('coupons').doc(cleanCoupon).get();
+      if (!couponDoc.exists) {
+        const couponQuery = await db.collection('coupons').where('code', '==', cleanCoupon).limit(1).get();
+        if (!couponQuery.empty) {
+          couponDoc = couponQuery.docs[0];
         }
-      } else if (cleanCoupon === 'WELCOME10') {
-        discountAmount = verifiedSubtotal * 0.10;
+      }
+      if (couponDoc && couponDoc.exists && isCouponEligible(couponDoc.data())) {
+        trustedCoupon = couponDoc.data();
       }
     }
 
-    // 3. Calculate VAT (5% UAE standard) & Armored Shipping
-    const netSubtotal = Math.max(0, verifiedSubtotal - discountAmount);
-    const vat = Math.round(netSubtotal * 0.05);
-    const shipping = netSubtotal >= 1000 ? 0 : 50;
-    const finalTotal = netSubtotal + vat + shipping;
+    // 3. Load authoritative store commerce & shipping settings from Firestore
+    const [siteContentSnap, storefrontSnap] = await Promise.all([
+      db.collection('settings').doc('site_content').get(),
+      db.collection('settings').doc('storefront').get()
+    ]);
+    const siteContent = siteContentSnap.exists ? siteContentSnap.data() : {};
+    const storefrontSettings = storefrontSnap.exists ? storefrontSnap.data() : {};
 
-    // Convert to minor currency units (cents / fils)
+    // 4. Calculate canonical totals using shared pricingEngine
+    const pricing = calculateOrderPricing({
+      items: validatedItems,
+      appliedCoupon: trustedCoupon,
+      commerce: siteContent?.commerce || {},
+      integrations: siteContent?.integrations || {},
+      settings: storefrontSettings
+    });
+
+    const finalTotal = pricing.totalPayable;
     const amountInCents = Math.round(finalTotal * 100);
 
-    // 4. Create Stripe PaymentIntent with server-side authorization
+    // 5. Create Stripe PaymentIntent with server-side authorization
     const paymentIntent = await stripe.paymentIntents.create({
       amount: amountInCents,
-      currency: currency.toLowerCase(),
+      currency: String(currency).toLowerCase(),
       description: `Horological Acquisition by ${customerInfo.fullName || customerInfo.email || 'Private Client'}`,
       receipt_email: customerInfo.email || undefined,
       metadata: {
         itemCount: String(validatedItems.length),
         userId: context.auth ? context.auth.uid : 'guest',
         verifiedTotal: String(finalTotal),
+        shippingMethod: String(shippingMethod || 'armored_express'),
         customerName: customerInfo.fullName || 'Valued Collector'
       }
     });
@@ -94,7 +113,8 @@ exports.createPaymentIntent = functions.https.onCall(async (data, context) => {
       clientSecret: paymentIntent.client_secret,
       paymentIntentId: paymentIntent.id,
       verifiedTotal: finalTotal,
-      currency: currency.toUpperCase()
+      pricing,
+      currency: String(currency).toUpperCase()
     };
   } catch (error) {
     console.error('createPaymentIntent error:', error);
@@ -132,6 +152,11 @@ exports.stripeWebhook = functions.https.onRequest(async (req, res) => {
 
     if (!ordersSnapshot.empty) {
       const orderDoc = ordersSnapshot.docs[0];
+      const existingData = orderDoc.data() || {};
+      if (existingData.paymentStatus === 'captured' && existingData.status === 'paid') {
+        console.log(`Duplicate Stripe webhook for PaymentIntent ${paymentIntent.id}; Order ${orderDoc.id} already captured.`);
+        return res.json({ received: true, duplicate: true });
+      }
       await orderDoc.ref.update({
         status: 'paid',
         paymentStatus: 'captured',

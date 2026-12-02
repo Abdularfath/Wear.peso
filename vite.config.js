@@ -1,5 +1,46 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import fs from 'fs'
+import path from 'path'
+
+function validateStoreConfigPlugin(env) {
+  return {
+    name: 'validate-store-config',
+    configResolved() {
+      const storeId = (env.VITE_STORE_ID || '').trim();
+      const fbProjectId = (env.VITE_FIREBASE_PROJECT_ID || '').trim();
+      const fbApiKey = (env.VITE_FIREBASE_API_KEY || '').trim();
+      const fbAppId = (env.VITE_FIREBASE_APP_ID || '').trim();
+
+      if (!storeId) {
+        throw new Error('[Store Config] Missing VITE_STORE_ID. Explicit per-store configuration is required.');
+      }
+      if (!fbProjectId || !fbApiKey || !fbAppId) {
+        throw new Error('[Store Config] Missing required VITE_FIREBASE_* variables (PROJECT_ID, API_KEY, APP_ID).');
+      }
+
+      const manifestPath = path.resolve(process.cwd(), 'stores', storeId, 'store.manifest.json');
+      if (!fs.existsSync(manifestPath)) {
+        throw new Error(`[Store Config] Missing store manifest at stores/${storeId}/store.manifest.json`);
+      }
+
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+      if (manifest.firebaseProjectId !== fbProjectId) {
+        throw new Error(
+          `[Store Config] Mismatch: store '${storeId}' manifest expects Firebase project '${manifest.firebaseProjectId}', ` +
+          `but VITE_FIREBASE_PROJECT_ID is '${fbProjectId}'.`
+        );
+      }
+
+      const deployTarget = (env.FIREBASE_DEPLOY_PROJECT || '').trim();
+      if (deployTarget && deployTarget !== fbProjectId) {
+        throw new Error(
+          `[Store Config] Deployment target '${deployTarget}' does not match store '${storeId}' Firebase project '${fbProjectId}'.`
+        );
+      }
+    }
+  };
+}
 
 function stripeApiPlugin(env) {
   return {
@@ -83,11 +124,36 @@ function stripeApiPlugin(env) {
   };
 }
 
+function sharedCjsToEsmPlugin() {
+  return {
+    name: 'shared-cjs-to-esm',
+    apply: 'serve',
+    transform(code, id) {
+      const normalizedId = id.split('?')[0].replace(/\\/g, '/');
+      if (normalizedId.endsWith('functions/shared/pricingEngine.cjs')) {
+        const esmCode = code.replace(
+          /module\.exports\s*=\s*\{([\s\S]*?)\};?/,
+          'export {$1};\nexport default {$1};'
+        );
+        return { code: esmCode, map: null };
+      }
+    }
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), stripeApiPlugin(env)],
+    plugins: [react(), validateStoreConfigPlugin(env), stripeApiPlugin(env), sharedCjsToEsmPlugin()],
+    resolve: {
+      alias: {
+        '@ui': path.resolve(process.cwd(), 'src/ui'),
+        '@core': path.resolve(process.cwd(), 'src/core'),
+        '@backend': path.resolve(process.cwd(), 'src/backend'),
+        '@stores': path.resolve(process.cwd(), 'stores')
+      }
+    },
     build: {
       chunkSizeWarningLimit: 800,
       rollupOptions: {

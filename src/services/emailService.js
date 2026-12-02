@@ -11,8 +11,8 @@
  * Note: Low-stock email notifications are strictly omitted per system specification.
  */
 
-import { db } from '../firebase.js';
-import { collection, addDoc, doc, getDoc } from 'firebase/firestore';
+import { FirestoreCmsRepository } from '../backend/firebase/FirestoreCmsRepository.js';
+import { FirestoreNotificationService } from '../backend/firebase/FirestoreNotificationService.js';
 import { 
   generateCustomerOrderConfirmationEmail, 
   generateAdminOrderAlertEmail, 
@@ -53,9 +53,8 @@ export const resolveEmailConfiguration = async (passedStoreConfig = {}) => {
   // 3. If webhook URL or contact email is still not found, fetch live from Firestore
   if (!passedIntegrations.googleAppsScriptWebhookUrl || !remoteContact.email || !passedContact.email) {
     try {
-      const snap = await getDoc(doc(db, 'settings', 'site_content'));
-      if (snap.exists()) {
-        const data = snap.data();
+      const data = await FirestoreCmsRepository.getSiteContent();
+      if (data) {
         if (data?.integrations) {
           remoteIntegrations = { ...remoteIntegrations, ...data.integrations };
         }
@@ -246,10 +245,10 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
           }
         };
 
-        const docRef = await addDoc(collection(db, 'mail'), mailDoc);
-        results.mailQueueDocs.push(docRef.id);
-        results.customerEmail = { sent: true, docId: docRef.id, recipient: customerEmail };
-        console.log(`[EmailService] Customer receipt enqueued in /mail for ${customerEmail} (ID: ${docRef.id})`);
+        const docId = await FirestoreNotificationService.queueEmail(mailDoc);
+        results.mailQueueDocs.push(docId);
+        results.customerEmail = { sent: true, docId, recipient: customerEmail };
+        console.log(`[EmailService] Customer receipt enqueued in /mail for ${customerEmail} (ID: ${docId})`);
       } catch (firestoreErr) {
         console.warn('[EmailService] Firestore /mail queue note:', firestoreErr?.message || firestoreErr);
       }
@@ -291,10 +290,10 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
           }
         };
 
-        const docRef = await addDoc(collection(db, 'mail'), adminMailDoc);
-        results.mailQueueDocs.push(docRef.id);
-        results.adminEmail = { sent: true, docId: docRef.id, recipient: adminEmail };
-        console.log(`[EmailService] Admin alert enqueued in /mail for ${adminEmail} (ID: ${docRef.id})`);
+        const docId = await FirestoreNotificationService.queueEmail(adminMailDoc);
+        results.mailQueueDocs.push(docId);
+        results.adminEmail = { sent: true, docId, recipient: adminEmail };
+        console.log(`[EmailService] Admin alert enqueued in /mail for ${adminEmail} (ID: ${docId})`);
       } catch (firestoreErr) {
         console.warn('[EmailService] Firestore /mail queue note (admin):', firestoreErr?.message || firestoreErr);
       }
@@ -328,8 +327,8 @@ export const sendOrderEmails = async ({ order, storeConfig = {} }) => {
       timestamp: new Date().toISOString(),
       createdAt: new Date().toISOString()
     };
-    const notifRef = await addDoc(collection(db, 'notifications'), notifDoc);
-    results.inAppNotification = notifRef.id;
+    const notifId = await FirestoreNotificationService.createNotification(notifDoc);
+    results.inAppNotification = notifId;
   } catch (err) {
     console.warn('[EmailService] Failed to record in-app notification:', err?.message || err);
   }
@@ -383,8 +382,8 @@ export const sendStatusUpdateEmail = async ({ order, newStatus, dispatchDetails 
         }
       };
 
-      const docRef = await addDoc(collection(db, 'mail'), mailDoc);
-      console.log(`[EmailService] Customer status email (${newStatus}) enqueued for ${customerEmail} (ID: ${docRef.id})`);
+      const docId = await FirestoreNotificationService.queueEmail(mailDoc);
+      console.log(`[EmailService] Customer status email (${newStatus}) enqueued for ${customerEmail} (ID: ${docId})`);
     } catch (fsErr) {
       console.warn('[EmailService] Status email Firestore queue note:', fsErr?.message || fsErr);
     }
@@ -433,7 +432,7 @@ export const sendTestEmail = async ({ recipient, storeConfig = {} }) => {
 
   // 1. Queue to Firestore /mail
   try {
-    await addDoc(collection(db, 'mail'), {
+    await FirestoreNotificationService.queueEmail({
       to: [targetEmail],
       message: {
         subject: testSubject,

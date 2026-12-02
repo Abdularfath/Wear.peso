@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useStoreConfig } from '../../context/StoreConfigContext';
-import { db } from '../../firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { useBackend } from '../../core/context/BackendContext';
 import toast from 'react-hot-toast';
 
 const Login = () => {
@@ -15,6 +14,7 @@ const Login = () => {
   
   const { login, logout, currentUser, userRole, loading: authLoading } = useAuth();
   const { storeConfig } = useStoreConfig();
+  const { users: userRepo } = useBackend();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -47,10 +47,9 @@ const Login = () => {
       const userCredential = await login(email.trim(), password);
       const user = userCredential.user;
 
-      // Direct Firestore check: verify administrative role in database
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDocSnap = await getDoc(userDocRef);
-      const role = userDocSnap.exists() ? userDocSnap.data().role : null;
+      // Backend check: verify administrative role in database
+      const userData = await userRepo.getUserDoc(user.uid);
+      const role = userData ? userData.role : null;
 
       if (['admin', 'store_admin', 'master_admin'].includes(role)) {
         toast.success('Executive identity verified');

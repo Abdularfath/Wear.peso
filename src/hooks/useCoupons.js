@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, getDocs, onSnapshot, doc, setDoc, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { useBackend } from '../core/context/BackendContext';
 import toast from 'react-hot-toast';
 
 const DEFAULT_COUPONS = [
@@ -47,6 +46,7 @@ const DEFAULT_COUPONS = [
 ];
 
 export const useCoupons = () => {
+  const { cms } = useBackend();
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -54,22 +54,10 @@ export const useCoupons = () => {
   const fetchCoupons = async () => {
     setLoading(true);
     try {
-      const querySnapshot = await getDocs(collection(db, 'coupons'));
-      let list = querySnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      let list = await cms.listCoupons();
 
       if (list.length === 0) {
-        // Seed default coupons into Firestore if empty
-        const seeded = [];
-        for (const item of DEFAULT_COUPONS) {
-          const docRef = doc(collection(db, 'coupons'));
-          const payload = {
-            ...item,
-            createdAt: new Date().toISOString()
-          };
-          await setDoc(docRef, payload);
-          seeded.push({ id: docRef.id, ...payload });
-        }
-        list = seeded;
+        list = await cms.seedCoupons(DEFAULT_COUPONS);
       }
 
       setCoupons(list);
@@ -102,10 +90,10 @@ export const useCoupons = () => {
         createdAt: new Date().toISOString()
       };
 
-      const docRef = await addDoc(collection(db, 'coupons'), payload);
+      const id = await cms.addCoupon(payload);
       toast.success(`Coupon '${code}' created successfully`);
       await fetchCoupons();
-      return docRef.id;
+      return id;
     } catch (err) {
       toast.error(err.message);
       throw err;
@@ -123,8 +111,7 @@ export const useCoupons = () => {
         updatedAt: new Date().toISOString()
       };
 
-      const docRef = doc(db, 'coupons', id);
-      await updateDoc(docRef, payload);
+      await cms.updateCoupon(id, payload);
       toast.success("Coupon updated successfully");
       await fetchCoupons();
       return true;
@@ -136,7 +123,7 @@ export const useCoupons = () => {
 
   const deleteCoupon = async (id) => {
     try {
-      await deleteDoc(doc(db, 'coupons', id));
+      await cms.deleteCoupon(id);
       setCoupons(prev => prev.filter(c => c.id !== id));
       toast.success("Coupon removed from vault");
       return true;
@@ -187,23 +174,20 @@ export const useCoupons = () => {
   };
 
   useEffect(() => {
-    // 1. Initial seed check if empty
     fetchCoupons();
 
-    // 2. Real-time snapshot listener so any coupon updates in /admin/storefront-settings
-    // stream instantly across all browser tabs without needing page refresh
-    const unsubscribe = onSnapshot(collection(db, 'coupons'), (snapshot) => {
-      if (!snapshot.empty) {
-        const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    const unsubscribe = cms.subscribeCoupons(
+      (list) => {
         setCoupons(list);
         setLoading(false);
+      },
+      (err) => {
+        console.warn("Real-time coupon listener warning:", err);
       }
-    }, (err) => {
-      console.warn("Real-time coupon listener warning:", err);
-    });
+    );
 
     return () => unsubscribe();
-  }, []);
+  }, [cms]);
 
   return {
     coupons,

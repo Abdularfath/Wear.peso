@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { useBackend } from '../../core/context/BackendContext';
 import CountryCodeSelector from '../../components/common/CountryCodeSelector';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
@@ -28,6 +27,7 @@ const Login = () => {
   const [resettingPassword, setResettingPassword] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const { login, resetPassword, currentUser, loading: authLoading } = useAuth();
+  const { users: userRepo } = useBackend();
   const navigate = useNavigate();
   const location = useLocation();
   const from = resolveAuthReturnTo(location.state, '/account');
@@ -80,16 +80,9 @@ const Login = () => {
       let targetEmail = email.trim();
       if (authMethod === 'phone') {
         const fullPhone = `${countryCode} ${phone}`.trim();
-        const q1 = query(collection(db, 'users'), where('phone', '==', fullPhone));
-        const snap1 = await getDocs(q1);
-        if (!snap1.empty) {
-          targetEmail = snap1.docs[0].data().email;
-        } else {
-          const q2 = query(collection(db, 'users'), where('rawPhone', '==', phone.trim()));
-          const snap2 = await getDocs(q2);
-          if (!snap2.empty) {
-            targetEmail = snap2.docs[0].data().email;
-          }
+        const found = await userRepo.findUserByPhone(fullPhone, phone.trim());
+        if (found?.email) {
+          targetEmail = found.email;
         }
 
         if (!targetEmail) {

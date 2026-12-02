@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
+import { useBackend } from '../../core/context/BackendContext';
 import { useProfile } from '../../hooks/useProfile';
 import { useAddresses } from '../../hooks/useAddresses';
 import { useSiteContent } from '../../hooks/useSiteContent';
@@ -11,6 +10,7 @@ import toast from 'react-hot-toast';
 
 const Account = () => {
   const { logout, currentUser } = useAuth();
+  const { users: userRepo } = useBackend();
   const { profile } = useProfile();
   const { addresses, addAddress, deleteAddress, setDefaultAddress, loading: addressesLoading } = useAddresses();
   const { content } = useSiteContent();
@@ -115,10 +115,9 @@ const Account = () => {
     if (currentUser) {
       const fetchUserData = async () => {
         try {
-          const docRef = doc(db, 'users', currentUser.uid);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            setUserData(docSnap.data());
+          const data = await userRepo.getUserDoc(currentUser.uid);
+          if (data) {
+            setUserData(data);
           }
         } catch (error) {
           console.error("Failed to fetch user data", error);

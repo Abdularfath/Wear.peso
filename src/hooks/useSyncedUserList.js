@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { useBackend } from '../core/context/BackendContext';
 import { sanitizeForFirestore } from '../utils/checkoutSession';
 
 const FIRESTORE_SYNC_TIMEOUT_MS = 4000;
@@ -54,6 +53,7 @@ export function useSyncedUserList({
   firestoreSubcollection,
   mergeItems
 }) {
+  const { users: userRepo } = useBackend();
   const uid = !authLoading && currentUser?.uid ? currentUser.uid : null;
   const activeKey = !authLoading
     ? (uid ? `${userStoragePrefix}${uid}` : guestStorageKey)
@@ -94,18 +94,16 @@ export function useSyncedUserList({
     setItems(optimisticMerged);
 
     const hydrateFromAccount = async () => {
-      const docRef = doc(db, 'users', uid, firestoreSubcollection, 'default');
       let remoteItems = null;
       let remoteUpdatedAt = 0;
       let remoteExists = false;
 
       try {
-        const snap = await withTimeout(getDoc(docRef));
-        if (snap.exists()) {
+        const res = await withTimeout(userRepo.getSyncedList(uid, firestoreSubcollection));
+        if (res.exists) {
           remoteExists = true;
-          const data = snap.data();
-          remoteItems = Array.isArray(data?.items) ? data.items : [];
-          remoteUpdatedAt = Number(data?.updatedAtMs) || 0;
+          remoteItems = res.items;
+          remoteUpdatedAt = res.updatedAtMs;
         }
       } catch (e) {
         console.warn(`Unable to fetch ${firestoreSubcollection} from Firestore, using local cache:`, e?.message || e);
@@ -156,11 +154,11 @@ export function useSyncedUserList({
       if (shouldPushRemote) {
         try {
           await withTimeout(
-            setDoc(docRef, {
+            userRepo.setSyncedList(uid, firestoreSubcollection, {
               items: sanitizeForFirestore(finalItems),
               updatedAt: new Date(now).toISOString(),
               updatedAtMs: now
-            }, { merge: true })
+            })
           );
         } catch (e) {
           console.warn(`Unable to sync ${firestoreSubcollection} to Firestore:`, e?.message || e);
@@ -173,7 +171,7 @@ export function useSyncedUserList({
     return () => {
       cancelled = true;
     };
-  }, [authLoading, activeKey, uid, guestStorageKey, firestoreSubcollection, mergeItems]);
+  }, [authLoading, activeKey, uid, guestStorageKey, firestoreSubcollection, mergeItems, userRepo]);
 
   // 2. Persist changes after hydration completes for the active key
   useEffect(() => {
@@ -188,16 +186,15 @@ export function useSyncedUserList({
     writeLocalList(activeKey, items, now);
 
     if (uid) {
-      const docRef = doc(db, 'users', uid, firestoreSubcollection, 'default');
-      setDoc(docRef, {
+      userRepo.setSyncedList(uid, firestoreSubcollection, {
         items: sanitizeForFirestore(items),
         updatedAt: new Date(now).toISOString(),
         updatedAtMs: now
-      }, { merge: true }).catch((e) => {
+      }).catch((e) => {
         console.warn(`Error persisting ${firestoreSubcollection} to Firestore:`, e?.message || e);
       });
     }
-  }, [items, activeKey, uid, authLoading, loading, firestoreSubcollection]);
+  }, [items, activeKey, uid, authLoading, loading, firestoreSubcollection, userRepo]);
 
   return { items, setItems, loading };
 }

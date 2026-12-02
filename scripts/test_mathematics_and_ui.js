@@ -298,8 +298,10 @@ test('ProductEdit & ProductDetail: Guarantees, 30-Point Inspection Protocol, and
 // -------------------------------------------------------------
 test('Dynamic Currency: LocalizationContext links to admin portal site_content', () => {
   const locFile = fs.readFileSync('./src/context/LocalizationContext.jsx', 'utf8');
-  assert(locFile.includes("doc(db, 'settings', 'site_content')"), 'LocalizationContext must listen to settings/site_content');
-  assert(locFile.includes('onSnapshot'), 'LocalizationContext must use real-time onSnapshot for dynamic currency updates');
+  const cmsRepo = fs.readFileSync('./src/backend/firebase/FirestoreCmsRepository.js', 'utf8');
+  assert(locFile.includes('cms.subscribeSiteContent'), 'LocalizationContext must subscribe to site_content via cms adapter');
+  assert(cmsRepo.includes("'settings', 'site_content'"), 'FirestoreCmsRepository must listen to settings/site_content');
+  assert(cmsRepo.includes('onSnapshot('), 'FirestoreCmsRepository must use real-time onSnapshot for dynamic currency updates');
   assert(locFile.includes('defaultCurrency'), 'LocalizationContext must read defaultCurrency from admin content');
 });
 
@@ -442,8 +444,9 @@ test('Firestore Security: Open wildcard vulnerability closed & role-based rules 
 // 14. ATOMIC INVENTORY CONCURRENCY AUDIT
 test('Inventory Concurrency: Atomic Firestore runTransaction wraps placeOrder', () => {
   const ordersHook = fs.readFileSync('./src/hooks/useOrders.js', 'utf-8');
-  assert(ordersHook.includes('runTransaction('), 'useOrders.js must execute runTransaction for inventory deduction');
-  assert(ordersHook.includes('Insufficient stock for'), 'useOrders.js must guard against stock depletion');
+  const orderRepo = fs.readFileSync('./src/backend/firebase/FirestoreOrderRepository.js', 'utf-8');
+  assert(orderRepo.includes('runTransaction('), 'FirestoreOrderRepository.js must execute runTransaction for inventory deduction');
+  assert(orderRepo.includes('Insufficient stock for'), 'FirestoreOrderRepository.js must guard against stock depletion');
   assert(!ordersHook.includes('royal dispatch archive'), 'useOrders.js must not contain old project phrases');
 });
 
@@ -460,7 +463,7 @@ test('Payment Gateway: PaymentIntent lifecycle & serverless functions architectu
   const stripeService = fs.readFileSync('./src/services/stripe.js', 'utf-8');
   const stripeSection = fs.readFileSync('./src/components/checkout/StripePaymentSection.jsx', 'utf-8');
   const functionsIndex = fs.readFileSync('./functions/index.js', 'utf-8');
-  
+
   assert(stripeService.includes('createPaymentIntent'), 'stripe.js must implement createPaymentIntent');
   assert(stripeSection.includes('confirmCardPayment'), 'StripePaymentSection.jsx must support 3DS confirmCardPayment');
   assert(functionsIndex.includes('createPaymentIntent'), 'functions/index.js must validate prices from catalog');

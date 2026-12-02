@@ -1,0 +1,7 @@
+{
+  "storeId": "store-b",
+  "storeName": "Store B Atelier",
+  "themeId": "store-b-minimal",
+  "firebaseProjectId": "zsw-store-b-dev-v2-1",
+  "defaultCurrency": "USD"
+}

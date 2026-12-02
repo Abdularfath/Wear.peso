@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { collection, addDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import { useBackend } from '../../core/context/BackendContext';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 const Team = () => {
   const { content } = useSiteContent();
+  const { notifications } = useBackend();
   const { currentUser } = useAuth();
   const storeName = content?.identity?.name || 'Your Store';
   const portal = content?.clientPortal || {};
@@ -77,7 +77,7 @@ const Team = () => {
 
     setSubmitting(true);
     try {
-      await addDoc(collection(db, 'notifications'), {
+      await notifications.createNotification({
         type: 'advisor_inquiry',
         title: `Consultation for ${selectedAdvisor?.name || 'Advisor'}`,
         advisorId: selectedAdvisor?.id || '',

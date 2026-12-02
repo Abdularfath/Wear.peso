@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
-import { db } from '../firebase';
+import { useBackend } from '../core/context/BackendContext';
 import { DEFAULT_SITE_CONTENT } from '../data/storeDefaults';
+import { getActiveStoreManifest } from '@stores/index';
+import { resolveStoreTheme } from '@ui/themes/registry';
 import { syncDocumentMeta } from '../utils/documentMeta';
 import toast from 'react-hot-toast';
 
@@ -23,20 +24,32 @@ const deepMerge = (target, source) => {
   return output;
 };
 
+const getBaseSiteContent = () => {
+  try {
+    const manifest = getActiveStoreManifest();
+    const theme = resolveStoreTheme(manifest.themeId);
+    return theme?.defaults ? deepMerge(DEFAULT_SITE_CONTENT, theme.defaults) : DEFAULT_SITE_CONTENT;
+  } catch {
+    return DEFAULT_SITE_CONTENT;
+  }
+};
+
 /**
  * Hook to manage live reactive site content and white-label branding
  */
 export const useSiteContent = () => {
+  const baseDefaults = getBaseSiteContent();
+  const { cms } = useBackend();
   const [content, setContent] = useState(() => {
     try {
       const cached = localStorage.getItem(STORAGE_KEY);
       if (cached) {
-        return deepMerge(DEFAULT_SITE_CONTENT, JSON.parse(cached));
+        return deepMerge(baseDefaults, JSON.parse(cached));
       }
     } catch (e) {
       console.warn('Failed to parse site content cache:', e);
     }
-    return DEFAULT_SITE_CONTENT;
+    return baseDefaults;
   });
 
   const [loading, setLoading] = useState(true);
@@ -45,42 +58,41 @@ export const useSiteContent = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    let unsubscribe = () => {};
+    let unsubscribe = () => { };
 
     try {
-      const docRef = doc(db, 'settings', 'site_content');
-      
-      unsubscribe = onSnapshot(docRef, (snap) => {
-        if (snap.exists()) {
-          const liveData = snap.data();
-          const merged = deepMerge(DEFAULT_SITE_CONTENT, liveData);
-          setContent(merged);
-          setIsLive(true);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          } catch (e) {
-            console.error('Storage cache failed:', e);
+      unsubscribe = cms.subscribeSiteContent(
+        (liveData) => {
+          if (liveData) {
+            const merged = deepMerge(baseDefaults, liveData);
+            setContent(merged);
+            setIsLive(true);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+            } catch (e) {
+              console.error('Storage cache failed:', e);
+            }
+          } else {
+            cms.saveSiteContent(baseDefaults, true).catch(err => {
+              console.warn('Initial default seeding failed:', err.message);
+            });
+            setContent(baseDefaults);
           }
-        } else {
-          // If document doesn't exist yet, write default baseline
-          setDoc(docRef, DEFAULT_SITE_CONTENT, { merge: true }).catch(err => {
-            console.warn('Initial default seeding failed:', err.message);
-          });
-          setContent(DEFAULT_SITE_CONTENT);
+          setLoading(false);
+        },
+        (err) => {
+          console.warn('Firestore snapshot error for site_content, using cached fallback:', err.message);
+          setError(err.message);
+          setLoading(false);
         }
-        setLoading(false);
-      }, (err) => {
-        console.warn('Firestore snapshot error for site_content, using cached fallback:', err.message);
-        setError(err.message);
-        setLoading(false);
-      });
+      );
     } catch (err) {
       console.error('Snapshot initialization error:', err);
       setLoading(false);
     }
 
     return () => unsubscribe();
-  }, []);
+  }, [cms]);
 
   /**
    * Save content updates to Firestore and local storage
@@ -89,8 +101,7 @@ export const useSiteContent = () => {
     setSaving(true);
     try {
       const merged = deepMerge(content, partialUpdates);
-      const docRef = doc(db, 'settings', 'site_content');
-      await setDoc(docRef, merged, { merge: true });
+      await cms.saveSiteContent(merged, true);
       setContent(merged);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       syncDocumentMeta(merged);
@@ -103,7 +114,7 @@ export const useSiteContent = () => {
     } finally {
       setSaving(false);
     }
-  }, [content]);
+  }, [content, cms]);
 
   /**
    * Reset all site content back to The 1916 Company defaults
@@ -111,8 +122,7 @@ export const useSiteContent = () => {
   const resetToDefaults = useCallback(async () => {
     setSaving(true);
     try {
-      const docRef = doc(db, 'settings', 'site_content');
-      await setDoc(docRef, DEFAULT_SITE_CONTENT);
+      await cms.saveSiteContent(DEFAULT_SITE_CONTENT, false);
       setContent(DEFAULT_SITE_CONTENT);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SITE_CONTENT));
       syncDocumentMeta(DEFAULT_SITE_CONTENT);
@@ -125,7 +135,7 @@ export const useSiteContent = () => {
     } finally {
       setSaving(false);
     }
-  }, []);
+  }, [cms]);
 
   /**
    * Export current configuration to a downloadable JSON file
@@ -160,8 +170,7 @@ export const useSiteContent = () => {
     setSaving(true);
     try {
       const merged = deepMerge(DEFAULT_SITE_CONTENT, jsonConfig);
-      const docRef = doc(db, 'settings', 'site_content');
-      await setDoc(docRef, merged);
+      await cms.saveSiteContent(merged, false);
       setContent(merged);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       syncDocumentMeta(merged);

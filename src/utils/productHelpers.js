@@ -2,6 +2,9 @@
  * Horological Helper Utilities
  * High-resolution watch gallery resolution, luxury horology badges, and descriptions.
  */
+import pricingEngine from '../../functions/shared/pricingEngine.cjs';
+
+const { calculateOrderPricing } = pricingEngine;
 
 // Curated high-resolution multi-angle horology photography
 const DEFAULT_WATCH_GALLERY = [
@@ -216,77 +219,6 @@ export const resolveShowcaseProducts = (panelId, products = [], firestoreCollect
 
 /**
  * Shared cart and checkout pricing engine so Cart and Checkout always agree mathematically.
+ * Re-exported from the canonical shared module used by Cloud Functions.
  */
-export const calculateOrderPricing = ({
-  items = [],
-  itemsSubtotal,
-  appliedCoupon = null,
-  commerce = {},
-  integrations = {},
-  settings = {}
-} = {}) => {
-  const safeSubtotal = itemsSubtotal !== undefined
-    ? Number(itemsSubtotal) || 0
-    : (items || []).reduce((acc, it) => acc + (Number(it.price) || 0) * (Number(it.quantity) || 1), 0);
-
-  let effectiveDiscount = 0;
-  if (appliedCoupon && safeSubtotal > 0) {
-    if (appliedCoupon.minSpend && safeSubtotal < appliedCoupon.minSpend) {
-      effectiveDiscount = 0;
-    } else if (appliedCoupon.discountType === 'percentage') {
-      effectiveDiscount = (safeSubtotal * (Number(appliedCoupon.discountValue) || 0)) / 100;
-      if (appliedCoupon.maxDiscount && effectiveDiscount > appliedCoupon.maxDiscount) {
-        effectiveDiscount = Number(appliedCoupon.maxDiscount);
-      }
-    } else {
-      effectiveDiscount = Math.min(safeSubtotal, Number(appliedCoupon.discountValue) || 0);
-    }
-  }
-  effectiveDiscount = Math.round(effectiveDiscount * 100) / 100;
-
-  const productShippingTotal = (items || []).reduce((acc, item) => {
-    const charge = Number(item.shippingCharge) || 0;
-    return acc + charge * (Number(item.quantity) || 1);
-  }, 0);
-
-  const freeShippingThreshold = Number(
-    integrations?.freeShippingThreshold ??
-    commerce?.freeShippingThreshold ??
-    settings?.freeShippingThreshold
-  ) || 1000;
-  const effectiveSubtotal = Math.max(0, safeSubtotal - effectiveDiscount);
-
-  const isTransitActive = settings?.isChilledTransitActive ?? true;
-  const transitBaseFee = Number(settings?.chilledTransitFee !== undefined ? settings.chilledTransitFee : 35);
-  const qualifiesForFreeTransit = effectiveSubtotal >= freeShippingThreshold;
-  const customDeduction = Number(settings?.chilledTransitDeductionAmount !== undefined ? settings.chilledTransitDeductionAmount : transitBaseFee);
-  const transitDeduction = qualifiesForFreeTransit ? Math.min(transitBaseFee, customDeduction) : 0;
-  const effectiveTransitCost = isTransitActive ? Math.max(0, transitBaseFee - transitDeduction) : 0;
-
-  const shippingCost = productShippingTotal + effectiveTransitCost;
-  const taxEnabled = commerce?.taxEnabled ?? true;
-  const taxRatePercent = Number(commerce?.taxRatePercent ?? 5);
-  const vat = taxEnabled ? Math.round(effectiveSubtotal * (taxRatePercent / 100) * 100) / 100 : 0;
-  const totalPayable = effectiveSubtotal + shippingCost + vat;
-  const totalSavings = effectiveDiscount + (transitDeduction || 0);
-  const totalItemCount = (items || []).reduce((sum, it) => sum + (Number(it.quantity) || 1), 0);
-
-  return {
-    itemsSubtotal: safeSubtotal,
-    effectiveDiscount,
-    effectiveSubtotal,
-    productShippingTotal,
-    freeShippingThreshold,
-    isTransitActive,
-    transitBaseFee,
-    transitDeduction,
-    effectiveTransitCost,
-    shippingCost,
-    taxEnabled,
-    taxRatePercent,
-    vat,
-    totalPayable,
-    totalSavings,
-    totalItemCount
-  };
-};
+export { calculateOrderPricing };

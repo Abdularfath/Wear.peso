@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, doc, getDocs, addDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { useAuth } from '../context/AuthContext';
+import { useBackend } from '../core/context/BackendContext';
 import toast from 'react-hot-toast';
 
 export const useAddresses = () => {
     const { currentUser } = useAuth();
+    const { users: userRepo } = useBackend();
     const [addresses, setAddresses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -14,10 +14,7 @@ export const useAddresses = () => {
         if (!currentUser) return;
         setLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db, 'users', currentUser.uid, 'addresses'));
-            const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            // sort by default first
-            data.sort((a, b) => (b.isDefault === true ? 1 : 0) - (a.isDefault === true ? 1 : 0));
+            const data = await userRepo.listAddresses(currentUser.uid);
             setAddresses(data);
         } catch (err) {
             toast.error(err?.message || err || "An error occurred");
@@ -34,31 +31,17 @@ export const useAddresses = () => {
     const addAddress = async (addressData) => {
         if (!currentUser) throw new Error("Not authenticated");
         try {
-            // If it's the first address, or isDefault is true, handle default setting
             const isFirst = addresses.length === 0;
             const isDefault = isFirst || addressData.isDefault;
-            
             const newAddress = { ...addressData, isDefault, createdAt: new Date().toISOString() };
 
-            if (isDefault && addresses.length > 0) {
-                const batch = writeBatch(db);
-                addresses.forEach(addr => {
-                    if (addr.isDefault) {
-                        batch.update(doc(db, 'users', currentUser.uid, 'addresses', addr.id), { isDefault: false });
-                    }
-                });
-                
-                const newDocRef = doc(collection(db, 'users', currentUser.uid, 'addresses'));
-                batch.set(newDocRef, newAddress);
-                await batch.commit();
-                
-                await fetchAddresses(); // Refresh to get correct defaults
-                return newDocRef.id;
+            const { id, needsRefresh } = await userRepo.addAddress(currentUser.uid, newAddress, addresses);
+            if (needsRefresh) {
+                await fetchAddresses();
             } else {
-                const docRef = await addDoc(collection(db, 'users', currentUser.uid, 'addresses'), newAddress);
-                setAddresses(prev => [...prev, { id: docRef.id, ...newAddress }]);
-                return docRef.id;
+                setAddresses(prev => [...prev, { id, ...newAddress }]);
             }
+            return id;
         } catch (err) {
             toast.error(err?.message || err || "An error occurred");
             throw err;
@@ -68,18 +51,10 @@ export const useAddresses = () => {
     const updateAddress = async (id, updates) => {
         if (!currentUser) throw new Error("Not authenticated");
         try {
-            if (updates.isDefault) {
-                const batch = writeBatch(db);
-                addresses.forEach(addr => {
-                    if (addr.isDefault && addr.id !== id) {
-                        batch.update(doc(db, 'users', currentUser.uid, 'addresses', addr.id), { isDefault: false });
-                    }
-                });
-                batch.update(doc(db, 'users', currentUser.uid, 'addresses', id), updates);
-                await batch.commit();
+            const { needsRefresh } = await userRepo.updateAddress(currentUser.uid, id, updates, addresses);
+            if (needsRefresh) {
                 await fetchAddresses();
             } else {
-                await updateDoc(doc(db, 'users', currentUser.uid, 'addresses', id), updates);
                 setAddresses(prev => prev.map(a => a.id === id ? { ...a, ...updates } : a));
             }
             return true;
@@ -92,7 +67,7 @@ export const useAddresses = () => {
     const deleteAddress = async (id) => {
         if (!currentUser) throw new Error("Not authenticated");
         try {
-            await deleteDoc(doc(db, 'users', currentUser.uid, 'addresses', id));
+            await userRepo.deleteAddress(currentUser.uid, id);
             setAddresses(prev => prev.filter(a => a.id !== id));
             return true;
         } catch (err) {
@@ -100,7 +75,7 @@ export const useAddresses = () => {
             throw err;
         }
     };
-    
+
     const setDefaultAddress = async (id) => {
         return updateAddress(id, { isDefault: true });
     };

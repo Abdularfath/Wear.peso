@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { DEFAULT_STORE_CONFIG, THEME_PRESETS, UNIVERSAL_HERO_STYLES, UNIVERSAL_NAVBAR_STYLES, UNIVERSAL_CARD_STYLES, BUTTON_SHADOW_MAP, CARD_SHADOW_MAP, CARD_PADDING_MAP } from '../config/store.config';
-import { db } from '../firebase';
-import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { getActiveStoreManifest } from '@stores/index';
+import { resolveStoreTheme } from '@ui/themes/registry';
+import { useBackend } from '../core/context/BackendContext';
 import { isPlaceholderValue, isLegacyBrandAsset, syncDocumentMeta, CURRENT_PROJECT_LOGO_URL } from '../utils/documentMeta';
 import toast from 'react-hot-toast';
 
@@ -77,7 +78,32 @@ const SECTION_RHYTHM_MAP = {
   grand: '96px'
 };
 
+const getInitialStoreBase = () => {
+  try {
+    const manifest = getActiveStoreManifest();
+    const themeSkin = resolveStoreTheme(manifest.themeId);
+    if (!themeSkin?.defaults) return DEFAULT_STORE_CONFIG;
+    return {
+      ...DEFAULT_STORE_CONFIG,
+      identity: { ...DEFAULT_STORE_CONFIG.identity, ...(themeSkin.defaults.identity || {}) },
+      theme: {
+        ...DEFAULT_STORE_CONFIG.theme,
+        ...(themeSkin.defaults.theme || {}),
+        colors: { ...DEFAULT_STORE_CONFIG.theme.colors, ...(themeSkin.defaults.theme?.colors || {}) },
+        universalArchetype: {
+          ...(DEFAULT_STORE_CONFIG.theme.universalArchetype || {}),
+          ...(themeSkin.defaults.theme?.universalArchetype || {})
+        }
+      }
+    };
+  } catch {
+    return DEFAULT_STORE_CONFIG;
+  }
+};
+
 export const StoreConfigProvider = ({ children }) => {
+  const baseStoreConfig = getInitialStoreBase();
+  const { cms } = useBackend();
   const [siteContent, setSiteContent] = useState(() => readCachedSiteContent() || {});
   const [storeConfig, setStoreConfig] = useState(() => {
     const cachedSite = readCachedSiteContent();
@@ -86,34 +112,34 @@ export const StoreConfigProvider = ({ children }) => {
       if (cached) {
         const parsed = JSON.parse(cached);
         return {
-          ...DEFAULT_STORE_CONFIG,
+          ...baseStoreConfig,
           ...parsed,
           identity: mergeSiteIdentity(
-            { ...DEFAULT_STORE_CONFIG.identity, ...(parsed.identity || {}) },
+            { ...baseStoreConfig.identity, ...(parsed.identity || {}) },
             cachedSite
           ),
           theme: {
-            ...DEFAULT_STORE_CONFIG.theme,
+            ...baseStoreConfig.theme,
             ...(parsed.theme || {}),
-            universalArchetype: { ...(DEFAULT_STORE_CONFIG.theme.universalArchetype || {}), ...(parsed.theme?.universalArchetype || {}) },
-            colors: { ...DEFAULT_STORE_CONFIG.theme.colors, ...(parsed.theme?.colors || {}) },
-            typography: { ...DEFAULT_STORE_CONFIG.theme.typography, ...(parsed.theme?.typography || {}) },
-            buttons: { ...DEFAULT_STORE_CONFIG.theme.buttons, ...(parsed.theme?.buttons || {}) },
-            cards: { ...DEFAULT_STORE_CONFIG.theme.cards, ...(parsed.theme?.cards || {}) },
-            layout: { ...DEFAULT_STORE_CONFIG.theme.layout, ...(parsed.theme?.layout || {}) }
+            universalArchetype: { ...(baseStoreConfig.theme.universalArchetype || {}), ...(parsed.theme?.universalArchetype || {}) },
+            colors: { ...baseStoreConfig.theme.colors, ...(parsed.theme?.colors || {}) },
+            typography: { ...baseStoreConfig.theme.typography, ...(parsed.theme?.typography || {}) },
+            buttons: { ...baseStoreConfig.theme.buttons, ...(parsed.theme?.buttons || {}) },
+            cards: { ...baseStoreConfig.theme.cards, ...(parsed.theme?.cards || {}) },
+            layout: { ...baseStoreConfig.theme.layout, ...(parsed.theme?.layout || {}) }
           },
-          features: { ...DEFAULT_STORE_CONFIG.features, ...(parsed.features || {}) },
-          shipping: { ...DEFAULT_STORE_CONFIG.shipping, ...(parsed.shipping || {}) },
-          cloudinary: { ...DEFAULT_STORE_CONFIG.cloudinary, ...(parsed.cloudinary || {}) },
-          notifications: { ...DEFAULT_STORE_CONFIG.notifications, ...(parsed.notifications || {}) }
+          features: { ...baseStoreConfig.features, ...(parsed.features || {}) },
+          shipping: { ...baseStoreConfig.shipping, ...(parsed.shipping || {}) },
+          cloudinary: { ...baseStoreConfig.cloudinary, ...(parsed.cloudinary || {}) },
+          notifications: { ...baseStoreConfig.notifications, ...(parsed.notifications || {}) }
         };
       }
     } catch (e) {
       console.warn('Could not read cached store config', e);
     }
     return {
-      ...DEFAULT_STORE_CONFIG,
-      identity: mergeSiteIdentity(DEFAULT_STORE_CONFIG.identity, cachedSite)
+      ...baseStoreConfig,
+      identity: mergeSiteIdentity(baseStoreConfig.identity, cachedSite)
     };
   });
 
@@ -125,10 +151,8 @@ export const StoreConfigProvider = ({ children }) => {
 
     const fetchRemoteConfig = async () => {
       try {
-        const docRef = doc(db, 'storefront_settings', 'default');
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          const remoteData = snap.data();
+        const remoteData = await cms.getMasterStoreConfig();
+        if (remoteData) {
           if (remoteData.masterStoreConfig) {
             setStoreConfig(prev => {
               const rConfig = remoteData.masterStoreConfig;
@@ -167,31 +191,34 @@ export const StoreConfigProvider = ({ children }) => {
     };
     fetchRemoteConfig();
 
-    let unsubscribeSite = () => {};
+    let unsubscribeSite = () => { };
     try {
-      unsubscribeSite = onSnapshot(doc(db, 'settings', 'site_content'), (snap) => {
-        if (!snap.exists()) return;
-        const liveSite = snap.data() || {};
-        activeSiteContent = liveSite;
-        setSiteContent(liveSite);
-        try {
-          localStorage.setItem(SITE_CONTENT_CACHE_KEY, JSON.stringify(liveSite));
-        } catch {
-          // ignore storage quota errors
+      unsubscribeSite = cms.subscribeSiteContent(
+        (liveData) => {
+          if (!liveData) return;
+          const liveSite = liveData || {};
+          activeSiteContent = liveSite;
+          setSiteContent(liveSite);
+          try {
+            localStorage.setItem(SITE_CONTENT_CACHE_KEY, JSON.stringify(liveSite));
+          } catch {
+            // ignore storage quota errors
+          }
+          setStoreConfig(prev => ({
+            ...prev,
+            identity: mergeSiteIdentity(prev.identity, liveSite)
+          }));
+        },
+        (err) => {
+          console.warn('Could not subscribe to site_content for branding sync:', err?.message);
         }
-        setStoreConfig(prev => ({
-          ...prev,
-          identity: mergeSiteIdentity(prev.identity, liveSite)
-        }));
-      }, (err) => {
-        console.warn('Could not subscribe to site_content for branding sync:', err?.message);
-      });
+      );
     } catch (err) {
       console.warn('Site content subscription setup failed:', err?.message);
     }
 
     return () => unsubscribeSite();
-  }, []);
+  }, [cms]);
 
   // Apply Theme CSS variables & Document Meta whenever theme changes
   useEffect(() => {
@@ -222,7 +249,7 @@ export const StoreConfigProvider = ({ children }) => {
     if (typography) {
       root.style.setProperty('--theme-font-headline', `'${typography.fontHeadline}', serif`);
       root.style.setProperty('--theme-font-body', `'${typography.fontBody}', sans-serif`);
-      
+
       // Load Google Fonts dynamically if needed
       [typography.fontHeadline, typography.fontBody].forEach(font => {
         if (font && GOOGLE_FONTS_MAP[font]) {
@@ -244,7 +271,7 @@ export const StoreConfigProvider = ({ children }) => {
       root.style.setProperty('--theme-btn-border-style', buttons.borderStyle || 'solid');
       root.style.setProperty('--theme-btn-border-color', buttons.borderColor || colors?.accent || 'transparent');
       root.style.setProperty('--theme-btn-transform', buttons.textTransform || 'uppercase');
-      
+
       const padding = BUTTON_PADDING_MAP[buttons.spacing] || BUTTON_PADDING_MAP.standard;
       root.style.setProperty('--theme-btn-padding-x', padding.x);
       root.style.setProperty('--theme-btn-padding-y', padding.y);
@@ -282,8 +309,8 @@ export const StoreConfigProvider = ({ children }) => {
         ...storeConfig,
         ...newPartialConfig,
         identity: { ...storeConfig.identity, ...(newPartialConfig.identity || {}) },
-        theme: { 
-          ...storeConfig.theme, 
+        theme: {
+          ...storeConfig.theme,
           ...(newPartialConfig.theme || {}),
           universalArchetype: { ...(storeConfig.theme?.universalArchetype || {}), ...(newPartialConfig.theme?.universalArchetype || {}) },
           colors: { ...storeConfig.theme.colors, ...(newPartialConfig.theme?.colors || {}) },
@@ -302,8 +329,7 @@ export const StoreConfigProvider = ({ children }) => {
 
       // Persist to Firestore storefront_settings/default
       try {
-        const docRef = doc(db, 'storefront_settings', 'default');
-        await setDoc(docRef, { masterStoreConfig: updated }, { merge: true });
+        await cms.saveMasterStoreConfig(updated);
       } catch (err) {
         console.warn('Could not persist store config to Firestore (operating locally):', err);
       }

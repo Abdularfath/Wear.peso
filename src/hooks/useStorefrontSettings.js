@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { useBackend } from '../core/context/BackendContext';
 import toast from 'react-hot-toast';
 
 const DEFAULT_SETTINGS = {
@@ -50,6 +49,7 @@ const DEFAULT_SETTINGS = {
 };
 
 export const useStorefrontSettings = () => {
+  const { cms } = useBackend();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -57,10 +57,8 @@ export const useStorefrontSettings = () => {
   const fetchSettings = async () => {
     try {
       setLoading(true);
-      const docRef = doc(db, 'settings', 'storefront');
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        const data = docSnap.data();
+      const data = await cms.getStorefrontSettings();
+      if (data) {
         setSettings({
           ...DEFAULT_SETTINGS,
           ...data,
@@ -85,9 +83,8 @@ export const useStorefrontSettings = () => {
   const updateSettings = async (newSettings) => {
     try {
       setSaving(true);
-      const docRef = doc(db, 'settings', 'storefront');
       const merged = { ...settings, ...newSettings, updatedAt: new Date().toISOString() };
-      await setDoc(docRef, merged, { merge: true });
+      await cms.saveStorefrontSettings(merged);
       setSettings(merged);
       toast.success('Storefront settings updated successfully');
       return true;

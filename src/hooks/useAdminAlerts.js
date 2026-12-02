@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { useBackend } from '../core/context/BackendContext';
 
 const getTimeString = (date) => {
     return new Intl.DateTimeFormat('en-US', {
@@ -11,77 +10,63 @@ const getTimeString = (date) => {
 };
 
 export const useAdminAlerts = () => {
+    const { orders: orderRepo } = useBackend();
     const [alerts, setAlerts] = useState([]);
-    
+
     useEffect(() => {
         let currentAlerts = {
             orders: [],
             products: [],
             inquiries: []
         };
-        
+
         const updateAlerts = () => {
             const merged = [...currentAlerts.orders, ...currentAlerts.products, ...currentAlerts.inquiries];
             merged.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
             setAlerts(merged);
         };
 
-        // Listen for pending orders
-        const ordersQuery = query(collection(db, 'orders'), where('status', '==', 'pending'));
-        const unsubscribeOrders = onSnapshot(ordersQuery, (snapshot) => {
-            const orderAlerts = snapshot.docs.map(doc => {
-                const data = doc.data();
-                const date = new Date(data.createdAt || Date.now());
-                
-                return {
-                    id: `order-${doc.id}`,
-                    type: 'order',
-                    title: 'New Pending Order',
-                    message: `Order #${doc.id.slice(-5).toUpperCase()} requires fulfillment.`,
-                    timestamp: date.toISOString(),
-                    time: getTimeString(date)
-                };
-            });
-            currentAlerts.orders = orderAlerts;
-            updateAlerts();
-        });
-
-        // Listen for all products to filter low stock locally
-        const productsQuery = collection(db, 'products');
-        const unsubscribeProducts = onSnapshot(productsQuery, (snapshot) => {
-            const productAlerts = [];
-            snapshot.docs.forEach(doc => {
-                const data = doc.data();
-                const threshold = parseInt(data.minimumStockAlert) || 5;
-                if (data.status !== 'inactive' && data.stock <= threshold) {
-                    const date = new Date(data.updatedAt || Date.now());
-                    
-                    productAlerts.push({
-                        id: `product-${doc.id}`,
-                        type: 'stock',
-                        title: data.stock === 0 ? 'Out of Stock' : 'Low Stock Alert',
-                        message: `${data.name} has ${data.stock} units remaining.`,
+        const unsubscribe = orderRepo.subscribeAlerts({
+            onOrders: (orders) => {
+                currentAlerts.orders = orders.map((data) => {
+                    const date = new Date(data.createdAt || Date.now());
+                    return {
+                        id: `order-${data.id}`,
+                        type: 'order',
+                        title: 'New Pending Order',
+                        message: `Order #${data.id.slice(-5).toUpperCase()} requires fulfillment.`,
                         timestamp: date.toISOString(),
                         time: getTimeString(date)
-                    });
-                }
-            });
-            currentAlerts.products = productAlerts;
-            updateAlerts();
-        });
-
-        // Listen for incoming advisor consultation inquiries
-        const inquiriesQuery = query(collection(db, 'notifications'), where('type', '==', 'advisor_inquiry'));
-        const unsubscribeInquiries = onSnapshot(
-            inquiriesQuery,
-            (snapshot) => {
-                const inquiryAlerts = snapshot.docs
-                    .map((d) => {
-                        const data = d.data();
+                    };
+                });
+                updateAlerts();
+            },
+            onProducts: (products) => {
+                const productAlerts = [];
+                products.forEach((data) => {
+                    const threshold = parseInt(data.minimumStockAlert) || 5;
+                    if (data.status !== 'inactive' && data.stock <= threshold) {
+                        const date = new Date(data.updatedAt || Date.now());
+                        productAlerts.push({
+                            id: `product-${data.id}`,
+                            type: 'stock',
+                            title: data.stock === 0 ? 'Out of Stock' : 'Low Stock Alert',
+                            message: `${data.name} has ${data.stock} units remaining.`,
+                            timestamp: date.toISOString(),
+                            time: getTimeString(date)
+                        });
+                    }
+                });
+                currentAlerts.products = productAlerts;
+                updateAlerts();
+            },
+            onInquiries: (inquiries) => {
+                currentAlerts.inquiries = inquiries
+                    .map((data) => {
                         if (data.status === 'resolved') return null;
                         const date = new Date(data.createdAt || Date.now());
                         return {
-                            id: `inquiry-${d.id}`,
+                            id: `inquiry-${data.id}`,
                             type: 'inquiry',
                             title: data.title || 'Advisor Consultation Request',
                             message: `${data.clientName || 'Client'} requested consultation${data.advisorName ? ` with ${data.advisorName}` : ''}.`,
@@ -90,33 +75,24 @@ export const useAdminAlerts = () => {
                         };
                     })
                     .filter(Boolean);
-                currentAlerts.inquiries = inquiryAlerts;
                 updateAlerts();
-            },
-            () => {
-                // Ignore listener error on non-admin contexts
             }
-        );
+        });
 
-        return () => {
-            unsubscribeOrders();
-            unsubscribeProducts();
-            unsubscribeInquiries();
-        };
-    }, []);
+        return () => unsubscribe();
+    }, [orderRepo]);
 
     const dismissAlert = (id) => {
         setAlerts(prev => (prev || []).filter(a => a.id !== id));
     };
 
-    const markAlertAsRead = (id) => {
+    const markAlertAsRead = () => {
         // Handled locally via cache in AdminLayout
     };
 
     const safeAlerts = alerts || [];
 
-    // Return object with iterable fallback for maximum interoperability
-    const result = {
+    return {
         alerts: safeAlerts,
         unreadCount: safeAlerts.length,
         dismissAlert,
@@ -129,6 +105,4 @@ export const useAdminAlerts = () => {
             return safeAlerts[Symbol.iterator]();
         }
     };
-
-    return result;
 };

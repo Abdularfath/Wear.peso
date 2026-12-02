@@ -407,21 +407,21 @@ const Checkout = () => {
           threshold: giftThreshold
         } : null,
         pricing: {
-          subtotal: itemsSubtotal,
-          discount: effectiveDiscount || 0,
+          subtotal: paymentResult?.pricing?.itemsSubtotal ?? itemsSubtotal,
+          discount: paymentResult?.pricing?.effectiveDiscount ?? (effectiveDiscount || 0),
           couponCode: appliedCoupon?.code || null,
-          shipping: shippingCost,
-          vat: vat,
-          total: totalPayable,
+          shipping: paymentResult?.pricing?.shippingCost ?? shippingCost,
+          vat: paymentResult?.pricing?.vat ?? vat,
+          total: paymentResult?.amount ?? totalPayable,
           currency: currency || 'USD',
-          formattedTotal: formatPrice(totalPayable)
+          formattedTotal: formatPrice(paymentResult?.amount ?? totalPayable)
         },
         payment: {
           method: paymentResult?.paymentMethod || 'stripe',
           status: paymentResult?.status || 'paid',
-          amount: totalPayable,
+          amount: paymentResult?.amount ?? totalPayable,
           currency: currency || 'USD',
-          formattedTotal: formatPrice(totalPayable),
+          formattedTotal: formatPrice(paymentResult?.amount ?? totalPayable),
           paymentIntentId: paymentResult?.paymentIntentId || `pi_${Date.now()}`,
           paidAt: new Date().toISOString()
         },
@@ -1140,6 +1140,8 @@ const Checkout = () => {
               isActive={activeStep === 4}
               stepNumber={4}
               totalPayable={totalPayable}
+              items={checkoutItems}
+              couponCode={appliedCoupon?.code || null}
               customerInfo={formData}
               onPaymentSuccess={handlePaymentSuccess}
               isProcessing={orderHookLoading || isProcessingPayment}

@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '../firebase';
+import { useBackend } from '../core/context/BackendContext';
 
 const LocalizationContext = createContext();
 
@@ -44,6 +43,7 @@ const TRANSLATIONS = {
 };
 
 export const LocalizationProvider = ({ children }) => {
+  const { cms } = useBackend();
   const language = 'EN';
   const [currencyRates, setCurrencyRates] = useState(() => {
     try {
@@ -81,30 +81,31 @@ export const LocalizationProvider = ({ children }) => {
 
   // Sync with Firestore settings/site_content for live admin portal currency & exchange rate updates
   useEffect(() => {
-    let unsubscribe = () => {};
+    let unsubscribe = () => { };
     try {
-      const docRef = doc(db, 'settings', 'site_content');
-      unsubscribe = onSnapshot(docRef, (snap) => {
-        if (snap.exists()) {
-          const liveData = snap.data();
-          if (liveData?.commerce?.currencyRates && typeof liveData.commerce.currencyRates === 'object') {
-            setCurrencyRates({ ...CURRENCY_RATES, ...liveData.commerce.currencyRates });
+      unsubscribe = cms.subscribeSiteContent(
+        (liveData) => {
+          if (liveData) {
+            if (liveData?.commerce?.currencyRates && typeof liveData.commerce.currencyRates === 'object') {
+              setCurrencyRates({ ...CURRENCY_RATES, ...liveData.commerce.currencyRates });
+            }
+            const adminCurr = liveData?.integrations?.defaultCurrency || liveData?.identity?.defaultCurrency;
+            if (adminCurr && CURRENCY_RATES[adminCurr]) {
+              setStoreDefaultCurrency(adminCurr);
+              setCurrencyState(adminCurr);
+              localStorage.setItem('store_currency', adminCurr);
+            }
           }
-          const adminCurr = liveData?.integrations?.defaultCurrency || liveData?.identity?.defaultCurrency;
-          if (adminCurr && CURRENCY_RATES[adminCurr]) {
-            setStoreDefaultCurrency(adminCurr);
-            setCurrencyState(adminCurr);
-            localStorage.setItem('store_currency', adminCurr);
-          }
+        },
+        (err) => {
+          console.warn('LocalizationContext site_content sync warning:', err.message);
         }
-      }, (err) => {
-        console.warn('LocalizationContext site_content sync warning:', err.message);
-      });
+      );
     } catch (err) {
       console.warn('LocalizationContext listener error:', err);
     }
     return () => unsubscribe();
-  }, []);
+  }, [cms]);
 
   // Always enforce left-to-right English direction on <html>
   useEffect(() => {

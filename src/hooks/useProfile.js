@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useAuth } from '../context/AuthContext';
-import { updateProfile as updateAuthProfile } from 'firebase/auth';
-import toast from 'react-hot-toast';
+import { useBackend } from '../core/context/BackendContext';
 
 export const useProfile = () => {
     const { currentUser } = useAuth();
+    const { auth: authService, users: userRepo } = useBackend();
     const storageKey = currentUser ? `store_profile_${currentUser.uid}` : 'store_profile_guest';
 
     const getStoredProfile = () => {
@@ -35,10 +33,8 @@ export const useProfile = () => {
         }
 
         try {
-            const docRef = doc(db, 'users', currentUser.uid);
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                const data = { id: docSnap.id, ...docSnap.data() };
+            const data = await userRepo.getUserDoc(currentUser.uid);
+            if (data) {
                 const merged = { ...(cached || {}), ...data };
                 setProfile(merged);
                 localStorage.setItem(storageKey, JSON.stringify(merged));
@@ -72,27 +68,23 @@ export const useProfile = () => {
             throw new Error("Failed to save patron dossier: Network connection is offline.");
         }
         try {
-            const docRef = doc(db, 'users', currentUser.uid);
-            // Protect with a 4-second timeout so Firestore writes never hang when offline
-            const savePromise = setDoc(docRef, updates, { merge: true });
+            const savePromise = userRepo.upsertUserDoc(currentUser.uid, updates);
             const timeoutPromise = new Promise((_, reject) =>
                 setTimeout(() => reject(new Error("Network timeout: Failed to connect to server. Please check your connection.")), 4000)
             );
             await Promise.race([savePromise, timeoutPromise]);
 
-            // If displayName or photoURL is updated, also update Firebase Auth profile
             const authUpdates = {};
             if (updates.displayName && updates.displayName !== currentUser.displayName) authUpdates.displayName = updates.displayName;
             if (updates.photoURL && updates.photoURL !== currentUser.photoURL) authUpdates.photoURL = updates.photoURL;
             if (Object.keys(authUpdates).length > 0) {
                 try {
-                    await updateAuthProfile(currentUser, authUpdates);
+                    await authService.updateCurrentUserProfile(currentUser, authUpdates);
                 } catch (authErr) {
                     console.warn("Auth profile update notice:", authErr.message);
                 }
             }
 
-            // Update local state and localStorage on success
             const current = getStoredProfile() || profile || {};
             const updated = { ...current, ...updates };
             setProfile(updated);

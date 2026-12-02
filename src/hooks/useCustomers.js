@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, getDocs, doc, updateDoc, deleteDoc, addDoc } from 'firebase/firestore';
+import { useBackend } from '../core/context/BackendContext';
 import toast from 'react-hot-toast';
 
 export const useCustomers = () => {
+    const { users: userRepo } = useBackend();
     const [customers, setCustomers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -11,11 +11,7 @@ export const useCustomers = () => {
     const fetchCustomers = async () => {
         setLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db, 'users'));
-            const customersList = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
+            const customersList = await userRepo.listCustomers();
             setCustomers(customersList);
             setError(null);
         } catch (err) {
@@ -37,10 +33,10 @@ export const useCustomers = () => {
                 vipTier: customerData.vipTier || 'Standard',
                 createdAt: new Date().toISOString()
             };
-            const docRef = await addDoc(collection(db, 'users'), newCustomer);
+            const id = await userRepo.addCustomer(newCustomer);
             toast.success("Client profile registered successfully");
             await fetchCustomers();
-            return docRef.id;
+            return id;
         } catch (err) {
             toast.error("Failed to add customer: " + err.message);
             console.error("Error adding customer: ", err);
@@ -50,8 +46,7 @@ export const useCustomers = () => {
 
     const updateCustomer = async (id, customerData) => {
         try {
-            const docRef = doc(db, 'users', id);
-            await updateDoc(docRef, {
+            await userRepo.updateCustomer(id, {
                 ...customerData,
                 updatedAt: new Date().toISOString()
             });
@@ -67,10 +62,9 @@ export const useCustomers = () => {
 
     const updateCustomerRole = async (id, role) => {
         try {
-            const docRef = doc(db, 'users', id);
-            await updateDoc(docRef, { role, updatedAt: new Date().toISOString() });
+            await userRepo.updateCustomer(id, { role, updatedAt: new Date().toISOString() });
             toast.success(`Role updated to ${role.toUpperCase()}`);
-            await fetchCustomers(); // Refresh list
+            await fetchCustomers();
         } catch (err) {
             toast.error(err?.message || err || "An error occurred");
             console.error("Error updating customer role: ", err);
@@ -80,7 +74,7 @@ export const useCustomers = () => {
 
     const deleteCustomer = async (id) => {
         try {
-            await deleteDoc(doc(db, 'users', id));
+            await userRepo.deleteCustomer(id);
             setCustomers(prev => prev.filter(c => c.id !== id));
             toast.success("Customer removed from registry");
         } catch (err) {

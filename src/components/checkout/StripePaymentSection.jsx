@@ -11,7 +11,7 @@ import {
 import toast from 'react-hot-toast';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
-import { createPaymentIntent } from '../../services/stripe';
+import { createPaymentIntent, isExplicitMockMode } from '../../services/stripe';
 
 const rawKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
 const stripeKey = rawKey.trim();
@@ -42,6 +42,8 @@ const elementOptions = {
 
 const StripeCardForm = ({ 
   totalPayable, 
+  items = [],
+  couponCode = null,
   onPaymentSuccess, 
   isProcessing, 
   setIsProcessing,
@@ -52,6 +54,57 @@ const StripeCardForm = ({
   const elements = useElements();
   const { formatPrice, currency } = useLocalization();
   const [errorMessage, setErrorMessage] = useState(null);
+  const [pendingConfirmation, setPendingConfirmation] = useState(null);
+
+  const confirmWithStripe = async ({ clientSecret, verifiedTotal, pricing }) => {
+    const cardNumberElement = elements.getElement(CardNumberElement);
+    if (!cardNumberElement) {
+      throw new Error('Card inputs are loading. Please try again in a moment.');
+    }
+
+    const rawPhone = customerInfo.phone ? customerInfo.phone.replace(/\D/g, '').replace(/^0+/, '') : '';
+    const formattedPhone = rawPhone ? `${customerInfo.countryCode || '+1'}${rawPhone}` : undefined;
+
+    const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      payment_method: {
+        card: cardNumberElement,
+        billing_details: {
+          name: customerInfo.fullName?.trim() || 'Valued Customer',
+          email: customerInfo.email?.trim() || undefined,
+          phone: formattedPhone,
+          address: {
+            city: customerInfo.city || customerInfo.emirate || '[Your City]',
+            country: customerInfo.country || 'US',
+            line1: customerInfo.address?.trim() || ''
+          }
+        }
+      }
+    });
+
+    if (confirmError) {
+      console.error('Stripe Card Confirmation Error:', confirmError);
+      const msg = confirmError.message || 'Payment authentication failed.';
+      setErrorMessage(msg);
+      toast.error(msg, { id: 'stripe-card-error' });
+      setIsProcessing(false);
+      return;
+    }
+
+    const chargedAmount = typeof verifiedTotal === 'number' && !Number.isNaN(verifiedTotal)
+      ? verifiedTotal
+      : totalPayable;
+
+    setPendingConfirmation(null);
+    toast.success('Payment Authorized Successfully!');
+    onPaymentSuccess({
+      paymentIntentId: paymentIntent?.id,
+      status: 'paid',
+      amount: chargedAmount,
+      pricing: pricing || null,
+      currency: currency || 'USD',
+      paymentMethod: 'stripe'
+    });
+  };
 
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -80,85 +133,60 @@ const StripeCardForm = ({
     setErrorMessage(null);
 
     try {
-      const rawPhone = customerInfo.phone ? customerInfo.phone.replace(/\D/g, '').replace(/^0+/, '') : '';
-      const formattedPhone = rawPhone ? `${customerInfo.countryCode || '+1'}${rawPhone}` : undefined;
+      // If user is confirming an updated server total, proceed directly with existing clientSecret
+      if (pendingConfirmation?.clientSecret) {
+        await confirmWithStripe(pendingConfirmation);
+        return;
+      }
 
-      // 1. Initialize or retrieve PaymentIntent from backend
+      // 1. Initialize server-verified PaymentIntent
       const intentRes = await createPaymentIntent({
-        amount: Math.round(totalPayable * 100),
+        items,
+        couponCode,
+        amount: totalPayable,
         currency: (currency || 'USD').toLowerCase(),
         customerInfo
       });
 
-      let finalPaymentIntentId = null;
-
-      // 2. If a live backend clientSecret is provided, confirm via Stripe 3DS
-      if (intentRes && intentRes.clientSecret && !intentRes.isMock) {
-        const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(intentRes.clientSecret, {
-          payment_method: {
-            card: cardNumberElement,
-            billing_details: {
-              name: customerInfo.fullName?.trim() || 'Valued Customer',
-              email: customerInfo.email?.trim() || undefined,
-              phone: formattedPhone,
-              address: {
-                city: customerInfo.city || customerInfo.emirate || '[Your City]',
-                country: customerInfo.country || 'US',
-                line1: customerInfo.address?.trim() || ''
-              }
-            }
-          }
+      // 2. Strict guard: never allow mock payment unless explicit mock mode is enabled
+      if (intentRes?.isMock) {
+        if (!isExplicitMockMode()) {
+          throw new Error('Online card payment service is unavailable. Please use Cash on Delivery.');
+        }
+        toast.success('Demo Payment Authorized Successfully!');
+        onPaymentSuccess({
+          paymentIntentId: `pi_demo_${Date.now()}`,
+          status: 'paid',
+          amount: totalPayable,
+          currency: currency || 'USD',
+          paymentMethod: 'stripe_test'
         });
-
-        if (confirmError) {
-          console.error('Stripe Card Confirmation Error:', confirmError);
-          const msg = confirmError.message || 'Payment authentication failed.';
-          setErrorMessage(msg);
-          toast.error(msg, { id: 'stripe-card-error' });
-          setIsProcessing(false);
-          return;
-        }
-
-        finalPaymentIntentId = paymentIntent?.id;
-      } else {
-        // Fallback / Sandbox Tokenization
-        if (stripe && cardNumberElement && isStripeConfigured()) {
-          const { error: cardError, paymentMethod } = await stripe.createPaymentMethod({
-            type: 'card',
-            card: cardNumberElement,
-            billing_details: {
-              name: customerInfo.fullName?.trim() || 'Valued Customer',
-              email: customerInfo.email?.trim() || undefined,
-              phone: formattedPhone,
-              address: {
-                city: customerInfo.city || customerInfo.emirate || '[Your City]',
-                country: customerInfo.country || 'US',
-                line1: customerInfo.address?.trim() || ''
-              }
-            }
-          });
-
-          if (cardError) {
-            console.error('Stripe Card Validation Error:', cardError);
-            const msg = cardError.message || 'Please check your card details.';
-            setErrorMessage(msg);
-            toast.error(msg, { id: 'stripe-card-error' });
-            setIsProcessing(false);
-            return;
-          }
-          finalPaymentIntentId = `pi_${paymentMethod.id.replace('pm_', '')}`;
-        } else {
-          finalPaymentIntentId = `pi_test_${Date.now()}`;
-        }
+        return;
       }
 
-      toast.success('Payment Authorized Successfully!');
-      onPaymentSuccess({
-        paymentIntentId: finalPaymentIntentId,
-        status: 'paid',
-        amount: totalPayable,
-        currency: currency || 'USD',
-        paymentMethod: 'stripe'
+      if (!intentRes?.clientSecret) {
+        throw new Error('Payment gateway did not return a valid authorization token.');
+      }
+
+      // 3. If server-verified total differs from cart estimate, show updated total before charging
+      const serverTotal = Number(intentRes.verifiedTotal);
+      if (!Number.isNaN(serverTotal) && Math.abs(serverTotal - Number(totalPayable)) > 0.01) {
+        setPendingConfirmation({
+          clientSecret: intentRes.clientSecret,
+          paymentIntentId: intentRes.paymentIntentId,
+          verifiedTotal: serverTotal,
+          pricing: intentRes.pricing || null
+        });
+        toast('Server verified an updated order total. Please review and confirm.', { icon: 'ℹ️' });
+        setIsProcessing(false);
+        return;
+      }
+
+      // 4. Confirm payment via Stripe 3DS
+      await confirmWithStripe({
+        clientSecret: intentRes.clientSecret,
+        verifiedTotal: !Number.isNaN(serverTotal) ? serverTotal : totalPayable,
+        pricing: intentRes.pricing || null
       });
     } catch (err) {
       console.error('Card processing exception:', err);
@@ -205,6 +233,19 @@ const StripeCardForm = ({
         </div>
       </div>
 
+      {/* Server-Updated Total Confirmation Banner */}
+      {pendingConfirmation && (
+        <div className="p-3 bg-amber-50 border border-amber-300 text-amber-900 rounded-sm text-xs flex flex-col gap-1">
+          <div className="font-bold flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[16px]">info</span>
+            <span>Updated Order Total Verified by Server: {formatPrice(pendingConfirmation.verifiedTotal)}</span>
+          </div>
+          <p className="text-[11px] text-amber-800">
+            Pricing, coupon eligibility, or shipping rules were updated on the server. Click below to authorize {formatPrice(pendingConfirmation.verifiedTotal)}.
+          </p>
+        </div>
+      )}
+
       {/* Dismissible Error */}
       {errorMessage && (
         <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 rounded-sm text-xs flex items-center justify-between">
@@ -232,7 +273,11 @@ const StripeCardForm = ({
           {isProcessing ? 'hourglass_top' : 'lock'}
         </span>
         <span>
-          {isProcessing ? 'Processing...' : `PAY ${formatPrice(totalPayable)}`}
+          {isProcessing
+            ? 'Processing...'
+            : pendingConfirmation
+              ? `CONFIRM & PAY ${formatPrice(pendingConfirmation.verifiedTotal)}`
+              : `PAY ${formatPrice(totalPayable)}`}
         </span>
       </button>
     </form>
@@ -242,6 +287,8 @@ const StripeCardForm = ({
 // Main Exported Component
 const StripePaymentSection = ({ 
   totalPayable, 
+  items = [],
+  couponCode = null,
   customerInfo, 
   onPaymentSuccess, 
   isProcessing, 
@@ -371,6 +418,8 @@ const StripePaymentSection = ({
                   <Elements stripe={stripePromise}>
                     <StripeCardForm 
                       totalPayable={totalPayable} 
+                      items={items}
+                      couponCode={couponCode}
                       customerInfo={customerInfo}
                       onPaymentSuccess={onPaymentSuccess}
                       isProcessing={isProcessing}
@@ -378,10 +427,10 @@ const StripePaymentSection = ({
                       validateCustomerInfo={validateCustomerInfo}
                     />
                   </Elements>
-                ) : (
+                ) : isExplicitMockMode() ? (
                   <div className="p-3 bg-gray-50 border border-gray-200 rounded-sm flex flex-col gap-2">
                     <p className="text-xs text-gray-600">
-                      Secure Test Gateway Active. Click below to authorize your test transaction.
+                      Demo Test Gateway Active (VITE_ENABLE_STRIPE_MOCK=true). Click below to authorize your test transaction.
                     </p>
                     <button
                       type="button"
@@ -396,6 +445,13 @@ const StripePaymentSection = ({
                         {isProcessing ? 'Processing...' : `PAY ${formatPrice(totalPayable)}`}
                       </span>
                     </button>
+                  </div>
+                ) : (
+                  <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-sm text-xs flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[16px]">error</span>
+                    <span>
+                      Online card payment is not configured for this environment. Please select Cash on Delivery or contact support.
+                    </span>
                   </div>
                 )}
               </div>
