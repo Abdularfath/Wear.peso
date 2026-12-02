@@ -80,6 +80,10 @@ export const CartProvider = ({ children }) => {
                         onClick={() => {
                             toast.dismiss(t.id);
                             setIsCartOpen(true);
+                            if (window.location.pathname !== '/cart') {
+                                window.history.pushState({}, '', '/cart');
+                                window.dispatchEvent(new PopStateEvent('popstate'));
+                            }
                         }}
                         className="px-3 py-1.5 bg-burgundy-royal hover:bg-burgundy-deep text-cream-alabaster text-xs font-bold font-label-caps uppercase tracking-wider rounded-lg shrink-0 transition-all shadow-xs active:scale-95 cursor-pointer touch-manipulation"
                     >
