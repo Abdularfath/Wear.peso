@@ -412,8 +412,8 @@ const ProductEdit = () => {
       setFormData(prev => ({
         ...prev,
         ...dup,
-        sku: dup.sku ? `${dup.sku}-COPY` : '',
-        name: `${dup.name || 'Watch'} (Copy)`,
+        sku: dup.sku ? (dup.sku.endsWith('-COPY') ? dup.sku : `${dup.sku}-COPY`) : '',
+        name: (dup.name || 'Watch').endsWith('(Copy)') ? (dup.name || 'Watch') : `${dup.name || 'Watch'} (Copy)`,
         variants: Array.isArray(dup.variants) ? [...dup.variants] : [],
         galleryImages: Array.isArray(dup.galleryImages) ? [...dup.galleryImages] : [],
         videoUrl: dup.videoUrl || dup.video || '',
@@ -460,8 +460,7 @@ const ProductEdit = () => {
       state: {
         duplicatedProduct: {
           ...formData,
-          name: `${formData.name} (Copy)`,
-          sku: `${formData.sku || 'REF'}-COPY`,
+          sku: formData.sku || 'REF',
           createdAt: undefined,
           updatedAt: undefined
         }
