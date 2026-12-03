@@ -408,10 +408,11 @@ const ProductEdit = () => {
       };
       loadProduct();
     } else if (location.state?.duplicatedProduct) {
-      const dup = location.state.duplicatedProduct;
+      const { id: _ignoredDupId, ...dup } = location.state.duplicatedProduct;
       setFormData(prev => ({
         ...prev,
         ...dup,
+        id: undefined,
         sku: dup.sku ? (dup.sku.endsWith('-COPY') ? dup.sku : `${dup.sku}-COPY`) : '',
         name: (dup.name || 'Watch').endsWith('(Copy)') ? (dup.name || 'Watch') : `${dup.name || 'Watch'} (Copy)`,
         variants: Array.isArray(dup.variants) ? [...dup.variants] : [],
@@ -460,6 +461,7 @@ const ProductEdit = () => {
       state: {
         duplicatedProduct: {
           ...formData,
+          id: undefined,
           sku: formData.sku || 'REF',
           createdAt: undefined,
           updatedAt: undefined
