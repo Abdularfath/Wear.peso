@@ -3890,6 +3890,20 @@ const SiteContentAdmin = () => {
               />
             </div>
 
+            <div className="md:col-span-2">
+              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={formData.guarantees?.complimentaryGiftEnabled !== false}
+                  onChange={(e) => handleFieldChange('guarantees', 'complimentaryGiftEnabled', e.target.checked)}
+                  className="w-4 h-4 accent-[#111111] rounded cursor-pointer"
+                />
+                <span className="text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider">
+                  Enable Complimentary Gift on Checkout
+                </span>
+              </label>
+            </div>
+
             <div>
               <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
                 Complimentary Horology Care Gift Name

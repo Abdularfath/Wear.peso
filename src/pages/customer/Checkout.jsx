@@ -232,7 +232,7 @@ const Checkout = () => {
   });
   const taxLabel = commerce.taxLabel || 'Tax / VAT';
 
-  const isGiftActive = settings?.isComplimentaryGiftActive ?? true;
+  const isGiftActive = content?.guarantees?.complimentaryGiftEnabled ?? settings?.isComplimentaryGiftActive ?? true;
   const giftThreshold = Number(content?.guarantees?.complimentaryGiftThreshold ?? settings?.complimentaryGiftThreshold) || 1000;
   const giftName = content?.guarantees?.complimentaryGiftName || settings?.complimentaryGiftName || 'Complimentary Horological Care Kit & Leather Travel Pouch';
   const isGiftUnlocked = isGiftActive && effectiveSubtotal >= giftThreshold;
@@ -480,6 +480,9 @@ const Checkout = () => {
         clearCart();
       } else {
         clearPendingBuyNowItem();
+        if (appliedCoupon) {
+          removeCoupon();
+        }
       }
 
       toast.success(paymentResult?.paymentMethod === 'cash_on_delivery' 

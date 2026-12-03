@@ -11,7 +11,11 @@ export const useAddresses = () => {
     const [error, setError] = useState(null);
 
     const fetchAddresses = async () => {
-        if (!currentUser) return;
+        if (!currentUser) {
+            setAddresses([]);
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         try {
             const data = await userRepo.listAddresses(currentUser.uid);
