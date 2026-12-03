@@ -142,16 +142,19 @@ const ProductDetail = () => {
     Number(selectedVariant.price) !== Number(product?.price)
   );
   const isDiscountActive = () => {
-    if (hasVariantOverride) return false;
     const dp = Number(product?.discountPrice);
-    if (!dp || dp <= 0 || dp >= basePrice) return false;
+    const origBase = Number(product?.price);
+    if (!dp || dp <= 0 || !origBase || dp >= origBase) return false;
     const now = new Date();
     if (product.discountStartDate && new Date(product.discountStartDate) > now) return false;
-    if (product.discountEndDate && new Date(product.discountEndDate) < now) return false;
+    if (product.discountEndDate && new Date(`${product.discountEndDate}T23:59:59`) < now) return false;
     return true;
   };
   const hasDiscount = isDiscountActive();
-  const effectivePrice = hasDiscount ? Number(product.discountPrice) : basePrice;
+  const discountRatio = hasDiscount ? Number(product.discountPrice) / Number(product.price) : 1;
+  const effectivePrice = hasDiscount
+    ? (hasVariantOverride ? Math.round(basePrice * discountRatio * 100) / 100 : Number(product.discountPrice))
+    : basePrice;
   const comparePrice = hasDiscount ? basePrice : (product?.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
   const outOfStock = isProductOutOfStock(product);
 

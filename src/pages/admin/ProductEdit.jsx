@@ -1063,6 +1063,11 @@ const ProductEdit = () => {
       toast.success(isEditMode ? "Product updated in master vault" : "Product successfully cataloged");
       navigate('/admin/products');
     } catch (err) {
+      if (err?.message?.includes('No document to update') || err?.code === 'not-found') {
+        toast.error('This product was deleted and no longer exists in the database.');
+        navigate('/admin/products');
+        return;
+      }
       toast.error(err?.message || 'Failed to save product');
       setError(err.message);
     } finally {
