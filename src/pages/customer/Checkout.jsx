@@ -159,6 +159,8 @@ const Checkout = () => {
       setSelectedAddressId(initialAddrId);
       if (!addresses || addresses.length === 0) {
         setIsAddingNewAddress(true);
+      } else {
+        setIsAddingNewAddress(false);
       }
 
       let userPhone = profile?.phone || saved?.phone || '';
