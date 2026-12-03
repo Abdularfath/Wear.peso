@@ -76,7 +76,7 @@ export const FirestoreOrderRepository = {
       : query(collection(db, 'orders'));
     const fetchPromise = getDocs(q);
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Network timeout: Unable to retrieve order archive.')), 4000)
+      setTimeout(() => reject(new Error('Network timeout: Unable to retrieve order archive.')), 10000)
     );
     const querySnapshot = await Promise.race([fetchPromise, timeoutPromise]);
     const orders = querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -87,7 +87,7 @@ export const FirestoreOrderRepository = {
     const docRef = doc(db, 'orders', id);
     const fetchPromise = getDoc(docRef);
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Network timeout: Unable to retrieve dispatch dossier. Please check your connection.')), 4000)
+      setTimeout(() => reject(new Error('Network timeout: Unable to retrieve dispatch dossier. Please check your connection.')), 10000)
     );
     const docSnap = await Promise.race([fetchPromise, timeoutPromise]);
     if (docSnap.exists()) {

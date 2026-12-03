@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useBackend } from '../core/context/BackendContext';
 import { sanitizeForFirestore } from '../utils/checkoutSession';
 
-const FIRESTORE_SYNC_TIMEOUT_MS = 4000;
+const FIRESTORE_SYNC_TIMEOUT_MS = 10000;
 
 function readLocalList(key) {
   try {
