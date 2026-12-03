@@ -48,6 +48,7 @@ const SiteContentAdmin = () => {
   const { collections: firestoreCollections } = useCollections();
 
   const [activeTab, setActiveTabState] = useState(initialTab);
+  const [isMobileTabMenuOpen, setIsMobileTabMenuOpen] = useState(false);
   const setActiveTab = (tabId) => {
     setActiveTabState(tabId);
     setSearchParams(prev => {
@@ -906,22 +907,46 @@ const SiteContentAdmin = () => {
       </div>
 
       {/* MOBILE SECTION SELECTOR (< md) */}
-      <div className="md:hidden mb-6">
-        <label htmlFor="site-content-mobile-tab" className="block text-[10px] font-blanka font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+      <div className="md:hidden mb-6 relative">
+        <span className="block text-[10px] font-blanka font-bold uppercase tracking-wider text-[#666666] mb-1.5">
           Active Studio Section
-        </label>
-        <select
-          id="site-content-mobile-tab"
-          value={activeTab}
-          onChange={(e) => setActiveTab(e.target.value)}
-          className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border border-[#D4D4D4] bg-white text-xs font-blanka font-semibold uppercase tracking-wider text-[#111111] shadow-2xs focus:outline-none focus:border-[#8B5A2B]"
+        </span>
+        <button
+          type="button"
+          onClick={() => setIsMobileTabMenuOpen((prev) => !prev)}
+          aria-expanded={isMobileTabMenuOpen}
+          className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border border-[#D4D4D4] bg-white text-xs font-blanka font-semibold uppercase tracking-wider text-[#111111] shadow-2xs flex items-center justify-between gap-2 focus:outline-none focus:border-[#8B5A2B] cursor-pointer"
         >
-          {TABS.map((tab) => (
-            <option key={tab.id} value={tab.id}>
-              {tab.label}
-            </option>
-          ))}
-        </select>
+          <span className="truncate">{TABS.find((t) => t.id === activeTab)?.label || activeTab}</span>
+          <span className="material-symbols-outlined text-[18px] text-[#666666] shrink-0">
+            {isMobileTabMenuOpen ? 'expand_less' : 'expand_more'}
+          </span>
+        </button>
+        {isMobileTabMenuOpen && (
+          <div className="absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-[#D4D4D4] rounded-lg shadow-lg max-h-60 overflow-y-auto py-1">
+            {TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setIsMobileTabMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3.5 py-2.5 text-xs font-blanka uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#DFDDD1] text-[#111111] font-bold'
+                      : 'text-[#444444] hover:bg-[#F4F2EE]'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[16px] shrink-0">{tab.icon}</span>
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* TABBED NAVIGATION BAR WITH HORIZONTAL SCROLL CONTROLS (md+) */}
@@ -1226,15 +1251,15 @@ const SiteContentAdmin = () => {
                 <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
                   Upload Official Brand Logo (PNG, SVG, WEBP)
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
                   <input
                     type="text"
                     value={formData.branding?.logoUrl || ''}
                     onChange={(e) => handleFieldChange('branding', 'logoUrl', e.target.value)}
                     placeholder="https://... or /your_store_logo.svg"
-                    className="flex-1 px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
+                    className="w-full sm:flex-1 min-w-0 px-3.5 py-2.5 rounded border border-[#D4D4D4] text-sm outline-none"
                   />
-                  <label className="px-4 py-2.5 bg-[#8B5A2B] text-white text-xs font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-[#6F441F] transition-colors flex items-center gap-1.5">
+                  <label className="px-4 py-2.5 bg-[#8B5A2B] text-white text-xs font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-[#6F441F] transition-colors flex items-center justify-center gap-1.5 shrink-0">
                     <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
                     <span>Upload</span>
                     <input
@@ -1378,34 +1403,36 @@ const SiteContentAdmin = () => {
                       <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase">
                         Plaque Logo / Graphic (PNG, SVG, WEBP)
                       </label>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
                         <input
                           type="text"
                           value={plaqueData.image || ''}
                           onChange={(e) => handleDeepFieldChange('branding', plaque.key, 'image', e.target.value)}
                           placeholder="https://... (leave blank for default emblem)"
-                          className="flex-1 px-3 py-1.5 rounded border border-[#D4D4D4] text-xs outline-none"
+                          className="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded border border-[#D4D4D4] text-xs outline-none"
                         />
-                        <label className="px-3 py-1.5 bg-[#8B5A2B] text-white text-[11px] font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-[#6F441F] transition-colors flex items-center gap-1 shrink-0">
-                          <span className="material-symbols-outlined text-[14px]">cloud_upload</span>
-                          <span>Upload</span>
-                          <input
-                            type="file"
-                            onChange={(e) => handleImageUpload(e, 'branding', 'image', plaque.key)}
-                            className="hidden"
-                            accept="image/*"
-                          />
-                        </label>
-                        {plaqueData.image && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeepFieldChange('branding', plaque.key, 'image', '')}
-                            className="px-2.5 py-1.5 bg-white border border-[#D4D4D4] text-[#555555] hover:text-red-600 text-[11px] font-blanka font-bold uppercase rounded cursor-pointer"
-                            title="Clear logo"
-                          >
-                            Clear
-                          </button>
-                        )}
+                        <div className="flex items-center gap-2 shrink-0">
+                          <label className="flex-1 sm:flex-initial justify-center px-3 py-1.5 bg-[#8B5A2B] text-white text-[11px] font-blanka font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-[#6F441F] transition-colors flex items-center gap-1 shrink-0">
+                            <span className="material-symbols-outlined text-[14px]">cloud_upload</span>
+                            <span>Upload</span>
+                            <input
+                              type="file"
+                              onChange={(e) => handleImageUpload(e, 'branding', 'image', plaque.key)}
+                              className="hidden"
+                              accept="image/*"
+                            />
+                          </label>
+                          {plaqueData.image && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeepFieldChange('branding', plaque.key, 'image', '')}
+                              className="px-2.5 py-1.5 bg-white border border-[#D4D4D4] text-[#555555] hover:text-red-600 text-[11px] font-blanka font-bold uppercase rounded cursor-pointer shrink-0"
+                              title="Clear logo"
+                            >
+                              Clear
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <div>
                         <label className="block text-[11px] font-blanka font-bold text-[#555555] uppercase mb-1">
@@ -1946,7 +1973,7 @@ const SiteContentAdmin = () => {
                         type="text"
                         value={member.role}
                         onChange={(e) => handleUpdateTeamMember(originalIdx, 'role', e.target.value)}
-                        className="w-full text-xs font-blanka font-semibold text-[#8B5A2B] bg-transparent border-b border-transparent hover:border-[#CCCCCC] focus:border-[#8B5A2B] focus:bg-white px-1 py-0.5 rounded transition-colors uppercase tracking-wider"
+                        className="w-full text-[11px] sm:text-xs font-blanka font-semibold text-[#8B5A2B] bg-transparent border-b border-transparent hover:border-[#CCCCCC] focus:border-[#8B5A2B] focus:bg-white px-1 py-0.5 rounded transition-colors uppercase tracking-normal sm:tracking-wider"
                         placeholder="Role / Title"
                       />
                     </div>

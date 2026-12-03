@@ -183,11 +183,11 @@ const Customers = () => {
                 </div>
                 
                 <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] font-mono tracking-wider text-[#666666] font-semibold uppercase">{customer.uid || customer.id.slice(0, 8)}</span>
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
+                      <span className="text-[11px] font-mono tracking-wider text-[#666666] font-semibold uppercase truncate max-w-full">{customer.uid || customer.id.slice(0, 8)}</span>
                       {customer.vipTier && customer.vipTier !== 'Standard' && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] font-blanka text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5">
+                        <span className="px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] font-blanka text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5 shrink-0">
                           <span className="material-symbols-outlined text-[11px] text-[#8B5A2B]">diamond</span>
                           {customer.vipTier}
                         </span>
@@ -195,7 +195,7 @@ const Customers = () => {
                     </div>
                     <button 
                       onClick={() => handleRoleToggle(customer.id, customer.role)}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-blanka text-[9px] font-semibold tracking-wide border cursor-pointer ${customer.role === 'admin' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}
+                      className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-blanka text-[9px] font-semibold tracking-wide border cursor-pointer ${customer.role === 'admin' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}
                     >
                       {customer.role?.toUpperCase() || 'CLIENT'}
                     </button>
