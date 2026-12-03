@@ -148,16 +148,33 @@ const ProductCard = ({ product }) => {
       {/* Bottom Section: Price & Financing (No Bag/Buy Now buttons per 1916 Company standard) */}
       <div className="p-4 pt-0 flex flex-col gap-2">
         <div className="pt-2.5 border-t border-[#EAEAEA] flex flex-col gap-0.5">
-          <div className="flex items-baseline justify-between">
-            <span className="text-base sm:text-lg font-bold font-sans tracking-tight text-[#111111]">
-              {formatPrice(Number(product.price) || 0)}
-            </span>
-            {product.originalPrice && Number(product.originalPrice) > Number(product.price) && (
-              <span className="text-xs line-through text-[#595959]">
-                {formatPrice(Number(product.originalPrice))}
-              </span>
-            )}
-          </div>
+          {(() => {
+            const basePrice = Number(product.price) || 0;
+            const dp = Number(product.discountPrice);
+            const now = new Date();
+            const startOk = !product.discountStartDate || new Date(product.discountStartDate) <= now;
+            const endOk = !product.discountEndDate || new Date(`${product.discountEndDate}T23:59:59`) >= now;
+            const hasDiscount = dp > 0 && dp < basePrice && startOk && endOk;
+            const effectivePrice = hasDiscount ? dp : basePrice;
+            const comparePrice = hasDiscount
+              ? basePrice
+              : (product.originalPrice && Number(product.originalPrice) > effectivePrice
+                  ? Number(product.originalPrice)
+                  : null);
+
+            return (
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-base sm:text-lg font-bold font-sans tracking-tight text-[#111111]">
+                  {formatPrice(effectivePrice)}
+                </span>
+                {comparePrice && (
+                  <span className="text-xs line-through text-[#595959]">
+                    {formatPrice(comparePrice)}
+                  </span>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </Link>
