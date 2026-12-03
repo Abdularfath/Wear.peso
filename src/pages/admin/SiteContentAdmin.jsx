@@ -822,7 +822,7 @@ const SiteContentAdmin = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-in fade-in duration-200">
+    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 pb-24 md:pb-8 overflow-x-hidden animate-in fade-in duration-200">
       {/* Hidden file input for JSON import */}
       <input
         type="file"
@@ -833,23 +833,23 @@ const SiteContentAdmin = () => {
       />
 
       {/* TOP HEADER & ACTION BAR */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EAEAEA] mb-8">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="font-caslon text-3xl font-bold text-[#111111] tracking-tight">Site Content & Brand Studio</h1>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EAEAEA] mb-6 sm:mb-8 min-w-0">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-caslon text-2xl sm:text-3xl font-bold text-[#111111] tracking-tight break-words">Site Content & Brand Studio</h1>
             {isDirty && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-blanka uppercase font-bold tracking-wider bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
                 Unsaved Edits
               </span>
             )}
           </div>
-          <p className="text-xs text-[#666666] mt-1 font-blanka tracking-wide">
+          <p className="text-xs text-[#666666] mt-1 font-blanka tracking-wide break-words">
             White-Label Customization Engine • Manage all client-facing brand assets, copy, lounges, and marketing touchpoints in one place.
           </p>
         </div>
 
         {/* Global Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
           <button
             type="button"
             onClick={exportConfigJson}
@@ -884,7 +884,7 @@ const SiteContentAdmin = () => {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className={`px-5 py-2 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-widest flex items-center gap-2 transition-all shadow-sm cursor-pointer ${
+            className={`col-span-2 sm:col-span-1 justify-center px-5 py-2.5 sm:py-2 rounded-[4px] text-xs font-blanka font-semibold uppercase tracking-widest flex items-center gap-2 transition-all shadow-sm cursor-pointer ${
               isDirty 
                 ? 'bg-[#8B5A2B] text-white hover:bg-[#6F441F] shadow-md' 
                 : 'bg-[#8B5A2B]/80 text-white/90 hover:bg-[#8B5A2B]'
@@ -905,8 +905,27 @@ const SiteContentAdmin = () => {
         </div>
       </div>
 
-      {/* TABBED NAVIGATION BAR WITH HORIZONTAL SCROLL CONTROLS (IMAGE 3 FIX) */}
-      <div className="relative mb-8 flex items-center bg-[#FDFDFD] border border-[#EAEAEA] rounded-lg p-1 shadow-2xs">
+      {/* MOBILE SECTION SELECTOR (< md) */}
+      <div className="md:hidden mb-6">
+        <label htmlFor="site-content-mobile-tab" className="block text-[10px] font-blanka font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+          Active Studio Section
+        </label>
+        <select
+          id="site-content-mobile-tab"
+          value={activeTab}
+          onChange={(e) => setActiveTab(e.target.value)}
+          className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border border-[#D4D4D4] bg-white text-xs font-blanka font-semibold uppercase tracking-wider text-[#111111] shadow-2xs focus:outline-none focus:border-[#8B5A2B]"
+        >
+          {TABS.map((tab) => (
+            <option key={tab.id} value={tab.id}>
+              {tab.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* TABBED NAVIGATION BAR WITH HORIZONTAL SCROLL CONTROLS (md+) */}
+      <div className="hidden md:flex relative mb-8 items-center bg-[#FDFDFD] border border-[#EAEAEA] rounded-lg p-1 shadow-2xs min-w-0">
         {/* Left Scroll Chevron */}
         <button
           type="button"
