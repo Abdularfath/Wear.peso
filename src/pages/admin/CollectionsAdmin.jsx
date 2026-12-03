@@ -617,8 +617,8 @@ const CollectionsAdmin = () => {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[#E5E5E2] overflow-hidden my-auto">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl border border-[#E5E5E2] overflow-hidden my-auto">
             <div className="p-5 border-b border-[#E5E5E2] bg-[#FAF9F8] flex items-center justify-between shrink-0">
               <h2 className="font-caslon text-xl font-bold text-[#111827]">
                 {modalMode === 'create' ? 'Create New Watch Collection' : `Edit Collection: ${colName}`}
