@@ -28,12 +28,12 @@ export const FirestoreCatalogRepository = {
       q = query(q, where('category', '==', category));
     }
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    return querySnapshot.docs.map((d) => ({ ...d.data(), id: d.id }));
   },
 
   async getProductById(id) {
     const docSnap = await getDoc(doc(db, 'products', id));
-    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } : null;
+    return docSnap.exists() ? { ...docSnap.data(), id: docSnap.id } : null;
   },
 
   async checkSkuUnique(rawSku, currentProductId = null) {
@@ -114,7 +114,7 @@ export const FirestoreCatalogRepository = {
   // ---------------- CATEGORIES ----------------
   async listCategories() {
     const querySnapshot = await getDocs(collection(db, 'categories'));
-    return querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    return querySnapshot.docs.map((d) => ({ ...d.data(), id: d.id }));
   },
 
   async addCategory(categoryData, defaultCategoriesList = []) {
@@ -243,7 +243,7 @@ export const FirestoreCatalogRepository = {
   // ---------------- COLLECTIONS ----------------
   async listCollections() {
     const querySnapshot = await getDocs(collection(db, 'collections'));
-    return querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    return querySnapshot.docs.map((d) => ({ ...d.data(), id: d.id }));
   },
 
   async addCollection(collectionData, defaultCollectionsList = []) {
@@ -484,7 +484,7 @@ export const FirestoreCatalogRepository = {
 
   async listAllReviews() {
     const snapshot = await getDocs(collection(db, 'reviews'));
-    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    return snapshot.docs.map((d) => ({ ...d.data(), id: d.id }));
   },
 
   async addReview(reviewData) {
