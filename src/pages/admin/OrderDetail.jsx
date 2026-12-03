@@ -3,6 +3,7 @@ import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useOrders } from '../../hooks/useOrders';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useStoreConfig } from '../../context/StoreConfigContext';
+import { useBackend } from '../../core/context/BackendContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { sendStatusUpdateEmail } from '../../services/emailService';
 import { buildShippingReceiptData } from '../../utils/shippingReceiptData';
@@ -17,6 +18,7 @@ const OrderDetail = () => {
   const { getOrderById, updateOrderStatus, updateOrderDetails, deleteOrder } = useOrders();
   const { content } = useSiteContent();
   const { storeConfig } = useStoreConfig();
+  const { users: userRepo } = useBackend();
   const { currency } = useLocalization();
   
   const [order, setOrder] = useState(null);
@@ -88,17 +90,30 @@ const OrderDetail = () => {
             ...(content?.integrations || {})
           }
         };
-        sendStatusUpdateEmail({
-          order: { ...order, id, status: statusInput },
-          newStatus: statusInput,
-          dispatchDetails: {
-            courierPartner,
-            trackingNumber,
-            trackingUrl,
-            dispatchNotes
-          },
-          storeConfig: effectiveStoreConfig
-        }).catch(err => {
+        const sendIfSubscribed = async () => {
+          if (order?.userId) {
+            try {
+              const userDoc = await userRepo.getUserDoc(order.userId);
+              if (userDoc?.telematicsAlerts?.liveTelematics === false) {
+                return;
+              }
+            } catch {
+              // If user doc lookup fails, proceed with default notification
+            }
+          }
+          await sendStatusUpdateEmail({
+            order: { ...order, id, status: statusInput },
+            newStatus: statusInput,
+            dispatchDetails: {
+              courierPartner,
+              trackingNumber,
+              trackingUrl,
+              dispatchNotes
+            },
+            storeConfig: effectiveStoreConfig
+          });
+        };
+        sendIfSubscribed().catch(err => {
           console.warn('[OrderDetail] Status email dispatch warning:', err?.message || err);
         });
       }
@@ -152,12 +167,25 @@ const OrderDetail = () => {
             ...(content?.integrations || {})
           }
         };
-        sendStatusUpdateEmail({
-          order: { ...order, ...updates, id, status: statusInput || order.status },
-          newStatus: statusInput || order.status,
-          dispatchDetails: updates.shippingDetails,
-          storeConfig: effectiveStoreConfig
-        }).catch(err => {
+        const sendTrackingIfSubscribed = async () => {
+          if (order?.userId) {
+            try {
+              const userDoc = await userRepo.getUserDoc(order.userId);
+              if (userDoc?.telematicsAlerts?.liveTelematics === false) {
+                return;
+              }
+            } catch {
+              // If user doc lookup fails, proceed with default notification
+            }
+          }
+          await sendStatusUpdateEmail({
+            order: { ...order, ...updates, id, status: statusInput || order.status },
+            newStatus: statusInput || order.status,
+            dispatchDetails: updates.shippingDetails,
+            storeConfig: effectiveStoreConfig
+          });
+        };
+        sendTrackingIfSubscribed().catch(err => {
           console.warn('[OrderDetail] Dispatch tracking email dispatch warning:', err?.message || err);
         });
       }

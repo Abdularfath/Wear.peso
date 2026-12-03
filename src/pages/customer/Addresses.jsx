@@ -16,6 +16,7 @@ const Addresses = () => {
   const [title, setTitle] = useState('');
   const [city, setCity] = useState(defaultCity);
   const [protocol, setProtocol] = useState('');
+  const [isDefault, setIsDefault] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
@@ -29,6 +30,7 @@ const Addresses = () => {
     setTitle('');
     setProtocol('');
     setCity(defaultCity);
+    setIsDefault(false);
   };
 
   const openNewModal = () => {
@@ -36,6 +38,7 @@ const Addresses = () => {
     setTitle('');
     setProtocol('');
     setCity(defaultCity);
+    setIsDefault(false);
     setIsModalOpen(true);
   };
 
@@ -44,6 +47,7 @@ const Addresses = () => {
     setTitle(addr.title || '');
     setCity(addr.city || defaultCity);
     setProtocol(addr.street || addr.gatehouseProtocol || '');
+    setIsDefault(Boolean(addr.isDefault));
     setIsModalOpen(true);
   };
 
@@ -58,13 +62,20 @@ const Addresses = () => {
         title: title.trim(),
         city,
         street: protocol.trim(),
-        gatehouseProtocol: protocol.trim()
+        gatehouseProtocol: protocol.trim(),
+        isDefault: Boolean(isDefault)
       };
       if (editingId) {
         await updateAddress(editingId, payload);
+        if (isDefault) {
+          await setDefaultAddress(editingId);
+        }
         toast.success('Address updated successfully.');
       } else {
-        await addAddress(payload);
+        const newId = await addAddress(payload);
+        if (isDefault && newId) {
+          await setDefaultAddress(newId);
+        }
         toast.success('Address added successfully.');
       }
       closeModal();
@@ -243,6 +254,16 @@ const Addresses = () => {
                   rows="3"
                 />
               </div>
+
+              <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={isDefault}
+                  onChange={(e) => setIsDefault(e.target.checked)}
+                  className="w-4 h-4 accent-[#111827] rounded cursor-pointer"
+                />
+                <span className="text-xs font-medium text-charcoal-noir">Set as Default Delivery Address</span>
+              </label>
             </div>
 
             <div className="pt-2 flex gap-3">

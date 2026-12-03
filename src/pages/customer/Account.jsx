@@ -161,9 +161,17 @@ const Account = () => {
 {/* Top Crest & Monogram Bar */}
 <div className="flex items-center justify-between">
 <div className="flex items-center space-x-space-xs">
+{profile?.photoURL ? (
+<img
+  src={profile.photoURL}
+  alt={profile?.displayName || userData?.displayName || currentUser?.displayName || 'Collector Avatar'}
+  className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D5CFBE] shadow-xs"
+/>
+) : (
 <div className="w-10 h-10 rounded-full bg-[#EFECE4] flex items-center justify-center text-[#8B5A2B] shadow-xs shrink-0 border border-[#D5CFBE]">
 <span className="material-symbols-outlined text-[22px]" style={{fontVariationSettings: "'FILL' 1"}}>workspace_premium</span>
 </div>
+)}
 <div className="flex flex-col">
 <span className="font-label-caps text-xs tracking-widest text-[#8B5A2B] uppercase font-bold">{portal.accountBadgeLabel || 'Client Registry'}</span>
 <span className="font-mono text-xs font-bold text-[#111827] tracking-wider">No. {shortUid}</span>
@@ -177,7 +185,7 @@ const Account = () => {
 <div className="flex flex-col pt-space-xs">
 <span className="font-label-caps text-label-caps text-[#8B5A2B] uppercase tracking-widest font-semibold">{portal.accountMemberTierLabel || 'Verified Collector'}</span>
 <h1 className="font-headline-md text-headline-md tracking-wide text-[#111827] mt-space-2xs">
-  {currentUser?.displayName || userData?.displayName || 'Collector Account'}
+  {profile?.displayName || userData?.displayName || currentUser?.displayName || 'Collector Account'}
 </h1>
 
 {/* User ID & Contact Phone Number Credentials Box */}
