@@ -39,10 +39,11 @@ export const FirestoreOrderRepository = {
             }
             const pData = productSnap.data();
             const currentStock = Number(pData.stock);
-            const requestedQty = Number(item.quantity) || 1;
+            const requestedQty = Number(item.quantity ?? item.qty) || 1;
 
-            if (!isNaN(currentStock) && currentStock < requestedQty) {
-              throw new Error(`Insufficient stock for "${pData.name || item.name || 'timepiece'}". Available: ${currentStock}, Requested: ${requestedQty}`);
+            if (pData.stockStatus === 'outofstock' || (!isNaN(currentStock) && currentStock < requestedQty)) {
+              const availableDisplay = isNaN(currentStock) ? 0 : currentStock;
+              throw new Error(`Insufficient stock for "${pData.name || item.name || 'timepiece'}". Available: ${availableDisplay}, Requested: ${requestedQty}`);
             }
 
             const newStock = Math.max(0, currentStock - requestedQty);
