@@ -67,12 +67,13 @@ const Cart = () => {
 
   const commerce = content?.commerce || {};
   const taxLabel = commerce.taxLabel || 'Tax / VAT';
+  const isThresholdEnabled = content?.integrations?.enableFreeShippingThreshold !== false;
   const pricing = calculateOrderPricing({
     items: cartItems,
     itemsSubtotal: cartTotal,
     appliedCoupon,
     commerce,
-    integrations: content?.integrations,
+    integrations: isThresholdEnabled ? content?.integrations : { ...content?.integrations, freeShippingThreshold: Infinity },
     settings
   });
   const {
@@ -282,6 +283,24 @@ const Cart = () => {
               <h3 className="font-caslon text-base text-[#111111] uppercase tracking-wider border-b border-[#E5E5E5] pb-3">
                 Order Summary
               </h3>
+
+              {isThresholdEnabled && pricing.freeShippingThreshold > 0 && (
+                <div className="bg-white border border-[#E5E5E2] rounded px-3.5 py-2.5 text-[11px] space-y-1">
+                  {cartTotal >= pricing.freeShippingThreshold ? (
+                    <div className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                      <span className="material-symbols-outlined text-[16px]">verified</span>
+                      <span>You&apos;ve unlocked Complimentary Insured Shipping!</span>
+                    </div>
+                  ) : (
+                    <div className="text-[#595959]">
+                      Add <strong className="text-[#111111]">{formatPrice(pricing.freeShippingThreshold - cartTotal)}</strong> more for <strong className="text-[#111111]">Complimentary Insured Shipping</strong>
+                    </div>
+                  )}
+                  {content?.integrations?.shippingNotice && (
+                    <p className="text-[10px] text-[#64748B]">{content.integrations.shippingNotice}</p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-3 text-xs">
                 <div className="flex justify-between text-[#595959]">

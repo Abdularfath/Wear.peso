@@ -229,7 +229,9 @@ const Checkout = () => {
     itemsSubtotal,
     appliedCoupon,
     commerce,
-    integrations: content?.integrations,
+    integrations: content?.integrations?.enableFreeShippingThreshold === false
+      ? { ...content?.integrations, freeShippingThreshold: Infinity }
+      : content?.integrations,
     settings
   });
   const taxLabel = commerce.taxLabel || 'Tax / VAT';

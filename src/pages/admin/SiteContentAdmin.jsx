@@ -5065,15 +5065,29 @@ const SiteContentAdmin = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider mb-1.5">
-                Complimentary Insured Shipping Threshold ($)
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-blanka font-bold text-[#111111] uppercase tracking-wider">
+                  Complimentary Insured Shipping Threshold ($)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => handleFieldChange('integrations', 'enableFreeShippingThreshold', formData.integrations?.enableFreeShippingThreshold === false)}
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-blanka font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                    formData.integrations?.enableFreeShippingThreshold !== false
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-gray-100 text-gray-500 border-gray-200'
+                  }`}
+                >
+                  {formData.integrations?.enableFreeShippingThreshold !== false ? 'Enabled' : 'Disabled'}
+                </button>
+              </div>
               <input
                 type="number"
+                disabled={formData.integrations?.enableFreeShippingThreshold === false}
                 value={formData.integrations?.freeShippingThreshold ?? 1000}
                 onChange={(e) => handleFieldChange('integrations', 'freeShippingThreshold', e.target.value === '' ? '' : parseFloat(e.target.value))}
                 placeholder="1000"
-                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
+                className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none disabled:opacity-50 disabled:bg-gray-100"
               />
             </div>
 
