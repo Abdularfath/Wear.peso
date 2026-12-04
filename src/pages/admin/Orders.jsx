@@ -631,7 +631,7 @@ const Orders = () => {
                       type="number"
                       min="0"
                       value={discountAmount}
-                      onChange={(e) => setDiscountAmount(Math.max(0, parseFloat(e.target.value) || 0))}
+                      onChange={(e) => setDiscountAmount(e.target.value === '' ? '' : Math.max(0, parseFloat(e.target.value) || 0))}
                       placeholder="0"
                       className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#1A1414] focus:outline-none"
                     />

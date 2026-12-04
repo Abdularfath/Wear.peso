@@ -3970,7 +3970,7 @@ const SiteContentAdmin = () => {
               <input
                 type="number"
                 value={formData.guarantees?.complimentaryGiftThreshold ?? 1000}
-                onChange={(e) => handleFieldChange('guarantees', 'complimentaryGiftThreshold', parseFloat(e.target.value) || 0)}
+                onChange={(e) => handleFieldChange('guarantees', 'complimentaryGiftThreshold', e.target.value === '' ? '' : parseFloat(e.target.value))}
                 placeholder="1000"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />
@@ -4800,7 +4800,7 @@ const SiteContentAdmin = () => {
                 step="0.1"
                 min="0"
                 value={formData.commerce?.taxRatePercent ?? 5}
-                onChange={(e) => handleFieldChange('commerce', 'taxRatePercent', parseFloat(e.target.value) || 0)}
+                onChange={(e) => handleFieldChange('commerce', 'taxRatePercent', e.target.value === '' ? '' : parseFloat(e.target.value))}
                 className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm font-mono"
               />
             </div>
@@ -5070,7 +5070,7 @@ const SiteContentAdmin = () => {
               <input
                 type="number"
                 value={formData.integrations?.freeShippingThreshold ?? 1000}
-                onChange={(e) => handleFieldChange('integrations', 'freeShippingThreshold', parseFloat(e.target.value) || 0)}
+                onChange={(e) => handleFieldChange('integrations', 'freeShippingThreshold', e.target.value === '' ? '' : parseFloat(e.target.value))}
                 placeholder="1000"
                 className="w-full px-3.5 py-2.5 rounded border border-[#D4D4D4] bg-[#FDFDFD] text-sm outline-none"
               />

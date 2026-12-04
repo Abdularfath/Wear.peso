@@ -171,14 +171,21 @@ const Products = () => {
                   <h2 className="font-caslon text-[#111111] font-normal text-[17px] leading-tight mt-1 truncate group-hover:text-[#111827] transition-colors">{product.name}</h2>
                   
                   <div className="flex items-baseline gap-2 mt-1.5">
-                    {product.discountPrice ? (
+                    {(() => {
+                      const today = new Date().toISOString().split('T')[0];
+                      const hasActiveOffer =
+                        Boolean(product.discountPrice) &&
+                        (!product.discountStartDate || product.discountStartDate <= today) &&
+                        (!product.discountEndDate || product.discountEndDate >= today);
+                      return hasActiveOffer ? (
                         <>
                             <span className="font-blanka text-lg font-medium text-red-600 leading-none">{currencyCode} {Number(product.discountPrice).toLocaleString()}</span>
                             <span className="font-blanka text-xs text-[#888888] line-through">{currencyCode} {Number(product.price).toLocaleString()}</span>
                         </>
-                    ) : (
+                      ) : (
                         <span className="font-blanka text-lg font-medium text-[#111111] leading-none">{currencyCode} {Number(product.price).toLocaleString()}</span>
-                    )}
+                      );
+                    })()}
                   </div>
                   
                   <div className="flex items-center gap-1.5 mt-1.5 text-xs text-[#666666]">

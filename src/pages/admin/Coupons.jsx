@@ -584,7 +584,7 @@ const Coupons = () => {
                       step={formData.discountType === 'percentage' ? '1' : '0.01'}
                       max={formData.discountType === 'percentage' ? '100' : '100000'}
                       value={formData.discountValue}
-                      onChange={(e) => setFormData({ ...formData, discountValue: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) => setFormData({ ...formData, discountValue: e.target.value === '' ? '' : parseFloat(e.target.value) })}
                       className="w-full px-3.5 py-2.5 bg-[#F8F8F7] border border-[#D5D1C3] rounded-lg focus:outline-none focus:border-[#111111] text-[#111111] font-mono font-bold"
                     />
                     <span className="absolute right-3.5 top-1/2 -translate-y-1/2 font-blanka font-bold text-gray-500 text-xs">
@@ -605,7 +605,7 @@ const Coupons = () => {
                     min="0"
                     step="1"
                     value={formData.minSpend}
-                    onChange={(e) => setFormData({ ...formData, minSpend: parseFloat(e.target.value) || 0 })}
+                    onChange={(e) => setFormData({ ...formData, minSpend: e.target.value === '' ? '' : parseFloat(e.target.value) })}
                     placeholder="0 for no minimum"
                     className="w-full px-3.5 py-2.5 bg-[#F8F8F7] border border-[#D5D1C3] rounded-lg focus:outline-none focus:border-[#111111] text-[#111111] font-mono"
                   />
@@ -623,7 +623,7 @@ const Coupons = () => {
                     min="0"
                     step="1"
                     value={formData.maxDiscount}
-                    onChange={(e) => setFormData({ ...formData, maxDiscount: parseFloat(e.target.value) || 0 })}
+                    onChange={(e) => setFormData({ ...formData, maxDiscount: e.target.value === '' ? '' : parseFloat(e.target.value) })}
                     placeholder="0 for uncapped"
                     className="w-full px-3.5 py-2.5 bg-[#F8F8F7] border border-[#D5D1C3] rounded-lg focus:outline-none focus:border-[#111111] text-[#111111] font-mono"
                   />
