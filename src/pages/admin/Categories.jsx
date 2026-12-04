@@ -73,6 +73,7 @@ const Categories = () => {
   const [catSubtitle, setCatSubtitle] = useState('');
   const [catImage, setCatImage] = useState('');
   const [catSlug, setCatSlug] = useState('');
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -147,6 +148,7 @@ const Categories = () => {
     setCatSubtitle('');
     setCatImage('');
     setCatSlug('');
+    setSlugManuallyEdited(false);
     setIsModalOpen(true);
   };
 
@@ -158,6 +160,7 @@ const Categories = () => {
     setCatSubtitle(cat.subtitle || '');
     setCatImage(cat.image || '');
     setCatSlug(cat.slug);
+    setSlugManuallyEdited(false);
     setIsModalOpen(true);
   };
 
@@ -313,7 +316,7 @@ const Categories = () => {
                   value={catName}
                   onChange={(e) => {
                     setCatName(e.target.value);
-                    if (modalMode === 'create') setCatSlug(slugify(e.target.value));
+                    if (!slugManuallyEdited) setCatSlug(slugify(e.target.value));
                   }}
                   placeholder="e.g. Men's Luxury Watches"
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
@@ -343,7 +346,10 @@ const Categories = () => {
                   <input
                     type="text"
                     value={catSlug}
-                    onChange={(e) => setCatSlug(slugify(e.target.value))}
+                    onChange={(e) => {
+                      setSlugManuallyEdited(true);
+                      setCatSlug(slugify(e.target.value));
+                    }}
                     placeholder="mens-watches"
                     className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs font-mono text-[#111827] focus:outline-none focus:border-[#111827]"
                   />

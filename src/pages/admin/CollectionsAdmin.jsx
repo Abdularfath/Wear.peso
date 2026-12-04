@@ -61,7 +61,9 @@ const CollectionsAdmin = () => {
   const [colSubtitle, setColSubtitle] = useState('');
   const [colImage, setColImage] = useState('');
   const [colSlug, setColSlug] = useState('');
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [colShowOnHome, setColShowOnHome] = useState(false);
+  const [showHomeLimitModal, setShowHomeLimitModal] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
 
@@ -343,6 +345,7 @@ const CollectionsAdmin = () => {
     setColSubtitle('');
     setColImage('');
     setColSlug('');
+    setSlugManuallyEdited(false);
     setColShowOnHome(false);
     setIsModalOpen(true);
   };
@@ -355,6 +358,7 @@ const CollectionsAdmin = () => {
     setColSubtitle(col.subtitle || '');
     setColImage(col.image || '');
     setColSlug(col.slug || slugify(col.name));
+    setSlugManuallyEdited(false);
     setColShowOnHome(Boolean(col.showOnHome));
     setIsModalOpen(true);
   };
@@ -522,6 +526,10 @@ const CollectionsAdmin = () => {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
+                        if (!col.showOnHome && collections.filter(c => c.showOnHome).length >= 4) {
+                          setShowHomeLimitModal(true);
+                          return;
+                        }
                         toggleShowOnHome(col.id, col.showOnHome);
                       }}
                       className={`px-2.5 py-0.5 rounded-full text-[9px] font-blanka font-semibold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer border shadow-2xs active:scale-95 ${
@@ -644,7 +652,7 @@ const CollectionsAdmin = () => {
                   value={colName}
                   onChange={(e) => {
                     setColName(e.target.value);
-                    if (modalMode === 'create') setColSlug(slugify(e.target.value));
+                    if (!slugManuallyEdited) setColSlug(slugify(e.target.value));
                   }}
                   placeholder="e.g. Holy Trinity Grails"
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
@@ -674,7 +682,10 @@ const CollectionsAdmin = () => {
                   <input
                     type="text"
                     value={colSlug}
-                    onChange={(e) => setColSlug(slugify(e.target.value))}
+                    onChange={(e) => {
+                      setSlugManuallyEdited(true);
+                      setColSlug(slugify(e.target.value));
+                    }}
                     placeholder="holy-trinity"
                     className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs font-mono text-[#111827] focus:outline-none focus:border-[#111827]"
                   />
@@ -763,7 +774,7 @@ const CollectionsAdmin = () => {
 
                   <div>
                     <label className="text-[10px] font-blanka uppercase text-gray-600 font-semibold block mb-1">
-                      Or Choose Authentic 1916 Preset:
+                      Or Choose Authentic Preset:
                     </label>
                     <select
                       value=""
@@ -799,7 +810,17 @@ const CollectionsAdmin = () => {
                 <input
                   type="checkbox"
                   checked={colShowOnHome}
-                  onChange={(e) => setColShowOnHome(e.target.checked)}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    if (checked) {
+                      const otherHomeCount = collections.filter(c => c.showOnHome && c.id !== editingColId).length;
+                      if (otherHomeCount >= 4) {
+                        setShowHomeLimitModal(true);
+                        return;
+                      }
+                    }
+                    setColShowOnHome(checked);
+                  }}
                   className="w-4 h-4 text-[#8B5A2B] rounded border-[#D5D1C3] focus:ring-[#8B5A2B] cursor-pointer"
                 />
                 <div className="flex flex-col">
@@ -1130,6 +1151,35 @@ const CollectionsAdmin = () => {
                   )}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showHomeLimitModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E5E2] shadow-xl p-6 sm:p-7 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-[#8B5A2B] shrink-0">
+                <span className="material-symbols-outlined text-[22px]">warning</span>
+              </div>
+              <div className="space-y-1">
+                <h3 className="font-caslon text-xl font-semibold text-[#111827]">
+                  Home Page Limit Reached
+                </h3>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  Only <strong className="text-[#111827]">4 collections</strong> can be featured on the storefront home page at one time. Please uncheck &ldquo;On Home&rdquo; on an existing featured collection before adding another.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setShowHomeLimitModal(false)}
+                className="px-5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#8B5A2B] hover:bg-[#6F441F] transition-colors font-blanka cursor-pointer"
+              >
+                Understood
+              </button>
             </div>
           </div>
         </div>
