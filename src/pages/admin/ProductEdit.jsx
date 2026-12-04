@@ -135,6 +135,7 @@ const ProductEdit = () => {
   const [videoUploading, setVideoUploading] = useState(false);
   const [storyVideoUploading, setStoryVideoUploading] = useState(false);
   const [error, setError] = useState('');
+  const [notFound, setNotFound] = useState(false);
   const [imagePreview, setImagePreview] = useState('');
   const [pairingSearch, setPairingSearch] = useState('');
   const [pairingCategory, setPairingCategory] = useState('all');
@@ -397,6 +398,7 @@ const ProductEdit = () => {
             });
             if (prod.imageUrl) setImagePreview(prod.imageUrl);
           } else {
+            setNotFound(true);
             setError('Timepiece not found in vault registry.');
           }
         } catch (err) {
@@ -1082,6 +1084,47 @@ const ProductEdit = () => {
       <div className="p-12 flex flex-col items-center justify-center gap-3">
         <div className="w-8 h-8 rounded-full border-2 border-[#111827] border-t-[#C5A880] animate-spin"></div>
         <span className="font-blanka text-xs text-[#8B5A2B] uppercase tracking-widest">Accessing Horological Archive...</span>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="flex flex-col w-full py-8 items-center justify-center">
+        <div className="w-full max-w-lg bg-white rounded-2xl border border-[#E5E5E2] shadow-xs p-8 sm:p-10 text-center space-y-5">
+          <div className="mx-auto w-14 h-14 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+            <span className="material-symbols-outlined text-[28px]">watch_off</span>
+          </div>
+          <div className="space-y-2">
+            <span className="font-blanka text-[10px] tracking-widest text-[#8B5A2B] bg-[#C5A880]/15 px-2.5 py-1 rounded border border-[#C5A880]/30 font-semibold uppercase">
+              404 • Vault Registry
+            </span>
+            <h1 className="font-caslon text-2xl sm:text-3xl font-semibold text-[#111827]">
+              Timepiece Not Found
+            </h1>
+            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+              No timepiece matching ID <span className="font-mono text-[#111827] bg-[#F4F4F3] px-1.5 py-0.5 rounded border border-[#E5E5E2]">{id}</span> exists in the vault registry. It may have been removed or the URL is incorrect.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => navigate('/admin/products')}
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#8B5A2B] hover:bg-[#6F441F] shadow-xs transition-all font-blanka cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span>Back to Vault Inventory</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/products/new')}
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-[#111827] bg-white border border-[#E5E5E2] hover:bg-[#F9F9F8] transition-colors font-blanka cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">add</span>
+              <span>Add New Timepiece</span>
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
