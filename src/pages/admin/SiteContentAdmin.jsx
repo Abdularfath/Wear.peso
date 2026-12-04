@@ -4996,7 +4996,8 @@ const SiteContentAdmin = () => {
               <input
                 type="text"
                 value={(Array.isArray(formData.clientPortal?.honorifics) ? formData.clientPortal.honorifics : ['Mr.', 'Mrs.', 'Ms.', 'Dr.']).join(', ')}
-                onChange={(e) => handleFieldChange('clientPortal', 'honorifics', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+                onChange={(e) => handleFieldChange('clientPortal', 'honorifics', e.target.value.split(',').map(s => s.trimStart()))}
+                onBlur={(e) => handleFieldChange('clientPortal', 'honorifics', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
                 className="w-full px-3 py-2 rounded border border-[#D4D4D4] text-sm"
               />
             </div>
