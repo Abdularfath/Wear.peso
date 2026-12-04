@@ -271,10 +271,10 @@ const OrderDetail = () => {
       <div className="flex flex-col w-full py-4 space-y-6 print:hidden">
         {toastMessage && (
           <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md">
-            <div className="bg-secondary text-on-secondary px-space-lg py-space-md rounded-xl shadow-xl flex items-center justify-between gap-space-sm">
-              <div className="flex items-center gap-space-sm">
-                <span className="material-symbols-outlined text-primary-container text-[20px]">verified</span>
-                <span className="font-body-md text-body-md tracking-wide font-medium">{toastMessage}</span>
+            <div className="bg-[#111827] text-white px-5 py-3.5 rounded-xl shadow-xl border border-[#C5A880]/40 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-[#C5A880] text-[20px]">verified</span>
+                <span className="text-sm tracking-wide font-medium text-white">{toastMessage}</span>
               </div>
             </div>
           </div>
