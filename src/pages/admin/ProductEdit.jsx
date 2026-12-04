@@ -1117,7 +1117,11 @@ const ProductEdit = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/admin/products/new')}
+              onClick={() => {
+                setNotFound(false);
+                setError('');
+                navigate('/admin/products/edit');
+              }}
               className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-[#111827] bg-white border border-[#E5E5E2] hover:bg-[#F9F9F8] transition-colors font-blanka cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">add</span>

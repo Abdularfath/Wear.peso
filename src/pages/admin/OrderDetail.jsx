@@ -11,6 +11,15 @@ import { generateShippingReceiptPdf } from '../../utils/shippingReceiptPdf';
 import PrintableShippingReceipt from '../../components/admin/PrintableShippingReceipt';
 import toast from 'react-hot-toast';
 
+const DEFAULT_COURIER_PARTNERS = [
+  'Armored Courier VIP Fleet',
+  'Ferrari Logistics Secure',
+  'Malca-Amit Luxury Transit',
+  'FedEx Priority Express Insured',
+  'DHL Express GCC VIP',
+  'Bespoke White-Glove Concierge'
+];
+
 const OrderDetail = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -30,6 +39,20 @@ const OrderDetail = () => {
 
   // Dispatch & Tracking form state
   const [courierPartner, setCourierPartner] = useState('');
+  const [courierPartners, setCourierPartners] = useState(() => {
+    try {
+      const saved = localStorage.getItem('zsw_courier_partners');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch { /* ignore */ }
+    return DEFAULT_COURIER_PARTNERS;
+  });
+  const [showCourierModal, setShowCourierModal] = useState(false);
+  const [newCourierName, setNewCourierName] = useState('');
+  const [editingCourierIdx, setEditingCourierIdx] = useState(null);
+  const [editingCourierValue, setEditingCourierValue] = useState('');
   const [trackingNumber, setTrackingNumber] = useState('');
   const [trackingUrl, setTrackingUrl] = useState('');
   const [dispatchNotes, setDispatchNotes] = useState('');
@@ -376,18 +399,24 @@ const OrderDetail = () => {
               <form onSubmit={handleSaveDispatchDetails} className="flex flex-col gap-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-blanka font-semibold text-[#111111] uppercase tracking-wider block mb-1">Courier Partner</label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-blanka font-semibold text-[#111111] uppercase tracking-wider">Courier Partner</label>
+                      <button
+                        type="button"
+                        onClick={() => setShowCourierModal(true)}
+                        className="text-[10px] font-blanka font-semibold text-[#8B5A2B] hover:text-[#6F441F] uppercase tracking-wider cursor-pointer"
+                      >
+                        + Add / Edit
+                      </button>
+                    </div>
                     <select
                       value={courierPartner}
                       onChange={(e) => setCourierPartner(e.target.value)}
                       className="w-full bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827] font-blanka"
                     >
-                      <option value="Armored Courier VIP Fleet">Armored Courier VIP Fleet</option>
-                      <option value="Ferrari Logistics Secure">Ferrari Logistics Secure Armored</option>
-                      <option value="Malca-Amit Luxury Transit">Malca-Amit Luxury Transit</option>
-                      <option value="FedEx Priority Express Insured">FedEx Priority Express Insured</option>
-                      <option value="DHL Express GCC VIP">DHL Express GCC VIP</option>
-                      <option value="Bespoke White-Glove Concierge">Bespoke White-Glove Concierge</option>
+                      {Array.from(new Set([...courierPartners, ...(courierPartner ? [courierPartner] : [])])).map((partner) => (
+                        <option key={partner} value={partner}>{partner}</option>
+                      ))}
                     </select>
                   </div>
 
@@ -637,6 +666,118 @@ const OrderDetail = () => {
           </div>
         </div>
       </div>
+      {showCourierModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 print:hidden">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E5E2] shadow-xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-caslon text-xl font-semibold text-[#111827]">
+                Manage Courier Partners
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCourierModal(false);
+                  setEditingCourierIdx(null);
+                  setNewCourierName('');
+                }}
+                className="text-[#64748B] hover:text-[#111827] cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Add new courier partner..."
+                value={newCourierName}
+                onChange={(e) => setNewCourierName(e.target.value)}
+                className="flex-1 bg-[#F8F8F7] border border-[#E5E5E5] rounded-lg px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111827]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const trimmed = newCourierName.trim();
+                  if (!trimmed) return;
+                  const updated = Array.from(new Set([...courierPartners, trimmed]));
+                  setCourierPartners(updated);
+                  localStorage.setItem('zsw_courier_partners', JSON.stringify(updated));
+                  setCourierPartner(trimmed);
+                  setNewCourierName('');
+                  toast.success(`Added "${trimmed}"`);
+                }}
+                className="px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white bg-[#8B5A2B] hover:bg-[#6F441F] font-blanka cursor-pointer"
+              >
+                Add
+              </button>
+            </div>
+
+            <div className="max-h-60 overflow-y-auto divide-y divide-[#F0F0EE] border border-[#E5E5E2] rounded-xl">
+              {courierPartners.map((partner, idx) => (
+                <div key={partner} className="flex items-center justify-between gap-2 px-3 py-2.5 text-xs">
+                  {editingCourierIdx === idx ? (
+                    <div className="flex items-center gap-2 flex-1">
+                      <input
+                        type="text"
+                        value={editingCourierValue}
+                        onChange={(e) => setEditingCourierValue(e.target.value)}
+                        className="flex-1 bg-[#F8F8F7] border border-[#E5E5E5] rounded px-2 py-1 text-xs text-[#111111]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const trimmed = editingCourierValue.trim();
+                          if (!trimmed) return;
+                          const oldName = courierPartners[idx];
+                          const updated = courierPartners.map((p, i) => (i === idx ? trimmed : p));
+                          setCourierPartners(updated);
+                          localStorage.setItem('zsw_courier_partners', JSON.stringify(updated));
+                          if (courierPartner === oldName) setCourierPartner(trimmed);
+                          setEditingCourierIdx(null);
+                          toast.success('Courier partner updated');
+                        }}
+                        className="text-emerald-700 font-semibold cursor-pointer"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="text-[#111827] font-medium truncate">{partner}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCourierIdx(idx);
+                            setEditingCourierValue(partner);
+                          }}
+                          className="text-[#8B5A2B] hover:text-[#6F441F] font-semibold cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        {courierPartners.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = courierPartners.filter((_, i) => i !== idx);
+                              setCourierPartners(updated);
+                              localStorage.setItem('zsw_courier_partners', JSON.stringify(updated));
+                              if (courierPartner === partner) setCourierPartner(updated[0]);
+                            }}
+                            className="text-rose-600 hover:text-rose-800 font-semibold cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <PrintableShippingReceipt receipt={receiptData} />
     </>
   );
