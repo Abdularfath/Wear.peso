@@ -50,6 +50,16 @@ const Collections = () => {
   const categoryParam = searchParams.get('category') || '';
   const initialBrand = searchParams.get('brand') || 'All';
   const searchQuery = searchParams.get('search') || '';
+  const resultsGridRef = useRef(null);
+
+  useEffect(() => {
+    if (searchQuery && resultsGridRef.current) {
+      const timer = setTimeout(() => {
+        resultsGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [searchQuery]);
 
   const location = useLocation();
 
@@ -897,7 +907,7 @@ const Collections = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div ref={resultsGridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 scroll-mt-28">
                 {filteredProducts.map(product => (
                   <ProductCard key={product.id} product={product} />
                 ))}
