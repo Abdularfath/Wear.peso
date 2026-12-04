@@ -359,7 +359,7 @@ const Header = () => {
 
           {/* Center: DYNAMIC STORE LOGO & CREST */}
           <Link to="/" className="flex flex-col items-center text-center group">
-            {content?.branding?.logoUrl ? (
+            {content?.branding?.logoType !== 'crest' && content?.branding?.logoUrl ? (
               <img
                 src={content.branding.logoUrl}
                 alt={content?.identity?.name || 'Your Store Logo'}
@@ -584,7 +584,7 @@ const Header = () => {
                 isScrolled ? 'opacity-100 translate-x-0' : 'opacity-0 pointer-events-none -translate-x-2'
               }`}
             >
-              {content?.branding?.logoUrl ? (
+              {content?.branding?.logoType !== 'crest' && content?.branding?.logoUrl ? (
                 <img
                   src={content.branding.logoUrl}
                   alt={content?.identity?.name || 'Your Store'}

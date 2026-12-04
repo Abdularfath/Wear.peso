@@ -78,7 +78,7 @@ const Footer = () => {
       <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-14 pt-14 pb-12">
         {/* Centered Brand Typographic Emblem & Heritage Tag */}
         <div className="flex items-center justify-center gap-5 sm:gap-7 mb-14 sm:mb-16">
-          {content?.branding?.logoUrl ? (
+          {content?.branding?.logoType !== 'crest' && content?.branding?.logoUrl ? (
             <div className="flex items-center gap-6">
               <img
                 src={content.branding.logoUrl}
