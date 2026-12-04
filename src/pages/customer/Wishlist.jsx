@@ -81,9 +81,9 @@ const Wishlist = () => {
           <div className="flex flex-col items-center">
             <div className="flex items-center gap-space-2xs">
               <span className="material-symbols-outlined text-gold-antique text-[18px]">verified</span>
-              <span className="font-label-caps text-label-caps uppercase tracking-widest text-burgundy-royal">{storeName} Vault</span>
+              <span className="font-label-caps text-label-caps uppercase tracking-widest text-burgundy-royal">{portal.wishlistHeading || `${storeName} Vault`}</span>
             </div>
-            <span className="font-body-sm text-body-sm text-charcoal-muted">Client Curated Wishlist</span>
+            <span className="font-body-sm text-body-sm text-charcoal-muted">{portal.wishlistSubtitle || 'Client Curated Wishlist'}</span>
           </div>
           <div className="flex items-center gap-space-2xs">
             <button onClick={handleShare} aria-label="Share wishlist" className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-charcoal-noir active:scale-95 transition-transform cursor-pointer" type="button">
