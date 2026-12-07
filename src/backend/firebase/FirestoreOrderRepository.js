@@ -149,7 +149,7 @@ export const FirestoreOrderRepository = {
     return true;
   },
 
-  subscribeAlerts({ onOrders, onProducts, onInquiries }) {
+  subscribeAlerts({ onOrders, onProducts, onInquiries, onNewsletters }) {
     const ordersQuery = query(collection(db, 'orders'), where('status', '==', 'pending'));
     const unsubscribeOrders = onSnapshot(ordersQuery, (snapshot) => {
       onOrders(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
@@ -171,10 +171,25 @@ export const FirestoreOrderRepository = {
       }
     );
 
+    let unsubscribeNewsletters = () => {};
+    if (typeof onNewsletters === 'function') {
+      const newslettersQuery = query(collection(db, 'notifications'), where('type', '==', 'newsletter_subscription'));
+      unsubscribeNewsletters = onSnapshot(
+        newslettersQuery,
+        (snapshot) => {
+          onNewsletters(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+        },
+        () => {
+          // Ignore listener error on non-admin contexts
+        }
+      );
+    }
+
     return () => {
       unsubscribeOrders();
       unsubscribeProducts();
       unsubscribeInquiries();
+      unsubscribeNewsletters();
     };
   }
 };

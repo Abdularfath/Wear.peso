@@ -17,11 +17,12 @@ export const useAdminAlerts = () => {
         let currentAlerts = {
             orders: [],
             products: [],
-            inquiries: []
+            inquiries: [],
+            newsletters: []
         };
 
         const updateAlerts = () => {
-            const merged = [...currentAlerts.orders, ...currentAlerts.products, ...currentAlerts.inquiries];
+            const merged = [...currentAlerts.orders, ...currentAlerts.products, ...currentAlerts.inquiries, ...currentAlerts.newsletters];
             merged.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
             setAlerts(merged);
         };
@@ -70,6 +71,23 @@ export const useAdminAlerts = () => {
                             type: 'inquiry',
                             title: data.title || 'Advisor Consultation Request',
                             message: `${data.clientName || 'Client'} requested consultation${data.advisorName ? ` with ${data.advisorName}` : ''}.`,
+                            timestamp: date.toISOString(),
+                            time: getTimeString(date)
+                        };
+                    })
+                    .filter(Boolean);
+                updateAlerts();
+            },
+            onNewsletters: (newsletters) => {
+                currentAlerts.newsletters = newsletters
+                    .map((data) => {
+                        if (data.read === true) return null;
+                        const date = new Date(data.createdAt || Date.now());
+                        return {
+                            id: `newsletter-${data.id}`,
+                            type: 'newsletter',
+                            title: 'New Newsletter Subscriber',
+                            message: data.message || `New Newsletter Subscriber: ${data.email || 'Unknown'}`,
                             timestamp: date.toISOString(),
                             time: getTimeString(date)
                         };
