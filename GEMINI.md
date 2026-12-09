@@ -53,3 +53,10 @@ Before committing and pushing changes:
   ```bash
   npm run build
   ```
+
+---
+
+## 5. Plugins, Attachments & Tooling Authorization
+
+- **Authorized Tooling:** The agent is authorized to install, configure, and use required plugins, CLI tools, attachments, and best available marketplace plugins/extensions needed to complete tasks efficiently.
+
