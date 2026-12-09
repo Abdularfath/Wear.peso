@@ -16,12 +16,12 @@ const getEnv = (key, fallback = "") => {
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-    apiKey: getEnv('VITE_FIREBASE_API_KEY', "AIzaSyA-9l12gkX3yxs-bvdWiu0ogAYaqK1RJqg"),
-    authDomain: getEnv('VITE_FIREBASE_AUTH_DOMAIN', "zsw-watches-dev-v2-1.firebaseapp.com"),
-    projectId: getEnv('VITE_FIREBASE_PROJECT_ID', "zsw-watches-dev-v2-1"),
-    storageBucket: getEnv('VITE_FIREBASE_STORAGE_BUCKET', "zsw-watches-dev-v2-1.firebasestorage.app"),
-    messagingSenderId: getEnv('VITE_FIREBASE_MESSAGING_SENDER_ID', "532126596920"),
-    appId: getEnv('VITE_FIREBASE_APP_ID', "1:532126596920:web:de557cc7f2eaf9ff9b4bcd"),
+    apiKey: getEnv('VITE_FIREBASE_API_KEY', "AIzaSyDqUeMfTzXW7YpaG6VW_HyrxjmxBAszptI"),
+    authDomain: getEnv('VITE_FIREBASE_AUTH_DOMAIN', "wear-peso-dev1.firebaseapp.com"),
+    projectId: getEnv('VITE_FIREBASE_PROJECT_ID', "wear-peso-dev1"),
+    storageBucket: getEnv('VITE_FIREBASE_STORAGE_BUCKET', "wear-peso-dev1.firebasestorage.app"),
+    messagingSenderId: getEnv('VITE_FIREBASE_MESSAGING_SENDER_ID', "673523458932"),
+    appId: getEnv('VITE_FIREBASE_APP_ID', "1:673523458932:web:6be6b42e5428f6c99e8221"),
     measurementId: getEnv('VITE_FIREBASE_MEASUREMENT_ID', "")
 };
 

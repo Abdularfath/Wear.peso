@@ -12,9 +12,9 @@ After completing any task (large or small, code edit, bug fix, asset update, or 
    ```
 5. **Auto-Deploy to Firebase Hosting:** Immediately after pushing to `dev`, automatically deploy the production `dist/` bundle to Firebase Hosting:
    ```bash
-   firebase deploy --only hosting --project zsw-watches-dev-v2-1
+   firebase deploy --only hosting --project wear-peso-dev1
    ```
-6. **Report to User:** Always report the GitHub repository URL (`https://github.com/Abdularfath/Wear.peso.git`), branch (`dev`), latest commit hash, and live Firebase Hosting URL (`https://zsw-watches-dev-v2-1.web.app/`) to the user in the response.
+6. **Report to User:** Always report the GitHub repository URL (`https://github.com/Abdularfath/Wear.peso.git`), branch (`dev`), latest commit hash, and live Firebase Hosting URL (`https://wear-peso-dev1.web.app/`) to the user in the response.
 7. **Branch Isolation:** All development work must remain strictly on the `dev` branch. Never merge or push directly to `live` or `main` without explicit user permission.
 8. **Concurrent Developer Synchronization:** When syncing upstream updates from `main`:
    ```bash
@@ -27,9 +27,9 @@ After completing any task (large or small, code edit, bug fix, asset update, or 
 
 ## 2. Active Firebase Backend Target
 
-- **Current Project ID:** `zsw-watches-dev-v2-1` (Display Name: `ZSW Watches dev-v2-1`)
-- **Aliases:** `default` (`zsw-watches-dev-v2-1`), `dev-v2-1` (`zsw-watches-dev-v2-1`)
-- **Authentication & Firestore:** Linked directly to `zsw-watches-dev-v2-1` with parity-verified dataset and admin credentials (`devadmin@example.com`, `storeadmin@example.com`, `admin@the1916company.com`).
+- **Current Project ID:** `wear-peso-dev1` (Display Name: `Wear Peso dev1`)
+- **Aliases:** `default` (`wear-peso-dev1`), `dev` (`wear-peso-dev1`)
+- **Authentication & Firestore:** Linked directly to `wear-peso-dev1` with parity-verified dataset and admin credentials (`devadmin@example.com`, `storeadmin@example.com`, `admin@the1916company.com`).
 
 ---
 
