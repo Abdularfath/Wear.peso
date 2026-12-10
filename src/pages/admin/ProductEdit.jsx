@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useProducts } from '../../hooks/useProducts';
+import { useCategories } from '../../hooks/useCategories';
 import { useLocalization } from '../../context/LocalizationContext';
 import { DEFAULT_CATEGORIES } from '../../data/storeProducts';
 import { uploadImageToCloudinary } from '../../services/cloudinary';
@@ -25,7 +26,9 @@ const ProductEdit = () => {
   const navigate = useNavigate();
   const isNew = !id || id === 'new';
   const { products, addProduct, updateProduct } = useProducts();
+  const { categories } = useCategories();
   const { currency } = useLocalization();
+  const activeCategories = categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
 
   const [saving, setSaving] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
@@ -243,11 +246,14 @@ const ProductEdit = () => {
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full border border-[#D4D4D4] px-3 py-2 text-sm bg-white focus:outline-none focus:border-black"
                 >
-                  {DEFAULT_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.name}>
-                      {cat.name}
-                    </option>
-                  ))}
+                  {activeCategories.map((cat) => {
+                    const catName = typeof cat === 'string' ? cat : cat.name;
+                    return (
+                      <option key={cat.id || catName} value={catName}>
+                        {catName}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 

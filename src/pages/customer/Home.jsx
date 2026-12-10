@@ -2,6 +2,7 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useProducts } from '../../hooks/useProducts';
+import { useCategories } from '../../hooks/useCategories';
 import { useCart } from '../../context/CartContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useSiteContent } from '../../hooks/useSiteContent';
@@ -47,6 +48,7 @@ const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 
 const Home = () => {
   const { products, loading } = useProducts();
+  const { categories } = useCategories();
   const { addToCart } = useCart();
   const { formatPrice } = useLocalization();
   const { content } = useSiteContent();
@@ -58,6 +60,17 @@ const Home = () => {
   const [potdQty, setPotdQty] = useState(1);
 
   const editCarouselRef = useRef(null);
+
+  const activeCategories = useMemo(
+    () => (categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES),
+    [categories]
+  );
+
+  const collectionsTitle = content?.sections?.collectionsTitle || 'COLLECTIONS';
+  const editEyebrow = content?.sections?.editEyebrow || 'HOT RIGHT NOW';
+  const editTitle = content?.sections?.editTitle || 'The Default Edit';
+  const looksTitle = content?.sections?.looksTitle || 'Shop Our looks';
+  const potdTitle = content?.sections?.potdTitle || 'Product of the day';
 
   const activeSlides = useMemo(() => {
     if (content?.heroSlides && content.heroSlides.length > 0) {
@@ -170,7 +183,7 @@ const Home = () => {
       <section className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 sm:py-16">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#111111]">
-            COLLECTIONS
+            {collectionsTitle}
           </h2>
           <Link
             to="/collections"
@@ -181,25 +194,31 @@ const Home = () => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
-          {DEFAULT_CATEGORIES.map((cat) => (
-            <Link
-              key={cat.id}
-              to={`/collections?category=${encodeURIComponent(cat.name)}`}
-              className="group flex flex-col"
-            >
-              <div className="aspect-[4/5] w-full bg-[#F9F9F9] overflow-hidden mb-3">
-                <img
-                  src={cat.imageUrl}
-                  alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
-                />
-              </div>
-              <span className="text-[13px] font-medium text-[#111111] group-hover:underline">
-                {cat.name}
-              </span>
-            </Link>
-          ))}
+          {activeCategories.map((cat) => {
+            const catName = typeof cat === 'string' ? cat : cat.name;
+            const catImg = cat.imageUrl || DEFAULT_CATEGORIES.find((d) => d.name === catName)?.imageUrl || '';
+            return (
+              <Link
+                key={cat.id || catName}
+                to={`/collections?category=${encodeURIComponent(catName)}`}
+                className="group flex flex-col"
+              >
+                <div className="aspect-[4/5] w-full bg-[#F9F9F9] overflow-hidden mb-3">
+                  {catImg && (
+                    <img
+                      src={catImg}
+                      alt={catName}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+                <span className="text-[13px] font-medium text-[#111111] group-hover:underline">
+                  {catName}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -208,10 +227,10 @@ const Home = () => {
         <div className="flex items-end justify-between mb-8">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#666666] mb-1.5">
-              HOT RIGHT NOW
+              {editEyebrow}
             </p>
             <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
-              The Default Edit
+              {editTitle}
             </h2>
           </div>
 
@@ -266,7 +285,7 @@ const Home = () => {
         <section className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 border-t border-[#EEEEEE]">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
-              Shop Our looks
+              {looksTitle}
             </h2>
             <div className="flex items-center gap-2">
               {lookbookProducts.map((item, idx) => (
@@ -330,7 +349,7 @@ const Home = () => {
             FEATURED DROP
           </p>
           <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111] mb-8">
-            Product of the day
+            {potdTitle}
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">

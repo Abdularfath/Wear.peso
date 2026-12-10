@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
+import { useCategories } from '../../hooks/useCategories';
 import ProductCard from '../../components/ProductCard';
 import { DEFAULT_CATEGORIES } from '../../data/storeProducts';
 
@@ -8,7 +9,13 @@ const SIZES = ['ALL', 'XS', 'S', 'M', 'L', 'XL'];
 
 const Collections = () => {
   const { products, loading } = useProducts();
+  const { categories } = useCategories();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const activeCategories = useMemo(
+    () => (categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES),
+    [categories]
+  );
 
   const initialCategory = searchParams.get('category') || 'All';
   const initialSearch = searchParams.get('search') || '';
@@ -111,20 +118,23 @@ const Collections = () => {
             >
               All
             </button>
-            {DEFAULT_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleCategoryChange(cat.name)}
-                className={`px-4 py-2 text-xs uppercase tracking-[0.1em] border transition-colors cursor-pointer ${
-                  selectedCategory === cat.name
-                    ? 'bg-black text-white border-black'
-                    : 'bg-white text-[#111111] border-[#D4D4D4] hover:border-black'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
+            {activeCategories.map((cat) => {
+              const catName = typeof cat === 'string' ? cat : cat.name;
+              return (
+                <button
+                  key={cat.id || catName}
+                  type="button"
+                  onClick={() => handleCategoryChange(catName)}
+                  className={`px-4 py-2 text-xs uppercase tracking-[0.1em] border transition-colors cursor-pointer ${
+                    selectedCategory === catName
+                      ? 'bg-black text-white border-black'
+                      : 'bg-white text-[#111111] border-[#D4D4D4] hover:border-black'
+                  }`}
+                >
+                  {catName}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-1.5">

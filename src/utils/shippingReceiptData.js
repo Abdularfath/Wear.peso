@@ -39,7 +39,7 @@ export function buildShippingReceiptData({
     return {
       index: idx + 1,
       sku: String(reference),
-      name: String(item.name || 'Timepiece'),
+      name: String(item.name || 'Apparel Item'),
       variant: String(variant),
       quantity: qty,
       unitPrice,

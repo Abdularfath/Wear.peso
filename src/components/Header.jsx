@@ -1,18 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useCategories } from '../hooks/useCategories';
+import { useSiteContent } from '../hooks/useSiteContent';
 import { DEFAULT_CATEGORIES } from '../data/storeProducts';
+
+const FALLBACK_LOGO =
+  'https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160';
 
 const Header = () => {
   const { cartCount } = useCart();
   const { user, userRole } = useAuth();
+  const { categories } = useCategories();
+  const { content } = useSiteContent();
   const navigate = useNavigate();
 
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const navCategories = useMemo(
+    () => (categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES),
+    [categories]
+  );
+
+  const storeName = content?.identity?.name || 'Wear.peso';
+  const logoUrl = content?.identity?.logoUrl || FALLBACK_LOGO;
+  const searchPlaceholder =
+    content?.newsletter?.searchPlaceholder || 'Search t-shirts, hoodies, cargos, jackets...';
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -56,16 +73,19 @@ const Header = () => {
                 >
                   All Collections
                 </Link>
-                {DEFAULT_CATEGORIES.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    to={`/collections?category=${encodeURIComponent(cat.name)}`}
-                    onClick={() => setCollectionsOpen(false)}
-                    className="block px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
+                {navCategories.map((cat) => {
+                  const catName = typeof cat === 'string' ? cat : cat.name;
+                  return (
+                    <Link
+                      key={cat.id || catName}
+                      to={`/collections?category=${encodeURIComponent(catName)}`}
+                      onClick={() => setCollectionsOpen(false)}
+                      className="block px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
+                    >
+                      {catName}
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -87,11 +107,11 @@ const Header = () => {
           </span>
         </button>
 
-        {/* Center: Brand Logo */}
+        {/* Center: Dynamic Brand Logo */}
         <Link to="/" className="flex items-center justify-center">
           <img
-            src="https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160"
-            alt="Wear.peso"
+            src={logoUrl}
+            alt={storeName}
             className="h-7 sm:h-8 w-auto object-contain"
           />
         </Link>
@@ -136,7 +156,7 @@ const Header = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search t-shirts, hoodies, cargos, jackets..."
+              placeholder={searchPlaceholder}
               className="flex-1 border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
               autoFocus
             />
@@ -164,16 +184,19 @@ const Header = () => {
             >
               All Collections
             </Link>
-            {DEFAULT_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/collections?category=${encodeURIComponent(cat.name)}`}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-1 text-[#555555]"
-              >
-                {cat.name}
-              </Link>
-            ))}
+            {navCategories.map((cat) => {
+              const catName = typeof cat === 'string' ? cat : cat.name;
+              return (
+                <Link
+                  key={cat.id || catName}
+                  to={`/collections?category=${encodeURIComponent(catName)}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-1 text-[#555555]"
+                >
+                  {catName}
+                </Link>
+              );
+            })}
           </div>
           <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="block py-1">
             Contact

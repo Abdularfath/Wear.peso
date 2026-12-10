@@ -2,122 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Master Store Horological Web Fonts (Served Locally) */
-@font-face {
-  font-display: swap;
-  font-family: "Caslon Text Regular Condensed";
-  font-style: normal;
-  weight: 400;
-  src: url("/fonts/F37CaslonText-RegularCondensed.woff2") format("woff2"),
-    url("/fonts/F37CaslonText-RegularCondensed.woff") format("woff");
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Blanka Expanded";
-  font-style: normal;
-  font-weight: 400;
-  src: url("/fonts/F37Blanka-RegularExpanded.woff2") format("woff2"),
-    url("/fonts/F37Blanka-RegularExpanded.woff") format("woff");
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Blanka Expanded";
-  font-style: normal;
-  font-weight: 500;
-  src: url("/fonts/F37Blanka-MediumExpanded.woff2") format("woff2"),
-    url("/fonts/F37Blanka-MediumExpanded.woff") format("woff");
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Blanka";
-  font-style: normal;
-  font-weight: 300;
-  src: url("/fonts/F37Blanka-Light.woff2") format("woff2"),
-    url("/fonts/F37Blanka-Light.woff") format("woff");
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Blanka";
-  font-style: normal;
-  font-weight: 400;
-  src: url("/fonts/F37Blanka-Regular.woff2") format("woff2"),
-    url("/fonts/F37Blanka-Regular.woff") format("woff");
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Blanka";
-  font-style: normal;
-  font-weight: 500;
-  src: url("/fonts/F37Blanka-Medium.woff2") format("woff2"),
-    url("/fonts/F37Blanka-Medium.woff") format("woff");
-}
-
-@font-face {
-  font-display: swap;
-  font-family: "Blanka";
-  font-style: italic;
-  font-weight: 400;
-  src: url("/fonts/F37Blanka-RegularItalic.woff2") format("woff2"),
-    url("/fonts/F37Blanka-RegularItalic.woff") format("woff");
-}
-
-@font-face {
-  font-family: 'Caslon Fallback';
-  src: local('Arial Narrow'), local('Georgia');
-  font-style: normal;
-  size-adjust: 101%;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Blanka Fallback';
-  src: local('Arial'), local('Helvetica Neue'), local('sans-serif');
-  size-adjust: 98%;
-  font-display: swap;
-}
-
 :root {
-  /* Dynamic Master Store Theme Tokens — The 1916 Company Official Light Luxury */
-  --theme-primary: #111827;
-  --theme-primary-hover: #000000;
-  --theme-secondary: #000000;
-  --theme-accent: #C5A880;
-  --theme-accent-light: #D4AF37;
-  --theme-accent-stone: #dfddd2;
-  --theme-accent-stone-active: #9c9a90;
+  /* Wear.peso / Default Club Minimalist Streetwear Tokens */
+  --theme-primary: #000000;
+  --theme-primary-hover: #222222;
+  --theme-secondary: #111111;
+  --theme-accent: #111111;
+  --theme-accent-light: #333333;
+  --theme-accent-stone: #F5F5F5;
+  --theme-accent-stone-active: #E5E5E5;
   --theme-background: #FFFFFF;
-  --theme-surface: #F8F8F7;
-  --theme-surface-alt: #F4F2EE;
+  --theme-surface: #F9F9F9;
+  --theme-surface-alt: #F5F5F5;
   --theme-card-bg: #FFFFFF;
   --theme-header-bg: #FFFFFF;
-  --theme-header-ticker-bg: #f4f4f4;
-  --theme-header-text: #000000;
-  --theme-header-text-muted: #555555;
-  --theme-footer-bg: #dfddd2;
-  --theme-text-primary: #000000;
-  --theme-text-muted: #555555;
-  --theme-border: #e9e9e9;
-  --theme-font-headline: "Caslon Text Regular Condensed", "Caslon Fallback", serif;
-  --theme-font-body: "Blanka", "Blanka Fallback", sans-serif;
-  --theme-radius-btn: 8px;
+  --theme-header-ticker-bg: #F5F5F5;
+  --theme-header-text: #111111;
+  --theme-header-text-muted: #666666;
+  --theme-footer-bg: #FFFFFF;
+  --theme-text-primary: #111111;
+  --theme-text-muted: #666666;
+  --theme-border: #EEEEEE;
+  --theme-font-headline: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --theme-font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --theme-radius-btn: 0px;
   --theme-btn-border-width: 1px;
   --theme-btn-border-style: solid;
-  --theme-btn-border-color: #111827;
+  --theme-btn-border-color: #000000;
   --theme-btn-transform: uppercase;
   --theme-btn-padding-x: 24px;
   --theme-btn-padding-y: 12px;
-  --theme-btn-font-size: 14px;
+  --theme-btn-font-size: 12px;
   --theme-btn-shadow: none;
 
-  --theme-radius-card: 4px;
-  --theme-card-border-width: 1px;
+  --theme-radius-card: 0px;
+  --theme-card-border-width: 0px;
   --theme-card-border-style: solid;
-  --theme-card-border-color: #e9e9e9;
+  --theme-card-border-color: #EEEEEE;
   --theme-card-shadow: none;
 
   --theme-hero-style: the_1916_editorial;

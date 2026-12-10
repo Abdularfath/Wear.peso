@@ -1,9 +1,21 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { useSiteContent } from '../hooks/useSiteContent';
 
 const Footer = () => {
+  const { content } = useSiteContent();
   const [email, setEmail] = useState('');
+
+  const newsletterTitle = content?.newsletter?.title || 'Signup for our newsletter';
+  const newsletterSubtitle =
+    content?.newsletter?.subtitle ||
+    'Subscribe to receive updates, access to exclusive drops, and more.';
+  const instagramUrl =
+    content?.contact?.instagramUrl || 'https://www.instagram.com/default.club/?hl=en';
+  const copyrightText =
+    content?.footer?.copyright || `© ${new Date().getFullYear()} - ${content?.identity?.name || 'Wear.peso'}`;
+  const taglineText = content?.footer?.tagline || content?.identity?.tagline || 'Elevated Essentials';
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -22,11 +34,9 @@ const Footer = () => {
           {/* Newsletter */}
           <div className="md:col-span-2 max-w-md">
             <h3 className="text-sm font-semibold uppercase tracking-[0.12em] mb-3">
-              Signup for our newsletter
+              {newsletterTitle}
             </h3>
-            <p className="text-sm text-[#666666] mb-4">
-              Subscribe to receive updates, access to exclusive drops, and more.
-            </p>
+            <p className="text-sm text-[#666666] mb-4">{newsletterSubtitle}</p>
             <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
               <input
                 type="email"
@@ -47,9 +57,7 @@ const Footer = () => {
 
           {/* Policies */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] mb-4">
-              Policies
-            </h4>
+            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] mb-4">Policies</h4>
             <ul className="space-y-2.5 text-sm text-[#555555]">
               <li><Link to="/privacy-policy" className="hover:text-black">Privacy Policy</Link></li>
               <li><Link to="/refund-policy" className="hover:text-black">Refund Policy</Link></li>
@@ -60,20 +68,13 @@ const Footer = () => {
 
           {/* Navigate */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] mb-4">
-              Navigate
-            </h4>
+            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] mb-4">Navigate</h4>
             <ul className="space-y-2.5 text-sm text-[#555555]">
               <li><Link to="/" className="hover:text-black">Home page</Link></li>
               <li><Link to="/collections" className="hover:text-black">Collections</Link></li>
               <li><Link to="/contact" className="hover:text-black">Contact</Link></li>
               <li>
-                <a
-                  href="https://www.instagram.com/default.club/?hl=en"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-black"
-                >
+                <a href={instagramUrl} target="_blank" rel="noreferrer" className="hover:text-black">
                   Follow on Instagram
                 </a>
               </li>
@@ -82,8 +83,8 @@ const Footer = () => {
         </div>
 
         <div className="mt-12 pt-8 border-t border-[#EEEEEE] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#666666]">
-          <p>© {new Date().getFullYear()} - Wear.peso</p>
-          <p>Elevated Essentials</p>
+          <p>{copyrightText}</p>
+          <p>{taglineText}</p>
         </div>
       </div>
     </footer>

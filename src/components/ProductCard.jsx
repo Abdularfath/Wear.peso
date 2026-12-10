@@ -40,7 +40,7 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) {
-      toast.error('This timepiece is currently reserved.');
+      toast.error('This item is currently sold out.');
       return;
     }
     addToCart(product, 1);
@@ -51,7 +51,7 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) {
-      toast.error('This timepiece is currently reserved.');
+      toast.error('This item is currently sold out.');
       return;
     }
     addToCart(product, 1);

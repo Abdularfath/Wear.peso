@@ -23,7 +23,7 @@ const Team = () => {
     name: '',
     email: '',
     phone: '',
-    subject: 'Private Timepiece Consultation',
+    subject: 'Styling & Order Inquiry',
     message: ''
   });
 

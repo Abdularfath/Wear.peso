@@ -45,7 +45,7 @@ const Wishlist = () => {
     if (navigator.share) {
       navigator.share({
         title: `${storeName} Wishlist`,
-        text: 'Saved luxury timepieces.',
+        text: 'Saved apparel & essentials.',
         url: window.location.href,
       }).catch(() => {});
     } else {

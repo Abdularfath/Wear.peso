@@ -1,5 +1,5 @@
 export const CURRENT_PROJECT_LOGO_URL =
-  'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg';
+  'https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160';
 
 const LEGACY_BRAND_ASSET_PATHS = new Set([
   '/favicon.png',
