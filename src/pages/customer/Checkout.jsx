@@ -56,8 +56,8 @@ const Checkout = () => {
   const { content } = useSiteContent();
   const navigate = useNavigate();
 
-  const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
-  const storeLogo = content?.branding?.logoUrl || storeConfig?.identity?.logoUrl || 'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg';
+  const storeName = content?.identity?.name || 'Wear.peso';
+  const storeLogo = content?.identity?.logoUrl || 'https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160';
   const storeTagline = content?.identity?.tagline || storeConfig?.identity?.tagline || 'LUXURY TIMEPIECES';
 
   const commerce = content?.commerce || {};
@@ -540,20 +540,12 @@ const Checkout = () => {
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              {content?.branding?.logoType === 'image' && content?.branding?.logoUrl ? (
-                <img src={content.branding.logoUrl} alt={storeName} className="h-7 sm:h-8 object-contain shrink-0" />
-              ) : (
-                <div className="flex flex-col items-center justify-center px-2 py-1 bg-black text-white rounded shrink-0">
-                  <span className="font-caslon italic text-[9px] leading-none text-white/90">{content?.branding?.crestPrefix || 'The'}</span>
-                  <span className="font-caslon font-bold text-[16px] sm:text-[18px] tracking-tight leading-none text-white my-0.5">{content?.branding?.crestYear || 'Store'}</span>
-                  <span className="font-caslon italic text-[8px] leading-none text-white/90">{content?.branding?.crestSuffix || 'Company'}</span>
-                </div>
-              )}
-              <div className="flex flex-col text-left min-w-0">
-                <span className="font-caslon text-[1rem] sm:text-[1.2rem] leading-none font-semibold text-[#111111] tracking-tight truncate">{storeName}</span>
-                <span className="text-[8.5px] sm:text-[9px] font-bold text-[#8B5A2B] tracking-[0.14em] sm:tracking-[0.16em] uppercase mt-0.5 font-blanka truncate">
-                  {commerce.checkoutHeaderSubtitle || 'SECURE CHECKOUT'}
+            <Link to="/" className="flex items-center gap-3 min-w-0">
+              <img src={storeLogo} alt={storeName} className="h-7 sm:h-8 w-auto object-contain shrink-0" />
+              <div className="flex flex-col text-left min-w-0 border-l border-[#E5E5E5] pl-3">
+                <span className="font-sans text-sm sm:text-base leading-none font-semibold text-[#111111] tracking-tight truncate">{storeName}</span>
+                <span className="text-[9px] font-medium text-[#666666] tracking-[0.14em] uppercase mt-0.5 truncate">
+                  SECURE CHECKOUT
                 </span>
               </div>
             </Link>

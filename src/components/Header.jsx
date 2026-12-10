@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { useCategories } from '../hooks/useCategories';
 import { useSiteContent } from '../hooks/useSiteContent';
@@ -11,6 +12,7 @@ const FALLBACK_LOGO =
 
 const Header = () => {
   const { cartCount } = useCart();
+  const { wishlistItems } = useWishlist();
   const { user, userRole } = useAuth();
   const { categories } = useCategories();
   const { content } = useSiteContent();
@@ -141,6 +143,11 @@ const Header = () => {
             <span className="material-symbols-outlined text-[18px] sm:hidden">search</span>
           </button>
 
+          <Link to="/wishlist" className="flex items-center gap-1 hover:underline underline-offset-4" aria-label="Wishlist">
+            <span className="material-symbols-outlined text-[18px]">favorite</span>
+            <span className="text-xs font-medium">({wishlistItems?.length || 0})</span>
+          </Link>
+
           <Link to="/cart" className="flex items-center gap-1 hover:underline underline-offset-4">
             <span>Cart</span>
             <span className="text-xs font-medium">({cartCount})</span>
@@ -198,6 +205,9 @@ const Header = () => {
               );
             })}
           </div>
+          <Link to="/wishlist" onClick={() => setMobileMenuOpen(false)} className="block py-1">
+            Wishlist ({wishlistItems?.length || 0})
+          </Link>
           <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="block py-1">
             Contact
           </Link>

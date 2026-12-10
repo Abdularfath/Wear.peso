@@ -18,8 +18,8 @@ export const CartProvider = ({ children }) => {
     } = useSyncedUserList({
         currentUser,
         authLoading,
-        guestStorageKey: 'store_cart_guest',
-        userStoragePrefix: 'store_cart_',
+        guestStorageKey: 'wearpeso_cart_guest',
+        userStoragePrefix: 'wearpeso_cart_',
         firestoreSubcollection: 'cart',
         mergeItems: mergeCartItems
     });
@@ -29,11 +29,11 @@ export const CartProvider = ({ children }) => {
 
     const addToCart = (product, quantity = 1, options = {}) => {
         if (!product || isProductOutOfStock(product)) {
-            toast.error(`${product?.name || 'This timepiece'} is currently out of stock.`);
+            toast.error(`${product?.name || 'This item'} is currently out of stock.`);
             return;
         }
-        const resolvedVariantLabel = product?.selectedVariant?.nameEn || product?.selectedVariant?.weight || product?.variantLabel || '';
-        const resolvedCartKey = product?.cartKey || (product?.selectedVariant?.id ? `${product.id}__${product.selectedVariant.id}` : product.id);
+        const resolvedVariantLabel = product?.selectedSize || product?.selectedVariant?.nameEn || product?.selectedVariant?.weight || product?.variantLabel || '';
+        const resolvedCartKey = product?.cartKey || (product?.selectedSize ? `${product.id}__${product.selectedSize}` : (product?.selectedVariant?.id ? `${product.id}__${product.selectedVariant.id}` : product.id));
         const normalizedProduct = {
             ...product,
             baseProductId: product.baseProductId || product.id,
@@ -57,7 +57,7 @@ export const CartProvider = ({ children }) => {
             setIsCartOpen(true);
         } else {
             // Option 1: Silent add with sleek non-blocking notification toast
-            const displayName = product.name || 'Timepiece';
+            const displayName = product.name || 'Item';
 
             toast.custom((t) => (
                 <div 
