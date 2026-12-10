@@ -3,16 +3,12 @@ import { useBackend } from '../core/context/BackendContext';
 import toast from 'react-hot-toast';
 
 export const defaultCategoriesList = [
-    "Men's Watches",
-    "Women's Watches",
-    "Chronographs",
-    "Grand Complications",
-    "Tourbillons",
-    "Automatic & Mechanical",
-    "Jewelry",
-    "Handbags",
-    "Watch Winders & Cases",
-    "Straps & Accessories"
+    "T-Shirts",
+    "Casual Shirts",
+    "Casual Trousers",
+    "Sweatshirts",
+    "Sweaters",
+    "Jackets"
 ];
 
 export const useCategories = () => {

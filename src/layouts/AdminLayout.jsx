@@ -162,19 +162,13 @@ const AdminLayout = () => {
             
             {/* Dynamic Store Logo & Persistent Name */}
             <Link to="/admin" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-              {storeConfig?.identity?.logoUrl ? (
-                <div className="flex items-center justify-center p-1 bg-white border border-[#D5D1C3] rounded shadow-xs max-w-[130px] h-10 shrink-0">
-                  <img
-                    src={storeConfig.identity.logoUrl}
-                    alt={storeConfig?.identity?.name || 'Your Store Logo'}
-                    className="h-full w-auto object-contain"
-                  />
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center px-2.5 py-1 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs shrink-0">
-                  <span className="font-sans font-bold text-[15px] tracking-tight leading-none text-[#111111]">Wear.peso</span>
-                </div>
-              )}
+              <div className="flex items-center justify-center px-2.5 py-1 bg-white border border-[#D5D1C3] rounded shadow-xs h-10 shrink-0">
+                <img
+                  src="https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160"
+                  alt="Wear.peso Logo"
+                  className="h-6 w-auto object-contain"
+                />
+              </div>
 
               {/* Persistent Store Name Display */}
               <div className="hidden sm:flex flex-col leading-tight border-l border-[#D5D1C3] pl-2.5 sm:pl-3">

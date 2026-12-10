@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useProducts } from '../../hooks/useProducts';
@@ -67,6 +67,14 @@ const Home = () => {
   }, [content]);
 
   const currentSlide = activeSlides[heroIndex % activeSlides.length] || HERO_SLIDES[0];
+
+  useEffect(() => {
+    if (activeSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % activeSlides.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [activeSlides.length]);
 
   const defaultEditProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
