@@ -172,19 +172,17 @@ const AdminLayout = () => {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center px-2.5 py-1 bg-[#DFDDD1] text-[#111111] border border-[#D5D1C3] rounded shadow-xs shrink-0">
-                  <span className="font-caslon italic text-[8px] leading-none text-[#555555]">Your</span>
-                  <span className="font-caslon font-bold text-[15px] tracking-tight leading-none text-[#111111] my-0.5">Store</span>
-                  <span className="font-caslon italic text-[8px] leading-none text-[#555555]">Atelier</span>
+                  <span className="font-sans font-bold text-[15px] tracking-tight leading-none text-[#111111]">Wear.peso</span>
                 </div>
               )}
 
               {/* Persistent Store Name Display */}
               <div className="hidden sm:flex flex-col leading-tight border-l border-[#D5D1C3] pl-2.5 sm:pl-3">
-                <span className="font-caslon font-bold text-sm tracking-tight text-[#111111] truncate max-w-[160px]">
-                  {storeConfig?.identity?.name || 'ZSW Watches'}
+                <span className="font-sans font-bold text-sm tracking-tight text-[#111111] truncate max-w-[160px]">
+                  Wear.peso
                 </span>
-                <span className="font-blanka text-[9px] uppercase tracking-wider text-[#8B5A2B] font-semibold">
-                  Executive Suite
+                <span className="font-sans text-[9px] uppercase tracking-wider text-[#666666] font-semibold">
+                  Admin Portal
                 </span>
               </div>
             </Link>

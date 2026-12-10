@@ -112,11 +112,11 @@ const Dashboard = () => {
         <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#8B5A2B] animate-pulse"></span>
           <p className="text-[11px] font-blanka font-semibold uppercase text-[#111111] tracking-[0.16em]">
-            LIVE STORE OPERATIONS • {storeName.toUpperCase()}{originCity ? ` • ${originCity.toUpperCase()}` : ''}
+            LIVE STORE OPERATIONS • WEAR.PESO
           </p>
         </div>
-        <span className="text-[10px] font-blanka font-semibold text-[#8B5A2B] uppercase tracking-wider hidden sm:inline">
-          {storeName ? `${storeName.toUpperCase()} ENGINE` : 'ATELIER ENGINE'}
+        <span className="text-[10px] font-sans font-semibold text-[#666666] uppercase tracking-wider hidden sm:inline">
+          WEAR.PESO ENGINE
         </span>
       </div>
 
@@ -328,7 +328,7 @@ const Dashboard = () => {
               <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#EAEAEA]">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-[#8B5A2B] text-[20px]">inventory</span>
-                  <h3 className="font-caslon text-xl text-[#111111] font-normal">Vault Stock Watcher</h3>
+                  <h3 className="font-sans text-xl text-[#111111] font-medium">Stock Watcher</h3>
                   <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] text-[10px] font-blanka font-semibold">
                     {stats.lowStockProducts.length}
                   </span>
