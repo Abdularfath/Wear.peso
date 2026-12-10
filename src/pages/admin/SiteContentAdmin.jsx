@@ -41,6 +41,7 @@ const SiteContentAdmin = () => {
   const [form, setForm] = useState({
     identity: {
       name: 'Wear.peso',
+      seoTitle: 'Wear.peso — Elevated Essentials',
       tagline: 'Elevated Essentials',
       metaDescription: 'Minimalist streetwear & elevated essentials clothing store.',
       baseCurrency: 'INR',
@@ -226,6 +227,16 @@ const SiteContentAdmin = () => {
                   type="text"
                   value={form.identity.tagline}
                   onChange={(e) => updateField('identity', 'tagline', e.target.value)}
+                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">SEO Browser Tab Title</label>
+                <input
+                  type="text"
+                  value={form.identity.seoTitle || ''}
+                  onChange={(e) => updateField('identity', 'seoTitle', e.target.value)}
+                  placeholder="e.g. Wear.peso — Elevated Essentials"
                   className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
                 />
               </div>

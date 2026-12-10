@@ -9,6 +9,7 @@ const SYNC_EVENT = 'wearpeso:site_content_updated';
 export const WEARPESO_DEFAULT_SITE_CONTENT = {
   identity: {
     name: 'Wear.peso',
+    seoTitle: 'Wear.peso — Elevated Essentials',
     tagline: 'Elevated Essentials',
     metaDescription: 'Minimalist streetwear & elevated essentials clothing store.',
     baseCurrency: 'INR',

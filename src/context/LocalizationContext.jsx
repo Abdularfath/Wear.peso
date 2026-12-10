@@ -105,7 +105,22 @@ export const LocalizationProvider = ({ children }) => {
     } catch (err) {
       console.warn('LocalizationContext listener error:', err);
     }
-    return () => unsubscribe();
+
+    const handleSiteContentUpdate = (e) => {
+      const updated = e?.detail;
+      const adminCurr = updated?.identity?.baseCurrency || updated?.integrations?.defaultCurrency || updated?.identity?.defaultCurrency;
+      if (adminCurr && CURRENCY_RATES[adminCurr]) {
+        setStoreDefaultCurrency(adminCurr);
+        setCurrencyState(adminCurr);
+        localStorage.setItem('store_currency', adminCurr);
+      }
+    };
+    window.addEventListener('wearpeso:site_content_updated', handleSiteContentUpdate);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('wearpeso:site_content_updated', handleSiteContentUpdate);
+    };
   }, [cms]);
 
   // Always enforce left-to-right English direction on <html>
