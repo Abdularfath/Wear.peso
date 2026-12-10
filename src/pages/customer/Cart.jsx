@@ -229,9 +229,9 @@ const Cart = () => {
             </button>
 
             <div className="pt-3 space-y-1.5 text-xs text-[#666666]">
-              <p>✓ 14-day hassle-free size exchange & returns</p>
-              <p>✓ Dispatched within 24–48 hours with tracked delivery</p>
-              <p>✓ 100% secure encrypted checkout</p>
+              <p>✓ {content?.policies?.returnPolicy || '14-day hassle-free size exchange & returns'}</p>
+              <p>✓ {content?.policies?.shippingPolicy || 'Dispatched within 24–48 hours with tracked delivery'}</p>
+              <p>✓ {content?.policies?.qualityGuarantee || '100% secure encrypted checkout'}</p>
             </div>
           </div>
         </div>

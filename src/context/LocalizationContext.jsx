@@ -7,6 +7,7 @@ export const useLocalization = () => useContext(LocalizationContext);
 
 // Exchange rates relative to USD (Master horology base currency)
 const CURRENCY_RATES = {
+  INR: { rate: 1.0, symbol: '₹', symbolEn: '₹', name: 'Indian Rupee', nameEn: 'Indian Rupee' },
   USD: { rate: 1.0, symbol: '$', symbolEn: '$', name: 'US Dollar', nameEn: 'US Dollar' },
   AED: { rate: 3.6725, symbol: 'AED', symbolEn: 'AED', name: 'UAE Dirham', nameEn: 'UAE Dirham' },
   EUR: { rate: 0.92, symbol: '€', symbolEn: '€', name: 'Euro', nameEn: 'Euro' },
@@ -62,10 +63,10 @@ export const LocalizationProvider = ({ children }) => {
 
   const [currency, setCurrencyState] = useState(() => {
     try {
-      const siteCache = localStorage.getItem('site_content_cache');
+      const siteCache = localStorage.getItem('wearpeso_site_content_cache_v1');
       if (siteCache) {
         const parsed = JSON.parse(siteCache);
-        const adminCurr = parsed?.integrations?.defaultCurrency || parsed?.identity?.defaultCurrency;
+        const adminCurr = parsed?.identity?.baseCurrency || parsed?.integrations?.defaultCurrency || parsed?.identity?.defaultCurrency;
         if (adminCurr && CURRENCY_RATES[adminCurr]) return adminCurr;
       }
       const saved = localStorage.getItem('store_currency');
@@ -73,10 +74,10 @@ export const LocalizationProvider = ({ children }) => {
     } catch (e) {
       // fallback
     }
-    return 'USD';
+    return 'INR';
   });
 
-  const [storeDefaultCurrency, setStoreDefaultCurrency] = useState('USD');
+  const [storeDefaultCurrency, setStoreDefaultCurrency] = useState('INR');
   const userOverriddenRef = useRef(false);
 
   // Sync with Firestore settings/site_content for live admin portal currency & exchange rate updates
@@ -89,7 +90,7 @@ export const LocalizationProvider = ({ children }) => {
             if (liveData?.commerce?.currencyRates && typeof liveData.commerce.currencyRates === 'object') {
               setCurrencyRates({ ...CURRENCY_RATES, ...liveData.commerce.currencyRates });
             }
-            const adminCurr = liveData?.integrations?.defaultCurrency || liveData?.identity?.defaultCurrency;
+            const adminCurr = liveData?.identity?.baseCurrency || liveData?.integrations?.defaultCurrency || liveData?.identity?.defaultCurrency;
             if (adminCurr && CURRENCY_RATES[adminCurr]) {
               setStoreDefaultCurrency(adminCurr);
               setCurrencyState(adminCurr);

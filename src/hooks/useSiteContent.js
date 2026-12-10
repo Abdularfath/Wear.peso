@@ -1,16 +1,84 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useBackend } from '../core/context/BackendContext';
-import { DEFAULT_SITE_CONTENT } from '../data/storeDefaults';
-import { getActiveStoreManifest } from '@stores/index';
-import { resolveStoreTheme } from '@ui/themes/registry';
 import { syncDocumentMeta } from '../utils/documentMeta';
 import toast from 'react-hot-toast';
 
-const STORAGE_KEY = 'site_content_cache';
+const STORAGE_KEY = 'wearpeso_site_content_cache_v1';
+const SYNC_EVENT = 'wearpeso:site_content_updated';
 
-/**
- * Deep merge utility to ensure fallback to DEFAULT_SITE_CONTENT for any missing nested keys
- */
+export const WEARPESO_DEFAULT_SITE_CONTENT = {
+  identity: {
+    name: 'Wear.peso',
+    tagline: 'Elevated Essentials',
+    metaDescription: 'Minimalist streetwear & elevated essentials clothing store.',
+    baseCurrency: 'INR',
+    logoUrl: 'https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160',
+    faviconUrl: ''
+  },
+  heroSlides: [
+    {
+      id: 'elevated-essentials',
+      headline: 'Elevated Essentials',
+      subtitle: 'Minimalist streetwear silhouettes crafted for everyday rotation.',
+      ctaText: 'SHOP NOW',
+      link: '/collections',
+      image: 'https://default.club/cdn/shop/files/975398977124Blue_1.png?v=1785571491&width=1200'
+    },
+    {
+      id: 'default-edit',
+      headline: 'The Default Edit',
+      subtitle: 'Heavyweight 240 GSM tees, washed denim, and utility cargos.',
+      ctaText: 'SHOP NOW',
+      link: '/collections?category=T-Shirts',
+      image: 'https://default.club/cdn/shop/files/991526853257Beige_1.jpg?v=1786104339&width=1200'
+    },
+    {
+      id: 'knitwear-drop',
+      headline: 'Transitional Knitwear',
+      subtitle: 'Open-weave mesh hoodies and cable-knit layers.',
+      ctaText: 'SHOP NOW',
+      link: '/collections?category=Sweaters',
+      image: 'https://default.club/cdn/shop/files/984851870966Beige_1.jpg?v=1785498254&width=1200'
+    },
+    {
+      id: 'outerwear-archive',
+      headline: 'Outerwear Archive',
+      subtitle: 'Cropped bombers and moto silhouettes built to last.',
+      ctaText: 'SHOP NOW',
+      link: '/collections?category=Jackets',
+      image: 'https://default.club/cdn/shop/files/986700996063Black_1.png?v=1786104086&width=1200'
+    }
+  ],
+  sections: {
+    collectionsTitle: 'COLLECTIONS',
+    editEyebrow: 'HOT RIGHT NOW',
+    editTitle: 'The Default Edit',
+    looksTitle: 'Shop Our looks',
+    potdTitle: 'Product of the day'
+  },
+  policies: {
+    qualityGuarantee: '100% Combed Heavyweight Cotton & Quality-Checked Stitching.',
+    fitGuideNote: 'All silhouettes follow an oversized/relaxed streetwear block. Size down for a closer fit.',
+    returnPolicy: '14-day hassle-free size exchange and returns on unworn items with tags attached.',
+    shippingPolicy: 'Dispatched within 24–48 hours with tracked express delivery.'
+  },
+  newsletter: {
+    searchPlaceholder: 'Search t-shirts, hoodies, cargos, jackets...',
+    title: 'Signup for our newsletter',
+    subtitle: 'Subscribe to receive updates, access to exclusive drops, and more.'
+  },
+  contact: {
+    email: 'support@wearpeso.com',
+    phone: '',
+    instagramUrl: 'https://www.instagram.com/default.club/?hl=en',
+    address: 'Online Flagship Store'
+  },
+  footer: {
+    copyright: '© 2026 - Wear.peso',
+    tagline: 'Elevated Essentials'
+  }
+};
+
 const deepMerge = (target, source) => {
   if (!source) return target;
   const output = { ...target };
@@ -24,32 +92,18 @@ const deepMerge = (target, source) => {
   return output;
 };
 
-const getBaseSiteContent = () => {
-  try {
-    const manifest = getActiveStoreManifest();
-    const theme = resolveStoreTheme(manifest.themeId);
-    return theme?.defaults ? deepMerge(DEFAULT_SITE_CONTENT, theme.defaults) : DEFAULT_SITE_CONTENT;
-  } catch {
-    return DEFAULT_SITE_CONTENT;
-  }
-};
-
-/**
- * Hook to manage live reactive site content and white-label branding
- */
 export const useSiteContent = () => {
-  const baseDefaults = getBaseSiteContent();
   const { cms } = useBackend();
   const [content, setContent] = useState(() => {
     try {
       const cached = localStorage.getItem(STORAGE_KEY);
       if (cached) {
-        return deepMerge(baseDefaults, JSON.parse(cached));
+        return deepMerge(WEARPESO_DEFAULT_SITE_CONTENT, JSON.parse(cached));
       }
-    } catch (e) {
-      console.warn('Failed to parse site content cache:', e);
+    } catch {
+      // ignore
     }
-    return baseDefaults;
+    return WEARPESO_DEFAULT_SITE_CONTENT;
   });
 
   const [loading, setLoading] = useState(true);
@@ -58,45 +112,49 @@ export const useSiteContent = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    let unsubscribe = () => { };
+    const handleSync = (e) => {
+      if (e?.detail) {
+        setContent(e.detail);
+        syncDocumentMeta(e.detail);
+      }
+    };
+    window.addEventListener(SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(SYNC_EVENT, handleSync);
+  }, []);
 
+  useEffect(() => {
+    let unsubscribe = () => {};
     try {
       unsubscribe = cms.subscribeSiteContent(
         (liveData) => {
           if (liveData) {
-            const merged = deepMerge(baseDefaults, liveData);
+            const merged = deepMerge(WEARPESO_DEFAULT_SITE_CONTENT, liveData);
             setContent(merged);
             setIsLive(true);
+            syncDocumentMeta(merged);
             try {
               localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-            } catch (e) {
-              console.error('Storage cache failed:', e);
+            } catch {
+              // ignore
             }
           } else {
-            cms.saveSiteContent(baseDefaults, true).catch(err => {
-              console.warn('Initial default seeding failed:', err.message);
-            });
-            setContent(baseDefaults);
+            cms.saveSiteContent(WEARPESO_DEFAULT_SITE_CONTENT, true).catch(() => {});
+            setContent(WEARPESO_DEFAULT_SITE_CONTENT);
+            syncDocumentMeta(WEARPESO_DEFAULT_SITE_CONTENT);
           }
           setLoading(false);
         },
         (err) => {
-          console.warn('Firestore snapshot error for site_content, using cached fallback:', err.message);
           setError(err.message);
           setLoading(false);
         }
       );
-    } catch (err) {
-      console.error('Snapshot initialization error:', err);
+    } catch {
       setLoading(false);
     }
-
     return () => unsubscribe();
   }, [cms]);
 
-  /**
-   * Save content updates to Firestore and local storage
-   */
   const updateSiteContent = useCallback(async (partialUpdates) => {
     setSaving(true);
     try {
@@ -105,10 +163,9 @@ export const useSiteContent = () => {
       setContent(merged);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       syncDocumentMeta(merged);
-      toast.success('Site content & brand changes published live!');
+      window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: merged }));
       return true;
     } catch (err) {
-      console.error('Failed to update site content:', err);
       toast.error('Failed to save changes: ' + (err.message || 'Unknown error'));
       return false;
     } finally {
@@ -116,74 +173,22 @@ export const useSiteContent = () => {
     }
   }, [content, cms]);
 
-  /**
-   * Reset all site content back to The 1916 Company defaults
-   */
   const resetToDefaults = useCallback(async () => {
     setSaving(true);
     try {
-      await cms.saveSiteContent(DEFAULT_SITE_CONTENT, false);
-      setContent(DEFAULT_SITE_CONTENT);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SITE_CONTENT));
-      syncDocumentMeta(DEFAULT_SITE_CONTENT);
-      toast.success('Successfully reset to The 1916 Company defaults');
+      await cms.saveSiteContent(WEARPESO_DEFAULT_SITE_CONTENT, true);
+      setContent(WEARPESO_DEFAULT_SITE_CONTENT);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(WEARPESO_DEFAULT_SITE_CONTENT));
+      syncDocumentMeta(WEARPESO_DEFAULT_SITE_CONTENT);
+      window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: WEARPESO_DEFAULT_SITE_CONTENT }));
       return true;
     } catch (err) {
-      console.error('Failed to reset site content:', err);
-      toast.error('Reset failed: ' + err.message);
+      toast.error('Failed to reset site content: ' + (err.message || 'Unknown error'));
       return false;
     } finally {
       setSaving(false);
     }
   }, [cms]);
-
-  /**
-   * Export current configuration to a downloadable JSON file
-   */
-  const exportConfigJson = useCallback(() => {
-    try {
-      const jsonStr = JSON.stringify(content, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const filename = `${content.identity?.name?.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'site'}_content_config.json`;
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      toast.success(`Exported ${filename}`);
-    } catch (err) {
-      toast.error('Export failed: ' + err.message);
-    }
-  }, [content]);
-
-  /**
-   * Import configuration from a JSON object and publish
-   */
-  const importConfigJson = useCallback(async (jsonConfig) => {
-    if (!jsonConfig || typeof jsonConfig !== 'object') {
-      toast.error('Invalid configuration format.');
-      return false;
-    }
-    setSaving(true);
-    try {
-      const merged = deepMerge(DEFAULT_SITE_CONTENT, jsonConfig);
-      await cms.saveSiteContent(merged, false);
-      setContent(merged);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-      syncDocumentMeta(merged);
-      toast.success('Client configuration imported and published successfully!');
-      return true;
-    } catch (err) {
-      console.error('Failed to import config:', err);
-      toast.error('Import failed: ' + err.message);
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }, []);
 
   return {
     content,
@@ -192,9 +197,6 @@ export const useSiteContent = () => {
     isLive,
     error,
     updateSiteContent,
-    resetToDefaults,
-    exportConfigJson,
-    importConfigJson
+    resetToDefaults
   };
 };
-

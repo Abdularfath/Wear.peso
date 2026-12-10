@@ -6,6 +6,7 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useReviews } from '../../hooks/useReviews';
+import { useSiteContent } from '../../hooks/useSiteContent';
 import ProductCard from '../../components/ProductCard';
 
 const DEFAULT_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
@@ -17,6 +18,7 @@ const ProductDetail = () => {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useLocalization();
   const { reviews } = useReviews(id);
+  const { content } = useSiteContent();
 
   const product = useMemo(
     () => products.find((p) => String(p.id) === String(id)),
@@ -248,6 +250,16 @@ const ProductDetail = () => {
                 </div>
               )}
             </div>
+
+            {/* Dynamic Apparel Standards & Policies from Site Content CMS */}
+            {content?.policies && (
+              <div className="mt-6 p-4 bg-[#F9F9F9] border border-[#EEEEEE] space-y-2 text-xs text-[#555555]">
+                {content.policies.qualityGuarantee && <p>✓ {content.policies.qualityGuarantee}</p>}
+                {content.policies.fitGuideNote && <p>✓ {content.policies.fitGuideNote}</p>}
+                {content.policies.shippingPolicy && <p>✓ {content.policies.shippingPolicy}</p>}
+                {content.policies.returnPolicy && <p>✓ {content.policies.returnPolicy}</p>}
+              </div>
+            )}
           </div>
         </div>
 

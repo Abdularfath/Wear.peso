@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAdminAlerts } from '../hooks/useAdminAlerts';
 import { useStoreConfig } from '../context/StoreConfigContext';
+import { useSiteContent } from '../hooks/useSiteContent';
 import toast from 'react-hot-toast';
 
 const AdminLayout = () => {
@@ -15,6 +16,7 @@ const AdminLayout = () => {
   const currentPath = location.pathname;
 
   const { storeConfig } = useStoreConfig();
+  const { content } = useSiteContent();
 
   // Real-time Firestore & LocalStorage synchronized alerts
   const alertsHookData = useAdminAlerts();
@@ -164,8 +166,8 @@ const AdminLayout = () => {
             <Link to="/admin" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
               <div className="flex items-center justify-center px-2.5 py-1 bg-white border border-[#D5D1C3] rounded shadow-xs h-10 shrink-0">
                 <img
-                  src="https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160"
-                  alt="Wear.peso Logo"
+                  src={content?.identity?.logoUrl || 'https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160'}
+                  alt={content?.identity?.name || 'Wear.peso Logo'}
                   className="h-6 w-auto object-contain"
                 />
               </div>
@@ -173,7 +175,7 @@ const AdminLayout = () => {
               {/* Persistent Store Name Display */}
               <div className="hidden sm:flex flex-col leading-tight border-l border-[#D5D1C3] pl-2.5 sm:pl-3">
                 <span className="font-sans font-bold text-sm tracking-tight text-[#111111] truncate max-w-[160px]">
-                  Wear.peso
+                  {content?.identity?.name || 'Wear.peso'}
                 </span>
                 <span className="font-sans text-[9px] uppercase tracking-wider text-[#666666] font-semibold">
                   Admin Portal
