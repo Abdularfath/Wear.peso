@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useSiteContent } from '../../hooks/useSiteContent';
+import ImageUploadField from '../../components/admin/ImageUploadField';
 
 const TABS = [
   { id: 'brand', label: 'Brand & SEO', icon: 'storefront' },
@@ -185,8 +186,8 @@ const SiteContentAdmin = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-3 mb-6 border-b border-[#EAEAEA]">
+      {/* Tabs (Wrapping cleanly so all tabs are always accessible) */}
+      <div className="flex flex-wrap gap-2 pb-4 mb-6 border-b border-[#EAEAEA]">
         {TABS.map((tab) => (
           <button
             key={tab.id}
@@ -258,27 +259,18 @@ const SiteContentAdmin = () => {
         {activeTab === 'logos' && (
           <>
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">Logos & Identity</h2>
-            <div>
-              <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">Storefront & Admin Logo URL</label>
-              <input
-                type="url"
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <ImageUploadField
+                label="Storefront & Admin Logo"
                 value={form.identity.logoUrl}
-                onChange={(e) => updateField('identity', 'logoUrl', e.target.value)}
-                className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+                onChange={(url) => updateField('identity', 'logoUrl', url)}
+                previewClass="h-12 w-auto object-contain"
               />
-              {form.identity.logoUrl && (
-                <div className="mt-3 p-4 bg-[#F9F9F9] border border-[#EEEEEE] inline-block">
-                  <img src={form.identity.logoUrl} alt="Logo Preview" className="h-10 w-auto object-contain" />
-                </div>
-              )}
-            </div>
-            <div>
-              <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">Favicon URL</label>
-              <input
-                type="url"
+              <ImageUploadField
+                label="Favicon"
                 value={form.identity.faviconUrl}
-                onChange={(e) => updateField('identity', 'faviconUrl', e.target.value)}
-                className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+                onChange={(url) => updateField('identity', 'faviconUrl', url)}
+                previewClass="h-12 w-12 object-contain"
               />
             </div>
           </>
@@ -333,14 +325,13 @@ const SiteContentAdmin = () => {
                       placeholder="Link (e.g. /collections)"
                       className="border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
                     />
-                    <input
-                      type="url"
-                      value={slide.image}
-                      onChange={(e) => updateSlide(idx, 'image', e.target.value)}
-                      placeholder="Image URL"
-                      className="border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
-                    />
                   </div>
+                  <ImageUploadField
+                    label="Slide Banner Image"
+                    value={slide.image}
+                    onChange={(url) => updateSlide(idx, 'image', url)}
+                    previewClass="h-20 w-36 object-cover"
+                  />
                   <input
                     type="text"
                     value={slide.subtitle}

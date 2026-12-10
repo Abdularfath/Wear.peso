@@ -13,45 +13,39 @@ const slugify = (text) => {
 };
 
 const defaultCategoryMeta = {
-  'Men\'s Watches': { 
-    icon: 'watch', 
-    subtitle: 'Classic & Sports Executive Timepieces for Men' 
+  'T-Shirts': {
+    icon: 'checkroom',
+    subtitle: 'Heavyweight 240 GSM oversized, boxy, and graphic tees'
   },
-  'Women\'s Watches': { 
-    icon: 'diamond', 
-    subtitle: 'High Jewelry & Refined Petite Proportions for Women' 
+  'Casual Shirts': {
+    icon: 'styler',
+    subtitle: 'Brushed flannel overshirts and relaxed button-downs'
   },
-  'Chronographs': { 
-    icon: 'timer', 
-    subtitle: 'Precision Timing Stopwatches & Motorsport Heritage' 
+  'Casual Trousers': {
+    icon: 'dry_cleaning',
+    subtitle: 'Wide-leg cargo trousers and relaxed utility bottoms'
   },
-  'Grand Complications': { 
-    icon: 'timelapse', 
-    subtitle: 'Perpetual Calendars, Minute Repeaters & Tourbillon Escapements' 
+  'Sweatshirts': {
+    icon: 'layers',
+    subtitle: 'French terry crewnecks and open-weave mesh hoodies'
   },
-  'Automatic & Mechanical': { 
-    icon: 'settings', 
-    subtitle: 'High-Beat Self-Winding In-House Calibres' 
+  'Sweaters': {
+    icon: 'checkroom',
+    subtitle: 'Cable-knit cardigans and transitional knitwear'
   },
-  'Watch Winders & Cases': { 
-    icon: 'inventory_2', 
-    subtitle: 'Precision Automated Rotor Winders & Leather Vault Trays' 
-  },
-  'Straps & Accessories': { 
-    icon: 'style', 
-    subtitle: 'Alligator Leather, Oysterflex Rubber & Deployant Clasps' 
+  'Jackets': {
+    icon: 'local_mall',
+    subtitle: 'Washed denim bombers and cropped moto outerwear'
   }
 };
 
 const CATEGORY_ICONS = [
-  { value: 'watch', label: '⌚ Men\'s / General Watch (watch)' },
-  { value: 'diamond', label: '💎 Women\'s / High Jewelry (diamond)' },
-  { value: 'timer', label: '⏱️ Chronograph & Sport (timer)' },
-  { value: 'timelapse', label: '⚙️ Grand Complications (timelapse)' },
-  { value: 'settings', label: '🔩 Mechanical & Automatic (settings)' },
-  { value: 'inventory_2', label: '📦 Winders & Safes (inventory_2)' },
-  { value: 'style', label: '🧵 Straps & Clasps (style)' },
-  { value: 'verified', label: '🛡️ Certified Grade (verified)' }
+  { value: 'checkroom', label: '👕 Apparel / Tops (checkroom)' },
+  { value: 'styler', label: '👔 Shirts & Layers (styler)' },
+  { value: 'dry_cleaning', label: '👖 Trousers & Bottoms (dry_cleaning)' },
+  { value: 'layers', label: '🧥 Hoodies & Sweatshirts (layers)' },
+  { value: 'local_mall', label: '🛍️ Outerwear & Jackets (local_mall)' },
+  { value: 'verified', label: '✅ Featured Category (verified)' }
 ];
 
 const Categories = () => {
@@ -230,7 +224,7 @@ const Categories = () => {
             Product Categories
           </h1>
           <p className="text-xs text-[#64748B] mt-1 max-w-xl">
-            Define intrinsic product features and classifications (e.g. Men's Watches, Women's Watches, Chronographs, Winders). To manage themed customer groups, visit <Link to="/admin/collections" className="text-[#111827] font-semibold underline">Collections</Link>.
+            Define clothing categories (e.g. T-Shirts, Casual Shirts, Casual Trousers, Sweatshirts, Sweaters, Jackets). To manage themed customer groups, visit <Link to="/admin/collections" className="text-[#111827] font-semibold underline">Collections</Link>.
           </p>
         </div>
 

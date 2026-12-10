@@ -1,11 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useProducts } from '../../hooks/useProducts';
 import { useLocalization } from '../../context/LocalizationContext';
 import { DEFAULT_CATEGORIES } from '../../data/storeProducts';
+import { uploadImageToCloudinary } from '../../services/cloudinary';
+import ImageUploadField from '../../components/admin/ImageUploadField';
 
 const ALL_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+const FIT_OPTIONS = [
+  'Oversized Fit',
+  'Oversized Boxy Fit',
+  'Boxy Fit',
+  'Relaxed Fit',
+  'Regular Fit',
+  'Slim Fit',
+  'Tailored Fit',
+  'Wide-Leg Fit',
+  'Cropped Fit'
+];
 
 const ProductEdit = () => {
   const { id } = useParams();
@@ -15,23 +28,30 @@ const ProductEdit = () => {
   const { currency } = useLocalization();
 
   const [saving, setSaving] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
+  const galleryInputRef = useRef(null);
+
   const [form, setForm] = useState({
     name: '',
     brand: 'DEFAULT',
     sku: '',
     category: 'T-Shirts',
     price: '',
+    discountPrice: '',
+    discountStartDate: '',
+    discountEndDate: '',
     originalPrice: '',
     stock: 15,
+    lowStockThreshold: 5,
     stockStatus: 'instock',
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
-    fit: 'Oversized Boxy Fit',
+    fit: 'Oversized Fit',
     fabric: '100% Heavyweight Cotton',
     colorway: '',
     care: 'Machine wash cold inside out',
     description: '',
     imageUrl: '',
-    galleryText: '',
+    galleryImages: [],
     isFeatured: true,
     isLookbook: false,
     isProductOfDay: false
@@ -47,17 +67,21 @@ const ProductEdit = () => {
           sku: existing.sku || '',
           category: existing.category || 'T-Shirts',
           price: existing.price ?? '',
+          discountPrice: existing.discountPrice ?? '',
+          discountStartDate: existing.discountStartDate || '',
+          discountEndDate: existing.discountEndDate || '',
           originalPrice: existing.originalPrice ?? '',
           stock: existing.stock ?? 15,
+          lowStockThreshold: existing.lowStockThreshold ?? 5,
           stockStatus: existing.stockStatus || 'instock',
           sizes: Array.isArray(existing.sizes) && existing.sizes.length > 0 ? existing.sizes : ALL_SIZES,
-          fit: existing.fit || '',
+          fit: existing.fit || 'Oversized Fit',
           fabric: existing.fabric || '',
           colorway: existing.colorway || '',
           care: existing.care || '',
           description: existing.description || '',
           imageUrl: existing.imageUrl || '',
-          galleryText: Array.isArray(existing.galleryImages) ? existing.galleryImages.join('\n') : '',
+          galleryImages: Array.isArray(existing.galleryImages) ? existing.galleryImages : [],
           isFeatured: Boolean(existing.isFeatured),
           isLookbook: Boolean(existing.isLookbook),
           isProductOfDay: Boolean(existing.isProductOfDay)
@@ -74,6 +98,36 @@ const ProductEdit = () => {
     });
   };
 
+  const handleGalleryUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setGalleryUploading(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        const url = await uploadImageToCloudinary(file);
+        uploaded.push(url);
+      }
+      setForm((prev) => ({
+        ...prev,
+        galleryImages: [...prev.galleryImages, ...uploaded]
+      }));
+      toast.success(`${uploaded.length} gallery image(s) uploaded.`);
+    } catch (err) {
+      toast.error(err?.message || 'Gallery upload failed.');
+    } finally {
+      setGalleryUploading(false);
+      if (galleryInputRef.current) galleryInputRef.current.value = '';
+    }
+  };
+
+  const removeGalleryImage = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      galleryImages: prev.galleryImages.filter((_, i) => i !== idx)
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) {
@@ -82,12 +136,9 @@ const ProductEdit = () => {
     }
     setSaving(true);
     try {
-      const galleryImages = form.galleryText
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      if (form.imageUrl.trim() && !galleryImages.includes(form.imageUrl.trim())) {
-        galleryImages.unshift(form.imageUrl.trim());
+      const gallery = [...form.galleryImages];
+      if (form.imageUrl.trim() && !gallery.includes(form.imageUrl.trim())) {
+        gallery.unshift(form.imageUrl.trim());
       }
 
       const payload = {
@@ -96,17 +147,21 @@ const ProductEdit = () => {
         sku: form.sku.trim(),
         category: form.category,
         price: Number(form.price) || 0,
+        discountPrice: form.discountPrice !== '' ? Number(form.discountPrice) : null,
+        discountStartDate: form.discountStartDate || null,
+        discountEndDate: form.discountEndDate || null,
         originalPrice: Number(form.originalPrice) || 0,
         stock: Number(form.stock) || 0,
+        lowStockThreshold: Number(form.lowStockThreshold) || 5,
         stockStatus: form.stockStatus,
         sizes: form.sizes.length > 0 ? form.sizes : ALL_SIZES,
-        fit: form.fit.trim(),
+        fit: form.fit,
         fabric: form.fabric.trim(),
         colorway: form.colorway.trim(),
         care: form.care.trim(),
         description: form.description.trim(),
-        imageUrl: form.imageUrl.trim(),
-        galleryImages,
+        imageUrl: form.imageUrl.trim() || gallery[0] || '',
+        galleryImages: gallery,
         isFeatured: form.isFeatured,
         isLookbook: form.isLookbook,
         isProductOfDay: form.isProductOfDay
@@ -251,13 +306,17 @@ const ProductEdit = () => {
                 <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
                   Fit
                 </label>
-                <input
-                  type="text"
-                  value={form.fit}
+                <select
+                  value={FIT_OPTIONS.includes(form.fit) ? form.fit : 'Oversized Fit'}
                   onChange={(e) => setForm({ ...form, fit: e.target.value })}
-                  placeholder="e.g. Oversized Boxy Fit"
-                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
-                />
+                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm bg-white focus:outline-none focus:border-black"
+                >
+                  {FIT_OPTIONS.map((fitOpt) => (
+                    <option key={fitOpt} value={fitOpt}>
+                      {fitOpt}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
@@ -300,47 +359,72 @@ const ProductEdit = () => {
             </div>
           </div>
 
-          {/* Media */}
-          <div className="bg-white border border-[#EAEAEA] p-6 space-y-4">
+          {/* Media: System File Upload */}
+          <div className="bg-white border border-[#EAEAEA] p-6 space-y-5">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111111]">
-              Product Photography
+              Product Photography (System Upload • Max 10 MB)
             </h2>
-            <div>
-              <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
-                Primary Image URL
-              </label>
-              <input
-                type="url"
-                value={form.imageUrl}
-                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                placeholder="https://default.club/cdn/shop/files/..."
-                className="w-full border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
-              />
-            </div>
-            <div>
-              <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
-                Gallery Image URLs (one per line)
-              </label>
-              <textarea
-                rows={3}
-                value={form.galleryText}
-                onChange={(e) => setForm({ ...form, galleryText: e.target.value })}
-                placeholder="https://default.club/cdn/shop/files/..."
-                className="w-full border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
-              />
+
+            <ImageUploadField
+              label="Primary Studio Image"
+              value={form.imageUrl}
+              onChange={(url) => setForm({ ...form, imageUrl: url })}
+              previewClass="h-28 w-24 object-cover"
+            />
+
+            <div className="pt-4 border-t border-[#EEEEEE] space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs uppercase tracking-wider text-[#555555]">
+                  Gallery Images ({form.galleryImages.length})
+                </label>
+                <input
+                  ref={galleryInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleGalleryUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  disabled={galleryUploading}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-black text-xs uppercase tracking-[0.1em] hover:bg-black hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[15px]">add_photo_alternate</span>
+                  <span>{galleryUploading ? 'Uploading...' : 'Upload Gallery Images'}</span>
+                </button>
+              </div>
+
+              {form.galleryImages.length > 0 && (
+                <div className="flex flex-wrap gap-3 pt-2">
+                  {form.galleryImages.map((imgUrl, idx) => (
+                    <div key={idx} className="relative border border-[#E5E5E5] bg-[#F9F9F9] p-1">
+                      <img src={imgUrl} alt={`Gallery ${idx + 1}`} className="h-20 w-16 object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => removeGalleryImage(idx)}
+                        className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-black text-white text-[11px] flex items-center justify-center cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Right Column: Pricing, Inventory & Placement */}
+        {/* Right Column: Pricing, Discount, Low Stock Alert & Placement */}
         <div className="space-y-6">
           <div className="bg-white border border-[#EAEAEA] p-6 space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111111]">
-              Pricing ({currency || 'INR'})
+              Pricing & Discount ({currency || 'INR'})
             </h2>
             <div>
               <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
-                Selling Price *
+                Regular Selling Price *
               </label>
               <input
                 type="number"
@@ -352,7 +436,43 @@ const ProductEdit = () => {
             </div>
             <div>
               <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
-                Original / Compare-at Price
+                Discount / Promotional Price
+              </label>
+              <input
+                type="number"
+                value={form.discountPrice}
+                onChange={(e) => setForm({ ...form, discountPrice: e.target.value })}
+                placeholder="Shown on storefront if lower than regular price"
+                className="w-full border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">
+                  Discount Start
+                </label>
+                <input
+                  type="date"
+                  value={form.discountStartDate}
+                  onChange={(e) => setForm({ ...form, discountStartDate: e.target.value })}
+                  className="w-full border border-[#D4D4D4] px-2 py-1.5 text-xs focus:outline-none focus:border-black"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">
+                  Discount End
+                </label>
+                <input
+                  type="date"
+                  value={form.discountEndDate}
+                  onChange={(e) => setForm({ ...form, discountEndDate: e.target.value })}
+                  className="w-full border border-[#D4D4D4] px-2 py-1.5 text-xs focus:outline-none focus:border-black"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
+                Compare-at MRP (Optional)
               </label>
               <input
                 type="number"
@@ -365,18 +485,32 @@ const ProductEdit = () => {
 
           <div className="bg-white border border-[#EAEAEA] p-6 space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111111]">
-              Inventory & Homepage Placement
+              Inventory & Low Stock Alert
             </h2>
-            <div>
-              <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
-                Stock Quantity
-              </label>
-              <input
-                type="number"
-                value={form.stock}
-                onChange={(e) => setForm({ ...form, stock: e.target.value })}
-                className="w-full border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
+                  Stock Qty
+                </label>
+                <input
+                  type="number"
+                  value={form.stock}
+                  onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">
+                  Low Stock Alert
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.lowStockThreshold}
+                  onChange={(e) => setForm({ ...form, lowStockThreshold: e.target.value })}
+                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:border-black"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">

@@ -56,6 +56,7 @@ const Orders = () => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [selectedProductId, setSelectedProductId] = useState('');
   const [selectedProductQty, setSelectedProductQty] = useState(1);
+  const [selectedProductSize, setSelectedProductSize] = useState('M');
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [paymentStatus, setPaymentStatus] = useState('pending_cod');
   const [initialStatus, setInitialStatus] = useState('pending');
@@ -403,8 +404,8 @@ const Orders = () => {
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#111827] text-[22px]">shopping_bag</span>
                 <div>
-                  <h3 className="font-caslon text-lg font-bold text-[#111111]">Create VIP Consignment Order</h3>
-                  <p className="text-[11px] text-[#666666] font-blanka">Record telephone, WhatsApp, or Boutique concierge order into live database.</p>
+                  <h3 className="font-sans text-lg font-semibold text-[#111111]">Create Apparel Order</h3>
+                  <p className="text-[11px] text-[#666666]">Record telephone, WhatsApp, or manual storefront order into live database.</p>
                 </div>
               </div>
               <button 
@@ -424,14 +425,14 @@ const Orders = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <span className="text-[11px] font-blanka font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1 shrink-0">
                       <span className="material-symbols-outlined text-sm text-[#111827]">person</span>
-                      1. Recipient Dossier
+                      1. Customer Details
                     </span>
                     {customers.length > 0 && (
                       <select
                         onChange={(e) => handleSelectCustomer(e.target.value)}
-                        className="text-[11px] bg-white border border-[#E5E5E5] rounded px-2 py-1 text-[#111111] focus:outline-none w-full sm:w-auto max-w-full truncate font-blanka"
+                        className="text-[11px] bg-white border border-[#E5E5E5] rounded px-2 py-1 text-[#111111] focus:outline-none w-full sm:w-auto max-w-full truncate"
                       >
-                        <option value="">-- Autofill from Registered Patron --</option>
+                        <option value="">-- Autofill from Registered Customer --</option>
                         {customers.map(c => (
                           <option key={c.id} value={c.id}>
                             {c.fullName || c.email} ({c.vipTier || 'Standard'})
@@ -443,11 +444,11 @@ const Orders = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-0.5">Full Name / Title *</label>
+                      <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-0.5">Full Name *</label>
                       <input
                         type="text"
                         required
-                        placeholder="e.g. H.E. Tariq Al-Nuaimi"
+                        placeholder="e.g. Aarav Sharma"
                         value={orderCustomer.fullName}
                         onChange={(e) => setOrderCustomer(prev => ({ ...prev, fullName: e.target.value }))}
                         className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
@@ -475,27 +476,21 @@ const Orders = () => {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-0.5">Emirate / Territory</label>
-                      <select
+                      <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-0.5">City / State</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Mumbai, Maharashtra"
                         value={orderCustomer.emirate}
                         onChange={(e) => setOrderCustomer(prev => ({ ...prev, emirate: e.target.value }))}
-                        className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
-                      >
-                        <option value="Dubai">Dubai (Next-Day Insured Dispatch)</option>
-                        <option value="Abu Dhabi">Abu Dhabi (Sovereign Courier)</option>
-                        <option value="Sharjah">Sharjah</option>
-                        <option value="Ajman">Ajman</option>
-                        <option value="Ras Al Khaimah">Ras Al Khaimah</option>
-                        <option value="Fujairah">Fujairah</option>
-                        <option value="Umm Al Quwain">Umm Al Quwain</option>
-                      </select>
+                        className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs text-[#1A1414] focus:outline-none focus:border-black"
+                      />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-0.5">Delivery Address / Palace / Villa *</label>
+                      <label className="text-[10px] font-semibold text-[#6B5E5E] uppercase block mb-0.5">Shipping Address *</label>
                       <input
                         type="text"
                         required
-                        placeholder="Emirates Hills, Sector P, Villa #14"
+                        placeholder="Street address, apartment / flat, landmark"
                         value={orderCustomer.address}
                         onChange={(e) => setOrderCustomer(prev => ({ ...prev, address: e.target.value }))}
                         className="w-full bg-white border border-[#dfd7ca] rounded-lg px-2.5 py-1.5 text-xs text-[#1A1414] focus:outline-none focus:border-[#D4AF37]"
@@ -506,18 +501,18 @@ const Orders = () => {
 
                 {/* 2. Select Items */}
                 <div className="p-3 bg-white rounded-xl border border-[#EAEAEA] space-y-2.5 shadow-xs">
-                  <span className="text-[11px] font-blanka font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1">
-                    <span className="material-symbols-outlined text-sm text-[#111827]">watch</span>
-                    2. Consignment Items ({selectedItems.length} added)
+                  <span className="text-[11px] font-bold text-[#111111] uppercase tracking-wider flex items-center gap-1">
+                    <span className="material-symbols-outlined text-sm text-[#111827]">checkroom</span>
+                    2. Order Items ({selectedItems.length} added)
                   </span>
 
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                     <select
                       value={selectedProductId}
                       onChange={(e) => setSelectedProductId(e.target.value)}
-                      className="w-full sm:flex-1 min-w-0 bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#111827] truncate font-blanka"
+                      className="w-full sm:flex-1 min-w-0 bg-[#F8F8F7] border border-[#E0E0E0] rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#111827] truncate"
                     >
-                      <option value="">-- Choose Timepiece from Vault --</option>
+                      <option value="">-- Select Clothing Item --</option>
                       {products.map(p => (
                         <option key={p.id} value={p.id}>
                           {p.name} — {currencyCode} {p.price} (Stock: {p.stock ?? 0})

@@ -79,6 +79,17 @@ const ProductDetail = () => {
   const wishlisted = isInWishlist(product.id);
   const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : DEFAULT_SIZES;
 
+  const basePrice = Number(product.price) || 0;
+  const dp = Number(product.discountPrice);
+  const now = new Date();
+  const startOk = !product.discountStartDate || new Date(product.discountStartDate) <= now;
+  const endOk = !product.discountEndDate || new Date(`${product.discountEndDate}T23:59:59`) >= now;
+  const hasDiscount = dp > 0 && dp < basePrice && startOk && endOk;
+  const effectivePrice = hasDiscount ? dp : basePrice;
+  const comparePrice = hasDiscount
+    ? basePrice
+    : (product.originalPrice && Number(product.originalPrice) > effectivePrice ? Number(product.originalPrice) : null);
+
   const handleAddToCart = () => {
     if (outOfStock) {
       toast.error('This item is currently sold out.');
@@ -141,11 +152,11 @@ const ProductDetail = () => {
             {/* Pricing */}
             <div className="flex items-baseline gap-3 mb-6">
               <span className="text-xl font-medium text-[#111111]">
-                {formatPrice(product.price)}
+                {formatPrice(effectivePrice)}
               </span>
-              {product.originalPrice > product.price && (
+              {comparePrice && (
                 <span className="text-base line-through text-[#757575]">
-                  {formatPrice(product.originalPrice)}
+                  {formatPrice(comparePrice)}
                 </span>
               )}
             </div>
