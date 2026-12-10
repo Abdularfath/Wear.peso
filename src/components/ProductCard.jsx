@@ -30,9 +30,7 @@ const ProductCard = ({ product }) => {
     ? getOptimizedImageUrl(product.galleryImages[0]) 
     : mainImage;
 
-  const brandName = product.brand || (product.name ? product.name.split(' ')[0] : 'ROLEX');
-  const refText = product.referenceNumber ? `Ref. ${product.referenceNumber}` : '';
-  const specText = [refText, product.caseSize].filter(Boolean).join(' • ');
+  const specText = [product.fit, product.colorway].filter(Boolean).join(' • ');
 
   const handleCardClick = () => {
     navigate(`/products/${product.id}`);
@@ -67,19 +65,17 @@ const ProductCard = ({ product }) => {
     toggleWishlist(product);
   };
 
-  const isRolex = brandName.toUpperCase().includes('ROLEX') || product.category?.includes('Rolex');
-
   return (
     <Link 
       to={`/products/${product.id}`}
       data-testid="product-card"
-      className={`group relative transition-all duration-300 flex flex-col justify-between cursor-pointer bg-white border border-[#EAEAEA] hover:border-[#111111] hover:shadow-[0_16px_36px_rgba(0,0,0,0.12)] ${
-        outOfStock ? 'opacity-85' : 'hover:-translate-y-1'
+      className={`group relative transition-all duration-300 flex flex-col justify-between cursor-pointer bg-white ${
+        outOfStock ? 'opacity-80' : ''
       }`}
     >
       <div>
-        {/* Image Container matching The 1916 Company minimal luxury grid */}
-        <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center p-3 sm:p-4 bg-[#FBFBFA] border-b border-[#EAEAEA]">
+        {/* Image Container matching Default Club minimal studio grid */}
+        <div className="relative w-full aspect-[4/5] overflow-hidden flex items-center justify-center bg-[#F9F9F9]">
           {/* Subtle Wishlist Heart Button */}
           <button
             type="button"
@@ -103,7 +99,7 @@ const ProductCard = ({ product }) => {
               onMouseEnter={() => setImgHovered(true)}
               onMouseLeave={() => setImgHovered(false)}
               onError={(e) => {
-                const fallback = '/1916_files/Category_Tiles_New_Watches_1fa8a377b9.jpg';
+                const fallback = 'https://default.club/cdn/shop/files/991526853257Beige_1.jpg?v=1786104339&width=500';
                 if (!e.currentTarget.dataset.fallbackTried) {
                   e.currentTarget.dataset.fallbackTried = '1';
                   e.currentTarget.src = fallback;
@@ -111,71 +107,63 @@ const ProductCard = ({ product }) => {
                   setImgFailed(true);
                 }
               }}
-              className={`w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-108 filter group-hover:drop-shadow-md ${
+              className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${
                 outOfStock ? 'grayscale-[20%] opacity-70' : ''
               }`}
-              style={{ imageRendering: '-webkit-optimize-contrast' }}
               loading="lazy"
             />
           ) : (
-            <span className="material-symbols-outlined text-[48px] text-[#595959]">watch</span>
+            <span className="material-symbols-outlined text-[48px] text-[#757575]">checkroom</span>
           )}
+
+          {/* Default Club "Choose options" quick action */}
+          <span className="absolute bottom-3 left-3 right-3 bg-white/95 text-[#111111] text-[11px] font-medium uppercase tracking-[0.08em] py-2.5 text-center border border-[#E5E5E5] opacity-95 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200">
+            {outOfStock ? 'Sold Out' : 'Choose options'}
+          </span>
         </div>
 
-        {/* Watch Information */}
-        <div className="p-4 flex flex-col gap-1">
-          <span className="font-blanka text-[11px] uppercase tracking-[0.16em] font-bold text-[#111111]">
-            {brandName}
-          </span>
-          <h3 className="font-caslon text-[16px] sm:text-[17px] font-normal leading-snug text-[#111111] line-clamp-1 group-hover:text-[#8B5A2B] transition-colors">
+        {/* Apparel Information */}
+        <div className="pt-3 pb-1 flex flex-col gap-1">
+          <h3 className="font-sans text-[14px] font-normal leading-snug text-[#111111] line-clamp-1 group-hover:underline">
             {product.name}
           </h3>
-          
           {specText && (
-            <p className="text-[11px] font-sans text-[#595959] line-clamp-1">
+            <p className="text-[12px] font-sans text-[#757575] line-clamp-1">
               {specText}
-            </p>
-          )}
-
-          {product.condition && (
-            <p className="text-[11px] text-[#595959] line-clamp-1 italic">
-              {product.condition}
             </p>
           )}
         </div>
       </div>
 
-      {/* Bottom Section: Price & Financing (No Bag/Buy Now buttons per 1916 Company standard) */}
-      <div className="p-4 pt-0 flex flex-col gap-2">
-        <div className="pt-2.5 border-t border-[#EAEAEA] flex flex-col gap-0.5">
-          {(() => {
-            const basePrice = Number(product.price) || 0;
-            const dp = Number(product.discountPrice);
-            const now = new Date();
-            const startOk = !product.discountStartDate || new Date(product.discountStartDate) <= now;
-            const endOk = !product.discountEndDate || new Date(`${product.discountEndDate}T23:59:59`) >= now;
-            const hasDiscount = dp > 0 && dp < basePrice && startOk && endOk;
-            const effectivePrice = hasDiscount ? dp : basePrice;
-            const comparePrice = hasDiscount
-              ? basePrice
-              : (product.originalPrice && Number(product.originalPrice) > effectivePrice
-                  ? Number(product.originalPrice)
-                  : null);
+      {/* Bottom Section: Sale & Regular Price */}
+      <div className="pt-0.5 pb-2 flex flex-col gap-1">
+        {(() => {
+          const basePrice = Number(product.price) || 0;
+          const dp = Number(product.discountPrice);
+          const now = new Date();
+          const startOk = !product.discountStartDate || new Date(product.discountStartDate) <= now;
+          const endOk = !product.discountEndDate || new Date(`${product.discountEndDate}T23:59:59`) >= now;
+          const hasDiscount = dp > 0 && dp < basePrice && startOk && endOk;
+          const effectivePrice = hasDiscount ? dp : basePrice;
+          const comparePrice = hasDiscount
+            ? basePrice
+            : (product.originalPrice && Number(product.originalPrice) > effectivePrice
+                ? Number(product.originalPrice)
+                : null);
 
-            return (
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-base sm:text-lg font-bold font-sans tracking-tight text-[#111111]">
-                  {formatPrice(effectivePrice)}
+          return (
+            <div className="flex items-baseline gap-2">
+              <span className="text-[14px] font-medium font-sans text-[#111111]">
+                {formatPrice(effectivePrice)}
+              </span>
+              {comparePrice && (
+                <span className="text-[13px] line-through text-[#757575]">
+                  {formatPrice(comparePrice)}
                 </span>
-                {comparePrice && (
-                  <span className="text-xs line-through text-[#595959]">
-                    {formatPrice(comparePrice)}
-                  </span>
-                )}
-              </div>
-            );
-          })()}
-        </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
     </Link>
   );
