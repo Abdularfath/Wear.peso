@@ -242,7 +242,7 @@ const Header = () => {
                       <span>My Account</span>
                     </Link>
                     <Link
-                      to="/orders"
+                      to="/account/orders"
                       role="menuitem"
                       onClick={() => setAccountOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
@@ -260,7 +260,7 @@ const Header = () => {
                       <span>Wishlist ({wishlistItems?.length || 0})</span>
                     </Link>
                     <Link
-                      to="/addresses"
+                      to="/account/addresses"
                       role="menuitem"
                       onClick={() => setAccountOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
@@ -394,13 +394,13 @@ const Header = () => {
                 <Link to="/account" onClick={() => setMobileMenuOpen(false)} className="block py-1 font-medium">
                   My Account
                 </Link>
-                <Link to="/orders" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
+                <Link to="/account/orders" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
                   My Orders
                 </Link>
                 <Link to="/wishlist" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
                   Wishlist ({wishlistItems?.length || 0})
                 </Link>
-                <Link to="/addresses" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
+                <Link to="/account/addresses" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
                   Saved Addresses
                 </Link>
                 {userRole === 'admin' && (
