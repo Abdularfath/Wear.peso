@@ -45,6 +45,7 @@ const HERO_SLIDES = [
 ];
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+const DEFAULT_ORDER = ['collections', 'defaultEdit', 'shopLooks', 'productOfDay'];
 
 const Home = () => {
   const { products, loading } = useProducts();
@@ -61,56 +62,143 @@ const Home = () => {
 
   const editCarouselRef = useRef(null);
 
-  const activeCategories = useMemo(
-    () => (categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES),
-    [categories]
+  const heroSettings = content?.heroSettings || {};
+  const heroEnabled = heroSettings.enabled !== false;
+  const heroAutoSlide = heroSettings.autoSlide !== false;
+  const heroIntervalMs = Math.max(2000, (Number(heroSettings.intervalSec) || 4.5) * 1000);
+
+  const rawSections = content?.sections || {};
+  const sectionOrder = useMemo(() => {
+    if (Array.isArray(rawSections.sectionOrder) && rawSections.sectionOrder.length > 0) {
+      return [...new Set([...rawSections.sectionOrder, ...DEFAULT_ORDER])];
+    }
+    return DEFAULT_ORDER;
+  }, [rawSections.sectionOrder]);
+
+  const collectionsCfg = useMemo(
+    () => ({
+      enabled: rawSections.collections?.enabled !== false,
+      title: rawSections.collections?.title || rawSections.collectionsTitle || 'COLLECTIONS',
+      ctaText: rawSections.collections?.ctaText || 'VIEW ALL',
+      ctaLink: rawSections.collections?.ctaLink || '/collections',
+      maxItems: Number(rawSections.collections?.maxItems) || 6
+    }),
+    [rawSections]
   );
 
-  const collectionsTitle = content?.sections?.collectionsTitle || 'COLLECTIONS';
-  const editEyebrow = content?.sections?.editEyebrow || 'HOT RIGHT NOW';
-  const editTitle = content?.sections?.editTitle || 'The Default Edit';
-  const looksTitle = content?.sections?.looksTitle || 'Shop Our looks';
-  const potdTitle = content?.sections?.potdTitle || 'Product of the day';
+  const editCfg = useMemo(
+    () => ({
+      enabled: rawSections.defaultEdit?.enabled !== false,
+      eyebrow: rawSections.defaultEdit?.eyebrow || rawSections.editEyebrow || 'HOT RIGHT NOW',
+      title: rawSections.defaultEdit?.title || rawSections.editTitle || 'The Default Edit',
+      ctaText: rawSections.defaultEdit?.ctaText || 'VIEW ALL',
+      ctaLink: rawSections.defaultEdit?.ctaLink || '/collections',
+      source: rawSections.defaultEdit?.source || 'featured',
+      categoryFilter: rawSections.defaultEdit?.categoryFilter || '',
+      productIds: Array.isArray(rawSections.defaultEdit?.productIds)
+        ? rawSections.defaultEdit.productIds
+        : [],
+      maxItems: Number(rawSections.defaultEdit?.maxItems) || 8
+    }),
+    [rawSections]
+  );
+
+  const looksCfg = useMemo(
+    () => ({
+      enabled: rawSections.shopLooks?.enabled !== false,
+      eyebrow: rawSections.shopLooks?.eyebrow || 'FEATURED LOOK',
+      title: rawSections.shopLooks?.title || rawSections.looksTitle || 'Shop Our looks',
+      ctaText: rawSections.shopLooks?.ctaText || 'VIEW PRODUCT',
+      productIds: Array.isArray(rawSections.shopLooks?.productIds)
+        ? rawSections.shopLooks.productIds
+        : []
+    }),
+    [rawSections]
+  );
+
+  const potdCfg = useMemo(
+    () => ({
+      enabled: rawSections.productOfDay?.enabled !== false,
+      eyebrow: rawSections.productOfDay?.eyebrow || 'FEATURED DROP',
+      title: rawSections.productOfDay?.title || rawSections.potdTitle || 'Product of the day',
+      productId: rawSections.productOfDay?.productId || '',
+      ctaText: rawSections.productOfDay?.ctaText || 'ADD TO CART',
+      detailsLinkText: rawSections.productOfDay?.detailsLinkText || 'View full product details'
+    }),
+    [rawSections]
+  );
+
+  const activeCategories = useMemo(() => {
+    const base = categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
+    return base.slice(0, collectionsCfg.maxItems);
+  }, [categories, collectionsCfg.maxItems]);
 
   const activeSlides = useMemo(() => {
-    if (content?.heroSlides && content.heroSlides.length > 0) {
+    if (Array.isArray(content?.heroSlides) && content.heroSlides.length > 0) {
       return content.heroSlides;
     }
     return HERO_SLIDES;
-  }, [content]);
+  }, [content?.heroSlides]);
 
   const currentSlide = activeSlides[heroIndex % activeSlides.length] || HERO_SLIDES[0];
 
   useEffect(() => {
-    if (activeSlides.length <= 1) return;
+    if (!heroEnabled || !heroAutoSlide || activeSlides.length <= 1) return;
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % activeSlides.length);
-    }, 4500);
+    }, heroIntervalMs);
     return () => clearInterval(timer);
-  }, [activeSlides.length]);
+  }, [heroEnabled, heroAutoSlide, heroIntervalMs, activeSlides.length]);
 
   const defaultEditProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
-    const featured = products.filter((p) => p.isFeatured);
-    return (featured.length > 0 ? featured : products).slice(0, 8);
-  }, [products]);
+    let list = [];
+    if (editCfg.source === 'manual' && editCfg.productIds.length > 0) {
+      list = editCfg.productIds
+        .map((id) => products.find((p) => p.id === id))
+        .filter(Boolean);
+    } else if (editCfg.source === 'category' && editCfg.categoryFilter) {
+      list = products.filter(
+        (p) => (p.category || '').toLowerCase() === editCfg.categoryFilter.toLowerCase()
+      );
+    } else {
+      const featured = products.filter((p) => p.isFeatured);
+      list = featured.length > 0 ? featured : products;
+    }
+    return (list.length > 0 ? list : products).slice(0, editCfg.maxItems);
+  }, [products, editCfg]);
 
   const lookbookProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
+    if (looksCfg.productIds.length > 0) {
+      const picked = looksCfg.productIds
+        .map((id) => products.find((p) => p.id === id))
+        .filter(Boolean);
+      if (picked.length > 0) return picked;
+    }
     const looks = products.filter((p) => p.isLookbook || p.category === 'Jackets');
     return (looks.length > 0 ? looks : products).slice(0, 2);
-  }, [products]);
+  }, [products, looksCfg.productIds]);
 
-  const activeLook = lookbookProducts[lookIndex % Math.max(1, lookbookProducts.length)] || products?.[0];
+  const activeLook =
+    lookbookProducts[lookIndex % Math.max(1, lookbookProducts.length)] || products?.[0];
 
   const productOfDay = useMemo(() => {
     if (!products || products.length === 0) return null;
+    if (potdCfg.productId) {
+      const exact = products.find((p) => p.id === potdCfg.productId);
+      if (exact) return exact;
+    }
     return (
       products.find((p) => p.isProductOfDay) ||
       products.find((p) => p.id === 'cable-knit-beige-button-sweater') ||
       products[0]
     );
-  }, [products]);
+  }, [products, potdCfg.productId]);
+
+  useEffect(() => {
+    setPotdImageIndex(0);
+  }, [productOfDay?.id]);
 
   const potdImages = useMemo(() => {
     if (!productOfDay) return [];
@@ -135,157 +223,121 @@ const Home = () => {
     toast.success(`${productOfDay.name} (${potdSize}) added to cart`);
   };
 
-  return (
-    <div className="bg-white text-[#111111] font-sans">
-      {/* 1. HERO CAROUSEL */}
-      <section className="relative w-full h-[70vh] min-h-[480px] max-h-[760px] bg-[#F5F5F5] overflow-hidden">
-        <img
-          src={currentSlide.image}
-          alt={currentSlide.headline}
-          className="w-full h-full object-cover object-center transition-opacity duration-500"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-
-        <div className="absolute inset-0 flex flex-col justify-end items-center text-center px-6 pb-14 sm:pb-16">
-          <h1 className="text-3xl sm:text-5xl font-normal tracking-tight text-white mb-3">
-            {currentSlide.headline}
-          </h1>
-          {currentSlide.subtitle && (
-            <p className="text-sm sm:text-base text-white/90 max-w-xl mb-6">
-              {currentSlide.subtitle}
-            </p>
-          )}
-          <Link
-            to={currentSlide.link || '/collections'}
-            className="inline-block bg-black text-white text-xs font-medium uppercase tracking-[0.14em] px-8 py-3.5 hover:bg-[#222222] transition-colors"
-          >
-            {currentSlide.ctaText || 'SHOP NOW'}
-          </Link>
-
-          {/* 4-slide pagination dots */}
-          <div className="flex items-center gap-2.5 mt-7">
-            {activeSlides.map((slide, idx) => (
-              <button
-                key={slide.id || idx}
-                type="button"
-                onClick={() => setHeroIndex(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === heroIndex ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 2. COLLECTIONS (6-Category Grid) */}
-      <section className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 sm:py-16">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#111111]">
-            {collectionsTitle}
-          </h2>
-          <Link
-            to="/collections"
-            className="text-xs uppercase tracking-[0.12em] text-[#666666] hover:text-black underline underline-offset-4"
-          >
-            VIEW ALL
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
-          {activeCategories.map((cat) => {
-            const catName = typeof cat === 'string' ? cat : cat.name;
-            const catImg = cat.imageUrl || DEFAULT_CATEGORIES.find((d) => d.name === catName)?.imageUrl || '';
-            return (
-              <Link
-                key={cat.id || catName}
-                to={`/collections?category=${encodeURIComponent(catName)}`}
-                className="group flex flex-col"
-              >
-                <div className="aspect-[4/5] w-full bg-[#F9F9F9] overflow-hidden mb-3">
-                  {catImg && (
-                    <img
-                      src={catImg}
-                      alt={catName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                  )}
-                </div>
-                <span className="text-[13px] font-medium text-[#111111] group-hover:underline">
-                  {catName}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3. THE DEFAULT EDIT (HOT RIGHT NOW) */}
-      <section className="max-w-[1400px] mx-auto px-4 sm:px-8 py-12 border-t border-[#EEEEEE]">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#666666] mb-1.5">
-              {editEyebrow}
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
-              {editTitle}
+  const renderSection = (key) => {
+    if (key === 'collections' && collectionsCfg.enabled) {
+      return (
+        <section key="collections" className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 sm:py-16">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#111111]">
+              {collectionsCfg.title}
             </h2>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => scrollEditCarousel('prev')}
-              aria-label="Previous products"
-              className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[18px]">chevron_left</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollEditCarousel('next')}
-              aria-label="Next products"
-              className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-            </button>
             <Link
-              to="/collections"
-              className="hidden sm:inline-block bg-black text-white text-[11px] font-medium uppercase tracking-[0.12em] px-5 py-2.5 hover:bg-[#222222] transition-colors"
+              to={collectionsCfg.ctaLink}
+              className="text-xs uppercase tracking-[0.12em] text-[#666666] hover:text-black underline underline-offset-4"
             >
-              VIEW ALL
+              {collectionsCfg.ctaText}
             </Link>
           </div>
-        </div>
 
-        {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="aspect-[4/5] bg-[#F5F5F5] animate-pulse" />
-            ))}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+            {activeCategories.map((cat) => {
+              const catName = typeof cat === 'string' ? cat : cat.name;
+              const catImg =
+                cat.imageUrl || DEFAULT_CATEGORIES.find((d) => d.name === catName)?.imageUrl || '';
+              return (
+                <Link
+                  key={cat.id || catName}
+                  to={`/collections?category=${encodeURIComponent(catName)}`}
+                  className="group flex flex-col"
+                >
+                  <div className="aspect-[4/5] w-full bg-[#F9F9F9] overflow-hidden mb-3">
+                    {catImg && (
+                      <img
+                        src={catImg}
+                        alt={catName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                  <span className="text-[13px] font-medium text-[#111111] group-hover:underline">
+                    {catName}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
-        ) : (
-          <div
-            ref={editCarouselRef}
-            className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
-          >
-            {defaultEditProducts.map((product) => (
-              <div key={product.id} className="min-w-[240px] sm:min-w-[280px] flex-shrink-0 snap-start">
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+        </section>
+      );
+    }
 
-      {/* 4. SHOP OUR LOOKS */}
-      {activeLook && (
-        <section className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 border-t border-[#EEEEEE]">
+    if (key === 'defaultEdit' && editCfg.enabled) {
+      return (
+        <section key="defaultEdit" className="max-w-[1400px] mx-auto px-4 sm:px-8 py-12 border-t border-[#EEEEEE]">
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#666666] mb-1.5">
+                {editCfg.eyebrow}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
+                {editCfg.title}
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => scrollEditCarousel('prev')}
+                aria-label="Previous products"
+                className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollEditCarousel('next')}
+                aria-label="Next products"
+                className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+              </button>
+              <Link
+                to={editCfg.ctaLink}
+                className="hidden sm:inline-block bg-black text-white text-[11px] font-medium uppercase tracking-[0.12em] px-5 py-2.5 hover:bg-[#222222] transition-colors"
+              >
+                {editCfg.ctaText}
+              </Link>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="aspect-[4/5] bg-[#F5F5F5] animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div
+              ref={editCarouselRef}
+              className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
+            >
+              {defaultEditProducts.map((product) => (
+                <div key={product.id} className="min-w-[240px] sm:min-w-[280px] flex-shrink-0 snap-start">
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    if (key === 'shopLooks' && looksCfg.enabled && activeLook) {
+      return (
+        <section key="shopLooks" className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 border-t border-[#EEEEEE]">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
-              {looksTitle}
+              {looksCfg.title}
             </h2>
             <div className="flex items-center gap-2">
               {lookbookProducts.map((item, idx) => (
@@ -295,7 +347,7 @@ const Home = () => {
                   onClick={() => setLookIndex(idx)}
                   aria-label={`Look ${idx + 1}`}
                   className={`h-2 rounded-full transition-all cursor-pointer ${
-                    idx === lookIndex ? 'w-6 bg-black' : 'w-2 bg-[#CCCCCC]'
+                    idx === lookIndex % Math.max(1, lookbookProducts.length) ? 'w-6 bg-black' : 'w-2 bg-[#CCCCCC]'
                   }`}
                 />
               ))}
@@ -313,7 +365,7 @@ const Home = () => {
 
             <div className="flex flex-col items-start max-w-md mx-auto md:mx-0">
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#666666] mb-2">
-                FEATURED LOOK
+                {looksCfg.eyebrow}
               </span>
               <h3 className="text-2xl font-normal text-[#111111] mb-2">
                 {activeLook.name}
@@ -335,21 +387,22 @@ const Home = () => {
                 to={`/products/${activeLook.id}`}
                 className="inline-block bg-black text-white text-xs font-medium uppercase tracking-[0.14em] px-8 py-3.5 hover:bg-[#222222] transition-colors"
               >
-                VIEW PRODUCT
+                {looksCfg.ctaText}
               </Link>
             </div>
           </div>
         </section>
-      )}
+      );
+    }
 
-      {/* 5. PRODUCT OF THE DAY (Split Layout + Inline Quick-Buy) */}
-      {productOfDay && (
-        <section className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 border-t border-[#EEEEEE]">
+    if (key === 'productOfDay' && potdCfg.enabled && productOfDay) {
+      return (
+        <section key="productOfDay" className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 border-t border-[#EEEEEE]">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#666666] mb-2">
-            FEATURED DROP
+            {potdCfg.eyebrow}
           </p>
           <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111] mb-8">
-            {potdTitle}
+            {potdCfg.title}
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
@@ -364,7 +417,7 @@ const Home = () => {
               </div>
               {potdImages.length > 1 && (
                 <div className="flex items-center justify-center gap-2">
-                  {potdImages.map((img, idx) => (
+                  {potdImages.map((_, idx) => (
                     <button
                       key={idx}
                       type="button"
@@ -450,7 +503,7 @@ const Home = () => {
                   onClick={handlePotdAddToCart}
                   className="flex-1 h-12 bg-black text-white text-xs font-medium uppercase tracking-[0.14em] hover:bg-[#222222] transition-colors cursor-pointer"
                 >
-                  ADD TO CART
+                  {potdCfg.ctaText}
                 </button>
               </div>
 
@@ -458,12 +511,66 @@ const Home = () => {
                 to={`/products/${productOfDay.id}`}
                 className="text-xs uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4 hover:text-[#555555]"
               >
-                View full product details
+                {potdCfg.detailsLinkText}
               </Link>
             </div>
           </div>
         </section>
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <div className="bg-white text-[#111111] font-sans">
+      {/* 1. HERO CAROUSEL */}
+      {heroEnabled && (
+        <section className="relative w-full h-[70vh] min-h-[480px] max-h-[760px] bg-[#F5F5F5] overflow-hidden">
+          <img
+            src={currentSlide.image}
+            alt={currentSlide.headline}
+            className="w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+
+          <div className="absolute inset-0 flex flex-col justify-end items-center text-center px-6 pb-14 sm:pb-16">
+            <h1 className="text-3xl sm:text-5xl font-normal tracking-tight text-white mb-3">
+              {currentSlide.headline}
+            </h1>
+            {currentSlide.subtitle && (
+              <p className="text-sm sm:text-base text-white/90 max-w-xl mb-6">
+                {currentSlide.subtitle}
+              </p>
+            )}
+            <Link
+              to={currentSlide.link || '/collections'}
+              className="inline-block bg-black text-white text-xs font-medium uppercase tracking-[0.14em] px-8 py-3.5 hover:bg-[#222222] transition-colors"
+            >
+              {currentSlide.ctaText || 'SHOP NOW'}
+            </Link>
+
+            <div className="flex items-center gap-2.5 mt-7">
+              {activeSlides.map((slide, idx) => (
+                <button
+                  key={slide.id || idx}
+                  type="button"
+                  onClick={() => setHeroIndex(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    idx === heroIndex % activeSlides.length
+                      ? 'w-6 bg-white'
+                      : 'w-2 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
       )}
+
+      {/* Dynamic CMS-Ordered Sections */}
+      {sectionOrder.map((key) => renderSection(key))}
     </div>
   );
 };

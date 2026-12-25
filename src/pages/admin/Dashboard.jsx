@@ -33,7 +33,7 @@ const Dashboard = () => {
 
   const storeName = content?.identity?.name || storeConfig?.identity?.name || 'Your Store';
   const originCity = content?.identity?.originCity || storeConfig?.identity?.originCity || '';
-  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || storeConfig?.identity?.defaultCurrency || currency || 'USD';
+  const currencyCode = content?.identity?.baseCurrency || content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || storeConfig?.identity?.defaultCurrency || currency || 'INR';
 
   useEffect(() => {
     const loadData = async () => {

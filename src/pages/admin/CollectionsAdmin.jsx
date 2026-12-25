@@ -41,7 +41,7 @@ const CollectionsAdmin = () => {
   const { products, loading: productsLoading, fetchProducts } = useProducts();
   const { content } = useSiteContent();
   const { currency } = useLocalization();
-  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
+  const currencyCode = content?.identity?.baseCurrency || content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'INR';
   const { 
     collections: firestoreCollections, 
     loading: colsLoading, 

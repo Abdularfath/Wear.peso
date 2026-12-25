@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import toast from 'react-hot-toast';
-import { useSiteContent } from '../../hooks/useSiteContent';
+import { useSiteContent, WEARPESO_DEFAULT_SITE_CONTENT } from '../../hooks/useSiteContent';
+import { useProducts } from '../../hooks/useProducts';
+import { useCategories } from '../../hooks/useCategories';
+import { DEFAULT_CATEGORIES } from '../../data/storeProducts';
 import ImageUploadField from '../../components/admin/ImageUploadField';
 
 const TABS = [
@@ -14,78 +17,90 @@ const TABS = [
   { id: 'footer', label: 'Footer & Legal', icon: 'article' }
 ];
 
-const DEFAULT_SLIDES = [
-  {
-    id: 'elevated-essentials',
-    headline: 'Elevated Essentials',
-    subtitle: 'Minimalist streetwear silhouettes crafted for everyday rotation.',
-    ctaText: 'SHOP NOW',
-    link: '/collections',
-    image: 'https://default.club/cdn/shop/files/975398977124Blue_1.png?v=1785571491&width=1200'
-  },
-  {
-    id: 'default-edit',
-    headline: 'The Default Edit',
-    subtitle: 'Heavyweight 240 GSM tees, washed denim, and utility cargos.',
-    ctaText: 'SHOP NOW',
-    link: '/collections?category=T-Shirts',
-    image: 'https://default.club/cdn/shop/files/991526853257Beige_1.jpg?v=1786104339&width=1200'
-  }
-];
+const SECTION_META = {
+  collections: { label: 'Collections Grid', icon: 'grid_view' },
+  defaultEdit: { label: 'The Default Edit (Featured Carousel)', icon: 'local_fire_department' },
+  shopLooks: { label: 'Shop Our Looks (Lookbook)', icon: 'styler' },
+  productOfDay: { label: 'Product of the Day (Split Quick-Buy)', icon: 'star' }
+};
+
+const DEFAULT_ORDER = ['collections', 'defaultEdit', 'shopLooks', 'productOfDay'];
+
+const normalizeSections = (raw = {}) => {
+  const base = WEARPESO_DEFAULT_SITE_CONTENT.sections;
+  const order = Array.isArray(raw.sectionOrder) && raw.sectionOrder.length > 0
+    ? [...new Set([...raw.sectionOrder.filter((k) => SECTION_META[k]), ...DEFAULT_ORDER])]
+    : [...DEFAULT_ORDER];
+
+  return {
+    ...base,
+    ...raw,
+    sectionOrder: order,
+    collections: {
+      ...base.collections,
+      title: raw.collections?.title ?? raw.collectionsTitle ?? base.collections.title,
+      ...(raw.collections || {})
+    },
+    defaultEdit: {
+      ...base.defaultEdit,
+      eyebrow: raw.defaultEdit?.eyebrow ?? raw.editEyebrow ?? base.defaultEdit.eyebrow,
+      title: raw.defaultEdit?.title ?? raw.editTitle ?? base.defaultEdit.title,
+      ...(raw.defaultEdit || {}),
+      productIds: Array.isArray(raw.defaultEdit?.productIds) ? raw.defaultEdit.productIds : []
+    },
+    shopLooks: {
+      ...base.shopLooks,
+      title: raw.shopLooks?.title ?? raw.looksTitle ?? base.shopLooks.title,
+      ...(raw.shopLooks || {}),
+      productIds: Array.isArray(raw.shopLooks?.productIds) ? raw.shopLooks.productIds : []
+    },
+    productOfDay: {
+      ...base.productOfDay,
+      title: raw.productOfDay?.title ?? raw.potdTitle ?? base.productOfDay.title,
+      ...(raw.productOfDay || {})
+    }
+  };
+};
 
 const SiteContentAdmin = () => {
   const { content, updateSiteContent, resetToDefaults } = useSiteContent();
+  const { products } = useProducts();
+  const { categories } = useCategories();
+
   const [activeTab, setActiveTab] = useState('brand');
   const [saving, setSaving] = useState(false);
 
-  const [form, setForm] = useState({
-    identity: {
-      name: 'Wear.peso',
-      seoTitle: 'Wear.peso — Elevated Essentials',
-      tagline: 'Elevated Essentials',
-      metaDescription: 'Minimalist streetwear & elevated essentials clothing store.',
-      baseCurrency: 'INR',
-      logoUrl: 'https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160',
-      faviconUrl: ''
-    },
-    heroSlides: DEFAULT_SLIDES,
-    sections: {
-      collectionsTitle: 'COLLECTIONS',
-      editEyebrow: 'HOT RIGHT NOW',
-      editTitle: 'The Default Edit',
-      looksTitle: 'Shop Our looks',
-      potdTitle: 'Product of the day'
-    },
-    policies: {
-      qualityGuarantee: '100% Combed Heavyweight Cotton & Quality-Checked Stitching.',
-      fitGuideNote: 'All silhouettes follow an oversized/relaxed streetwear block. Size down for a closer fit.',
-      returnPolicy: '14-day hassle-free size exchange and returns on unworn items with tags attached.',
-      shippingPolicy: 'Dispatched within 24–48 hours with tracked express delivery.'
-    },
-    newsletter: {
-      searchPlaceholder: 'Search t-shirts, hoodies, cargos, jackets...',
-      title: 'Signup for our newsletter',
-      subtitle: 'Subscribe to receive updates, access to exclusive drops, and more.'
-    },
-    contact: {
-      email: 'support@wearpeso.com',
-      phone: '',
-      instagramUrl: 'https://www.instagram.com/default.club/?hl=en',
-      address: 'Online Flagship Store'
-    },
-    footer: {
-      copyright: '© 2026 - Wear.peso',
-      tagline: 'Elevated Essentials'
+  const availableCategories = useMemo(() => {
+    if (categories && categories.length > 0) {
+      return categories.filter((c) => !c.isDeleted).map((c) => (typeof c === 'string' ? c : c.name));
     }
-  });
+    return DEFAULT_CATEGORIES.map((c) => c.name);
+  }, [categories]);
+
+  const safeProducts = useMemo(() => (Array.isArray(products) ? products : []), [products]);
+
+  const [form, setForm] = useState(() => ({
+    identity: { ...WEARPESO_DEFAULT_SITE_CONTENT.identity },
+    heroSettings: { ...WEARPESO_DEFAULT_SITE_CONTENT.heroSettings },
+    heroSlides: [...WEARPESO_DEFAULT_SITE_CONTENT.heroSlides],
+    sections: normalizeSections(WEARPESO_DEFAULT_SITE_CONTENT.sections),
+    policies: { ...WEARPESO_DEFAULT_SITE_CONTENT.policies },
+    newsletter: { ...WEARPESO_DEFAULT_SITE_CONTENT.newsletter },
+    contact: { ...WEARPESO_DEFAULT_SITE_CONTENT.contact },
+    footer: { ...WEARPESO_DEFAULT_SITE_CONTENT.footer }
+  }));
 
   useEffect(() => {
     if (content && Object.keys(content).length > 0) {
       setForm((prev) => ({
         ...prev,
         identity: { ...prev.identity, ...(content.identity || {}) },
-        heroSlides: Array.isArray(content.heroSlides) && content.heroSlides.length > 0 ? content.heroSlides : prev.heroSlides,
-        sections: { ...prev.sections, ...(content.sections || {}) },
+        heroSettings: { ...prev.heroSettings, ...(content.heroSettings || {}) },
+        heroSlides:
+          Array.isArray(content.heroSlides) && content.heroSlides.length > 0
+            ? content.heroSlides
+            : prev.heroSlides,
+        sections: normalizeSections(content.sections || {}),
         policies: { ...prev.policies, ...(content.policies || {}) },
         newsletter: { ...prev.newsletter, ...(content.newsletter || {}) },
         contact: { ...prev.contact, ...(content.contact || {}) },
@@ -97,8 +112,20 @@ const SiteContentAdmin = () => {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await updateSiteContent(form);
-      toast.success('Site content saved and published live.');
+      // Keep flat legacy section titles in sync
+      const payload = {
+        ...form,
+        sections: {
+          ...form.sections,
+          collectionsTitle: form.sections.collections.title,
+          editEyebrow: form.sections.defaultEdit.eyebrow,
+          editTitle: form.sections.defaultEdit.title,
+          looksTitle: form.sections.shopLooks.title,
+          potdTitle: form.sections.productOfDay.title
+        }
+      };
+      const ok = await updateSiteContent(payload);
+      if (ok) toast.success('Site content saved and published live.');
     } catch (err) {
       toast.error(err?.message || 'Failed to save site content.');
     } finally {
@@ -109,8 +136,8 @@ const SiteContentAdmin = () => {
   const handleReset = async () => {
     if (!window.confirm('Reset site content to Wear.peso defaults?')) return;
     try {
-      await resetToDefaults();
-      toast.success('Reset to Wear.peso defaults.');
+      const ok = await resetToDefaults();
+      if (ok) toast.success('Reset to Wear.peso defaults.');
     } catch (err) {
       toast.error(err?.message || 'Reset failed.');
     }
@@ -126,10 +153,61 @@ const SiteContentAdmin = () => {
     }));
   };
 
+  const updateSection = (sectionKey, key, value) => {
+    setForm((prev) => ({
+      ...prev,
+      sections: {
+        ...prev.sections,
+        [sectionKey]: {
+          ...prev.sections[sectionKey],
+          [key]: value
+        }
+      }
+    }));
+  };
+
+  const moveSectionOrder = (idx, dir) => {
+    setForm((prev) => {
+      const order = [...prev.sections.sectionOrder];
+      const target = idx + dir;
+      if (target < 0 || target >= order.length) return prev;
+      [order[idx], order[target]] = [order[target], order[idx]];
+      return { ...prev, sections: { ...prev.sections, sectionOrder: order } };
+    });
+  };
+
+  const toggleProductInSection = (sectionKey, productId) => {
+    setForm((prev) => {
+      const list = prev.sections[sectionKey].productIds || [];
+      const exists = list.includes(productId);
+      const next = exists ? list.filter((id) => id !== productId) : [...list, productId];
+      return {
+        ...prev,
+        sections: {
+          ...prev.sections,
+          [sectionKey]: {
+            ...prev.sections[sectionKey],
+            productIds: next
+          }
+        }
+      };
+    });
+  };
+
   const updateSlide = (idx, key, value) => {
     setForm((prev) => {
       const next = [...prev.heroSlides];
       next[idx] = { ...next[idx], [key]: value };
+      return { ...prev, heroSlides: next };
+    });
+  };
+
+  const moveSlide = (idx, dir) => {
+    setForm((prev) => {
+      const next = [...prev.heroSlides];
+      const target = idx + dir;
+      if (target < 0 || target >= next.length) return prev;
+      [next[idx], next[target]] = [next[target], next[idx]];
       return { ...prev, heroSlides: next };
     });
   };
@@ -165,7 +243,7 @@ const SiteContentAdmin = () => {
         <div>
           <h1 className="text-2xl font-medium text-[#111111]">Site Content & Brand Studio</h1>
           <p className="text-xs text-[#666666] mt-1">
-            Manage Wear.peso apparel storefront branding, hero slides, sections, and policies.
+            Full live control over Wear.peso storefront branding, hero carousel, homepage sections, and policies.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -187,7 +265,7 @@ const SiteContentAdmin = () => {
         </div>
       </div>
 
-      {/* Tabs (Wrapping cleanly so all tabs are always accessible) */}
+      {/* Tabs */}
       <div className="flex flex-wrap gap-2 pb-4 mb-6 border-b border-[#EAEAEA]">
         {TABS.map((tab) => (
           <button
@@ -207,7 +285,7 @@ const SiteContentAdmin = () => {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-white border border-[#EAEAEA] p-6 space-y-5">
+      <div className="bg-white border border-[#EAEAEA] p-6 space-y-6">
         {activeTab === 'brand' && (
           <>
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">Brand & SEO</h2>
@@ -289,30 +367,88 @@ const SiteContentAdmin = () => {
 
         {activeTab === 'hero' && (
           <>
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">Hero Carousel Slides (Auto-Slides Every 4.5s)</h2>
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#EEEEEE]">
+              <div>
+                <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">Hero Carousel</h2>
+                <p className="text-xs text-[#666666] mt-0.5">Configure visibility, auto-slide timing, order, and slides.</p>
+              </div>
               <button
                 type="button"
                 onClick={addSlide}
-                className="px-4 py-1.5 bg-black text-white text-xs uppercase tracking-[0.1em] cursor-pointer"
+                className="px-4 py-2 bg-black text-white text-xs uppercase tracking-[0.1em] cursor-pointer"
               >
                 + Add Slide
               </button>
             </div>
+
+            {/* Hero Behavior Settings */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-[#FAFAFA] border border-[#EAEAEA]">
+              <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.heroSettings.enabled !== false}
+                  onChange={(e) => updateField('heroSettings', 'enabled', e.target.checked)}
+                />
+                <span>Show Hero Carousel</span>
+              </label>
+              <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.heroSettings.autoSlide !== false}
+                  onChange={(e) => updateField('heroSettings', 'autoSlide', e.target.checked)}
+                />
+                <span>Auto-Slide Enabled</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <label className="text-xs uppercase tracking-wider text-[#555555] whitespace-nowrap">
+                  Interval (sec)
+                </label>
+                <input
+                  type="number"
+                  min="2"
+                  max="20"
+                  step="0.5"
+                  value={form.heroSettings.intervalSec ?? 4.5}
+                  onChange={(e) => updateField('heroSettings', 'intervalSec', Math.max(2, Number(e.target.value) || 4.5))}
+                  className="w-20 border border-[#D4D4D4] bg-white px-2.5 py-1 text-sm"
+                />
+              </div>
+            </div>
+
             <div className="space-y-4">
               {form.heroSlides.map((slide, idx) => (
                 <div key={slide.id || idx} className="p-4 border border-[#E5E5E5] bg-[#FAFAFA] space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase">Slide {idx + 1}</span>
-                    {form.heroSlides.length > 1 && (
+                    <span className="text-xs font-semibold uppercase tracking-wider">Slide {idx + 1}</span>
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => removeSlide(idx)}
-                        className="text-xs text-red-600 hover:underline cursor-pointer"
+                        onClick={() => moveSlide(idx, -1)}
+                        disabled={idx === 0}
+                        className="px-2 py-1 border border-[#D4D4D4] bg-white text-xs disabled:opacity-40 cursor-pointer"
+                        title="Move Up"
                       >
-                        Remove
+                        ↑
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => moveSlide(idx, 1)}
+                        disabled={idx === form.heroSlides.length - 1}
+                        className="px-2 py-1 border border-[#D4D4D4] bg-white text-xs disabled:opacity-40 cursor-pointer"
+                        title="Move Down"
+                      >
+                        ↓
+                      </button>
+                      {form.heroSlides.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeSlide(idx)}
+                          className="text-xs text-red-600 hover:underline ml-2 cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
@@ -336,19 +472,19 @@ const SiteContentAdmin = () => {
                       placeholder="Link (e.g. /collections)"
                       className="border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
                     />
+                    <input
+                      type="text"
+                      value={slide.subtitle}
+                      onChange={(e) => updateSlide(idx, 'subtitle', e.target.value)}
+                      placeholder="Subtitle"
+                      className="border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                    />
                   </div>
                   <ImageUploadField
                     label="Slide Banner Image"
                     value={slide.image}
                     onChange={(url) => updateSlide(idx, 'image', url)}
                     previewClass="h-20 w-36 object-cover"
-                  />
-                  <input
-                    type="text"
-                    value={slide.subtitle}
-                    onChange={(e) => updateSlide(idx, 'subtitle', e.target.value)}
-                    placeholder="Subtitle"
-                    className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
                   />
                 </div>
               ))}
@@ -357,56 +493,324 @@ const SiteContentAdmin = () => {
         )}
 
         {activeTab === 'sections' && (
-          <>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">Homepage Section Headings</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">Collections Heading</label>
-                <input
-                  type="text"
-                  value={form.sections.collectionsTitle}
-                  onChange={(e) => updateField('sections', 'collectionsTitle', e.target.value)}
-                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">Edit Eyebrow</label>
-                <input
-                  type="text"
-                  value={form.sections.editEyebrow}
-                  onChange={(e) => updateField('sections', 'editEyebrow', e.target.value)}
-                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">Edit Section Title</label>
-                <input
-                  type="text"
-                  value={form.sections.editTitle}
-                  onChange={(e) => updateField('sections', 'editTitle', e.target.value)}
-                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">Lookbook Title</label>
-                <input
-                  type="text"
-                  value={form.sections.looksTitle}
-                  onChange={(e) => updateField('sections', 'looksTitle', e.target.value)}
-                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#555555] mb-1.5">Product of the Day Title</label>
-                <input
-                  type="text"
-                  value={form.sections.potdTitle}
-                  onChange={(e) => updateField('sections', 'potdTitle', e.target.value)}
-                  className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
-                />
-              </div>
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">
+                Homepage Sections Manager
+              </h2>
+              <p className="text-xs text-[#666666] mt-1">
+                Show or hide sections, reorder them, customize headings, CTAs, links, and pick featured products.
+              </p>
             </div>
-          </>
+
+            {/* Section Order & Visibility List */}
+            <div className="space-y-4">
+              {form.sections.sectionOrder.map((secKey, idx) => {
+                const meta = SECTION_META[secKey];
+                const sec = form.sections[secKey];
+                if (!meta || !sec) return null;
+
+                return (
+                  <div key={secKey} className="border border-[#E5E5E5] bg-[#FAFAFA]">
+                    {/* Section Header Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white border-b border-[#EAEAEA]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="material-symbols-outlined text-[18px] text-[#111111]">{meta.icon}</span>
+                        <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#111111]">
+                          {idx + 1}. {meta.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={sec.enabled !== false}
+                            onChange={(e) => updateSection(secKey, 'enabled', e.target.checked)}
+                          />
+                          <span>{sec.enabled !== false ? 'Visible' : 'Hidden'}</span>
+                        </label>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => moveSectionOrder(idx, -1)}
+                            disabled={idx === 0}
+                            className="w-7 h-7 border border-[#D4D4D4] bg-white text-xs disabled:opacity-40 cursor-pointer"
+                            title="Move Section Up"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveSectionOrder(idx, 1)}
+                            disabled={idx === form.sections.sectionOrder.length - 1}
+                            className="w-7 h-7 border border-[#D4D4D4] bg-white text-xs disabled:opacity-40 cursor-pointer"
+                            title="Move Section Down"
+                          >
+                            ↓
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Per-Section Controls */}
+                    <div className="p-4 space-y-4">
+                      {secKey === 'collections' && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Heading</label>
+                            <input
+                              type="text"
+                              value={sec.title || ''}
+                              onChange={(e) => updateSection('collections', 'title', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">CTA Text</label>
+                            <input
+                              type="text"
+                              value={sec.ctaText || ''}
+                              onChange={(e) => updateSection('collections', 'ctaText', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">CTA Link</label>
+                            <input
+                              type="text"
+                              value={sec.ctaLink || ''}
+                              onChange={(e) => updateSection('collections', 'ctaLink', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Max Categories</label>
+                            <input
+                              type="number"
+                              min="2"
+                              max="12"
+                              value={sec.maxItems ?? 6}
+                              onChange={(e) => updateSection('collections', 'maxItems', Math.max(2, Number(e.target.value) || 6))}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {secKey === 'defaultEdit' && (
+                        <>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Eyebrow</label>
+                              <input
+                                type="text"
+                                value={sec.eyebrow || ''}
+                                onChange={(e) => updateSection('defaultEdit', 'eyebrow', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Heading</label>
+                              <input
+                                type="text"
+                                value={sec.title || ''}
+                                onChange={(e) => updateSection('defaultEdit', 'title', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Max Items</label>
+                              <input
+                                type="number"
+                                min="2"
+                                max="20"
+                                value={sec.maxItems ?? 8}
+                                onChange={(e) => updateSection('defaultEdit', 'maxItems', Math.max(2, Number(e.target.value) || 8))}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">CTA Text</label>
+                              <input
+                                type="text"
+                                value={sec.ctaText || ''}
+                                onChange={(e) => updateSection('defaultEdit', 'ctaText', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">CTA Link</label>
+                              <input
+                                type="text"
+                                value={sec.ctaLink || ''}
+                                onChange={(e) => updateSection('defaultEdit', 'ctaLink', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Product Source</label>
+                              <select
+                                value={sec.source || 'featured'}
+                                onChange={(e) => updateSection('defaultEdit', 'source', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              >
+                                <option value="featured">Featured Products</option>
+                                <option value="category">By Category</option>
+                                <option value="manual">Manual Selection</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          {sec.source === 'category' && (
+                            <div className="max-w-xs">
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">
+                                Select Category
+                              </label>
+                              <select
+                                value={sec.categoryFilter || ''}
+                                onChange={(e) => updateSection('defaultEdit', 'categoryFilter', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              >
+                                <option value="">-- Choose Category --</option>
+                                {availableCategories.map((catName) => (
+                                  <option key={catName} value={catName}>{catName}</option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+
+                          {sec.source === 'manual' && (
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-2">
+                                Pick Products ({(sec.productIds || []).length} selected)
+                              </label>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-52 overflow-y-auto p-2 bg-white border border-[#E5E5E5]">
+                                {safeProducts.map((p) => (
+                                  <label key={p.id} className="flex items-center gap-2 text-xs p-1.5 hover:bg-[#F9F9F9] cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={(sec.productIds || []).includes(p.id)}
+                                      onChange={() => toggleProductInSection('defaultEdit', p.id)}
+                                    />
+                                    <span className="truncate">{p.name}</span>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {secKey === 'shopLooks' && (
+                        <>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Eyebrow</label>
+                              <input
+                                type="text"
+                                value={sec.eyebrow || ''}
+                                onChange={(e) => updateSection('shopLooks', 'eyebrow', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Heading</label>
+                              <input
+                                type="text"
+                                value={sec.title || ''}
+                                onChange={(e) => updateSection('shopLooks', 'title', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">CTA Text</label>
+                              <input
+                                type="text"
+                                value={sec.ctaText || ''}
+                                onChange={(e) => updateSection('shopLooks', 'ctaText', e.target.value)}
+                                className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-2">
+                              Lookbook Products ({(sec.productIds || []).length} selected — leave empty to auto-select Jackets)
+                            </label>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-2 bg-white border border-[#E5E5E5]">
+                              {safeProducts.map((p) => (
+                                <label key={p.id} className="flex items-center gap-2 text-xs p-1.5 hover:bg-[#F9F9F9] cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={(sec.productIds || []).includes(p.id)}
+                                    onChange={() => toggleProductInSection('shopLooks', p.id)}
+                                  />
+                                  <span className="truncate">{p.name}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {secKey === 'productOfDay' && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Eyebrow</label>
+                            <input
+                              type="text"
+                              value={sec.eyebrow || ''}
+                              onChange={(e) => updateSection('productOfDay', 'eyebrow', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Heading</label>
+                            <input
+                              type="text"
+                              value={sec.title || ''}
+                              onChange={(e) => updateSection('productOfDay', 'title', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Featured Product</label>
+                            <select
+                              value={sec.productId || ''}
+                              onChange={(e) => updateSection('productOfDay', 'productId', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            >
+                              <option value="">-- Auto (Flagged Product) --</option>
+                              {safeProducts.map((p) => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">CTA Button Text</label>
+                            <input
+                              type="text"
+                              value={sec.ctaText || ''}
+                              onChange={(e) => updateSection('productOfDay', 'ctaText', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="block text-[11px] uppercase tracking-wider text-[#555555] mb-1">Details Link Text</label>
+                            <input
+                              type="text"
+                              value={sec.detailsLinkText || ''}
+                              onChange={(e) => updateSection('productOfDay', 'detailsLinkText', e.target.value)}
+                              className="w-full border border-[#D4D4D4] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         )}
 
         {activeTab === 'policies' && (
@@ -507,6 +911,7 @@ const SiteContentAdmin = () => {
                   type="text"
                   value={form.contact.phone}
                   onChange={(e) => updateField('contact', 'phone', e.target.value)}
+                  placeholder="e.g. +91 98765 43210"
                   className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
                 />
               </div>

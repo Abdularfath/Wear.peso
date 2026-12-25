@@ -50,12 +50,53 @@ export const WEARPESO_DEFAULT_SITE_CONTENT = {
       image: 'https://default.club/cdn/shop/files/986700996063Black_1.png?v=1786104086&width=1200'
     }
   ],
+  heroSettings: {
+    enabled: true,
+    autoSlide: true,
+    intervalSec: 4.5
+  },
   sections: {
+    sectionOrder: ['collections', 'defaultEdit', 'shopLooks', 'productOfDay'],
+    // Flat legacy keys preserved for backward compatibility
     collectionsTitle: 'COLLECTIONS',
     editEyebrow: 'HOT RIGHT NOW',
     editTitle: 'The Default Edit',
     looksTitle: 'Shop Our looks',
-    potdTitle: 'Product of the day'
+    potdTitle: 'Product of the day',
+    // Full structured per-section controls
+    collections: {
+      enabled: true,
+      title: 'COLLECTIONS',
+      ctaText: 'VIEW ALL',
+      ctaLink: '/collections',
+      maxItems: 6
+    },
+    defaultEdit: {
+      enabled: true,
+      eyebrow: 'HOT RIGHT NOW',
+      title: 'The Default Edit',
+      ctaText: 'VIEW ALL',
+      ctaLink: '/collections',
+      source: 'featured', // 'featured' | 'category' | 'manual'
+      categoryFilter: '',
+      productIds: [],
+      maxItems: 8
+    },
+    shopLooks: {
+      enabled: true,
+      eyebrow: 'FEATURED LOOK',
+      title: 'Shop Our looks',
+      ctaText: 'VIEW PRODUCT',
+      productIds: []
+    },
+    productOfDay: {
+      enabled: true,
+      eyebrow: 'FEATURED DROP',
+      title: 'Product of the day',
+      productId: 'cable-knit-beige-button-sweater',
+      ctaText: 'ADD TO CART',
+      detailsLinkText: 'View full product details'
+    }
   },
   policies: {
     qualityGuarantee: '100% Combed Heavyweight Cotton & Quality-Checked Stitching.',

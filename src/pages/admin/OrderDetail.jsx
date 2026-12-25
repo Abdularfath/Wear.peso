@@ -255,7 +255,7 @@ const OrderDetail = () => {
   const numShipping = Number(rawShipping) || 0;
   const rawVat = pricing?.vat ?? (pricing?.vat !== undefined ? pricing.vat : (numTotal > numSubtotal ? Math.max(0, numTotal - numSubtotal - numShipping) : 0));
   const numVat = Number(rawVat) || 0;
-  const baseCurrencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
+  const baseCurrencyCode = content?.identity?.baseCurrency || content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'INR';
   const currencyCode = pricing?.currency || order.payment?.currency || baseCurrencyCode;
 
   const receiptData = buildShippingReceiptData({

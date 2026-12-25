@@ -13,7 +13,7 @@ const Orders = () => {
   const { customers } = useCustomers();
   const { content } = useSiteContent();
   const { currency } = useLocalization();
-  const currencyCode = content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'USD';
+  const currencyCode = content?.identity?.baseCurrency || content?.integrations?.defaultCurrency || content?.identity?.defaultCurrency || currency || 'INR';
   const location = useLocation();
   const [orders, setOrders] = useState([]);
   
