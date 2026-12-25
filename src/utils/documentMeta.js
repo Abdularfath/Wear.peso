@@ -6,6 +6,7 @@ const LEGACY_BRAND_ASSET_PATHS = new Set([
   '/logo.png',
   '/1916_og_logo.png',
   'https://res.cloudinary.com/dwbrabkha/image/upload/v1794849311/zsw_watches/branding/your_store_logo.svg',
+  'https://res.cloudinary.com/dwbrabkha/image/upload/f_auto,q_auto:best,dpr_auto/v1795597981/mx0ezs955md3otbl9eod.svg',
 ]);
 
 export const isLegacyBrandAsset = (url) => {
@@ -59,9 +60,11 @@ export const resolveStorefrontTitle = (siteContent = {}, fallbackIdentity = {}) 
  */
 export const resolveStorefrontFavicon = (siteContent = {}, fallbackIdentity = {}) => {
   const candidates = [
+    siteContent?.identity?.faviconUrl,
+    siteContent?.identity?.logoUrl,
     siteContent?.branding?.faviconUrl,
-    fallbackIdentity?.faviconUrl,
     siteContent?.branding?.logoUrl,
+    fallbackIdentity?.faviconUrl,
     fallbackIdentity?.logoUrl,
   ]
     .map((u) => (typeof u === 'string' ? u.trim() : ''))
@@ -123,10 +126,14 @@ export const syncDocumentMeta = (siteContent = {}, fallbackIdentity = {}, option
     syncIconLink('apple-touch-icon', faviconHref);
   }
 
-  const rawDesc = siteContent?.identity?.seoDescription?.trim();
+  const rawDesc =
+    siteContent?.identity?.seoDescription?.trim() ||
+    siteContent?.identity?.metaDescription?.trim();
   const description = rawDesc && !isPlaceholderValue(rawDesc) ? rawDesc : '';
   const rawOg = siteContent?.branding?.ogImageUrl?.trim();
-  const rawLogo = siteContent?.branding?.logoUrl?.trim();
+  const rawLogo =
+    siteContent?.identity?.logoUrl?.trim() ||
+    siteContent?.branding?.logoUrl?.trim();
   const ogImage =
     (rawOg && !isLegacyBrandAsset(rawOg) ? rawOg : '') ||
     (rawLogo && !isLegacyBrandAsset(rawLogo) ? rawLogo : '') ||

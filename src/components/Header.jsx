@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
@@ -10,18 +11,49 @@ import { DEFAULT_CATEGORIES } from '../data/storeProducts';
 const FALLBACK_LOGO =
   'https://default.club/cdn/shop/files/Default_Logo_Black_Transparent_fa62a455-cc69-4112-ac57-5bca589a4f3a.png?v=1786011587&width=160';
 
+const buildWhatsAppUrl = (rawPhone, storeName) => {
+  const digits = String(rawPhone || '').replace(/[^\d]/g, '');
+  if (!digits) return '';
+  const text = encodeURIComponent(`Hi ${storeName}, I need assistance with my order.`);
+  return `https://wa.me/${digits}?text=${text}`;
+};
+
 const Header = () => {
   const { cartCount } = useCart();
   const { wishlistItems } = useWishlist();
-  const { user, userRole } = useAuth();
+  const { currentUser, userRole, logout } = useAuth();
   const { categories } = useCategories();
   const { content } = useSiteContent();
   const navigate = useNavigate();
 
   const [collectionsOpen, setCollectionsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const accountMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
+        setAccountOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setAccountOpen(false);
+        setCollectionsOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const navCategories = useMemo(
     () => (categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES),
@@ -33,12 +65,59 @@ const Header = () => {
   const searchPlaceholder =
     content?.newsletter?.searchPlaceholder || 'Search t-shirts, hoodies, cargos, jackets...';
 
+  const contactPhone = content?.contact?.phone || '';
+  const contactEmail = content?.contact?.email || '';
+  const whatsappUrl = useMemo(
+    () => buildWhatsAppUrl(contactPhone, storeName),
+    [contactPhone, storeName]
+  );
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
     setSearchOpen(false);
     navigate(`/collections?search=${encodeURIComponent(searchQuery.trim())}`);
     setSearchQuery('');
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await logout();
+      setAccountOpen(false);
+      setMobileMenuOpen(false);
+      toast.success('Signed out successfully.');
+      navigate('/');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to sign out.');
+    }
+  };
+
+  const renderContactLink = (className, onClick) => {
+    if (whatsappUrl) {
+      return (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onClick}
+          className={className}
+        >
+          Contact
+        </a>
+      );
+    }
+    if (contactEmail) {
+      return (
+        <a href={`mailto:${contactEmail}`} onClick={onClick} className={className}>
+          Contact
+        </a>
+      );
+    }
+    return (
+      <Link to="/contact" onClick={onClick} className={className}>
+        Contact
+      </Link>
+    );
   };
 
   return (
@@ -58,6 +137,7 @@ const Header = () => {
             <button
               type="button"
               onClick={() => setCollectionsOpen((o) => !o)}
+              aria-expanded={collectionsOpen}
               className="flex items-center gap-1 hover:underline underline-offset-4 cursor-pointer py-2"
             >
               <span>Collections</span>
@@ -92,9 +172,7 @@ const Header = () => {
             )}
           </div>
 
-          <Link to="/contact" className="hover:underline underline-offset-4">
-            Contact
-          </Link>
+          {renderContactLink('hover:underline underline-offset-4')}
         </nav>
 
         {/* Mobile Menu Button */}
@@ -118,20 +196,124 @@ const Header = () => {
           />
         </Link>
 
-        {/* Right: Secondary Navigation (Account, Search, Cart) */}
+        {/* Right: Secondary Navigation (Account Dropdown, Search, Wishlist, Cart) */}
         <div className="flex items-center gap-5 text-[13px] text-[#111111]">
-          {user ? (
-            <Link
-              to={userRole === 'admin' ? '/admin' : '/account'}
-              className="hidden sm:inline-block hover:underline underline-offset-4"
+          <div
+            ref={accountMenuRef}
+            className="relative hidden sm:block"
+            onMouseEnter={() => setAccountOpen(true)}
+            onMouseLeave={() => setAccountOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setAccountOpen((o) => !o)}
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              className="flex items-center gap-1 hover:underline underline-offset-4 cursor-pointer py-2"
             >
-              {userRole === 'admin' ? 'Admin' : 'Account'}
-            </Link>
-          ) : (
-            <Link to="/login" className="hidden sm:inline-block hover:underline underline-offset-4">
-              Account
-            </Link>
-          )}
+              <span>{currentUser ? (userRole === 'admin' ? 'Admin' : 'Account') : 'Account'}</span>
+              <span className="material-symbols-outlined text-[16px]">
+                {accountOpen ? 'expand_less' : 'expand_more'}
+              </span>
+            </button>
+
+            {accountOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full w-56 bg-white border border-[#E5E5E5] shadow-lg py-2 z-50"
+              >
+                {currentUser ? (
+                  <>
+                    <div className="px-4 py-2 border-b border-[#EEEEEE]">
+                      <p className="text-[12px] font-medium text-[#111111] truncate">
+                        {currentUser.displayName || 'Member'}
+                      </p>
+                      <p className="text-[11px] text-[#666666] truncate">
+                        {currentUser.email}
+                      </p>
+                    </div>
+                    <Link
+                      to="/account"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">person</span>
+                      <span>My Account</span>
+                    </Link>
+                    <Link
+                      to="/orders"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">package_2</span>
+                      <span>My Orders</span>
+                    </Link>
+                    <Link
+                      to="/wishlist"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">favorite</span>
+                      <span>Wishlist ({wishlistItems?.length || 0})</span>
+                    </Link>
+                    <Link
+                      to="/addresses"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">location_on</span>
+                      <span>Saved Addresses</span>
+                    </Link>
+                    {userRole === 'admin' && (
+                      <Link
+                        to="/admin"
+                        role="menuitem"
+                        onClick={() => setAccountOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[#111111] hover:bg-[#F5F5F5] border-t border-[#EEEEEE] mt-1 pt-2"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+                        <span>Admin Portal</span>
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleSignOut}
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-[13px] text-red-600 hover:bg-red-50 border-t border-[#EEEEEE] mt-1 pt-2 cursor-pointer text-left"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">logout</span>
+                      <span>Sign Out</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[#111111] hover:bg-[#F5F5F5]"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">login</span>
+                      <span>Sign In</span>
+                    </Link>
+                    <Link
+                      to="/signup"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#333333] hover:bg-[#F5F5F5]"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">person_add</span>
+                      <span>Create Account</span>
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -205,19 +387,46 @@ const Header = () => {
               );
             })}
           </div>
-          <Link to="/wishlist" onClick={() => setMobileMenuOpen(false)} className="block py-1">
-            Wishlist ({wishlistItems?.length || 0})
-          </Link>
-          <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="block py-1">
-            Contact
-          </Link>
-          <Link
-            to={user ? (userRole === 'admin' ? '/admin' : '/account') : '/login'}
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-1 font-medium"
-          >
-            {user ? (userRole === 'admin' ? 'Admin Portal' : 'My Account') : 'Account / Sign In'}
-          </Link>
+          {renderContactLink('block py-1', () => setMobileMenuOpen(false))}
+          <div className="border-t border-[#EEEEEE] pt-3 space-y-2">
+            {currentUser ? (
+              <>
+                <Link to="/account" onClick={() => setMobileMenuOpen(false)} className="block py-1 font-medium">
+                  My Account
+                </Link>
+                <Link to="/orders" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
+                  My Orders
+                </Link>
+                <Link to="/wishlist" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
+                  Wishlist ({wishlistItems?.length || 0})
+                </Link>
+                <Link to="/addresses" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
+                  Saved Addresses
+                </Link>
+                {userRole === 'admin' && (
+                  <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="block py-1 font-medium">
+                    Admin Portal
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="block py-1 text-red-600 font-medium cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block py-1 font-medium">
+                  Sign In
+                </Link>
+                <Link to="/signup" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#555555]">
+                  Create Account
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       )}
     </header>

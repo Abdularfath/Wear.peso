@@ -31,11 +31,18 @@ const mergeSiteIdentity = (baseIdentity = {}, siteContent = {}) => {
   if (siteId.tagline && !isPlaceholderValue(siteId.tagline)) next.tagline = siteId.tagline;
   if (siteId.seoTitle && !isPlaceholderValue(siteId.seoTitle)) next.seoTitle = siteId.seoTitle;
   if (siteId.seoDescription && !isPlaceholderValue(siteId.seoDescription)) next.seoDescription = siteId.seoDescription;
-  if (siteBranding.logoUrl && !isLegacyBrandAsset(siteBranding.logoUrl)) next.logoUrl = siteBranding.logoUrl;
+  const resolvedLogo =
+    (siteId.logoUrl && !isLegacyBrandAsset(siteId.logoUrl) ? siteId.logoUrl : '') ||
+    (siteBranding.logoUrl && !isLegacyBrandAsset(siteBranding.logoUrl) ? siteBranding.logoUrl : '');
+  if (resolvedLogo) next.logoUrl = resolvedLogo;
   else if (!next.logoUrl || isLegacyBrandAsset(next.logoUrl)) next.logoUrl = CURRENT_PROJECT_LOGO_URL;
 
-  if (siteBranding.faviconUrl && !isLegacyBrandAsset(siteBranding.faviconUrl)) next.faviconUrl = siteBranding.faviconUrl;
-  else if (siteBranding.logoUrl && !isLegacyBrandAsset(siteBranding.logoUrl)) next.faviconUrl = siteBranding.logoUrl;
+  const resolvedFavicon =
+    (siteId.faviconUrl && !isLegacyBrandAsset(siteId.faviconUrl) ? siteId.faviconUrl : '') ||
+    (siteId.logoUrl && !isLegacyBrandAsset(siteId.logoUrl) ? siteId.logoUrl : '') ||
+    (siteBranding.faviconUrl && !isLegacyBrandAsset(siteBranding.faviconUrl) ? siteBranding.faviconUrl : '') ||
+    (siteBranding.logoUrl && !isLegacyBrandAsset(siteBranding.logoUrl) ? siteBranding.logoUrl : '');
+  if (resolvedFavicon) next.faviconUrl = resolvedFavicon;
   else if (!next.faviconUrl || isLegacyBrandAsset(next.faviconUrl)) next.faviconUrl = CURRENT_PROJECT_LOGO_URL;
 
   return next;
