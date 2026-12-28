@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useBackend } from '../core/context/BackendContext';
 import toast from 'react-hot-toast';
-import { get1916Asset } from '../data/cloudinaryAssets';
 
 export const slugify = (text) => {
     return (text || '')
@@ -18,80 +17,68 @@ export const isPermanentCollection = (nameOrSlug) => {
 
 export const defaultCollectionsList = [
     'Available Now',
-    'Rolex CPO',
-    'Cartier',
-    'Wrapped in Gold',
-    'Roberto Coin',
-    'Chanel',
-    'Grand Complications',
-    'Tourbillons',
-    'Chronographs',
-    'Collector Vault',
-    'Limited Editions',
-    'Watch Accessories'
+    'Casual Shirts',
+    'Casual Trousers',
+    'Jackets',
+    'Sweaters',
+    'Sweatshirts',
+    'T-Shirts',
+    'Overshirts',
+    'Hoodies',
+    'Accessories'
 ];
 
 export const defaultCollectionMeta = {
     'Available Now': {
         icon: 'bolt',
-        subtitle: 'Curated In-Stock Timepieces Ready for Immediate Express Dispatch',
-        image: get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg'),
+        subtitle: 'In-stock apparel and everyday essentials ready for immediate dispatch',
+        image: '',
         isPermanent: true
     },
-    'Rolex CPO': {
-        icon: 'verified',
-        subtitle: 'Official Rolex Certified Pre-Owned Guarantee with 2-Year International Warranty',
-        image: 'https://the1916company.imgix.net/CPOV7/landing/rolex-cpo-datejust-cover-m16220_2403ac_006-portrait.jpg?auto=format,compress&w=1200'
+    'Casual Shirts': {
+        icon: 'checkroom',
+        subtitle: 'Relaxed button-downs, oxfords, and textured cotton shirts for daily wear',
+        image: ''
     },
-    'Cartier': {
-        icon: 'watch',
-        subtitle: 'From the Roadster to the Santos, Iconic Cartier Shapes Now Available Online',
-        image: get1916Asset('Brand_Feature_Blocks_1546_x_1546_d17a568fb0.png')
+    'Casual Trousers': {
+        icon: 'styler',
+        subtitle: 'Tailored chinos, relaxed fits, and versatile everyday trousers',
+        image: ''
     },
-    'Wrapped in Gold': {
-        icon: 'stars',
-        subtitle: 'Pre-Owned 18k Yellow, Rose & Pink Gold Timepieces from Coveted Maisons',
-        image: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg')
+    'Jackets': {
+        icon: 'dry_cleaning',
+        subtitle: 'Structured outerwear, utility jackets, and layering essentials',
+        image: ''
     },
-    'Roberto Coin': {
-        icon: 'diamond',
-        subtitle: 'Italian Haute Joaillerie Craftsmanship with a Signature Secret Ruby',
-        image: get1916Asset('Featured_Collection_Images_Roberto_Coin_e7682c9f7f.jpg')
+    'Sweaters': {
+        icon: 'layers',
+        subtitle: 'Soft knitwear and mid-weight sweaters designed for effortless layering',
+        image: ''
     },
-    'Chanel': {
-        icon: 'lock',
-        subtitle: 'Authenticated Pre-Owned Chanel Handbags in Timeless Silhouettes',
-        image: get1916Asset('Featured_Collection_Images_Handbags_84cac033dc.jpg')
+    'Sweatshirts': {
+        icon: 'checkroom',
+        subtitle: 'Heavyweight fleece crewnecks and relaxed everyday sweatshirts',
+        image: ''
     },
-    'Grand Complications': {
-        icon: 'timelapse',
-        subtitle: 'Perpetual Calendars, Minute Repeaters, Split-Seconds Chronographs & Celestial',
-        image: 'https://watchbox-blog.imgix.net/wp-content/uploads/2022/05/Calatrava-Blog-Header-Image.jpg?w=1600&auto=format%2Ccompress'
+    'T-Shirts': {
+        icon: 'checkroom',
+        subtitle: 'Combed heavyweight cotton tees with clean silhouettes and lasting fit',
+        image: ''
     },
-    'Tourbillons': {
-        icon: 'timelapse',
-        subtitle: 'Exposed Flying & Multi-Axis Escapements from Haute Horlogerie Ateliers',
-        image: get1916Asset('hero_B02_B09_Breitling-scaled.jpg')
+    'Overshirts': {
+        icon: 'dry_cleaning',
+        subtitle: 'Brushed flannels and structured overshirts built for transitional weather',
+        image: ''
     },
-    'Chronographs': {
-        icon: 'timer',
-        subtitle: 'Motorsport & Precision Timing Heritage',
-        image: get1916Asset('202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png')
+    'Hoodies': {
+        icon: 'layers',
+        subtitle: 'Relaxed heavyweight hoodies crafted for comfort and durability',
+        image: ''
     },
-    'Collector Vault': {
-        icon: 'lock',
-        subtitle: 'Historical References, Numbered Editions & Discontinued Holy Grails',
-        image: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg')
-    },
-    'Limited Editions': {
-        icon: 'stars',
-        subtitle: 'Numbered Rare Pieces & Atelier Commissioned References',
-        image: get1916Asset('202506_Walnut_5_3d4ebfef5a.png')
-    },
-    'Watch Accessories': {
-        icon: 'diamond',
-        subtitle: 'Automated Multi-Watch Winders, Sovereign Leather Pouches & Straps',
-        image: get1916Asset('Category_Tiles_Jewelry_d8297b961c.jpg')
+    'Accessories': {
+        icon: 'inventory_2',
+        subtitle: 'Curated caps, belts, bags, and finishing staples',
+        image: ''
     }
 };
 
@@ -113,8 +100,10 @@ export const useCollections = () => {
                 return {
                     ...c,
                     slug: s,
-                    icon: c.icon || meta.icon || 'watch',
-                    subtitle: c.subtitle || meta.subtitle || 'Curated luxury timepiece collection',
+                    icon: c.icon === 'watch' ? 'checkroom' : (c.icon || meta.icon || 'checkroom'),
+                    subtitle: !c.subtitle || c.subtitle === 'Curated luxury timepiece collection'
+                        ? (meta.subtitle || 'Curated clothing & essentials collection')
+                        : c.subtitle,
                     image: c.image || meta.image || '',
                     isPermanent: Boolean(c.isPermanent) || isPermanentCollection(c.name || c.slug),
                     showOnHome: Boolean(c.showOnHome),
@@ -132,7 +121,7 @@ export const useCollections = () => {
                         id: slugify(name),
                         name,
                         slug: slugify(name),
-                        icon: meta.icon || 'watch',
+                        icon: meta.icon || 'checkroom',
                         subtitle: meta.subtitle || '',
                         image: meta.image || '',
                         isPermanent: name === 'Available Now',

@@ -4,7 +4,6 @@ import { useProducts } from '../../hooks/useProducts';
 import { useCollections, defaultCollectionsList, defaultCollectionMeta } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
-import { get1916Asset } from '../../data/cloudinaryAssets';
 import toast from 'react-hot-toast';
 
 const slugify = (text) => {
@@ -15,26 +14,15 @@ const slugify = (text) => {
     .replace(/(^-|-$)+/g, '');
 };
 
-const AUTHENTIC_COLLECTION_PRESETS = [
-  { label: 'Chronographs (Motorsport Precision Timing Heritage)', url: get1916Asset('202606_Desktop_Homepage_Hero_RCP_Ov2_b3fe1c84b9.png') },
-  { label: 'Collector Vault (Historical Gold References & Grails)', url: get1916Asset('Featured_Collection_Images_Gold_9131d48492.jpg') },
-  { label: 'Grand Complications (Perpetual Calendars & Complications)', url: get1916Asset('Calatrava-Blog-Header-Image.jpg') },
-  { label: 'Limited Editions (Rare Pieces & Atelier Salon Interior)', url: get1916Asset('202506_Walnut_5_3d4ebfef5a.png') },
-  { label: 'Rolex CPO (Certified Pre-Owned 2-Year Warranty)', url: get1916Asset('202610_Desktop_Rolex_Homepage_Hero_WOM_3abd39542d.png') },
-  { label: 'Available Now (Permanent Vault Festive Banner)', url: get1916Asset('TOCC_FESTIVE_banner_5000x2500px_01_5000x2500_1_0fbb7abfd6.jpg') },
-  { label: 'Tourbillons (Exposed Escapements & Haute Horlogerie)', url: get1916Asset('hero_B02_B09_Breitling-scaled.jpg') },
-  { label: 'High Jewelry & Accessories (Winders & Pouches)', url: get1916Asset('Category_Tiles_Jewelry_d8297b961c.jpg') }
-];
-
-const HOROLOGY_ICONS = [
-  { value: 'bolt', label: '⚡ Available Now / Immediate Dispatch' },
-  { value: 'watch', label: '⌚ Mechanical Watch Collection' },
-  { value: 'timelapse', label: '⚙️ Tourbillon & Complications' },
-  { value: 'timer', label: '⏱️ Chronograph & Racing' },
-  { value: 'verified', label: '🛡️ Certified Pre-Owned (CPO)' },
-  { value: 'lock', label: '🔒 Collector Vault & Rare Pieces' },
-  { value: 'stars', label: '⭐ Limited & Special Editions' },
-  { value: 'diamond', label: '💎 High Jewelry & Gemset Timepieces' }
+const CLOTHING_ICONS = [
+  { value: 'checkroom', label: '👕 Apparel & Everyday Essentials' },
+  { value: 'bolt', label: '⚡ New Arrivals / Ready to Ship' },
+  { value: 'styler', label: '🧥 Shirts, Tops & Tailoring' },
+  { value: 'dry_cleaning', label: '🧥 Jackets & Outerwear' },
+  { value: 'layers', label: '🧶 Sweaters, Hoodies & Layering' },
+  { value: 'local_offer', label: '🏷️ Best Sellers & Offers' },
+  { value: 'stars', label: '⭐ Limited Drops & Highlights' },
+  { value: 'inventory_2', label: '🎒 Accessories & Staples' }
 ];
 
 const CollectionsAdmin = () => {
@@ -57,7 +45,7 @@ const CollectionsAdmin = () => {
   const [modalMode, setModalMode] = useState('create');
   const [editingId, setEditingId] = useState(null);
   const [colName, setColName] = useState('');
-  const [colIcon, setColIcon] = useState('watch');
+  const [colIcon, setColIcon] = useState('checkroom');
   const [colSubtitle, setColSubtitle] = useState('');
   const [colImage, setColImage] = useState('');
   const [colSlug, setColSlug] = useState('');
@@ -220,7 +208,7 @@ const CollectionsAdmin = () => {
         return {
           id: c.id,
           name: c.name,
-          icon: c.icon || meta.icon || (isPerm ? 'bolt' : 'watch'),
+          icon: c.icon === 'watch' ? 'checkroom' : (c.icon || meta.icon || (isPerm ? 'bolt' : 'checkroom')),
           subtitle: c.subtitle || meta.subtitle || '',
           image: c.image || meta.image || '',
           slug: slugify(c.slug || c.name),
@@ -303,11 +291,11 @@ const CollectionsAdmin = () => {
       if (fetchProducts) {
         await fetchProducts();
       }
-      toast.success(`Updated '${activeCollection.name}': ${selectedProductIds.size} watches assigned.`);
+      toast.success(`Updated '${activeCollection.name}': ${selectedProductIds.size} products assigned.`);
       setIsProductModalOpen(false);
       setActiveCollection(null);
     } catch (err) {
-      toast.error(`Error assigning watches: ${err.message}`);
+      toast.error(`Error assigning products: ${err.message}`);
     } finally {
       setIsAssigning(false);
     }
@@ -341,7 +329,7 @@ const CollectionsAdmin = () => {
     setModalMode('create');
     setEditingId(null);
     setColName('');
-    setColIcon('watch');
+    setColIcon('checkroom');
     setColSubtitle('');
     setColImage('');
     setColSlug('');
@@ -354,7 +342,7 @@ const CollectionsAdmin = () => {
     setModalMode('edit');
     setEditingId(col.id);
     setColName(col.name);
-    setColIcon(col.icon || 'watch');
+    setColIcon(col.icon === 'watch' ? 'checkroom' : (col.icon || 'checkroom'));
     setColSubtitle(col.subtitle || '');
     setColImage(col.image || '');
     setColSlug(col.slug || slugify(col.name));
@@ -425,7 +413,7 @@ const CollectionsAdmin = () => {
             Curated Collections
           </h1>
           <p className="text-xs text-[#64748B] mt-1 max-w-xl">
-            Organize timepieces into client-facing themed groups (e.g. Available Now, Rolex CPO, Grand Complications, Collector Vault).
+            Organize apparel into customer-facing collections (e.g. Available Now, Casual Shirts, Overshirts, Jackets, Heavyweight Tees).
           </p>
         </div>
 
@@ -547,10 +535,10 @@ const CollectionsAdmin = () => {
                     <button
                       onClick={() => handleOpenAssignProducts(col)}
                       className="px-2.5 py-0.5 rounded-full bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#8B5A2B] border border-[#D5D1C3] text-[10px] font-semibold font-mono flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95"
-                      title="Click to manage or assign watches to this collection"
+                      title="Click to manage or assign products to this collection"
                     >
-                      <span className="material-symbols-outlined text-[13px]">watch</span>
-                      <span>{col.count} {col.count === 1 ? 'Watch' : 'Watches'}</span>
+                      <span className="material-symbols-outlined text-[13px]">checkroom</span>
+                      <span>{col.count} {col.count === 1 ? 'Product' : 'Products'}</span>
                     </button>
                   </div>
                 </div>
@@ -564,10 +552,10 @@ const CollectionsAdmin = () => {
                   </p>
                 </div>
 
-                {/* Member Timepieces Thumbnail Preview */}
+                {/* Member Products Thumbnail Preview */}
                 <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
                   <span className="text-[10px] font-blanka uppercase text-[#64748B] font-semibold tracking-wider">
-                    Assigned Pieces:
+                    Assigned Products:
                   </span>
                   <div className="flex items-center -space-x-1.5 overflow-hidden">
                     {(col.productIds || []).slice(0, 4).map(pId => {
@@ -582,7 +570,7 @@ const CollectionsAdmin = () => {
                       </span>
                     )}
                     {col.count === 0 && (
-                      <span className="text-[10px] text-gray-400 font-sans italic">0 pieces</span>
+                      <span className="text-[10px] text-gray-400 font-sans italic">0 products</span>
                     )}
                   </div>
                 </div>
@@ -597,7 +585,7 @@ const CollectionsAdmin = () => {
                   <button
                     onClick={() => handleOpenAssignProducts(col)}
                     className="px-2.5 py-1 text-xs font-semibold bg-[#DFDDD1] hover:bg-[#D5D1C3] text-[#111111] border border-[#D5D1C3] rounded flex items-center gap-1 transition-all shadow-2xs cursor-pointer font-blanka active:scale-95"
-                    title="Add or remove timepieces in this collection"
+                    title="Add or remove products in this collection"
                   >
                     <span className="material-symbols-outlined text-[15px] text-[#8B5A2B]">playlist_add</span>
                     <span>+ Add Products</span>
@@ -629,7 +617,7 @@ const CollectionsAdmin = () => {
           <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl border border-[#E5E5E2] overflow-hidden my-auto">
             <div className="p-5 border-b border-[#E5E5E2] bg-[#FAF9F8] flex items-center justify-between shrink-0">
               <h2 className="font-caslon text-xl font-bold text-[#111827]">
-                {modalMode === 'create' ? 'Create New Watch Collection' : `Edit Collection: ${colName}`}
+                {modalMode === 'create' ? 'Create New Collection' : `Edit Collection: ${colName}`}
               </h2>
               <button 
                 type="button"
@@ -654,7 +642,7 @@ const CollectionsAdmin = () => {
                     setColName(e.target.value);
                     if (!slugManuallyEdited) setColSlug(slugify(e.target.value));
                   }}
-                  placeholder="e.g. Holy Trinity Grails"
+                  placeholder="e.g. Heavyweight Overshirts"
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
                 />
               </div>
@@ -669,7 +657,7 @@ const CollectionsAdmin = () => {
                     onChange={(e) => setColIcon(e.target.value)}
                     className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827]"
                   >
-                    {HOROLOGY_ICONS.map(i => (
+                    {CLOTHING_ICONS.map(i => (
                       <option key={i.value} value={i.value}>{i.label}</option>
                     ))}
                   </select>
@@ -686,7 +674,7 @@ const CollectionsAdmin = () => {
                       setSlugManuallyEdited(true);
                       setColSlug(slugify(e.target.value));
                     }}
-                    placeholder="holy-trinity"
+                    placeholder="heavyweight-overshirts"
                     className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs font-mono text-[#111827] focus:outline-none focus:border-[#111827]"
                   />
                 </div>
@@ -700,7 +688,7 @@ const CollectionsAdmin = () => {
                   rows="2"
                   value={colSubtitle}
                   onChange={(e) => setColSubtitle(e.target.value)}
-                  placeholder="Exclusive curation of Geneva Seal and master watchmaker certified pieces."
+                  placeholder="Curated everyday essentials crafted from combed heavyweight cotton and breathable weaves."
                   className="w-full bg-[#F8F8F7] border border-[#E5E5E2] rounded-lg px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#111827] resize-none"
                 />
               </div>
@@ -746,49 +734,29 @@ const CollectionsAdmin = () => {
                 ) : (
                   <div className="border border-dashed border-[#D5D1C3] rounded-md p-4 text-center bg-white">
                     <span className="material-symbols-outlined text-2xl text-gray-400 block mb-1">add_photo_alternate</span>
-                    <span className="text-[11px] text-gray-500 font-medium">No cover image set. Upload a file, choose a preset, or paste a URL below.</span>
+                    <span className="text-[11px] text-gray-500 font-medium">No cover image set. Upload a file or paste an image URL below.</span>
                   </div>
                 )}
 
-                {/* Upload & Preset Options */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  <div>
-                    <label className="text-[10px] font-blanka uppercase text-gray-600 font-semibold block mb-1">
-                      Upload from Computer:
-                    </label>
-                    <label className={`w-full py-2 px-3 border border-[#D5D1C3] bg-white rounded-md text-xs font-blanka font-semibold text-center flex items-center justify-center gap-1.5 cursor-pointer hover:bg-gray-50 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                      <span className="material-symbols-outlined text-sm text-[#8B5A2B]">upload</span>
-                      <span>{imageUploading ? 'Uploading to Cloud...' : 'Choose Image File'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            handleUploadImageFile(e.target.files[0]);
-                          }
-                        }}
-                      />
-                    </label>
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] font-blanka uppercase text-gray-600 font-semibold block mb-1">
-                      Or Choose Authentic Preset:
-                    </label>
-                    <select
-                      value=""
+                {/* Upload Option */}
+                <div className="pt-1">
+                  <label className="text-[10px] font-blanka uppercase text-gray-600 font-semibold block mb-1">
+                    Upload from Computer:
+                  </label>
+                  <label className={`w-full py-2 px-3 border border-[#D5D1C3] bg-white rounded-md text-xs font-blanka font-semibold text-center flex items-center justify-center gap-1.5 cursor-pointer hover:bg-gray-50 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <span className="material-symbols-outlined text-sm text-[#8B5A2B]">upload</span>
+                    <span>{imageUploading ? 'Uploading to Cloud...' : 'Choose Image File'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
                       onChange={(e) => {
-                        if (e.target.value) setColImage(e.target.value);
+                        if (e.target.files && e.target.files[0]) {
+                          handleUploadImageFile(e.target.files[0]);
+                        }
                       }}
-                      className="w-full bg-white border border-[#D5D1C3] rounded-md px-2 py-2 text-[11px] text-[#111827] focus:outline-none focus:border-[#111827]"
-                    >
-                      <option value="">-- Choose Authentic Preset --</option>
-                      {AUTHENTIC_COLLECTION_PRESETS.map((p, idx) => (
-                        <option key={idx} value={p.url}>{p.label}</option>
-                      ))}
-                    </select>
-                  </div>
+                    />
+                  </label>
                 </div>
 
                 <div>
@@ -861,7 +829,7 @@ const CollectionsAdmin = () => {
               Delete Collection '{colToDelete.name}'?
             </h3>
             <p className="text-xs text-[#64748B] leading-relaxed">
-              This will remove the collection grouping from the storefront. Individual watches in this collection will remain safe in inventory.
+              This will remove the collection grouping from the storefront. Individual products in this collection will remain safe in inventory.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -899,14 +867,14 @@ const CollectionsAdmin = () => {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="font-caslon text-xl sm:text-2xl font-bold text-[#111111] truncate">
-                      Assign Watches: {activeCollection.name}
+                      Assign Products: {activeCollection.name}
                     </h2>
                     <span className="px-2.5 py-0.5 rounded-full bg-[#DFDDD1] text-[#8B5A2B] border border-[#D5D1C3] text-[10px] font-mono font-bold">
                       {selectedProductIds.size} Selected
                     </span>
                   </div>
                   <p className="text-xs text-[#666666] font-blanka mt-0.5 truncate">
-                    Select timepieces to showcase in this curated luxury collection on the live storefront.
+                    Select apparel products to showcase in this collection on the live storefront.
                   </p>
                 </div>
               </div>
@@ -928,7 +896,7 @@ const CollectionsAdmin = () => {
                     type="text"
                     value={productSearchTerm}
                     onChange={(e) => setProductSearchTerm(e.target.value)}
-                    placeholder="Filter by timepiece name, model, brand, reference number (e.g. 5711, Daytona)..."
+                    placeholder="Filter by product name, brand, SKU, style, or color..."
                     className="w-full pl-9 pr-8 py-2 rounded-lg bg-white border border-[#D4D4D4] text-xs text-[#111111] focus:outline-none focus:border-[#8B5A2B] transition-colors shadow-2xs"
                   />
                   {productSearchTerm && (
@@ -982,7 +950,7 @@ const CollectionsAdmin = () => {
                         : 'bg-white text-[#666666] border border-[#E5E5E2] hover:bg-[#F4F2EB]'
                     }`}
                   >
-                    All Watches ({products.length})
+                    All Products ({products.length})
                   </button>
                   <button
                     type="button"
@@ -1024,13 +992,13 @@ const CollectionsAdmin = () => {
               </div>
             </div>
 
-            {/* Timepiece Selection List */}
+            {/* Product Selection List */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 divide-y divide-[#F0F0F0] space-y-2.5">
               {modalFilteredProducts.length === 0 ? (
                 <div className="text-center py-14 space-y-2">
                   <span className="material-symbols-outlined text-4xl text-gray-300">manage_search</span>
-                  <p className="font-caslon text-lg text-[#111111]">No timepieces match your criteria.</p>
-                  <p className="text-xs text-gray-400 font-blanka">Try clearing search filters or selecting 'All Watches'.</p>
+                  <p className="font-caslon text-lg text-[#111111]">No products match your criteria.</p>
+                  <p className="text-xs text-gray-400 font-blanka">Try clearing search filters or selecting 'All Products'.</p>
                 </div>
               ) : (
                 modalFilteredProducts.map(p => {
@@ -1045,7 +1013,7 @@ const CollectionsAdmin = () => {
                           : 'bg-white border-[#EAEAEA] hover:border-[#8B5A2B]/40 hover:bg-[#FDFDFD]'
                       }`}
                     >
-                      {/* Left: Checkbox + Watch Photo + Metadata */}
+                      {/* Left: Checkbox + Product Photo + Metadata */}
                       <div className="flex items-center gap-3.5 min-w-0 flex-1">
                         <div className="shrink-0 flex items-center">
                           <span className={`material-symbols-outlined text-[22px] transition-colors ${isSelected ? 'text-[#8B5A2B]' : 'text-gray-300 group-hover:text-gray-400'}`}>
@@ -1057,14 +1025,14 @@ const CollectionsAdmin = () => {
                           {p.imageUrl ? (
                             <img src={p.imageUrl} alt={p.name} className="w-full h-full object-contain" />
                           ) : (
-                            <span className="material-symbols-outlined text-gray-400 text-xl">watch</span>
+                            <span className="material-symbols-outlined text-gray-400 text-xl">checkroom</span>
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-[10px] font-blanka font-bold text-[#8B5A2B] uppercase tracking-wider">
-                              {p.brand || 'Horology'}
+                              {p.brand || 'Wear.peso'}
                             </span>
                             {p.referenceNumber && (
                               <span className="text-[10px] font-mono text-[#666666] bg-gray-100 px-1.5 py-0.2 rounded">
@@ -1120,7 +1088,7 @@ const CollectionsAdmin = () => {
             <div className="p-4 sm:p-5 border-t border-[#EAEAEA] bg-[#FDFDFD] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2 text-xs font-blanka text-[#555555]">
                 <span className="font-bold text-[#111111]">{selectedProductIds.size}</span>
-                <span>timepieces selected for</span>
+                <span>products selected for</span>
                 <strong className="text-[#8B5A2B]">"{activeCollection.name}"</strong>
               </div>
 
@@ -1141,7 +1109,7 @@ const CollectionsAdmin = () => {
                   {isAssigning ? (
                     <>
                       <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      <span>Updating Vault...</span>
+                      <span>Saving Collection...</span>
                     </>
                   ) : (
                     <>
