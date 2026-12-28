@@ -4,6 +4,7 @@ import { useProducts } from '../../hooks/useProducts';
 import { useCollections, defaultCollectionsList, defaultCollectionMeta } from '../../hooks/useCollections';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { useLocalization } from '../../context/LocalizationContext';
+import { uploadImageToCloudinary } from '../../services/cloudinary';
 import toast from 'react-hot-toast';
 
 const slugify = (text) => {
@@ -62,29 +63,15 @@ const CollectionsAdmin = () => {
   // Cloudinary image uploading for collections
   const handleUploadImageFile = async (file) => {
     if (!file) return;
-    if (file.size > 20 * 1024 * 1024) {
-      toast.error("Maximum image size is 20 MB.");
-      return;
-    }
     setImageUploading(true);
     try {
-      const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
-      const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
-      const uploadFormData = new FormData();
-      uploadFormData.append('file', file);
-      uploadFormData.append('upload_preset', uploadPreset);
-
-      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-        method: 'POST',
-        body: uploadFormData,
-      });
-
-      if (!response.ok) throw new Error('Cloudinary upload failed');
-      const data = await response.json();
-      setColImage(data.secure_url);
+      const uploadPreset = content?.integrations?.cloudinaryUploadPreset || null;
+      const cloudName = content?.integrations?.cloudinaryCloudName || null;
+      const secureUrl = await uploadImageToCloudinary(file, uploadPreset, cloudName);
+      setColImage(secureUrl);
       toast.success("Collection cover image uploaded successfully");
     } catch (err) {
-      toast.error("Image upload failed: " + err.message);
+      toast.error(err?.message || "Image upload failed");
     } finally {
       setImageUploading(false);
     }
@@ -92,29 +79,15 @@ const CollectionsAdmin = () => {
 
   const handleQuickCardImageUpload = async (col, file) => {
     if (!file) return;
-    if (file.size > 20 * 1024 * 1024) {
-      toast.error("Maximum image size is 20 MB.");
-      return;
-    }
     try {
       toast.loading("Uploading collection cover image...", { id: 'col-img-upload' });
-      const uploadPreset = content?.integrations?.cloudinaryUploadPreset || 'store_preset';
-      const cloudName = content?.integrations?.cloudinaryCloudName || 'dwbrabkha';
-      const uploadFormData = new FormData();
-      uploadFormData.append('file', file);
-      uploadFormData.append('upload_preset', uploadPreset);
-
-      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-        method: 'POST',
-        body: uploadFormData,
-      });
-
-      if (!response.ok) throw new Error('Cloudinary upload failed');
-      const data = await response.json();
-      await updateCollectionImage(col.id, data.secure_url);
+      const uploadPreset = content?.integrations?.cloudinaryUploadPreset || null;
+      const cloudName = content?.integrations?.cloudinaryCloudName || null;
+      const secureUrl = await uploadImageToCloudinary(file, uploadPreset, cloudName);
+      await updateCollectionImage(col.id, secureUrl);
       toast.success(`Updated cover image for '${col.name}'`, { id: 'col-img-upload' });
     } catch (err) {
-      toast.error("Image upload failed: " + err.message, { id: 'col-img-upload' });
+      toast.error(err?.message || "Image upload failed", { id: 'col-img-upload' });
     }
   };
 
